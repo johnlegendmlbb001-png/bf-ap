@@ -6,14 +6,14 @@ import { QRCodeCanvas } from "qrcode.react";
 import {
   FiInstagram,
   FiTwitter,
-  FiYoutube,
+  FiLinkedin,
   FiHeart,
   FiChevronUp,
   FiShield,
   FiExternalLink
 } from "react-icons/fi";
 
-const BRAND = process.env.NEXT_PUBLIC_BRAND_NAME || "BLUEBUFF.IN";
+const BRAND = process.env.NEXT_PUBLIC_BRAND_NAME || "API.BLUEBUFF.IN";
 const TRUSTPILOT_URL = "https://www.trustpilot.com/evaluate/bluebuff.in";
 
 const FOOTER_LINKS = [
@@ -23,8 +23,6 @@ const FOOTER_LINKS = [
       { label: "Home", href: "/" },
       { label: "Store", href: "/games" },
       { label: "Services", href: "/services" },
-
-      { label: "Blog", href: "/blog" },
     ],
   },
   {
@@ -51,7 +49,7 @@ const FOOTER_LINKS = [
 const SOCIALS = [
   { label: "Instagram", href: "https://instagram.com/bluebuff.in", icon: FiInstagram },
   { label: "Twitter", href: "https://x.com/tk_dev_", icon: FiTwitter },
-  { label: "YouTube", href: "https://youtube.com", icon: FiYoutube },
+  { label: "LinkedIn", href: "https://www.linkedin.com/company/bluebuffesports", icon: FiLinkedin },
 ];
 
 export default function Footer() {
@@ -63,26 +61,45 @@ export default function Footer() {
       <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full h-[1px] bg-gradient-to-r from-transparent via-[var(--accent)]/20 to-transparent" />
       <div className="absolute bottom-0 left-[10%] w-[30%] h-[100px] bg-[var(--accent)]/5 rounded-full blur-[90px] pointer-events-none" />
 
-      <div className="max-w-6xl w-full px-6 lg:px-12 xl:px-16 mx-auto relative z-10">
+      <div className="max-w-7xl w-full px-6 lg:px-12 xl:px-16 mx-auto relative z-10">
         <div className="grid grid-cols-1 md:grid-cols-12 gap-8 mb-4">
 
           {/* BRAND BLOCK - REFINED SPACE */}
-          <div className="md:col-span-3 space-y-6">
-            <Link href="/" className="group block">
-              <h2 className="text-3xl md:text-4xl font-black italic tracking-tighter uppercase leading-none bg-gradient-to-r from-[var(--accent)] via-[var(--foreground)] to-[var(--accent)] bg-clip-text text-transparent group-hover:brightness-110 transition-all">
-                {BRAND}
-              </h2>
-              <p className="mt-3 text-[10px] font-black uppercase tracking-[0.2em] text-[var(--foreground)] italic leading-relaxed max-w-[260px]">
-                YOUR PREMIUM HUB FOR AUTOMATED GAME TOP-UPS, API KEYS, AND DIGITAL GAMING ASSETS.
+          <div className="md:col-span-5 space-y-4">
+            <div className="block space-y-3">
+              <Link href="/" className="group inline-block">
+                <h2 className="text-3xl md:text-4xl font-black italic tracking-tighter uppercase leading-none bg-gradient-to-r from-[var(--accent)] via-[var(--foreground)] to-[var(--accent)] bg-clip-text text-transparent group-hover:brightness-110 transition-all">
+                  API.BLUEBUFF.IN
+                </h2>
+              </Link>
+
+              {/* Product Badge Pill */}
+              <div>
+                <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[var(--accent)]/10 border border-[var(--accent)]/20 text-[9px] font-black uppercase tracking-wider text-[var(--accent)] shadow-sm">
+                  <span>A PRODUCT FROM</span>
+                  <a
+                    href="https://bluebuff.in"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="underline hover:brightness-125 transition-all text-blue-400"
+                  >
+                    BLUEBUFF.IN
+                  </a>
+                </div>
+              </div>
+
+              {/* Aggregator Description */}
+              <p className="text-[10px] font-black uppercase tracking-[0.18em] text-[var(--muted)] italic leading-relaxed max-w-[420px]">
+                3RD PARTY GAME API SERVICE AGGREGATOR FOR AUTOMATED TOP-UPS, API KEYS, AND DIGITAL GAMING ASSETS.
               </p>
-            </Link>
+            </div>
 
             {/* Trustpillot Card - Compact High-End */}
             <a
               href={TRUSTPILOT_URL}
               target="_blank"
               rel="noopener noreferrer"
-              className="hover:scale-[1.02] hover:translate-x-1 flex items-center gap-4 p-3.5 rounded-2xl bg-[var(--card)]/30 backdrop-blur-sm border border-[var(--border)] hover:border-[var(--accent)]/30 transition-all border-dashed group"
+              className="hover:scale-[1.02] hover:translate-x-1 flex items-center gap-4 p-3.5 rounded-2xl bg-[var(--card)]/30 backdrop-blur-sm border border-[var(--border)] hover:border-[var(--accent)]/30 transition-all border-dashed group max-w-[420px]"
             >
               <div className="bg-white p-1 rounded-lg shadow-sm group-hover:rotate-2 transition-transform">
                 <QRCodeCanvas
@@ -107,7 +124,7 @@ export default function Footer() {
           </div>
 
           {/* LINKS GRID - SYMMETRICAL */}
-          <div className="md:col-span-6 grid grid-cols-2 sm:grid-cols-4 md:grid-cols-3 gap-y-4 gap-x-4">
+          <div className="md:col-span-5 grid grid-cols-2 sm:grid-cols-3 gap-y-4 gap-x-4">
             {FOOTER_LINKS.map((section) => (
               <div key={section.title} className="space-y-4">
                 <div className="flex items-center gap-2">
@@ -157,7 +174,7 @@ export default function Footer() {
           </div>
 
           {/* FIND US & ACTION BLOCK (Desktop) / ACTION BLOCK ONLY (Mobile) */}
-          <div className="md:col-span-3 flex flex-col items-end gap-8 mt-4 md:mt-0">
+          <div className="md:col-span-2 flex flex-col items-end gap-8 mt-4 md:mt-0">
             <div className="hidden md:block space-y-4 md:text-right">
               <h3 className="text-[9px] font-black uppercase tracking-[0.3em] text-[var(--accent)]/80 italic">
                 Find Us

@@ -1,8 +1,8 @@
 
 export const metadata = {
-  title: "BlueBuff | Build Your Gaming Store & Esports Empire",
+  title: "api.bluebuff.in | Instant Game Recharge & Top-Up API Infrastructure",
   description:
-    "The complete infrastructure for gaming entrepreneurs. Automated top-up websites, esports hubs, and secure payment solutions. Scale your gaming business with BlueBuff.",
+    "High-speed B2B game top-up API service aggregator for MLBB, Free Fire, PUBG, and 50+ games. Get instant API keys, player validation, and automated recharge delivery.",
 };
 
 import LandingPage from "@/components/Landing/LandingPage";

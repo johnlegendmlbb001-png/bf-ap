@@ -21,7 +21,6 @@ const HEADER_CONFIG = {
 
   nav: [
     { label: "Top-Up", href: "/games", icon: <FiShoppingBag size={14} />, color: "#a855f7" }, // Purple
-    { label: "News", href: "/blog", icon: <FiLayers size={14} />, color: "#f43f5e" }, // Rose
     { label: "Services", href: "/services", icon: <FiGrid size={14} />, color: "#10b981" }, // Emerald
     { label: "Products", href: "/ourproducts", icon: <FiGrid size={14} />, color: "#00f5ff" }, // Cyan
   ],
@@ -219,222 +218,200 @@ export default function Header() {
                     <div className="absolute bottom-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-[var(--accent)]/30 to-transparent pointer-events-none" />
 
                     {/* ── PROFILE HEADER ── */}
-                    <div className="relative z-10 px-5 pt-5 pb-4 border-b border-[var(--foreground)]/6">
-                      <div className="flex items-start justify-between gap-3">
+                    <div className="relative z-10 px-4 pt-4 pb-3 border-b border-[var(--border)]">
+                      <div className="flex items-center justify-between gap-2">
                         {user ? (
-                          <div className="flex items-center gap-3 min-w-0">
-                            {/* Avatar with accent ring */}
-                            <div className="relative flex-shrink-0">
-                              <div className="absolute -inset-[2px] rounded-2xl bg-gradient-to-br from-[var(--accent)] to-purple-600 opacity-60 blur-[2px]" />
-                              <div className="relative w-12 h-12 rounded-2xl overflow-hidden border-2 border-[var(--background)]">
-                                {user?.avatar ? (
-                                  <Image src={user.avatar} alt="Avatar" width={48} height={48} className="object-cover w-full h-full" />
-                                ) : (
-                                  <div className="w-full h-full bg-gradient-to-br from-[var(--accent)] to-purple-700 flex items-center justify-center text-white text-xl font-black">{user.name?.charAt(0)}</div>
-                                )}
-                              </div>
+                          <div className="flex items-center gap-2.5 min-w-0 flex-1">
+                            <div className="w-10 h-10 rounded-xl overflow-hidden bg-blue-500/10 border border-blue-500/20 flex items-center justify-center text-blue-500 font-black text-sm flex-shrink-0">
+                              {user?.avatar ? (
+                                <Image src={user.avatar} alt="Avatar" width={40} height={40} className="object-cover w-full h-full" />
+                              ) : (
+                                <span>{user.name?.charAt(0)}</span>
+                              )}
                             </div>
-                            <div className="flex flex-col min-w-0">
-                              <div className="flex items-center gap-2 mb-0.5">
-                                <span className="text-[15px] font-black text-[var(--foreground)] truncate max-w-[130px] leading-tight">{user.name}</span>
-                                <span className="text-[7px] font-black uppercase tracking-wider text-white bg-[var(--accent)] px-1.5 py-0.5 rounded-full">{user.userType || "User"}</span>
+                            <div className="flex flex-col min-w-0 flex-1">
+                              <div className="flex items-center gap-1.5">
+                                <span className="text-sm font-black text-[var(--foreground)] truncate">{user.name}</span>
+                                <span className="text-[8px] font-black uppercase text-blue-500 bg-blue-500/10 px-1.5 py-0.5 rounded border border-blue-500/20">{user.userType || "User"}</span>
                               </div>
-                              <span className="text-[10px] text-[var(--muted)]/60 truncate max-w-[160px]">{user.email}</span>
-                              {/* Wallet chip */}
-                              <div className="flex items-center gap-1 mt-1.5">
-                                <span className="text-[9px] font-black text-[var(--accent)] bg-[var(--accent)]/10 border border-[var(--accent)]/20 px-2 py-0.5 rounded-full">
-                                  💰 {formatPrice(walletBalance)}
-                                </span>
-                              </div>
+                              <span className="text-[10px] text-[var(--muted)] truncate">{user.email}</span>
                             </div>
                           </div>
                         ) : (
-                          <div className="flex items-center gap-3">
-                            <div className="w-12 h-12 rounded-2xl bg-[var(--accent)]/10 flex items-center justify-center text-[var(--accent)]">
-                              <FiUser size={22} />
+                          <div className="flex items-center gap-2.5">
+                            <div className="w-10 h-10 rounded-xl bg-[var(--accent)]/10 flex items-center justify-center text-[var(--accent)]">
+                              <FiUser size={18} />
                             </div>
                             <div>
-                              <p className="text-sm font-black text-[var(--foreground)]">Guest</p>
-                              <p className="text-[10px] text-[var(--muted)]/60">Sign in to continue</p>
+                              <p className="text-xs font-black text-[var(--foreground)]">Guest User</p>
+                              <p className="text-[9px] text-[var(--muted)]">Sign in to continue</p>
                             </div>
                           </div>
                         )}
+
                         <div className="flex items-center gap-1 flex-shrink-0">
                           {user && (
-                            <button onClick={handleLogout} className="w-8 h-8 rounded-xl hover:bg-red-500/10 flex items-center justify-center text-red-400 transition-colors" title="Logout">
-                              <FiLogOut size={15} />
+                            <button onClick={handleLogout} className="w-7 h-7 rounded-lg hover:bg-red-500/10 flex items-center justify-center text-red-400 transition-colors" title="Logout">
+                              <FiLogOut size={14} />
                             </button>
                           )}
-                          <button onClick={() => setUserMenuOpen(false)} className="w-8 h-8 rounded-xl hover:bg-[var(--foreground)]/8 flex items-center justify-center text-[var(--muted)] transition-colors">
-                            <FiX size={18} />
+                          <button onClick={() => setUserMenuOpen(false)} className="w-7 h-7 rounded-lg hover:bg-[var(--foreground)]/8 flex items-center justify-center text-[var(--muted)] transition-colors">
+                            <FiX size={16} />
                           </button>
                         </div>
                       </div>
                     </div>
 
-                    <div className="relative z-10 flex-1 overflow-y-auto px-4 pt-4 pb-3 space-y-4 custom-scrollbar">
+                    {/* ── DRAWER BODY ── */}
+                    <div className="relative z-10 flex-1 overflow-y-auto px-4 py-3 space-y-3 custom-scrollbar">
 
-                      {/* Login Banner for guests */}
-                      {!user && (
-                        <div className="flex items-center justify-between p-3 rounded-2xl bg-gradient-to-r from-[var(--accent)]/10 to-purple-600/5 border border-[var(--accent)]/20">
-                          <div className="flex items-center gap-2">
-                            <div className="w-7 h-7 rounded-lg bg-[var(--accent)] flex items-center justify-center"><FiZap size={13} className="text-white" /></div>
-                            <span className="text-[11px] font-bold text-[var(--foreground)]">Sign in for full access</span>
+                      {/* 1. TOP PILL ROW (3 buttons) */}
+                      <div className="grid grid-cols-3 gap-2">
+                        {[
+                          { label: "STORE", href: "/games", icon: <FiShoppingBag size={12} /> },
+                          { label: "SERVICES", href: "/services", icon: <FiGrid size={12} /> },
+                          { label: "PRODUCTS", href: "/ourproducts", icon: <FiGlobe size={12} /> },
+                        ].map((pill) => (
+                          <Link
+                            key={pill.label}
+                            href={pill.href}
+                            onClick={() => setUserMenuOpen(false)}
+                            className="flex items-center justify-center gap-1 py-2 px-1 rounded-xl border border-blue-500/20 bg-blue-500/5 text-blue-400 hover:bg-blue-500 hover:text-white transition-all text-[9px] font-black uppercase tracking-wider"
+                          >
+                            {pill.icon}
+                            <span>{pill.label}</span>
+                          </Link>
+                        ))}
+                      </div>
+
+                      {/* 2. FEATURED ACTION CARDS (Full Width) */}
+                      <div className="space-y-2">
+                        {/* MY ORDERS */}
+                        <Link
+                          href={user ? "/dashboard/digital-gametopup/orders" : "/login"}
+                          onClick={() => setUserMenuOpen(false)}
+                          className="flex items-center justify-between p-3 rounded-2xl border border-cyan-500/20 bg-cyan-500/5 hover:bg-cyan-500/10 transition-all group"
+                        >
+                          <div className="flex items-center gap-3">
+                            <div className="w-9 h-9 rounded-xl bg-cyan-500/15 text-cyan-400 flex items-center justify-center flex-shrink-0">
+                              <FiShoppingBag size={16} />
+                            </div>
+                            <div>
+                              <p className="text-xs font-black uppercase tracking-wider text-[var(--foreground)]">MY ORDERS</p>
+                              <p className="text-[9px] text-[var(--muted)] uppercase tracking-wider">TRACK YOUR TOP-UPS &amp; API LOGS</p>
+                            </div>
                           </div>
-                          <Link href="/login" onClick={() => setUserMenuOpen(false)} className="px-3 py-1.5 rounded-lg bg-[var(--accent)] text-white text-[9px] font-black uppercase tracking-widest hover:brightness-110 transition-all flex-shrink-0">Login</Link>
-                        </div>
-                      )}
+                          <FiChevronRight size={14} className="text-[var(--muted)] group-hover:text-cyan-400 transition-transform" />
+                        </Link>
 
-                      {/* Nav Quick Links */}
-                      <div className="grid grid-cols-4 gap-2">
-                        {HEADER_CONFIG.nav.map((item) => (
+                        {/* MY WALLET */}
+                        <Link
+                          href={user ? "/dashboard/digital-gametopup/wallet" : "/login"}
+                          onClick={() => setUserMenuOpen(false)}
+                          className="flex items-center justify-between p-3 rounded-2xl border border-pink-500/20 bg-pink-500/5 hover:bg-pink-500/10 transition-all group"
+                        >
+                          <div className="flex items-center gap-3">
+                            <div className="w-9 h-9 rounded-xl bg-pink-500/15 text-pink-400 flex items-center justify-center flex-shrink-0">
+                              <FiCreditCard size={16} />
+                            </div>
+                            <div>
+                              <p className="text-xs font-black uppercase tracking-wider text-[var(--foreground)]">MY WALLET</p>
+                              <p className="text-[9px] text-[var(--muted)] uppercase tracking-wider">BALANCE &amp; RECHARGE</p>
+                            </div>
+                          </div>
+                          <span className="text-xs font-black text-pink-400 bg-pink-500/10 px-2 py-0.5 rounded-full border border-pink-500/20">
+                            {formatPrice(walletBalance)}
+                          </span>
+                        </Link>
+                      </div>
+
+                      {/* 3. COMPACT 2x2 ACTION GRID */}
+                      <div className="grid grid-cols-2 gap-2">
+                        {[
+                          { label: "ANALYTICS", desc: "SALES & REVENUE", href: user ? "/dashboard/digital-gametopup/analytics" : "/login", icon: <FiBarChart2 size={14} />, color: "#f59e0b" },
+                          { label: "API KEYS", desc: "DEVELOPER ACCESS", href: user ? "/dashboard/digital-gametopup/api-keys" : "/login", icon: <FiKey size={14} />, color: "#10b981" },
+                          { label: "REFER & EARN", desc: "EARN REWARDS", href: user ? "/dashboard/earning/referral" : "/login", icon: <FiUsers size={14} />, color: "#8b5cf6" },
+                          { label: "REDEEM CODE", desc: "CLAIM GIFT CREDITS", href: user ? "/dashboard/earning/redeem" : "/login", icon: <FiGift size={14} />, color: "#ec4899" },
+                        ].map((item) => (
                           <Link
                             key={item.label}
                             href={item.href}
                             onClick={() => setUserMenuOpen(false)}
-                            className="relative flex flex-col items-center justify-center py-3 px-1 rounded-2xl border border-[var(--foreground)]/8 bg-[var(--foreground)]/[0.04] hover:border-[var(--accent)]/40 transition-all duration-200 group overflow-hidden"
+                            className="flex flex-col p-2.5 rounded-2xl border border-[var(--border)] bg-[var(--card)]/50 hover:border-[var(--accent)]/40 transition-all group"
                           >
-                            <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity rounded-2xl" style={{ background: `${item.color}10` }} />
-                            <span className="mb-1.5 transition-colors" style={{ color: item.color }}>
-                              {item.icon}
-                            </span>
-                            <span className="text-[8px] font-black uppercase tracking-tight text-[var(--muted)] group-hover:text-[var(--foreground)] transition-colors">
-                              {item.label}
-                            </span>
+                            <div className="flex items-center gap-2 mb-1.5">
+                              <div className="w-6 h-6 rounded-lg flex items-center justify-center" style={{ background: `${item.color}15`, color: item.color }}>
+                                {item.icon}
+                              </div>
+                              <span className="text-[10px] font-black uppercase tracking-wider text-[var(--foreground)]">{item.label}</span>
+                            </div>
+                            <span className="text-[8px] font-bold text-[var(--muted)] uppercase tracking-tight">{item.desc}</span>
                           </Link>
                         ))}
                       </div>
 
-                      {/* Menu sections */}
-                      <div className="space-y-3">
-                        {HEADER_CONFIG.userMenu.sections.filter(section => user || section.title === "Extras").map((section) => (
-                          <div key={section.title}>
-                            <button
-                              onClick={() => toggleSection(section.title)}
-                              className="w-full flex items-center justify-between px-1 py-1 mb-1 group"
-                            >
-                              <div className="flex items-center gap-2">
-                                <div className="w-1 h-3 rounded-full" style={{ background: section.color }} />
-                                <span className="text-[9px] font-black uppercase tracking-[0.3em] text-[var(--muted)]/50 group-hover:text-[var(--muted)] transition-colors">{section.title}</span>
-                              </div>
-                              <motion.div
-                                animate={{ rotate: expandedSections[section.title] ? 90 : 0 }}
-                                transition={{ duration: 0.2 }}
-                                className="text-[var(--muted)]/30"
-                              >
-                                <FiChevronRight size={11} />
-                              </motion.div>
-                            </button>
-                            <AnimatePresence initial={false}>
-                              {expandedSections[section.title] && (
-                                <motion.div
-                                  initial={{ height: 0, opacity: 0 }}
-                                  animate={{ height: "auto", opacity: 1 }}
-                                  exit={{ height: 0, opacity: 0 }}
-                                  transition={{ duration: 0.2 }}
-                                  className="overflow-hidden space-y-1"
-                                >
-                                  {section.items.map((item) => (
-                                    <Link
-                                      key={item.label}
-                                      href={user ? item.href : "/login"}
-                                      onClick={() => setUserMenuOpen(false)}
-                                      className={`flex items-center justify-between px-3 py-2.5 rounded-xl border border-[var(--foreground)]/6 bg-[var(--foreground)]/[0.03] hover:border-[var(--accent)]/30 hover:bg-[var(--accent)]/5 transition-all group ${!user ? "opacity-40" : ""}`}
-                                    >
-                                      <div className="flex items-center gap-3">
-                                        <div
-                                          className="w-8 h-8 rounded-xl flex items-center justify-center flex-shrink-0"
-                                          style={{ background: `${item.color}18`, color: item.color }}
-                                        >
-                                          {item.icon}
-                                        </div>
-                                        <div>
-                                          <p className="text-[12px] font-black text-[var(--foreground)] leading-tight">{item.label}</p>
-                                          <p className="text-[9px] text-[var(--muted)]/50 leading-tight">{item.desc}</p>
-                                        </div>
-                                      </div>
-                                      <div className="flex items-center gap-2">
-                                        {item.label === "My Wallet" && user && (
-                                          <span className="text-[9px] font-black px-2 py-0.5 rounded-full" style={{ color: item.color, background: `${item.color}15` }}>
-                                            {formatPrice(walletBalance)}
-                                          </span>
-                                        )}
-                                        <FiChevronRight size={13} className="text-[var(--muted)]/20 group-hover:text-[var(--accent)] group-hover:translate-x-0.5 transition-all" />
-                                      </div>
-                                    </Link>
-                                  ))}
-                                </motion.div>
-                              )}
-                            </AnimatePresence>
-                          </div>
-                        ))}
-                      </div>
-
-                      {/* Admin Console — only for owner */}
-                      {user?.userType === "owner" && (
-                        <div className="relative mt-3 group">
+                      {/* 4. THIN BOTTOM LINK ROWS */}
+                      <div className="space-y-1 pt-1">
+                        {[
+                          { label: "MY PROFILE", desc: "VIEW & EDIT PROFILE", href: user ? "/dashboard/account" : "/login", icon: <FiUser size={14} /> },
+                          { label: "SUPPORT", desc: "GET HELP 24/7", href: user ? "/dashboard/support" : "/contact", icon: <FiMessageSquare size={14} /> },
+                        ].map((row) => (
                           <Link
-                            href="/owner-panal"
+                            key={row.label}
+                            href={row.href}
                             onClick={() => setUserMenuOpen(false)}
-                            className="relative flex items-center justify-between p-3 bg-[var(--background)] border border-[var(--border)] rounded-2xl overflow-hidden transition-all duration-300"
+                            className="flex items-center justify-between p-2.5 rounded-xl bg-[var(--card)]/30 border border-[var(--border)] hover:border-[var(--accent)]/30 transition-all group"
                           >
-                            <div className="absolute inset-0 w-1/2 bg-gradient-to-r from-transparent via-[var(--foreground)]/5 to-transparent -skew-x-12 opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
-                            <div className="flex items-center gap-3 relative z-10 w-full">
-                              <div className="relative flex-shrink-0">
-                                <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-[var(--accent)] to-purple-600 flex items-center justify-center shadow-lg">
-                                  <FiZap size={14} className="text-white" />
-                                </div>
-                                <div className="absolute -bottom-1 -right-1 flex h-3 w-3">
-                                  <div className="relative inline-flex rounded-full h-3 w-3 bg-green-500 border-2 border-[var(--background)]"></div>
-                                </div>
+                            <div className="flex items-center gap-2.5">
+                              <div className="w-6 h-6 rounded-lg bg-[var(--foreground)]/5 text-[var(--muted)] flex items-center justify-center group-hover:text-[var(--accent)] transition-colors">
+                                {row.icon}
                               </div>
-                              <div className="flex flex-col min-w-0 flex-1">
-                                <h4 className="text-sm font-black uppercase tracking-widest text-[var(--foreground)] mb-1">Admin Console</h4>
-                                <div className="flex items-center gap-2">
-                                  <span className="text-[10px] font-bold text-[var(--accent)] bg-[var(--accent)]/10 px-1.5 py-0.5 rounded-md border border-[var(--accent)]/20 uppercase">Owner</span>
-                                  <span className="text-[10px] font-bold text-[#22c55e] flex items-center gap-1"><span className="w-1 h-1 rounded-full bg-[#22c55e]"></span>Active</span>
-                                </div>
-                              </div>
-                              <div className="w-8 h-8 rounded-full bg-[var(--foreground)]/5 group-hover:bg-[var(--accent)]/10 flex items-center justify-center text-[var(--muted)] group-hover:text-[var(--accent)] transition-all flex-shrink-0">
-                                <FiChevronRight size={16} className="group-hover:translate-x-0.5 transition-transform" />
+                              <div>
+                                <p className="text-[10px] font-black uppercase tracking-wider text-[var(--foreground)]">{row.label}</p>
+                                <p className="text-[8px] text-[var(--muted)] uppercase tracking-wider">{row.desc}</p>
                               </div>
                             </div>
+                            <FiChevronRight size={13} className="text-[var(--muted)] group-hover:text-[var(--accent)] transition-transform" />
                           </Link>
-                        </div>
+                        ))}
+                      </div>
+
+                      {/* 5. ADMIN CONSOLE (for Owner) */}
+                      {user?.userType === "owner" && (
+                        <Link
+                          href="/owner-panal"
+                          onClick={() => setUserMenuOpen(false)}
+                          className="flex items-center justify-between p-3 rounded-2xl bg-gradient-to-r from-purple-950 via-slate-900 to-purple-950 border border-purple-500/40 transition-all group shadow-lg mt-2"
+                        >
+                          <div className="flex items-center gap-3">
+                            <div className="w-8 h-8 rounded-xl bg-purple-600 text-white flex items-center justify-center shadow">
+                              <FiZap size={15} />
+                            </div>
+                            <div>
+                              <p className="text-xs font-black uppercase tracking-widest text-white">ADMIN CONSOLE</p>
+                              <div className="flex items-center gap-1.5 mt-0.5">
+                                <span className="text-[8px] font-black uppercase bg-purple-500/30 text-purple-300 px-1.5 py-0.5 rounded border border-purple-500/40">OWNER</span>
+                                <span className="text-[8px] font-bold text-emerald-400 flex items-center gap-1"><span className="w-1 h-1 rounded-full bg-emerald-400 animate-pulse" /> Active</span>
+                              </div>
+                            </div>
+                          </div>
+                          <FiChevronRight size={14} className="text-purple-300 group-hover:translate-x-0.5 transition-transform" />
+                        </Link>
                       )}
 
-                    </div> {/* End of scrollable content */}
+                    </div>
 
-                    {/* Fixed Bottom — scrolling product links */}
-                    <div className="relative z-10 border-t border-[var(--foreground)]/6 bg-[var(--foreground)]/[0.02] overflow-hidden flex-shrink-0">
-                      <motion.div
-                        animate={{ x: ["0%", "-50%"] }}
-                        transition={{ repeat: Infinity, ease: "linear", duration: 18 }}
-                        className="flex gap-2 p-2.5 w-max"
-                      >
-                        {[...Array(2)].map((_, i) => (
-                          <div key={i} className="flex gap-2">
-                            {[
-                              { href: "https://xyzpay.site", label: "xyzpay.site", sub: "Payment Gateway", icon: <FiCreditCard size={11} />, color: "#4f46e5" },
-                              { href: "https://games.bluebuff.in", label: "games.bluebuff.in", sub: "For Games", icon: <FiGlobe size={11} />, color: "#059669" },
-                              { href: "https://web.bluebuff.in", label: "web.bluebuff.in", sub: "Link in Bio", icon: <FiGlobe size={11} />, color: "#db2777" },
-                            ].map((link) => (
-                              <a key={link.href} href={link.href} target="_blank" rel="noopener noreferrer"
-                                className="group flex items-center gap-2 px-3 py-1.5 rounded-xl border border-[var(--foreground)]/8 bg-[var(--foreground)]/[0.04] hover:border-[var(--accent)]/30 transition-all min-w-[150px]"
-                              >
-                                <div className="w-5 h-5 rounded-lg flex items-center justify-center flex-shrink-0" style={{ background: `${link.color}20`, color: link.color }}>
-                                  {link.icon}
-                                </div>
-                                <div className="flex flex-col">
-                                  <span className="text-[10px] font-black text-[var(--foreground)] leading-tight">{link.label}</span>
-                                  <span className="text-[7px] text-[var(--muted)]/50 font-bold uppercase tracking-widest">{link.sub}</span>
-                                </div>
-                                <FiExternalLink size={10} className="text-[var(--muted)]/30 group-hover:text-[var(--accent)] transition-colors ml-auto flex-shrink-0" />
-                              </a>
-                            ))}
-                          </div>
-                        ))}
-                      </motion.div>
+                    {/* ── FOOTER INFO TEXT ── */}
+                    <div className="relative z-10 p-3 border-t border-[var(--border)] bg-[var(--card)]/20 flex-shrink-0 text-center space-y-1">
+                      <p className="text-[9px] font-mono text-[var(--muted)]">
+                        A Product from{" "}
+                        <a href="https://bluebuff.in" target="_blank" rel="noopener noreferrer" className="text-blue-400 underline font-bold hover:brightness-125">
+                          bluebuff.in
+                        </a>
+                      </p>
+                      <p className="text-[8px] font-sans text-[var(--muted)] opacity-60">
+                        Crafted with love ❤️ by Tk
+                      </p>
                     </div>
 
 

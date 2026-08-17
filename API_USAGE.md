@@ -1,6 +1,6 @@
-# bluebuff.in Service API Guide
+# api.bluebuff.in Service API Guide
 
-This guide explains how to use the bluebuff.in Service API to integrate top-up services into your own applications. This feature is exclusively available to **Members** and **Owners**.
+This guide explains how to use the api.bluebuff.in Service API to integrate top-up services into your own applications. This feature is exclusively available to **Members** and **Owners**.
 
 ---
 

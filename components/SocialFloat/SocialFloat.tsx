@@ -9,7 +9,7 @@ import { useUIStore } from "@/store/useUIStore";
 import {
   FaXTwitter,
   FaInstagram,
-  FaYoutube,
+  FaLinkedin,
   FaHeart,
   FaShareNodes,
 } from "react-icons/fa6";
@@ -24,7 +24,7 @@ const socialLinks = [
   {
     name: "Twitter",
     icon: FaXTwitter,
-    url: "https://www.instagram.com/bluebuff.in/",
+    url: "https://x.com/tk_dev_",
     color: "bg-gray-800",
   },
   {
@@ -34,10 +34,10 @@ const socialLinks = [
     color: "bg-gradient-to-br from-pink-500 to-purple-600",
   },
   {
-    name: "YouTube",
-    icon: FaYoutube,
-    url: "https://www.instagram.com/bluebuff.in/",
-    color: "bg-red-600",
+    name: "LinkedIn",
+    icon: FaLinkedin,
+    url: "https://www.linkedin.com/company/bluebuffesports",
+    color: "bg-blue-700",
   },
 ];
 

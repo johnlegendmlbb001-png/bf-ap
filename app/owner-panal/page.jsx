@@ -30,7 +30,6 @@ const RedeemCodesTab = dynamic(() => import("@/components/admin/RedeemCodesTab")
 const ApiKeysTab = dynamic(() => import("@/components/admin/ApiKeysTab"), { loading: LoadingFallback });
 const UsdtTab = dynamic(() => import("@/components/admin/UsdtTab"), { loading: LoadingFallback });
 const PromotionalTab = dynamic(() => import("@/components/admin/PromotionalTab"), { loading: LoadingFallback });
-const BlogsTab = dynamic(() => import("@/components/admin/BlogsTab"), { loading: LoadingFallback });
 const BlocklistTab = dynamic(() => import("@/components/admin/BlocklistTab"), { loading: LoadingFallback });
 
 
@@ -68,12 +67,6 @@ const SIDEBAR_CATEGORIES = [
       { id: "api-keys", label: "API Keys", icon: <Key /> },
       { id: "stats", label: "Stats", icon: <BarChart2 /> },
       { id: "settings", label: "Settings", icon: <Settings /> },
-    ]
-  },
-  {
-    title: "Content",
-    items: [
-      { id: "blogs", label: "Blogs", icon: <FileText /> },
     ]
   }
 ];
@@ -370,10 +363,6 @@ export default function AdminPanalPage() {
 
             {activeTab === "promotional" && (
               <PromotionalTab />
-            )}
-
-            {activeTab === "blogs" && (
-              <BlogsTab />
             )}
 
             {activeTab === "orders" && (

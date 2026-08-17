@@ -20,15 +20,13 @@ const BottomNav = () => {
     }, []);
 
     // Hide BottomNav on certain pages if needed
-    const hideOnRoutes = ["/admin", "/owner", "/blog"];
+    const hideOnRoutes = ["/admin", "/owner"];
     if (hideOnRoutes.some(route => pathname?.startsWith(route))) return null;
 
-    // Retained 7 items, preserving symmetry around the Blog button
     const navItems = [
         { label: "Wallet", icon: FiCreditCard, path: "/dashboard/wallet", action: () => router.push("/dashboard/wallet") },
-        { label: "Games", icon: FiGrid, path: "/games", action: () => router.push("/games") },
         { label: "Region", icon: FiTarget, path: "/region", action: () => router.push("/region") },
-        { label: "Blog", icon: FiBookOpen, path: "/blog", isHome: true, action: () => router.push("/blog") },
+        { label: "Games", icon: FiGrid, path: "/games", isHome: true, action: () => router.push("/games") },
         { label: "Orders", icon: FiShoppingBag, path: "/dashboard/orders", action: () => router.push("/dashboard/orders") },
         { label: "Redeem", icon: FiGift, path: "/dashboard/redeem", action: () => router.push("/dashboard/redeem") },
         { label: "Support", icon: FiHeadphones, path: "/dashboard/support", action: () => router.push("/dashboard/support") },
@@ -44,9 +42,7 @@ const BottomNav = () => {
                 <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[var(--foreground)]/10 to-transparent"></div>
 
                 {navItems.map((item, idx) => {
-                    const isActive = item.isHome
-                        ? (pathname === "/blog" || pathname.startsWith("/blog/"))
-                        : (item.path && (pathname === item.path || pathname.startsWith(item.path + "/")));
+                    const isActive = item.path && (pathname === item.path || pathname.startsWith(item.path + "/"));
 
                     const Icon = item.icon;
 

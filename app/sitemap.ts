@@ -1,11 +1,7 @@
 import { MetadataRoute } from "next";
-import { connectDB } from "@/lib/mongodb";
-import Blog from "@/models/Blog";
-
-
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const baseUrl = "https://bluebuff.in";
+  const baseUrl = "https://api.bluebuff.in";
   const now = new Date();
 
   // 1. Core Platform Routes
@@ -21,23 +17,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${baseUrl}/special-leaderboard`, lastModified: now, changeFrequency: "daily" as const, priority: 0.8 },
     { url: `${baseUrl}/idsonsell`, lastModified: now, changeFrequency: "daily" as const, priority: 0.8 },
     { url: `${baseUrl}/check`, lastModified: now, changeFrequency: "monthly" as const, priority: 0.5 },
-    { url: `${baseUrl}/blog`, lastModified: now, changeFrequency: "daily" as const, priority: 0.8 },
-    { url: `${baseUrl}/blog/mlbb`, lastModified: now, changeFrequency: "daily" as const, priority: 0.8 },
-    { url: `${baseUrl}/blog/hok`, lastModified: now, changeFrequency: "daily" as const, priority: 0.8 },
-    { url: `${baseUrl}/blog/genshin`, lastModified: now, changeFrequency: "daily" as const, priority: 0.8 },
-    { url: `${baseUrl}/blog/tips`, lastModified: now, changeFrequency: "daily" as const, priority: 0.8 },
   ];
-
-  await connectDB();
-  const dbBlogs = await Blog.find({ isPublished: true }).select("slug game publishedAt featured").lean();
-  
-  // 2. Dynamic Blog Routes from DB
-  const blogRoutes = dbBlogs.map((blog) => ({
-    url: `${baseUrl}/blog/${blog.game}/${blog.slug}`,
-    lastModified: new Date(blog.publishedAt),
-    changeFrequency: "weekly" as const,
-    priority: blog.featured ? 0.7 : 0.6,
-  }));
 
   // 3. Other Utility Routes
   const utilityRoutes = [
@@ -101,7 +81,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   return [
     ...staticRoutes,
-    ...blogRoutes,
     ...gameRoutes,
     ...manualRoutes,
     ...ottRoutes,

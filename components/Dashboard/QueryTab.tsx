@@ -5,7 +5,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import {
   FaPhoneAlt,
   FaInstagram,
-  FaYoutube,
+  FaLinkedin,
   FaWhatsapp,
 } from "react-icons/fa";
 import { FiChevronDown, FiZap, FiTarget, FiMail } from "react-icons/fi";
@@ -21,8 +21,8 @@ const SUPPORT_CONFIG = {
     title: "Quick Contact",
     items: [
       { id: "phone", title: "Phone", value: "+91 9178521537", href: "tel:+919178521537", icon: <FaPhoneAlt /> },
-      { id: "instagram", title: "Instagram", value: "@mlbbtopup.in", href: "https://www.instagram.com/mlbbtopup.in", icon: <FaInstagram /> },
-      { id: "youtube", title: "YouTube", value: "Subscribe", href: "https://whatsapp.com/channel/0029Vb87jgR17En1n5PKy129", icon: <FaYoutube /> },
+      { id: "instagram", title: "Instagram", value: "@bluebuff.in", href: "https://www.instagram.com/bluebuff.in", icon: <FaInstagram /> },
+      { id: "linkedin", title: "LinkedIn", value: "Follow", href: "https://www.linkedin.com/company/bluebuffesports", icon: <FaLinkedin /> },
       { id: "whatsapp", title: "WhatsApp", value: "Chat now", href: "https://whatsapp.com/channel/0029Vb87jgR17En1n5PKy129", icon: <FaWhatsapp /> },
     ],
   },

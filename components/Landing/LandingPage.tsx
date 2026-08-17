@@ -9,7 +9,7 @@ import {
   FiLayers, FiZap, FiGlobe, FiShare2
 } from "react-icons/fi";
 import GameCardGrid from "../Games/GameCardGrid";
-import HolographicController from "./HolographicController";
+import APIDemoConsole from "./APIDemoConsole";
 
 
 /* ─── tiny helpers ─── */
@@ -261,109 +261,73 @@ export default function LandingPage() {
         <div className="absolute top-0 left-0 right-0 h-[1px] bg-gradient-to-r from-transparent via-[var(--accent)]/40 to-transparent z-10" />
 
         {/* content grid */}
-        <div className="relative z-10 max-w-7xl mx-auto w-full px-5 md:px-10 pt-2 pb-8 md:pt-4 md:pb-10 grid md:grid-cols-2 gap-12 items-center">
+        <div className="relative z-10 max-w-7xl mx-auto w-full px-4 sm:px-6 md:px-10 pt-2 pb-8 md:pt-4 md:pb-10 grid md:grid-cols-2 gap-8 md:gap-12 items-center min-w-0 max-w-full overflow-hidden">
 
           {/* ── LEFT: text ── */}
-          <div className="flex flex-col gap-4 md:gap-7 order-1 md:order-1">
+          <div className="flex flex-col gap-4 md:gap-7 order-1 md:order-1 min-w-0 max-w-full overflow-hidden">
 
             {/* eyebrow */}
             <div className="flex items-center gap-3">
-              <div className="w-8 h-[2px] bg-[var(--accent)]" />
-              <span className="text-[10px] font-black uppercase tracking-[0.35em] text-[var(--accent)]">
-                Free to Build, Free API
+              <div className="w-6 sm:w-8 h-[2px] bg-[var(--accent)]" />
+              <span className="text-[9px] sm:text-[10px] font-black uppercase tracking-[0.25em] sm:tracking-[0.35em] text-[var(--accent)]">
+                Automated Game Top-Up API
               </span>
             </div>
 
             {/* headline */}
-            <h1 className="text-[clamp(2.5rem,5vw,4.2rem)] font-[1000] leading-[1.0] tracking-[-0.03em] uppercase italic text-[var(--foreground)] mb-1 md:mb-3 mt-2 md:mt-0">
-              Your Own Game
+            <h1 className="text-xl sm:text-3xl md:text-5xl font-[1000] leading-tight tracking-[-0.03em] uppercase italic text-[var(--foreground)] mb-1 md:mb-3 mt-1 md:mt-0 break-words max-w-full">
+              AUTOMATED GAME TOP-UP
               <br />
-              <span className="text-[var(--accent)]">Top-Up Store.</span>
+              <span className="text-[var(--accent)]">FOR STORES &amp; RESELLERS</span>
             </h1>
-            <h2 className="text-[clamp(1.5rem,2.5vw,2.2rem)] font-bold leading-[1.2] tracking-tight text-[var(--foreground)]/90">
-              Pay Only When You Earn.
+            <h2 className="text-sm sm:text-xl md:text-2xl font-bold leading-snug tracking-tight text-[var(--foreground)]/90">
+              Instant Recharge Delivery. Free API Access.
             </h2>
 
             {/* sub */}
-            <p className="text-xs md:text-base text-[var(--muted)] leading-relaxed max-w-md">
-              Launch a fully automated top-up store under your brand — free setup, free API access, zero upfront cost. Choose a simple monthly plan or pay a small % of your profit. You grow, we grow.
+            <p className="text-xs sm:text-sm md:text-base text-[var(--muted)] leading-relaxed max-w-md">
+              Connect your gaming website, app, or bot to our automated API. Instant recharge delivery for Mobile Legends, Free Fire, PUBG, and 50+ games with 24/7 reliability.
             </p>
 
             {/* CTAs */}
-            <div className="grid grid-cols-2 gap-3 mt-4 md:mt-6 w-full">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 sm:gap-3.5 mt-3 md:mt-6 w-full max-w-full">
               <Link
                 href="/dashboard/digital-gametopup/api-keys"
-                style={{ color: "#000" }}
-                className="group flex items-center justify-center gap-1.5 px-2 py-3.5 md:py-4 rounded-xl bg-gradient-to-r from-[var(--accent)] to-[#e879f9] font-black uppercase tracking-[0.1em] md:tracking-[0.15em] text-[10px] md:text-[12px] italic hover:brightness-110 active:scale-95 transition-all shadow-[0_0_20px_rgba(192,132,252,0.3)] hover:shadow-[0_0_30px_rgba(192,132,252,0.5)] whitespace-nowrap"
+                className="group flex items-center justify-center gap-2 px-4 py-3 sm:py-3.5 rounded-xl bg-purple-600 hover:bg-purple-700 active:scale-95 transition-all shadow-lg shadow-purple-600/30 text-center w-full"
               >
-                Get API Keys
-                <FiArrowRight size={14} className="group-hover:translate-x-1 transition-transform" />
+                <span style={{ color: "#ffffff" }} className="text-white font-[1000] uppercase tracking-wider text-xs sm:text-sm italic">GET API KEYS</span>
+                <FiArrowRight size={15} className="text-white group-hover:translate-x-1 transition-transform flex-shrink-0" />
+              </Link>
+
+              <Link
+                href="/api-docs.html"
+                target="_blank"
+                className="group flex items-center justify-center gap-2 px-4 py-3 sm:py-3.5 rounded-xl border-2 border-[var(--border)] bg-[var(--card)] hover:border-[var(--accent)] active:scale-95 transition-all shadow-md text-center w-full"
+              >
+                <span style={{ color: "var(--foreground)" }} className="font-[1000] uppercase tracking-wider text-xs sm:text-sm italic group-hover:text-[var(--accent)]">API DOCS</span>
+                <FiArrowUpRight size={15} className="text-[var(--foreground)] group-hover:text-[var(--accent)] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform flex-shrink-0" />
               </Link>
 
               <Link
                 href="/games"
-                className="group flex items-center justify-center gap-1.5 px-2 py-3.5 md:py-4 rounded-xl border border-[var(--border)] bg-[var(--card)]/30 backdrop-blur-sm text-[var(--muted)] hover:text-[var(--foreground)] hover:border-[var(--accent)]/40 hover:bg-[var(--card)]/50 font-black uppercase tracking-[0.1em] md:tracking-[0.15em] text-[10px] md:text-[12px] italic transition-all whitespace-nowrap shadow-sm hover:shadow-md"
+                className="group flex items-center justify-center gap-2 px-4 py-3 sm:py-3.5 rounded-xl border-2 border-[var(--border)] bg-[var(--card)] hover:border-[var(--accent)] active:scale-95 transition-all shadow-md text-center w-full"
               >
-                Topup Now
-                <FiArrowRight size={14} className="group-hover:translate-x-1 transition-transform" />
-              </Link>
-
-              <Link
-                href="https://web.bluebuff.in"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="group flex items-center justify-center gap-1.5 px-2 py-3.5 md:py-4 rounded-xl border border-[var(--border)] bg-[var(--card)]/30 backdrop-blur-sm text-[var(--muted)] hover:text-[var(--foreground)] hover:border-[var(--accent)]/40 hover:bg-[var(--card)]/50 font-black uppercase tracking-[0.1em] md:tracking-[0.15em] text-[10px] md:text-[12px] italic transition-all whitespace-nowrap shadow-sm hover:shadow-md"
-              >
-                Make Ur Web
-                <FiArrowUpRight size={14} className="group-hover:translate-x-1 group-hover:-translate-y-1 transition-transform" />
-              </Link>
-
-              <Link
-                href="https://games.bluebuff.in"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="group flex items-center justify-center gap-1.5 px-2 py-3.5 md:py-4 rounded-xl border border-[var(--border)] bg-[var(--card)]/30 backdrop-blur-sm text-[var(--muted)] hover:text-[var(--foreground)] hover:border-[var(--accent)]/40 hover:bg-[var(--card)]/50 font-black uppercase tracking-[0.1em] md:tracking-[0.15em] text-[10px] md:text-[12px] italic transition-all whitespace-nowrap shadow-sm hover:shadow-md"
-              >
-                Play Games
-                <FiArrowUpRight size={14} className="group-hover:translate-x-1 group-hover:-translate-y-1 transition-transform" />
+                <span style={{ color: "var(--foreground)" }} className="font-[1000] uppercase tracking-wider text-xs sm:text-sm italic group-hover:text-[var(--accent)]">TOPUP RATES</span>
+                <FiArrowRight size={15} className="text-[var(--foreground)] group-hover:text-[var(--accent)] group-hover:translate-x-1 transition-transform flex-shrink-0" />
               </Link>
             </div>
 
 
           </div>
 
-          {/* RIGHT: Holographic Controller */}
+          {/* RIGHT: API Interactive Terminal */}
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ delay: 0.15 }}
-            className="flex flex-col gap-4 relative w-full mt-10 md:mt-0 order-2 md:order-2"
+            className="flex flex-col gap-4 relative w-full max-w-full overflow-hidden mt-6 md:mt-0 order-2 md:order-2"
           >
-            {/* Scattered Floating Stats */}
-            <div className="absolute inset-0 z-20 pointer-events-none">
-              {STATS.map((s, i) => {
-                const positions = [
-                  "top-[5%] left-[2%] md:left-[-5%]",
-                  "top-[10%] right-[2%] md:right-[-5%]",
-                  "top-[45%] left-[-2%] md:left-[-15%]",
-                  "top-[55%] right-[-2%] md:right-[-10%]",
-                  "bottom-[15%] left-[5%] md:left-[-5%]",
-                ];
-                return (
-                  <motion.div
-                    key={i}
-                    animate={{ y: [-6, 6, -6], x: [-3, 3, -3] }}
-                    transition={{ duration: 5 + i, repeat: Infinity, ease: "easeInOut", delay: i * 0.7 }}
-                    className={`absolute flex flex-col items-center text-center ${positions[i]}`}
-                  >
-                    <span className="text-sm md:text-base font-[1000] tracking-tighter text-[var(--accent)] leading-none drop-shadow-[0_0_10px_rgba(192,132,252,0.7)]">{s.value}</span>
-                    <span className="text-[6px] md:text-[7px] font-black uppercase tracking-[0.2em] text-[var(--muted)] mt-1 drop-shadow-md">{s.label}</span>
-                  </motion.div>
-                );
-              })}
-            </div>
-            
-            <HolographicController />
+            <APIDemoConsole />
           </motion.div>
 
         </div>
@@ -539,68 +503,165 @@ export default function LandingPage() {
       </section>
 
       {/* ═══════ SERVICES ═══════ */}
-      <section className="py-24 border-b border-[var(--border)]">
-        <div className="max-w-7xl mx-auto px-5 md:px-10">
+      {/* ═══════ API INFRASTRUCTURE BENTO GRID ═══════ */}
+      <section className="py-24 border-b border-[var(--border)] relative overflow-hidden">
+        {/* Subtle background glow */}
+        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[300px] bg-[var(--accent)]/5 rounded-full blur-[140px] pointer-events-none" />
+
+        <div className="max-w-7xl mx-auto px-5 md:px-10 relative z-10">
 
           {/* header */}
-          <div className="mb-12">
-            <div className="flex items-center gap-3 mb-3">
-              <div className="w-6 h-[2px] bg-[var(--accent)]" />
-              <span className="text-[9px] font-black uppercase tracking-[0.4em] text-[var(--accent)]">Our Services</span>
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-14">
+            <div>
+              <div className="flex items-center gap-3 mb-3">
+                <div className="w-6 h-[2px] bg-[var(--accent)]" />
+                <span className="text-[9px] font-black uppercase tracking-[0.4em] text-[var(--accent)]">Engine Features</span>
+              </div>
+              <h2 className="text-3xl md:text-5xl font-[1000] tracking-tighter uppercase leading-none">
+                B2B API <span className="text-[var(--accent)]">CAPABILITIES</span>
+              </h2>
             </div>
-            <h2 className="text-2xl md:text-4xl font-[1000] tracking-tighter uppercase">
-              Everything You <span className="text-[var(--accent)]">Need</span>
-            </h2>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-px bg-[var(--border)]">
-            {SERVICES.map((s, i) => (
-              <motion.div
-                key={i}
-                initial={{ opacity: 0, y: 24 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ delay: i * 0.1 }}
-                className={`relative p-8 md:p-10 flex flex-col gap-5 group transition-all duration-500 ${
-                  s.highlight
-                    ? "bg-[var(--accent)]/[0.06]"
-                    : "bg-[var(--background)] hover:bg-[var(--card)]/30"
-                }`}
-              >
-                {/* tag */}
-                <div className="flex items-center justify-between">
-                  <span className="text-[8px] font-black uppercase tracking-[0.4em] text-[var(--accent)]/60 border border-[var(--accent)]/20 px-2 py-1 rounded-md">
-                    {s.tag}
-                  </span>
-                  <s.icon size={16} className="text-[var(--accent)] opacity-40 group-hover:opacity-100 transition-opacity" />
-                </div>
-
-                <h3 className="text-xl font-[1000] tracking-tighter uppercase leading-none">{s.title}</h3>
-                <p className="text-xs text-[var(--muted)] leading-relaxed">{s.desc}</p>
-
-                <div className="space-y-2 mt-auto">
-                  {s.items.map((f, j) => (
-                    <div key={j} className="flex items-center gap-2.5">
-                      <FiCheck size={11} className="text-[var(--accent)] flex-shrink-0" />
-                      <span className="text-[10px] font-bold text-[var(--muted)] uppercase tracking-wider">{f}</span>
-                    </div>
-                  ))}
-                </div>
-
-                {s.highlight && (
-                  <div className="absolute top-0 left-0 right-0 h-[2px] bg-[var(--accent)]" />
-                )}
-              </motion.div>
-            ))}
-          </div>
-
-          <div className="mt-8 flex justify-end">
             <Link
-              href="/services"
+              href="/api-docs.html"
+              target="_blank"
               className="flex items-center gap-2 text-[10px] font-black uppercase tracking-[0.25em] text-[var(--muted)] hover:text-[var(--accent)] transition-colors"
             >
-              All services <FiArrowUpRight size={12} />
+              OpenAPI Specification <FiArrowUpRight size={14} />
             </Link>
+          </div>
+
+          {/* BENTO GRID */}
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+
+            {/* Bento 1: Large Feature Card */}
+            <motion.div
+              initial={{ opacity: 0, y: 24 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              className="md:col-span-2 p-8 md:p-10 rounded-3xl bg-[var(--card)]/40 backdrop-blur-xl border border-[var(--border)] hover:border-[var(--accent)]/40 transition-all flex flex-col justify-between group relative overflow-hidden shadow-xl"
+            >
+              <div className="absolute -top-24 -right-24 w-60 h-60 bg-[var(--accent)]/10 rounded-full blur-3xl group-hover:bg-[var(--accent)]/20 transition-all" />
+              <div>
+                <div className="flex items-center justify-between mb-6">
+                  <span className="px-3 py-1 rounded-full text-[9px] font-black uppercase tracking-widest bg-[var(--accent)]/10 text-[var(--accent)] border border-[var(--accent)]/20">
+                    AUTOMATED RECHARGE DISPATCH
+                  </span>
+                  <FiZap size={22} className="text-[var(--accent)]" />
+                </div>
+                <h3 className="text-2xl md:text-3xl font-[1000] tracking-tighter uppercase mb-3">
+                  INSTANT DISPATCH ENGINE (&lt; 1.5s)
+                </h3>
+                <p className="text-xs text-[var(--muted)] leading-relaxed max-w-xl italic">
+                  High-throughput order processing engine built for massive reseller concurrency. Connect once and dispatch Mobile Legends, Free Fire, PUBG, HOK, and 50+ titles automatically.
+                </p>
+              </div>
+
+              <div className="grid grid-cols-3 gap-4 mt-8 pt-6 border-t border-[var(--border)]">
+                <div>
+                  <div className="text-xl md:text-2xl font-[1000] text-[var(--accent)]">1.2s</div>
+                  <div className="text-[8px] font-black uppercase tracking-wider text-[var(--muted)] mt-0.5">Avg Delivery</div>
+                </div>
+                <div>
+                  <div className="text-xl md:text-2xl font-[1000] text-emerald-400">99.99%</div>
+                  <div className="text-[8px] font-black uppercase tracking-wider text-[var(--muted)] mt-0.5">Order Success</div>
+                </div>
+                <div>
+                  <div className="text-xl md:text-2xl font-[1000] text-purple-400">50+</div>
+                  <div className="text-[8px] font-black uppercase tracking-wider text-[var(--muted)] mt-0.5">Games Supported</div>
+                </div>
+              </div>
+            </motion.div>
+
+            {/* Bento 2: Player ID Validation */}
+            <motion.div
+              initial={{ opacity: 0, y: 24 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ delay: 0.1 }}
+              className="p-8 rounded-3xl bg-[var(--card)]/40 backdrop-blur-xl border border-[var(--border)] hover:border-[var(--accent)]/40 transition-all flex flex-col justify-between group shadow-xl"
+            >
+              <div>
+                <div className="flex items-center justify-between mb-6">
+                  <span className="px-3 py-1 rounded-full text-[9px] font-black uppercase tracking-widest bg-blue-500/10 text-blue-400 border border-blue-500/20">
+                    VALIDATION API
+                  </span>
+                  <FiCheck size={20} className="text-blue-400" />
+                </div>
+                <h3 className="text-xl font-[1000] tracking-tighter uppercase mb-3">
+                  ZERO-ERROR NICKNAME CHECK
+                </h3>
+                <p className="text-xs text-[var(--muted)] leading-relaxed italic">
+                  Verify user Player ID & Zone ID live before charging wallet credits. Eliminates wrong ID complaints.
+                </p>
+              </div>
+
+              <div className="mt-6 p-3 rounded-2xl bg-black/60 border border-white/10 font-mono text-[9px] text-emerald-300">
+                <div>GET /api/service/validate</div>
+                <div className="text-gray-400 mt-1">✔ Username: "MythicGlory_99"</div>
+              </div>
+            </motion.div>
+
+            {/* Bento 3: Reseller Wallet & Margin */}
+            <motion.div
+              initial={{ opacity: 0, y: 24 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ delay: 0.2 }}
+              className="p-8 rounded-3xl bg-[var(--card)]/40 backdrop-blur-xl border border-[var(--border)] hover:border-[var(--accent)]/40 transition-all flex flex-col justify-between group shadow-xl"
+            >
+              <div>
+                <div className="flex items-center justify-between mb-6">
+                  <span className="px-3 py-1 rounded-full text-[9px] font-black uppercase tracking-widest bg-amber-500/10 text-amber-400 border border-amber-500/20">
+                    RESELLER MARGINS
+                  </span>
+                  <FiCpu size={20} className="text-amber-400" />
+                </div>
+                <h3 className="text-xl font-[1000] tracking-tighter uppercase mb-3">
+                  TIERED API DISCOUNTS
+                </h3>
+                <p className="text-xs text-[var(--muted)] leading-relaxed italic">
+                  Auto-applied tier discounts up to 5% on bulk recharges. Instant UPI & USDT wallet auto-refills.
+                </p>
+              </div>
+
+              <div className="mt-6 flex items-center justify-between pt-4 border-t border-[var(--border)] text-[9px] font-black uppercase tracking-wider">
+                <span className="text-[var(--muted)]">Wallet Auto-Refill</span>
+                <span className="text-amber-400">Instant UPI / USDT</span>
+              </div>
+            </motion.div>
+
+            {/* Bento 4: Live Webhooks */}
+            <motion.div
+              initial={{ opacity: 0, y: 24 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ delay: 0.3 }}
+              className="md:col-span-2 p-8 md:p-10 rounded-3xl bg-[var(--card)]/40 backdrop-blur-xl border border-[var(--border)] hover:border-[var(--accent)]/40 transition-all flex flex-col justify-between group relative overflow-hidden shadow-xl"
+            >
+              <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
+                <div>
+                  <div className="flex items-center gap-3 mb-4">
+                    <span className="px-3 py-1 rounded-full text-[9px] font-black uppercase tracking-widest bg-purple-500/10 text-purple-400 border border-purple-500/20">
+                      WEBHOOK CALLBACKS
+                    </span>
+                  </div>
+                  <h3 className="text-2xl font-[1000] tracking-tighter uppercase mb-2">
+                    REAL-TIME TRANSACTION STREAM
+                  </h3>
+                  <p className="text-xs text-[var(--muted)] leading-relaxed max-w-md italic">
+                    Receive instant HTTP POST callbacks on your server or bot the millisecond top-up completes.
+                  </p>
+                </div>
+
+                <Link
+                  href="/dashboard/digital-gametopup/api-keys"
+                  className="px-6 py-3.5 rounded-2xl bg-[var(--accent)] hover:brightness-110 active:scale-95 transition-all text-center shadow-lg flex items-center justify-center"
+                >
+                  <span style={{ color: "#000000" }} className="text-black font-[1000] uppercase tracking-wider text-xs italic">Generate API Keys →</span>
+                </Link>
+              </div>
+            </motion.div>
+
           </div>
         </div>
       </section>
@@ -634,15 +695,14 @@ export default function LandingPage() {
                 </p>
               </div>
 
-              <div className="flex flex-col gap-3 flex-shrink-0">
+              <div className="flex flex-col gap-3 flex-shrink-0 w-full sm:w-auto">
                 <Link
                   href="/contact"
-                  style={{ color: "#000" }}
-                  className="group flex items-center gap-3 px-8 py-3.5 rounded-2xl bg-[var(--accent)] font-black uppercase tracking-[0.2em] text-[12px] italic hover:brightness-110 active:scale-95 transition-all whitespace-nowrap"
+                  className="group flex items-center justify-center gap-3 px-8 py-3.5 rounded-2xl bg-[var(--accent)] hover:brightness-110 active:scale-95 transition-all w-full"
                 >
-                  Contact Us
-                  <span className="w-7 h-7 rounded-full bg-black/15 flex items-center justify-center group-hover:translate-x-1 transition-transform">
-                    <FiArrowRight size={14} style={{ color: "#000" }} />
+                  <span style={{ color: "#000000" }} className="text-black font-[1000] uppercase tracking-wider text-xs md:text-sm italic">CONTACT US</span>
+                  <span className="w-6 h-6 rounded-full bg-black/15 flex items-center justify-center group-hover:translate-x-1 transition-transform">
+                    <FiArrowRight size={13} style={{ color: "#000000" }} />
                   </span>
                 </Link>
                 <Link

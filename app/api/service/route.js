@@ -3,9 +3,9 @@ import { NextResponse } from "next/server";
 export async function GET() {
     return NextResponse.json({
         success: true,
-        message: "Welcome to bluebuff.in API Service",
+        message: "Welcome to api.bluebuff.in API Service",
         version: "1.0.0",
-        docs: "https://bluebuff.in/api-docs.html",
+        docs: "https://api.bluebuff.in/api-docs.html",
         status: "operational",
         endpoints: {
             balance: "/api/service/balance",

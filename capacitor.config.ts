@@ -5,11 +5,12 @@ const config: CapacitorConfig = {
   appName: 'MLBB Topup',
   webDir: 'out',
   server: {
-    url: "https://bluebuff.in",
+    url: "https://api.bluebuff.in",
     cleartext: false,
-    hostname: "bluebuff.in",
+    hostname: "api.bluebuff.in",
     androidScheme: "https",
     allowNavigation: [
+      "api.bluebuff.in",
       "bluebuff.in",
       "*.bluebuff.in",
       "accounts.google.com",

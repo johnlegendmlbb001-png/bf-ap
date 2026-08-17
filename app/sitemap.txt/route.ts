@@ -1,11 +1,9 @@
 import { NextResponse } from "next/server";
-import { connectDB } from "@/lib/mongodb";
-import Blog from "@/models/Blog";
 
 export const revalidate = 3600; // Revalidate every hour
 
 export async function GET() {
-    const baseUrl = "https://bluebuff.in";
+    const baseUrl = "https://api.bluebuff.in";
 
     // 1. Static Routes (Must match sitemap.ts)
     const staticUrls = [
@@ -18,25 +16,12 @@ export async function GET() {
         `${baseUrl}/privacy-policy`,
         `${baseUrl}/terms-and-conditions`,
         `${baseUrl}/refund-policy`,
-        `${baseUrl}/blog`,
-        `${baseUrl}/blog/mlbb`,
-        `${baseUrl}/blog/hok`,
-        `${baseUrl}/blog/genshin`,
-        `${baseUrl}/blog/tips`,
         `${baseUrl}/ourproducts`,
         `${baseUrl}/idsonsell`,
         `${baseUrl}/leaderboard`,
         `${baseUrl}/special-leaderboard`,
         `${baseUrl}/check`,
     ];
-
-    await connectDB();
-    const dbBlogs = await Blog.find({ isPublished: true }).select("slug game").lean();
-
-    // 2. Dynamic Blog Routes
-    const blogUrls = dbBlogs.map(
-        (blog) => `${baseUrl}/blog/${blog.game}/${blog.slug}`
-    );
 
     /* ================= OTT & MEMBERSHIP STATIC DATA ================= */
     const OTTS = [
@@ -83,7 +68,6 @@ export async function GET() {
 
     const allUrls = [
         ...staticUrls,
-        ...blogUrls,
         ...gameUrls,
         ...manualUrls,
         ...ottUrls,

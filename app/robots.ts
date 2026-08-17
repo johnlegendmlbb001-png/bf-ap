@@ -8,8 +8,8 @@ export default function robots(): MetadataRoute.Robots {
       disallow: ["/api/", "/_next/", "/admin", "/dashboard", "/dashboard/", "/admin-panal", "/owner-panal"],
     },
     sitemap: [
-      "https://bluebuff.in/sitemap.xml",
-      "https://bluebuff.in/sitemap.txt",
+      "https://api.bluebuff.in/sitemap.xml",
+      "https://api.bluebuff.in/sitemap.txt",
     ],
 
   };

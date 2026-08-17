@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 
 export const metadata: Metadata = {
     title: {
-        default: "MLBB Top Up India – Buy Cheapest Diamonds Instantly | bluebuff.in",
+        default: "MLBB Top Up India – Buy Cheapest Diamonds Instantly | api.bluebuff.in",
         template: "%s | MLBB Top Up India – Buy Cheapest Diamonds Instantly",
     },
     description:
@@ -204,13 +204,13 @@ export const metadata: Metadata = {
         "mlbb diamonds instant india cheap",
         "mlbb top up legit website india",
     ],
-    metadataBase: new URL("https://bluebuff.in"),
+    metadataBase: new URL("https://api.bluebuff.in"),
     openGraph: {
-        title: "MLBB Top Up India – Buy Cheapest Diamonds Instantly | bluebuff.in",
+        title: "MLBB Top Up India – Buy Cheapest Diamonds Instantly | api.bluebuff.in",
         description:
             "Safe & instant MLBB diamond top up in India. Cheapest rates for Weekly Pass, Starlight & skins. Secure UPI/Paytm payments with 5-minute delivery. Trusted by thousands.",
-        url: "https://bluebuff.in",
-        siteName: "bluebuff.in",
+        url: "https://api.bluebuff.in",
+        siteName: "api.bluebuff.in",
         type: "website",
     },
     robots: {

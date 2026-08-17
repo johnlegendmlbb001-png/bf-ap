@@ -38,12 +38,12 @@ export const metadata: Metadata = {
   },
   description:
     "Power up your gaming business with BlueBuff. We provide automated top-up websites, esports tournament tools, and secure payment systems. Build your store and esports empire today.",
-  metadataBase: new URL("https://bluebuff.in"),
+  metadataBase: new URL("https://api.bluebuff.in"),
   openGraph: {
     title: "BlueBuff | Build Your Gaming Store & Esports Empire",
     description:
       "The complete infrastructure for gaming entrepreneurs. Automated top-up websites, esports hubs, and secure payment solutions. Scale your gaming business with BlueBuff.",
-    url: "https://bluebuff.in",
+    url: "https://api.bluebuff.in",
     siteName: "BlueBuff",
     images: [
       {
@@ -64,7 +64,7 @@ export const metadata: Metadata = {
     creator: "@bluebuff_india",
   },
   alternates: {
-    canonical: "https://bluebuff.in",
+    canonical: "https://api.bluebuff.in",
   },
   robots: {
     index: true,
@@ -117,10 +117,10 @@ export default async function RootLayout({
               "@context": "https://schema.org",
               "@type": "WebSite",
               "name": "Blue Buff",
-              "url": "https://bluebuff.in",
+              "url": "https://api.bluebuff.in",
               "potentialAction": {
                 "@type": "SearchAction",
-                "target": "https://bluebuff.in/games?q={search_term_string}",
+                "target": "https://api.bluebuff.in/games?q={search_term_string}",
                 "query-input": "required name=search_term_string"
               }
             })
@@ -135,8 +135,8 @@ export default async function RootLayout({
               "@context": "https://schema.org",
               "@type": "Organization",
               "name": "Blue Buff",
-              "url": "https://bluebuff.in",
-              "logo": "https://bluebuff.in/logoBB.png",
+              "url": "https://api.bluebuff.in",
+              "logo": "https://api.bluebuff.in/logoBB.png",
               "contactPoint": {
                 "@type": "ContactPoint",
                 "telephone": "+91-9178521537",

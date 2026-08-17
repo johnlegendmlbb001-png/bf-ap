@@ -1,7 +1,7 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { FaInstagram, FaTwitter, FaEnvelope, FaWhatsapp } from "react-icons/fa";
+import { FaInstagram, FaTwitter, FaEnvelope, FaWhatsapp, FaLinkedin } from "react-icons/fa";
 import { FiArrowRight, FiInfo } from "react-icons/fi";
 
 export default function ContactPage() {
@@ -61,6 +61,7 @@ export default function ContactPage() {
                 {[
                   { icon: FaInstagram, link: "https://www.instagram.com/bluebuff.in", label: "INSTAGRAM" },
                   { icon: FaTwitter, link: "https://x.com/tk_dev_", label: "TWITTER" },
+                  { icon: FaLinkedin, link: "https://www.linkedin.com/company/bluebuffesports", label: "LINKEDIN" },
                   { icon: FaWhatsapp, link: "https://wa.me/919178521537", label: "WHATSAPP" },
                 ].map((social, i) => (
                   <a
