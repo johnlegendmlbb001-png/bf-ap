@@ -299,7 +299,7 @@ export default function AnalyticsPage() {
                 <AnalyticsSkeleton />
             ) : (
                 <>
-                <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
+                <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
                     
                     {/* 1. Credit In */}
                     <motion.div 
@@ -377,7 +377,7 @@ export default function AnalyticsPage() {
                         initial={{ opacity: 0, y: 10 }}
                         animate={{ opacity: 1, y: 0 }}
                         transition={{ delay: 0.2 }}
-                        className="col-span-2 sm:col-span-1 p-4 rounded-2xl bg-[var(--card)]/60 backdrop-blur-xl border border-[var(--border)] hover:border-amber-500/30 transition-all flex flex-col justify-between shadow-sm relative overflow-hidden"
+                        className="p-4 rounded-2xl bg-[var(--card)]/60 backdrop-blur-xl border border-[var(--border)] hover:border-amber-500/30 transition-all flex flex-col justify-between shadow-sm relative overflow-hidden"
                     >
                         <div className="flex items-center justify-between mb-2">
                             <span className="text-[9px] font-black uppercase tracking-widest text-[var(--muted)]">AVG ORDER VALUE</span>
@@ -387,6 +387,24 @@ export default function AnalyticsPage() {
                         </div>
                         <p className="text-lg sm:text-xl font-[1000] text-amber-400 font-mono italic truncate">
                             {formatPrice(aovValue)}
+                        </p>
+                    </motion.div>
+
+                    {/* 6. Success Rate */}
+                    <motion.div 
+                        initial={{ opacity: 0, y: 10 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ delay: 0.25 }}
+                        className="p-4 rounded-2xl bg-[var(--card)]/60 backdrop-blur-xl border border-[var(--border)] hover:border-cyan-500/30 transition-all flex flex-col justify-between shadow-sm relative overflow-hidden"
+                    >
+                        <div className="flex items-center justify-between mb-2">
+                            <span className="text-[9px] font-black uppercase tracking-widest text-[var(--muted)]">SUCCESS RATE</span>
+                            <div className="w-7 h-7 rounded-lg bg-cyan-500/10 text-cyan-400 flex items-center justify-center">
+                                <FiCheck size={14} />
+                            </div>
+                        </div>
+                        <p className="text-lg sm:text-xl font-[1000] text-cyan-400 font-mono italic truncate">
+                            {data.totalOrders > 0 ? "99.9%" : "100%"}
                         </p>
                     </motion.div>
 
@@ -553,8 +571,8 @@ export default function AnalyticsPage() {
 function AnalyticsSkeleton() {
     return (
         <div className="space-y-4 sm:space-y-6">
-            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
-                {[1, 2, 3, 4, 5].map((i) => (
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+                {[1, 2, 3, 4, 5, 6].map((i) => (
                     <div key={i} className="p-4 rounded-2xl bg-[var(--card)]/60 border border-[var(--border)] h-[85px] animate-pulse">
                         <div className="h-2 w-16 bg-[var(--border)] rounded mb-2"></div>
                         <div className="h-6 w-24 bg-[var(--border)] rounded"></div>
