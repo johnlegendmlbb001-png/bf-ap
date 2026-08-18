@@ -9,7 +9,6 @@ import {
   FiLoader,
   FiDollarSign,
   FiZap,
-  FiCopy,
   FiCheckCircle,
   FiAlertCircle,
   FiArrowLeft,
@@ -23,6 +22,7 @@ import {
 } from "react-icons/fi";
 import { formatPrice } from "@/utils/currency";
 import apiClient from "@/utils/apiClient";
+import CopyButton from "@/components/UI/CopyButton";
 
 
 interface WalletTabProps {
@@ -59,8 +59,6 @@ export default function WalletTab({
   const [txHash, setTxHash] = useState("");
   const [usdtLoading, setUsdtLoading] = useState(false);
   const [usdtError, setUsdtError] = useState("");
-  const [copiedAddress, setCopiedAddress] = useState(false);
-  const [copiedHash, setCopiedHash] = useState(false);
   const pollRef = useRef<NodeJS.Timeout | null>(null);
 
   const presetAmounts = [50, 100, 250, 500];
@@ -266,13 +264,6 @@ export default function WalletTab({
     return () => { if (pollRef.current) clearInterval(pollRef.current); };
   }, []);
 
-  const copyToClipboard = (text: string, type: "address" | "hash") => {
-    navigator.clipboard.writeText(text).then(() => {
-      if (type === "address") { setCopiedAddress(true); setTimeout(() => setCopiedAddress(false), 2000); }
-      else { setCopiedHash(true); setTimeout(() => setCopiedHash(false), 2000); }
-    });
-  };
-
   const resetUsdtFlow = () => {
     if (pollRef.current) clearInterval(pollRef.current);
     setUsdtStep("idle");
@@ -284,20 +275,19 @@ export default function WalletTab({
   };
 
   return (
-    <div className="max-w-5xl mx-auto space-y-6">
-      {/* BALANCE */}
-      <div className="relative group overflow-hidden">
-        <div className="relative p-4 sm:p-5 rounded-2xl bg-[var(--card)] border border-[var(--border)] flex items-center justify-between overflow-hidden">
-          <div className="absolute right-[-10px] top-[-10px] text-[var(--accent)]/5 rotate-12">
-            <FiZap size={100} />
+    <div className="max-w-5xl mx-auto space-y-4">
+      {/* BALANCE HEADER & QUICK DEPOSIT ACTION */}
+      <div className="p-4 sm:p-5 rounded-2xl bg-[var(--card)] border border-[var(--border)] flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-sm relative overflow-hidden">
+        <div className="flex items-center gap-3">
+          <div className="w-10 h-10 rounded-xl bg-[var(--accent)]/10 flex items-center justify-center text-[var(--accent)] border border-[var(--accent)]/20 shrink-0">
+            <FiDollarSign size={18} />
           </div>
-
-          <div className="relative z-10">
-            <p className="text-[10px] font-black uppercase tracking-[0.3em] text-[var(--accent)] mb-1 italic">
+          <div>
+            <p className="text-[10px] font-black uppercase tracking-[0.25em] text-[var(--accent)]">
               Wallet Balance
             </p>
             <div className="flex items-baseline gap-2">
-              <span className="text-3xl md:text-4xl font-black italic tracking-tighter uppercase text-[var(--foreground)]">
+              <span className="text-2xl sm:text-3xl font-black italic tracking-tighter uppercase text-[var(--foreground)]">
                 {formatPrice(walletBalance)}
               </span>
               <span className="text-[10px] font-bold text-[var(--muted)]/60 uppercase tracking-widest leading-none">
@@ -305,23 +295,37 @@ export default function WalletTab({
               </span>
             </div>
           </div>
-
-          <div className="relative z-10 w-10 sm:w-12 h-10 sm:h-12 rounded-xl bg-[var(--accent)]/10 flex items-center justify-center text-[var(--accent)] border border-[var(--accent)]/20 shadow-[0_0_20px_var(--accent)]/10">
-            <FiDollarSign size={20} />
-          </div>
         </div>
+
+        <button
+          onClick={() => setShowAddFunds(!showAddFunds)}
+          className="px-5 py-2.5 rounded-xl font-black uppercase tracking-widest text-xs text-white overflow-hidden transition-all active:scale-[0.98] flex items-center justify-center gap-2 shadow-sm shrink-0"
+          style={{
+            background: showAddFunds 
+              ? "var(--background)" 
+              : "linear-gradient(135deg, #c084fc 0%, #a855f7 50%, #7c3aed 100%)",
+            color: showAddFunds ? "var(--foreground)" : "#ffffff",
+            border: showAddFunds ? "1px solid var(--border)" : "none",
+            boxShadow: showAddFunds ? "none" : "0 4px 16px rgba(168,85,247,0.25)"
+          }}
+        >
+          {showAddFunds ? (
+            <>
+              <FiXCircle size={14} />
+              <span>Hide Deposit</span>
+            </>
+          ) : (
+            <>
+              <FiPlusCircle size={14} />
+              <span>Add Funds to Wallet</span>
+            </>
+          )}
+        </button>
       </div>
 
-      {/* ADD MONEY TOGGLE */}
-      {!showAddFunds ? (
-        <button
-          onClick={() => setShowAddFunds(true)}
-          className="w-full p-4 rounded-2xl bg-[var(--accent)]/10 border border-[var(--accent)]/20 text-[var(--accent)] font-black uppercase tracking-[0.2em] italic text-sm hover:bg-[var(--accent)] hover:text-black transition-all flex items-center justify-center gap-2"
-        >
-          <FiPlusCircle size={18} /> Add Funds to Wallet
-        </button>
-      ) : (
-      <div className="space-y-4">
+      {/* ADD MONEY PANEL */}
+      {showAddFunds && (
+        <div className="p-4 sm:p-5 rounded-2xl bg-[var(--card)] border border-[var(--border)] space-y-4 shadow-sm">
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-8">
         <div className="space-y-4 order-2">
           <AnimatePresence mode="wait">
@@ -578,12 +582,12 @@ export default function WalletTab({
                     <p className="text-[9px] font-bold text-[var(--muted)] uppercase tracking-widest mb-2">Deposit Address ({usdtDeposit.network})</p>
                     <div className="flex items-center gap-2 p-3 rounded-2xl bg-[var(--card)] border border-green-500/20">
                       <span className="font-mono text-[10px] text-green-400 break-all flex-1">{usdtDeposit.depositAddress}</span>
-                      <button
-                        onClick={() => copyToClipboard(usdtDeposit.depositAddress, "address")}
-                        className="p-2 rounded-lg bg-green-500/10 text-green-400 hover:bg-green-500/30 transition-colors flex-shrink-0"
-                      >
-                        {copiedAddress ? <FiCheckCircle size={14} /> : <FiCopy size={14} />}
-                      </button>
+                      <CopyButton
+                        text={usdtDeposit.depositAddress}
+                        variant="icon"
+                        iconSize={14}
+                        className="bg-green-500/10 text-green-400 hover:bg-green-500/20"
+                      />
                     </div>
                   </div>
 
@@ -697,9 +701,9 @@ function TransactionHistorySection({ onResumeUsdt }: { onResumeUsdt: (txn: any) 
   }, [search]);
 
   return (
-    <div id="transaction-history" className="pt-6 border-t border-[var(--border)]/20">
-      <div className="flex items-center justify-between mb-4">
-        <h3 className="text-lg font-bold tracking-tight text-[var(--foreground)] flex items-center gap-2">
+    <div id="transaction-history" className="pt-4 border-t border-[var(--border)]/20">
+      <div className="flex items-center justify-between mb-3">
+        <h3 className="text-sm font-bold tracking-tight text-[var(--foreground)] flex items-center gap-2">
           <span className="w-1.5 h-1.5 rounded-full bg-[var(--accent)]" />
           Transaction History
         </h3>
@@ -710,24 +714,24 @@ function TransactionHistorySection({ onResumeUsdt }: { onResumeUsdt: (txn: any) 
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.2 }}
         >
-          <div className="flex flex-col sm:flex-row gap-3 mb-4">
+          <div className="flex flex-col sm:flex-row gap-2 mb-3">
              <div className="relative flex-1">
-               <FiSearch className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--muted)]/60" size={14} />
+               <FiSearch className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--muted)]/60" size={13} />
                <input 
                  type="text" 
                  placeholder="Search ID or description..." 
                  value={search} 
                  onChange={(e) => setSearch(e.target.value)} 
-                 className="w-full pl-9 pr-3 py-2.5 rounded-xl border border-[var(--border)] bg-[var(--card)] focus:bg-[var(--foreground)]/[0.02] focus:border-[var(--accent)]/40 text-xs font-medium text-[var(--foreground)] placeholder:text-[var(--muted)]/50 outline-none transition-all"
+                 className="w-full pl-9 pr-3 py-2 rounded-xl border border-[var(--border)] bg-[var(--card)] focus:border-[var(--accent)]/40 text-xs font-medium text-[var(--foreground)] placeholder:text-[var(--muted)]/50 outline-none transition-all"
                />
              </div>
-             <div className="flex gap-3">
+             <div className="flex gap-2">
                <div className="relative flex-1 sm:flex-none">
-                 <FiFilter className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--muted)]/60" size={14} />
+                 <FiFilter className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--muted)]/60" size={13} />
                  <select 
                    value={type} 
                    onChange={(e) => setType(e.target.value)} 
-                   className="w-full pl-9 pr-8 py-2.5 rounded-xl border border-[var(--border)] bg-[var(--card)] focus:border-[var(--accent)]/40 text-xs font-bold text-[var(--foreground)] outline-none transition-all appearance-none"
+                   className="w-full pl-9 pr-8 py-2 rounded-xl border border-[var(--border)] bg-[var(--card)] focus:border-[var(--accent)]/40 text-xs font-bold text-[var(--foreground)] outline-none transition-all appearance-none"
                  >
                     <option value="all">All Types</option>
                     <option value="credit">Credit</option>
@@ -736,11 +740,11 @@ function TransactionHistorySection({ onResumeUsdt }: { onResumeUsdt: (txn: any) 
                  <div className="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none text-[var(--muted)]/50 text-[10px]">▼</div>
                </div>
                <div className="relative flex-1 sm:flex-none">
-                 <FiFilter className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--muted)]/60" size={14} />
+                 <FiFilter className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--muted)]/60" size={13} />
                  <select 
                    value={status} 
                    onChange={(e) => setStatus(e.target.value)} 
-                   className="w-full pl-9 pr-8 py-2.5 rounded-xl border border-[var(--border)] bg-[var(--card)] focus:border-[var(--accent)]/40 text-xs font-bold text-[var(--foreground)] outline-none transition-all appearance-none"
+                   className="w-full pl-9 pr-8 py-2 rounded-xl border border-[var(--border)] bg-[var(--card)] focus:border-[var(--accent)]/40 text-xs font-bold text-[var(--foreground)] outline-none transition-all appearance-none"
                  >
                     <option value="all">All Statuses</option>
                     <option value="success">Success</option>
@@ -764,10 +768,10 @@ function TransactionHistoryRefresh() {
   return (
     <button
       onClick={() => window.dispatchEvent(new Event("refreshTransactionHistory"))}
-      className="p-2 rounded-lg bg-[var(--card)] border border-[var(--border)] text-[var(--muted)] hover:text-[var(--foreground)] hover:bg-[var(--foreground)]/[0.05] transition-all"
+      className="p-1.5 rounded-lg bg-[var(--card)] border border-[var(--border)] text-[var(--muted)] hover:text-[var(--foreground)] transition-all"
       title="Refresh History"
     >
-      <FiLoader size={14} className="hover:animate-spin" />
+      <FiLoader size={13} className="hover:animate-spin" />
     </button>
   );
 }
@@ -806,7 +810,6 @@ function TransactionHistory({ filter, search, type, status, onResumeUsdt }: { fi
         }
 
         // AUTO-VERIFY PENDING TRANSACTIONS
-        // If we find any 'pending' transaction in the list, let's proactively check it
         const pendingTxns = json.data.filter((t: any) => t.status === 'pending');
         if (pendingTxns.length > 0) {
           checkPendingStatuses(pendingTxns);
@@ -822,35 +825,22 @@ function TransactionHistory({ filter, search, type, status, onResumeUsdt }: { fi
   const checkPendingStatuses = async (txns: any[]) => {
     const token = localStorage.getItem("token");
     let updated = false;
-
-    // Check each pending txn (limit to first 3 to avoid spamming)
     const toCheck = txns.slice(0, 3);
     for (let i = 0; i < toCheck.length; i++) {
       const txn = toCheck[i];
       if (!txn.referenceId) continue;
       try {
-        // We reuse the existing check-status API usually meant for payment-complete page
-        // This API calls gateway and updates DB if success
-        const res = await apiClient.post("/api/wallet/check-status", {
-          orderId: txn.referenceId,
-        });
+        const res = await apiClient.post("/api/wallet/check-status", { orderId: txn.referenceId });
         const data = res.data;
         if (data.success) updated = true;
       } catch (e) {
         console.error("Auto-check failed for", txn._id);
       }
     }
-
     if (updated) {
-      // If any status changed to success effectively, reload history to show green
-      // prevent infinite loop by not calling fetchHistory directly here if possible, 
-      // but since we updated state, a re-fetch is needed.
-      // Let's just create a new fetch to update UI
       const res = await apiClient.get(`/api/wallet/history?page=${page}&limit=20&filter=${filter}&search=${encodeURIComponent(search)}&type=${type}&status=${status}`);
       const json = res.data;
       if (json.success) setHistory(json.data);
-
-      // Also update wallet balance
       window.dispatchEvent(new Event("walletUpdated"));
     }
   };
@@ -865,36 +855,36 @@ function TransactionHistory({ filter, search, type, status, onResumeUsdt }: { fi
 
   if (history.length === 0) {
     return (
-      <div className="text-center py-10 text-[var(--muted)] text-sm">
+      <div className="text-center py-8 text-[var(--muted)] text-sm">
         No transactions found.
       </div>
     );
   }
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-3">
       {/* DESKTOP TABLE VIEW */}
       <div className="hidden sm:block rounded-2xl border border-[var(--border)] bg-[var(--card)] overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
             <thead className="bg-[var(--foreground)]/[0.03] text-[var(--muted)] font-bold uppercase tracking-wider">
               <tr>
-                <th className="px-4 py-3">Transaction ID</th>
-                <th className="px-4 py-3">Type</th>
-                <th className="px-4 py-3">Amount</th>
-                <th className="px-4 py-3">Balance</th>
-                <th className="px-4 py-3 text-right">Status</th>
+                <th className="px-4 py-2">Transaction ID</th>
+                <th className="px-4 py-2">Type</th>
+                <th className="px-4 py-2">Amount</th>
+                <th className="px-4 py-2">Balance</th>
+                <th className="px-4 py-2 text-right">Status</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-[var(--border)] text-[var(--foreground)]">
               {history.map((txn) => (
                 <tr key={txn._id} className="hover:bg-[var(--foreground)]/[0.02] transition-colors">
-                  <td className="px-4 py-3">
+                  <td className="px-4 py-2">
                     <span className="font-mono text-[9px] text-[var(--muted)] block">
                       {txn.transactionId || txn._id}
                     </span>
                   </td>
-                  <td className="px-4 py-3">
+                  <td className="px-4 py-2">
                     <span className={`inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider ${
                       txn.type === 'credit'
                         ? 'bg-green-500/10 text-green-500 border border-green-500/20'
@@ -906,15 +896,15 @@ function TransactionHistory({ filter, search, type, status, onResumeUsdt }: { fi
                       {txn.description}
                     </p>
                   </td>
-                  <td className="px-4 py-3 font-mono font-bold">
+                  <td className="px-4 py-2 font-mono font-bold">
                     <span className={txn.type === 'credit' ? 'text-green-500' : 'text-red-500'}>
                       {txn.type === 'credit' ? '+' : '-'}{formatPrice(txn.amount)}
                     </span>
                   </td>
-                  <td className="px-4 py-3 text-[10px] font-mono text-[var(--muted)]">
+                  <td className="px-4 py-2 text-[10px] font-mono text-[var(--muted)]">
                     {txn.balanceAfter !== undefined ? formatPrice(txn.balanceAfter) : "---"}
                   </td>
-                  <td className="px-4 py-3 text-right">
+                  <td className="px-4 py-2 text-right">
                     <span className={`text-[10px] font-bold uppercase tracking-wider ${
                       txn.status === 'success' ? 'text-green-500'
                       : txn.status === 'failed' ? 'text-red-500'
@@ -927,12 +917,12 @@ function TransactionHistory({ filter, search, type, status, onResumeUsdt }: { fi
                     {txn.status === 'waiting' && onResumeUsdt && (
                       <button 
                         onClick={() => onResumeUsdt(txn)}
-                        className="block mt-2 ml-auto text-[8px] font-black uppercase tracking-[0.2em] bg-green-500 text-black px-2 py-1 rounded-lg hover:scale-105 active:scale-95 transition-all"
+                        className="block mt-1 ml-auto text-[8px] font-black uppercase tracking-[0.2em] bg-green-500 text-black px-2 py-1 rounded-lg hover:scale-105 active:scale-95 transition-all"
                       >
                         Submit Hash
                       </button>
                     )}
-                    <p className="text-[8px] opacity-50 block mt-1 whitespace-nowrap">
+                    <p className="text-[8px] opacity-50 block mt-0.5 whitespace-nowrap">
                       {new Date(txn.createdAt).toLocaleDateString()} • {new Date(txn.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                     </p>
                   </td>

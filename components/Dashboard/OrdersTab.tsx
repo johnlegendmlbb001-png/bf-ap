@@ -70,41 +70,38 @@ export default function OrdersTab() {
   return (
     <div className="space-y-4">
       {/* MINIMAL STATS & SEARCH */}
-      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 border-b border-[var(--border)] pb-6 mb-2">
+      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 border-b border-[var(--border)]/50 pb-3 mb-2">
         <div className="flex flex-row w-full sm:w-auto gap-2 flex-1">
           <div className="relative flex-[2] sm:w-72 group">
-            <FiSearch className="absolute left-4 top-1/2 -translate-y-1/2 text-[var(--muted)]/50 group-focus-within:text-[var(--accent)] transition-all duration-300" />
+            <FiSearch className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--muted)]/50 group-focus-within:text-[var(--accent)] transition-all duration-300" size={13} />
             <input
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="SEARCH ORDERS..."
-              className="w-full pl-11 pr-4 py-3 rounded-xl bg-[var(--background)] border border-[var(--border)] focus:border-[var(--accent)]/50 text-[10px] uppercase font-black tracking-widest outline-none transition-all placeholder:text-[var(--muted)]/30 text-[var(--foreground)] shadow-sm focus:shadow-[0_0_20px_rgba(var(--accent-rgb),0.05)]"
+              placeholder="Search orders..."
+              className="w-full pl-10 pr-4 py-2 rounded-xl bg-[var(--card)] border border-[var(--border)] focus:border-[var(--accent)] text-xs font-semibold outline-none transition-all placeholder:text-[var(--muted)]/40 text-[var(--foreground)]"
             />
           </div>
-          <div className="relative flex-[1] sm:w-48 group">
-            <FiFilter className="absolute left-4 top-1/2 -translate-y-1/2 text-[var(--muted)]/50 group-focus-within:text-[var(--accent)] transition-all duration-300" />
+          <div className="relative flex-[1] sm:w-44 group">
+            <FiFilter className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--muted)]/50 group-focus-within:text-[var(--accent)] transition-all duration-300" size={13} />
             <select
               value={status}
               onChange={(e) => setStatus(e.target.value)}
-              className="w-full pl-11 pr-8 py-3 rounded-xl bg-[var(--background)] border border-[var(--border)] focus:border-[var(--accent)]/50 text-[10px] uppercase font-black tracking-widest outline-none transition-all text-[var(--foreground)] appearance-none shadow-sm focus:shadow-[0_0_20px_rgba(var(--accent-rgb),0.05)]"
+              className="w-full pl-10 pr-8 py-2 rounded-xl bg-[var(--card)] border border-[var(--border)] focus:border-[var(--accent)] text-xs font-semibold outline-none transition-all text-[var(--foreground)] appearance-none cursor-pointer"
             >
-              <option value="all">ALL STATUSES</option>
-              <option value="success">SUCCESS</option>
-              <option value="pending">PENDING</option>
-              <option value="processing">PROCESSING</option>
-              <option value="failed">FAILED</option>
-              <option value="cancelled">CANCELLED</option>
+              <option value="all">All Statuses</option>
+              <option value="success">Success</option>
+              <option value="pending">Pending</option>
+              <option value="processing">Processing</option>
+              <option value="failed">Failed</option>
+              <option value="cancelled">Cancelled</option>
             </select>
-            <div className="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none text-[var(--muted)]/50 text-[10px]">▼</div>
+            <div className="absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none text-[var(--muted)]/50 text-[10px]">▼</div>
           </div>
         </div>
 
-        <div className="flex flex-col items-end">
-          <p className="text-[9px] font-black uppercase tracking-[0.2em] text-[var(--muted)]/50 italic leading-none mb-2">Total Orders</p>
-          <div className="flex items-end gap-2">
-            <span className="text-2xl font-black italic text-[var(--foreground)] leading-none">{loading ? "..." : totalCount}</span>
-            <span className="text-[9px] font-bold text-[var(--muted)] uppercase tracking-widest mb-0.5"> Orders</span>
-          </div>
+        <div className="flex items-center gap-2 self-end sm:self-auto px-3 py-1.5 rounded-xl bg-[var(--card)] border border-[var(--border)]">
+          <span className="text-[9px] font-black uppercase tracking-wider text-[var(--muted)]">Total Orders:</span>
+          <span className="text-xs font-mono font-black text-[var(--foreground)]">{loading ? "..." : totalCount}</span>
         </div>
       </div>
 

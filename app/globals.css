@@ -8,6 +8,7 @@
   --background: #f8fafc;
   --foreground: #0f172a;
   --accent: #a855f7;
+  --accent-rgb: 168, 85, 247;
   --accent-hover: #9333ea;
   --muted: #64748b;
   --border: #e2e8f0;
@@ -27,13 +28,14 @@
 
 /* 🌙 Dark Mode */
 html[data-theme="dark"] {
-  --background: #000000;
+  --background: #05050a;
   --foreground: #f1f5f9;
   --accent: #c084fc;
+  --accent-rgb: 192, 132, 252;
   --accent-hover: #a855f7;
-  --muted: #94a3b8;
-  --border: #111111;
-  --card: #000000;
+  --muted: #8892a4;
+  --border: #1a1a2e;
+  --card: #0d0d1a;
 }
 
 /* ☀️ Light Mode */
@@ -41,6 +43,7 @@ html[data-theme="light"] {
   --background: #ffffff;
   --foreground: #0f172a;
   --accent: #a855f7;
+  --accent-rgb: 168, 85, 247;
   --accent-hover: #9333ea;
   --muted: #64748b;
   --border: #e2e8f0;
