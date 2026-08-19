@@ -26,7 +26,7 @@ export async function GET(req: Request) {
       return NextResponse.json({ success: false, message: 'Forbidden' }, { status: 403 });
     }
 
-    const requests = await ApiAccessRequest.find().sort({ createdAt: -1 });
+    const requests = await ApiAccessRequest.find().sort({ createdAt: -1 }).lean();
 
     return NextResponse.json({ success: true, data: requests });
   } catch (error: any) {

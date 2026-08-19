@@ -46,15 +46,16 @@ export async function GET(req: Request) {
         const limit = parseInt(searchParams.get("limit") || "5");
         const skip = (page - 1) * limit;
 
-        // ============ QUERY REFERRALS ============
-        // Find users who were referred by THIS user (using their custom userId)
-        const referrals = await User.find({ referredBy: currentCustomId })
-            .sort({ createdAt: -1 })
-            .skip(skip)
-            .limit(limit)
-            .select("name userId createdAt avatar"); // Select only necessary fields
-
-        const total = await User.countDocuments({ referredBy: currentCustomId });
+        // ============ QUERY REFERRALS (PARALLEL) ============
+        const [referrals, total] = await Promise.all([
+            User.find({ referredBy: currentCustomId })
+                .sort({ createdAt: -1 })
+                .skip(skip)
+                .limit(limit)
+                .select("name userId createdAt avatar")
+                .lean(),
+            User.countDocuments({ referredBy: currentCustomId })
+        ]);
 
         return NextResponse.json({
             success: true,

@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import jwt from "jsonwebtoken";
 import { getAppSettings } from "@/lib/settings";
 import { connectDB } from "@/lib/mongodb";
+import { getCachedPricingConfig } from "@/lib/pricingUtils";
 import Order from "@/models/Order";
 import User from "@/models/User";
 import PricingConfig from "@/models/PricingConfig";
@@ -114,7 +115,7 @@ async function resolvePrice(
 
   if (userType !== "owner") {
     await connectDB();
-    const pricingConfig = await PricingConfig.findOne({ userType }).lean();
+    const pricingConfig: any = await getCachedPricingConfig(userType);
 
     if (pricingConfig) {
       const fixed = pricingConfig.overrides?.find(

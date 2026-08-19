@@ -57,7 +57,7 @@ export async function GET(req) {
 
         const [orders, total] = await Promise.all([
             Order.find(filter)
-                .select("-externalResponse -updatedAt -expiresAt")
+                .select("-externalResponse -gatewayResponse -updatedAt -expiresAt")
                 .sort({ createdAt: -1 })
                 .skip(skip)
                 .limit(limit)

@@ -13,7 +13,6 @@ import {
   FaHistory,
 } from "react-icons/fa";
 import { formatPrice } from "@/utils/currency";
-import confetti from "canvas-confetti";
 
 
 // --- Types ---
@@ -117,24 +116,23 @@ export default function TopupComplete() {
           setMessage("Payment successful!");
           localStorage.removeItem("pending_topup_order");
           fetchOrderDetails(orderId);
-          // Trigger confetti!
-          const duration = 2000;
-          const animationEnd = Date.now() + duration;
-          const defaults = { startVelocity: 30, spread: 360, ticks: 60, zIndex: 100 };
+          // Trigger confetti dynamically!
+          import("canvas-confetti").then(({ default: confetti }) => {
+            const duration = 2000;
+            const animationEnd = Date.now() + duration;
+            const defaults = { startVelocity: 30, spread: 360, ticks: 60, zIndex: 100 };
+            const randomInRange = (min: number, max: number) => Math.random() * (max - min) + min;
 
-          const randomInRange = (min: number, max: number) => Math.random() * (max - min) + min;
-
-          const interval: any = setInterval(function() {
-            const timeLeft = animationEnd - Date.now();
-
-            if (timeLeft <= 0) {
-              return clearInterval(interval);
-            }
-
-            const particleCount = 50 * (timeLeft / duration);
-            confetti({ ...defaults, particleCount, origin: { x: randomInRange(0.1, 0.3), y: Math.random() - 0.2 } });
-            confetti({ ...defaults, particleCount, origin: { x: randomInRange(0.7, 0.9), y: Math.random() - 0.2 } });
-          }, 250);
+            const interval: any = setInterval(function() {
+              const timeLeft = animationEnd - Date.now();
+              if (timeLeft <= 0) {
+                return clearInterval(interval);
+              }
+              const particleCount = 50 * (timeLeft / duration);
+              confetti({ ...defaults, particleCount, origin: { x: randomInRange(0.1, 0.3), y: Math.random() - 0.2 } });
+              confetti({ ...defaults, particleCount, origin: { x: randomInRange(0.7, 0.9), y: Math.random() - 0.2 } });
+            }, 250);
+          }).catch((err) => console.error("Error loading confetti:", err));
         }
         return;
       }

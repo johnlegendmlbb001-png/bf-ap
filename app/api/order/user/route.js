@@ -69,15 +69,16 @@ export async function POST(req) {
       });
     }
 
-    /* ================= FETCH ORDERS ================= */
-    const orders = await Order.find(finalFilter)
-      .select("-externalResponse")
-      .sort({ createdAt: -1 })
-      .skip(skip)
-      .limit(limit)
-      .lean();
-
-    const totalCount = await Order.countDocuments(finalFilter);
+    /* ================= FETCH ORDERS (PARALLEL) ================= */
+    const [orders, totalCount] = await Promise.all([
+      Order.find(finalFilter)
+        .select("-externalResponse -gatewayResponse")
+        .sort({ createdAt: -1 })
+        .skip(skip)
+        .limit(limit)
+        .lean(),
+      Order.countDocuments(finalFilter),
+    ]);
 
     return Response.json(
       {

@@ -61,13 +61,14 @@ body {
 }
 
 /* Links */
-a {
+a:not([class*="text-"]) {
   color: var(--accent);
-  transition: color 0.3s ease;
 }
-
-a:hover {
+a:not([class*="text-"]):hover {
   color: var(--accent-hover);
+}
+a {
+  transition: color 0.3s ease;
 }
 
 /* Utilities */

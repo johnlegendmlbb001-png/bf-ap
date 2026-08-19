@@ -32,7 +32,7 @@ export async function GET(req) {
         const type = url.searchParams.get("type");
         const query = type ? { type } : {};
 
-        const blocklist = await Blocklist.find(query).sort({ createdAt: -1 });
+        const blocklist = await Blocklist.find(query).sort({ createdAt: -1 }).lean();
 
         return NextResponse.json({ success: true, data: blocklist });
     } catch (err) {

@@ -3,7 +3,7 @@ import jwt from "jsonwebtoken";
 import { connectDB } from "@/lib/mongodb";
 import PricingConfig from "@/models/PricingConfig";
 import AppSettings from "@/models/AppSettings";
-import { applyPricingToItems } from "@/lib/pricingUtils";
+import { applyPricingToItems, getCachedPricingConfig } from "@/lib/pricingUtils";
 
 /* ================= COC CONFIG ================= */
 const COC_CONFIG = {
@@ -123,9 +123,7 @@ export async function GET(req, { params }) {
 
     let pricingConfig = null;
     if (pricingRole) {
-      pricingConfig = await PricingConfig.findOne({
-        userType: pricingRole,
-      }).lean();
+      pricingConfig = await getCachedPricingConfig(pricingRole);
     }
 
     const gameSlug = data.data.gameSlug;

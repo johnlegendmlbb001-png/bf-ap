@@ -109,16 +109,17 @@ export default function LandingPage() {
               {/* Primary CTA */}
               <Link
                 href="/dashboard/digital-gametopup/api-keys"
-                className="group relative inline-flex items-center gap-2.5 px-7 py-3.5 rounded-2xl font-black text-[11px] uppercase tracking-widest text-white overflow-hidden transition-all active:scale-95"
+                className="group relative inline-flex items-center gap-2.5 px-7 py-3.5 rounded-2xl font-black text-[11px] uppercase tracking-widest !text-white overflow-hidden transition-all active:scale-95 shadow-lg shadow-purple-500/20"
                 style={{
-                  background: "linear-gradient(135deg, #c084fc 0%, #a855f7 50%, #7c3aed 100%)",
-                  boxShadow: "0 0 0 1px rgba(168,85,247,0.4), 0 4px 24px rgba(168,85,247,0.35), inset 0 1px 0 rgba(255,255,255,0.25)"
+                  background: "linear-gradient(135deg, #a855f7 0%, #9333ea 50%, #7c3aed 100%)",
+                  boxShadow: "0 0 0 1px rgba(168,85,247,0.4), 0 4px 24px rgba(168,85,247,0.35), inset 0 1px 0 rgba(255,255,255,0.25)",
+                  color: "#ffffff"
                 }}
               >
-                <span className="relative z-10">Get API Keys</span>
-                <FiArrowRight size={13} className="relative z-10 group-hover:translate-x-1 transition-transform duration-200" />
-                <span className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300"
-                  style={{ background: "linear-gradient(135deg, #d8b4fe 0%, #c084fc 50%, #9333ea 100%)" }} />
+                <span className="relative z-10 !text-white font-black drop-shadow-sm">Get API Keys</span>
+                <FiArrowRight size={13} className="relative z-10 !text-white group-hover:translate-x-1 transition-transform duration-200" />
+                <span className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none"
+                  style={{ background: "linear-gradient(135deg, #c084fc 0%, #a855f7 50%, #9333ea 100%)" }} />
               </Link>
 
               {/* Secondary */}
@@ -362,14 +363,15 @@ export default function LandingPage() {
                 </div>
                 <Link
                   href="/dashboard/digital-gametopup/api-keys"
-                  className="group relative inline-flex items-center gap-2.5 px-6 py-3 rounded-2xl font-black text-[11px] uppercase tracking-widest text-white overflow-hidden transition-all active:scale-95 flex-shrink-0"
+                  className="group relative inline-flex items-center gap-2.5 px-6 py-3 rounded-2xl font-black text-[11px] uppercase tracking-widest !text-white overflow-hidden transition-all active:scale-95 flex-shrink-0 shadow-lg shadow-purple-500/20"
                   style={{
-                    background: "linear-gradient(135deg, #c084fc 0%, #a855f7 50%, #7c3aed 100%)",
-                    boxShadow: "0 0 0 1px rgba(168,85,247,0.4), 0 4px 20px rgba(168,85,247,0.3), inset 0 1px 0 rgba(255,255,255,0.2)"
+                    background: "linear-gradient(135deg, #a855f7 0%, #9333ea 50%, #7c3aed 100%)",
+                    boxShadow: "0 0 0 1px rgba(168,85,247,0.4), 0 4px 20px rgba(168,85,247,0.3), inset 0 1px 0 rgba(255,255,255,0.2)",
+                    color: "#ffffff"
                   }}
                 >
-                  <FiKey size={13} className="relative z-10" />
-                  <span className="relative z-10">Get API Keys</span>
+                  <FiKey size={13} className="relative z-10 !text-white" />
+                  <span className="relative z-10 !text-white font-black drop-shadow-sm">Get API Keys</span>
                 </Link>
               </div>
             </motion.div>
@@ -393,10 +395,14 @@ export default function LandingPage() {
             <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-[var(--accent)]/50 to-transparent" />
             <div
               className="absolute -top-28 -left-28 w-64 h-64 rounded-full blur-3xl pointer-events-none"
-              style={{ background: "rgba(var(--accent-rgb), 0.08)" }}
+              style={{ background: "rgba(var(--accent-rgb),0.12)" }}
+            />
+            <div
+              className="absolute -bottom-28 -right-28 w-64 h-64 rounded-full blur-3xl pointer-events-none"
+              style={{ background: "rgba(var(--accent-rgb),0.08)" }}
             />
 
-            <div className="relative z-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-10 p-8 md:p-12">
+            <div className="relative p-8 md:p-14 flex flex-col md:flex-row items-center justify-between gap-8 text-center md:text-left">
               <div className="space-y-4 max-w-xl">
                 <div className="flex items-center gap-2 text-[10px] font-bold text-emerald-400">
                   <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
@@ -413,16 +419,17 @@ export default function LandingPage() {
               <div className="flex flex-col gap-3 flex-shrink-0 w-full sm:w-auto">
                 <Link
                   href="/contact"
-                  className="group relative inline-flex items-center justify-center gap-3 px-10 py-4 rounded-2xl font-black text-sm uppercase tracking-widest text-white overflow-hidden transition-all active:scale-95"
+                  className="group relative inline-flex items-center justify-center gap-3 px-10 py-4 rounded-2xl font-black text-sm uppercase tracking-widest !text-white overflow-hidden transition-all active:scale-95 shadow-xl shadow-purple-500/25"
                   style={{
-                    background: "linear-gradient(135deg, #c084fc 0%, #a855f7 50%, #7c3aed 100%)",
-                    boxShadow: "0 0 0 1px rgba(168,85,247,0.5), 0 8px 32px rgba(168,85,247,0.4), inset 0 1px 0 rgba(255,255,255,0.25)"
+                    background: "linear-gradient(135deg, #a855f7 0%, #9333ea 50%, #7c3aed 100%)",
+                    boxShadow: "0 0 0 1px rgba(168,85,247,0.5), 0 8px 32px rgba(168,85,247,0.4), inset 0 1px 0 rgba(255,255,255,0.25)",
+                    color: "#ffffff"
                   }}
                 >
-                  <span className="relative z-10">Contact Us</span>
-                  <FiArrowRight size={15} className="relative z-10 group-hover:translate-x-1 transition-transform duration-200" />
-                  <span className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300"
-                    style={{ background: "linear-gradient(135deg, #d8b4fe 0%, #c084fc 50%, #9333ea 100%)" }} />
+                  <span className="relative z-10 !text-white font-black drop-shadow-sm">Contact Us</span>
+                  <FiArrowRight size={15} className="relative z-10 !text-white group-hover:translate-x-1 transition-transform duration-200" />
+                  <span className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none"
+                    style={{ background: "linear-gradient(135deg, #c084fc 0%, #a855f7 50%, #9333ea 100%)" }} />
                 </Link>
                 <Link
                   href="/services"
