@@ -1,19 +1,30 @@
 import { connectDB } from "@/lib/mongodb";
 import User from "@/models/User";
 import jwt from "jsonwebtoken";
+import { hasNoSqlInjection, isSafeString } from "@/lib/mongoSanitize";
 
 export async function POST(request: Request) {
     try {
-        await connectDB();
-        const { email, otp } = await request.json();
+        const body = await request.json();
 
-        if (!email || !otp) {
+        if (hasNoSqlInjection(body)) {
+            return Response.json({ success: false, message: "Invalid characters or payload format" }, { status: 400 });
+        }
+
+        const { email, otp } = body;
+
+        if (!isSafeString(email) || !isSafeString(otp)) {
             return Response.json({ success: false, message: "Email and OTP are required" }, { status: 400 });
         }
 
+        await connectDB();
+
+        const cleanEmail = String(email).toLowerCase().trim();
+        const cleanOtp = String(otp).trim();
+
         const user = await User.findOne({
-            email: email.toLowerCase().trim(),
-            resetOtp: otp,
+            email: cleanEmail,
+            resetOtp: cleanOtp,
             resetOtpExpiry: { $gt: new Date() }
         });
 

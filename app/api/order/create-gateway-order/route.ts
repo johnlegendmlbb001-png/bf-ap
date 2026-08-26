@@ -7,6 +7,7 @@ import Order from "@/models/Order";
 import User from "@/models/User";
 import PricingConfig from "@/models/PricingConfig";
 import crypto from "crypto";
+import { hasNoSqlInjection, isSafeString } from "@/lib/mongoSanitize";
 
 /* =====================================================
    TYPES
@@ -189,6 +190,13 @@ export async function POST(req: Request) {
     /* ---------- BODY ---------- */
     const body = await req.json();
 
+    if (hasNoSqlInjection(body)) {
+      return NextResponse.json({
+        success: false,
+        message: "Invalid characters or payload format",
+      }, { status: 400 });
+    }
+
     const {
       gameSlug,
       itemSlug,
@@ -203,26 +211,27 @@ export async function POST(req: Request) {
     } = body;
 
     if (
-      !gameSlug ||
-      !itemSlug ||
-      !playerId ||
-      !zoneId ||
-      !paymentMethod
+      !isSafeString(gameSlug) ||
+      !isSafeString(itemSlug) ||
+      !isSafeString(playerId) ||
+      !isSafeString(zoneId) ||
+      !isSafeString(paymentMethod)
     ) {
       return NextResponse.json({
         success: false,
-        message: "Missing required fields",
+        message: "Missing or invalid required fields",
       });
     }
 
-    if (!email) {
+    if (!isSafeString(email)) {
       return NextResponse.json({
         success: false,
         message: "Email is required for order confirmation",
       });
     }
 
-    if (!email.toLowerCase().endsWith("@gmail.com")) {
+    const cleanEmail = String(email).toLowerCase().trim();
+    if (!cleanEmail.endsWith("@gmail.com")) {
       return NextResponse.json({
         success: false,
         message: "Only @gmail.com emails are allowed to place orders.",

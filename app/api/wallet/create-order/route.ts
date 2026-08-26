@@ -3,9 +3,19 @@ import jwt from "jsonwebtoken";
 import { connectDB } from "@/lib/mongodb";
 import User from "@/models/User";
 import WalletTransaction from "@/models/WalletTransaction";
+import { hasNoSqlInjection } from "@/lib/mongoSanitize";
 
 export async function POST(req: Request) {
   try {
+    const body = await req.json();
+
+    if (hasNoSqlInjection(body)) {
+      return NextResponse.json(
+        { success: false, message: "Invalid characters or payload format" },
+        { status: 400 }
+      );
+    }
+
     await connectDB();
 
     // ============ AUTHENTICATION ============
@@ -58,7 +68,7 @@ export async function POST(req: Request) {
     }
 
     // ============ REQUEST BODY ============
-    const { amount } = await req.json();
+    const { amount } = body;
 
     // ============ AMOUNT VALIDATION ============
     // Validate amount is provided

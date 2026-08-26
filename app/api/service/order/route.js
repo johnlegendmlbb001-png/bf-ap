@@ -9,9 +9,16 @@ import { ensureDailyReset } from "@/lib/apiKeyUtils";
 import { calculateItemPrice } from "@/lib/pricingUtils";
 import { getAppSettings } from "@/lib/settings";
 import { placeSmileOrder, canFulfillWithSmile } from "@/lib/smileOne";
+import { hasNoSqlInjection, isSafeString } from "@/lib/mongoSanitize";
 
 export async function POST(req) {
     try {
+        const body = await req.json();
+
+        if (hasNoSqlInjection(body)) {
+            return NextResponse.json({ success: false, status: "failed", message: "Invalid characters or payload format" }, { status: 400 });
+        }
+
         const auth = await validateApiKey(req);
         if (!auth.success) {
             return NextResponse.json({ success: false, status: "failed", message: auth.message }, { status: 401 });
@@ -32,11 +39,10 @@ export async function POST(req) {
             }, { status: 503 });
         }
 
-        const body = await req.json();
         const { gameSlug, itemSlug, playerId, zoneId, playerName } = body;
 
-        if (!gameSlug || !itemSlug || !playerId) {
-            return NextResponse.json({ success: false, status: "failed", message: "Missing required fields (gameSlug, itemSlug, playerId)" }, { status: 400 });
+        if (!isSafeString(gameSlug) || !isSafeString(itemSlug) || !isSafeString(playerId)) {
+            return NextResponse.json({ success: false, status: "failed", message: "Missing or invalid required fields (gameSlug, itemSlug, playerId)" }, { status: 400 });
         }
 
         // ⚡ PLAYER VALIDATION CHECK (Dual check: namecheck + region check)

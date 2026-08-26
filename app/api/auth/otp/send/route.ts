@@ -2,20 +2,28 @@ import { connectDB } from "@/lib/mongodb";
 import User from "@/models/User";
 import { generateUserId } from "@/lib/generateUserId";
 import { sendOtpMail } from "@/lib/sendOtpMail";
+import { hasNoSqlInjection, isSafeString } from "@/lib/mongoSanitize";
 
 export async function POST(request: Request) {
     try {
-        await connectDB();
-        const { email } = await request.json();
+        const body = await request.json();
 
-        if (!email) {
+        if (hasNoSqlInjection(body)) {
+            return Response.json({ success: false, message: "Invalid characters or payload format" }, { status: 400 });
+        }
+
+        const { email } = body;
+
+        if (!isSafeString(email)) {
             return Response.json({ success: false, message: "Email is required" }, { status: 400 });
         }
 
-        const normalizedEmail = email.toLowerCase().trim();
+        const normalizedEmail = String(email).toLowerCase().trim();
         if (!normalizedEmail.endsWith("@gmail.com")) {
             return Response.json({ success: false, message: "Only @gmail.com addresses are allowed." }, { status: 403 });
         }
+
+        await connectDB();
 
         const ip = request.headers.get("x-forwarded-for") || "unknown";
 

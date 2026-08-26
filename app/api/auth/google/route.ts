@@ -3,16 +3,34 @@ import User from "@/models/User";
 import jwt from "jsonwebtoken";
 import { OAuth2Client } from "google-auth-library";
 import { generateUserId } from "@/lib/generateUserId";
+import { hasNoSqlInjection, isSafeString } from "@/lib/mongoSanitize";
 
 const client = new OAuth2Client(process.env.GOOGLE_CLIENT_ID);
 
 export async function POST(req: Request) {
   try {
+    const body = await req.json();
+
+    if (hasNoSqlInjection(body)) {
+      return Response.json(
+        { success: false, message: "Invalid characters or payload format" },
+        { status: 400 }
+      );
+    }
+
+    const { token } = body;
+
+    if (!isSafeString(token)) {
+      return Response.json(
+        { success: false, message: "Token is required" },
+        { status: 400 }
+      );
+    }
+
     await connectDB();
-    const { token } = await req.json();
 
     const ticket = await client.verifyIdToken({
-      idToken: token,
+      idToken: String(token).trim(),
       audience: process.env.GOOGLE_CLIENT_ID,
     });
 
