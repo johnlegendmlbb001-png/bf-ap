@@ -53,10 +53,10 @@ export default function DashboardLayout({
 
     return (
         <AuthGuard>
-            <section className="min-h-screen bg-[var(--background)] flex flex-col md:flex-row overflow-hidden">
+            <section className="min-h-screen bg-[var(--background)] flex flex-col md:flex-row">
                 <Sidebar isOpen={sidebarOpen} setIsOpen={setSidebarOpen} />
-                <div className="flex-1 min-w-0 px-4 sm:px-6 py-4 max-h-screen overflow-y-auto">
-                    <div className="max-w-6xl mx-auto relative z-10 pb-20 md:pb-0">
+                <div className="flex-1 min-w-0 px-4 sm:px-6 py-4">
+                    <div className="max-w-6xl mx-auto relative z-10 pb-28 md:pb-12">
                         {/* TACTICAL HEADER */}
                         <motion.div
                             initial={{ opacity: 0, y: 20 }}

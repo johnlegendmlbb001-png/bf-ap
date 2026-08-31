@@ -18,30 +18,29 @@ const TRUSTPILOT_URL = "https://www.trustpilot.com/evaluate/bluebuff.in";
 
 const FOOTER_LINKS = [
   {
-    title: "Main Links",
+    title: "Platform",
     links: [
       { label: "Home", href: "/" },
-      { label: "Store", href: "/games" },
-      { label: "Services", href: "/services" },
+      { label: "Games & Rates", href: "/games" },
+      { label: "API Documentation", href: "/api-docs.html" },
+      { label: "Custom Services", href: "/services" },
     ],
   },
   {
-    title: "Account",
+    title: "Developer",
     links: [
       { label: "Dashboard", href: "/dashboard" },
-      { label: "Auto Top-Ups", href: "/dashboard/digital-gametopup" },
-      { label: "Rewards", href: "/dashboard/earning" },
       { label: "API Keys", href: "/dashboard/digital-gametopup/api-keys" },
+      { label: "Wallet Recharge", href: "/dashboard/digital-gametopup/wallet" },
     ],
   },
   {
-    title: "Legal",
+    title: "Legal & Help",
     links: [
-      { label: "About", href: "/about" },
-      { label: "Privacy", href: "/privacy-policy" },
-      { label: "Terms", href: "/terms-and-conditions" },
-      { label: "Support", href: "/dashboard/support" },
-      { label: "Refunds", href: "/refund-policy" },
+      { label: "Privacy Policy", href: "/privacy-policy" },
+      { label: "Terms of Service", href: "/terms-and-conditions" },
+      { label: "Refund Policy", href: "/refund-policy" },
+      { label: "Contact Support", href: "/contact" },
     ],
   },
 ];
@@ -94,31 +93,31 @@ export default function Footer() {
               </p>
             </div>
 
-            {/* Trustpillot Card - Compact High-End */}
+            {/* Trustpilot Card - Compact High-End */}
             <a
               href={TRUSTPILOT_URL}
               target="_blank"
               rel="noopener noreferrer"
-              className="hover:scale-[1.02] hover:translate-x-1 flex items-center gap-4 p-3.5 rounded-2xl bg-[var(--card)]/30 backdrop-blur-sm border border-[var(--border)] hover:border-[var(--accent)]/30 transition-all border-dashed group max-w-[420px]"
+              className="hover:scale-[1.02] inline-flex items-center gap-2.5 px-3 py-2 rounded-xl bg-[var(--card)]/40 backdrop-blur-sm border border-[var(--border)] hover:border-[var(--accent)]/40 transition-all group w-fit"
             >
-              <div className="bg-white p-1 rounded-lg shadow-sm group-hover:rotate-2 transition-transform">
+              <div className="bg-white p-0.5 rounded-md shadow-sm group-hover:rotate-2 transition-transform flex-shrink-0">
                 <QRCodeCanvas
                   value={TRUSTPILOT_URL}
-                  size={42}
+                  size={30}
                   bgColor="#ffffff"
                   fgColor="#000000"
                   level="Q"
                 />
               </div>
-              <div className="flex-1">
+              <div className="flex flex-col">
                 <div className="flex items-center gap-0.5 text-[var(--accent)] mb-0.5">
                   {[1, 2, 3, 4, 5].map((i) => (
-                    <FiShield key={i} size={9} fill="currentColor" />
+                    <FiShield key={i} size={8} fill="currentColor" />
                   ))}
                 </div>
-                <p className="text-[7px] font-black uppercase tracking-widest text-[var(--muted)]">
-                  TRUSTED ON TRUSTPILOT <FiExternalLink className="inline mb-0.5 opacity-30" size={8} />
-                </p>
+                <span className="text-[7.5px] font-black uppercase tracking-widest text-[var(--muted)] whitespace-nowrap">
+                  TRUSTED ON TRUSTPILOT <FiExternalLink className="inline mb-0.5 opacity-40" size={7} />
+                </span>
               </div>
             </a>
           </div>

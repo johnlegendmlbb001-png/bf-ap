@@ -197,22 +197,22 @@ export default function ApiKeysPage() {
     return (
         <div className="space-y-6">
             <div className="flex flex-col md:flex-row md:items-center justify-end gap-4">
-                <div className="flex gap-2">
+                <div className="w-full md:w-auto">
                     {keys.length < 2 && (
                         (userDetails.userType === "member" || userDetails.userType === "owner") ? (
-                            <form onSubmit={handleCreateKey} className="flex gap-2">
+                            <form onSubmit={handleCreateKey} className="flex gap-2 w-full md:w-auto">
                                 <input
                                     type="text"
                                     placeholder="Key Label (e.g. My Website)"
                                     value={newKeyName}
                                     onChange={(e) => setNewKeyName(e.target.value)}
-                                    className="px-4 py-2 rounded-xl bg-foreground/5 border border-foreground/10 focus:border-accent outline-none transition-all text-sm w-full md:w-64"
+                                    className="px-4 py-2 rounded-xl bg-foreground/5 border border-foreground/10 focus:border-accent outline-none transition-all text-sm flex-1 md:w-64"
                                     disabled={isCreating}
                                 />
                                 <button
                                     type="submit"
                                     disabled={isCreating || !newKeyName.trim()}
-                                    className="px-4 py-2 rounded-xl bg-accent text-background font-black italic uppercase text-xs flex items-center gap-2 hover:scale-105 transition-all disabled:opacity-50"
+                                    className="px-4 py-2 rounded-xl bg-accent text-background font-black italic uppercase text-xs flex items-center justify-center gap-1.5 whitespace-nowrap flex-shrink-0 hover:scale-105 transition-all disabled:opacity-50"
                                 >
                                     {isCreating ? <div className="w-4 h-4 border-2 border-black/20 border-t-black rounded-full animate-spin" /> : <FiPlus />}
                                     Create Key
@@ -338,15 +338,9 @@ export default function ApiKeysPage() {
                                                 </div>
                                             </div>
 
-                                            <div className="grid grid-cols-2 gap-2">
-                                                <div className="p-1.5 rounded-xl bg-foreground/5 border border-foreground/5">
-                                                    <p className="text-[8px] font-bold uppercase text-foreground/50 mb-0.5 flex items-center gap-1"><FiGlobe size={9} /> Last IP</p>
-                                                    <p className="text-xs font-mono text-foreground/80">{key.lastUsedIp || "Never used"}</p>
-                                                </div>
-                                                <div className="p-1.5 rounded-xl bg-foreground/5 border border-foreground/5">
-                                                    <p className="text-[8px] font-bold uppercase text-foreground/50 mb-0.5 flex items-center gap-1"><FiMapPin size={9} /> Status</p>
-                                                    <p className="text-xs font-black italic uppercase text-green-500">Live &amp; Secure</p>
-                                                </div>
+                                            <div className="p-2 px-3 rounded-xl bg-foreground/5 border border-foreground/5 flex items-center justify-between">
+                                                <p className="text-[9px] font-bold uppercase text-foreground/50 flex items-center gap-1.5"><FiGlobe size={11} /> Last IP</p>
+                                                <p className="text-xs font-mono font-bold text-foreground/80">{key.lastUsedIp || "Never used"}</p>
                                             </div>
                                         </div>
 
@@ -409,33 +403,51 @@ export default function ApiKeysPage() {
             </div>
 
             <div className="grid md:grid-cols-2 gap-3">
-                <div className="p-4 rounded-2xl bg-amber-500/5 border border-amber-500/10 space-y-1.5">
-                    <h4 className="text-amber-500 text-xs font-black uppercase tracking-widest flex items-center gap-2">
-                        <FiAlertCircle size={13} /> Security is Active
-                    </h4>
-                    <p className="text-[var(--muted)] text-[10px] leading-relaxed font-bold opacity-60">
-                        1. <b>Lock by IP (Optional):</b> Only allow certain computers to use your key.<br />
-                        2. <b>Daily Limits:</b> Stop spending if it goes over your limit.
-                    </p>
+                <div className="p-4 rounded-2xl bg-amber-500/5 border border-amber-500/10 space-y-1.5 flex flex-col justify-between">
+                    <div>
+                        <h4 className="text-amber-500 text-xs font-black uppercase tracking-widest flex items-center gap-2 mb-2">
+                            <FiAlertCircle size={13} /> Security is Active
+                        </h4>
+                        <p className="text-[var(--muted)] text-[10px] leading-relaxed font-bold opacity-60">
+                            1. <b>Lock by IP (Optional):</b> Only allow certain computers to use your key.<br />
+                            2. <b>Daily Limits:</b> Stop spending if it goes over your limit.
+                        </p>
+                    </div>
                 </div>
 
-                <div className="p-4 rounded-2xl bg-[var(--accent)]/5 border border-[var(--accent)]/10 space-y-2">
-                    <div className="flex items-center justify-between">
-                        <h4 className="text-[var(--accent)] text-xs font-black uppercase tracking-widest flex items-center gap-2">
-                            <FiKey size={13} /> Developer Files
-                        </h4>
-                        <a href="/api-docs.html" target="_blank" className="text-[10px] font-black uppercase italic text-[var(--accent)] hover:underline">
-                            v1.0 API Specs &#x1F4C4;
-                        </a>
-                    </div>
+                <div className="p-4 rounded-2xl bg-[var(--accent)]/5 border border-[var(--accent)]/10 space-y-3">
+                    <h4 className="text-[var(--accent)] text-xs font-black uppercase tracking-widest flex items-center gap-2">
+                        <FiKey size={13} /> Developer Files
+                    </h4>
+
+                    {/* API URL */}
                     <div className="space-y-1">
                         <p className="text-[10px] font-bold text-foreground/50 uppercase">API URL</p>
                         <button
                             onClick={() => setIsRequestModalOpen(true)}
-                            className="w-full text-left text-[10px] bg-foreground/10 hover:bg-foreground/20 px-2 py-1.5 rounded-xl block truncate text-[var(--accent)] font-mono transition-colors"
+                            className="w-full text-left text-[10px] bg-foreground/10 hover:bg-foreground/20 px-3 py-2 rounded-xl block truncate text-[var(--accent)] font-mono transition-colors"
                         >
                             Request Production API Access
                         </button>
+                    </div>
+
+                    {/* SEPARATE DOCUMENTATION */}
+                    <div className="space-y-1 pt-1.5 border-t border-[var(--border)]/30">
+                        <p className="text-[10px] font-bold text-foreground/50 uppercase">Documentation</p>
+                        <a
+                            href="/api-docs.html"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="w-full flex items-center justify-between px-3 py-2 rounded-xl bg-foreground/10 hover:bg-foreground/20 text-[10px] font-black uppercase italic text-[var(--accent)] transition-all group"
+                        >
+                            <span className="flex items-center gap-2">
+                                <span>📄</span>
+                                <span>API Documentation</span>
+                            </span>
+                            <span className="text-[9px] font-bold bg-[var(--accent)]/10 text-[var(--accent)] px-2 py-0.5 rounded-md border border-[var(--accent)]/20">
+                                v1.0 Specs ↗
+                            </span>
+                        </a>
                     </div>
                 </div>
             </div>

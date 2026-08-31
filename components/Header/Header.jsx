@@ -137,7 +137,7 @@ export default function Header() {
     >
       <div className={`absolute top-0 left-0 w-full h-[1px] bg-gradient-to-r from-transparent via-[var(--accent)]/30 to-transparent transition-opacity duration-500 ${scrolled ? "opacity-100" : "opacity-0"}`} />
 
-      <div className="max-w-screen-2xl mx-auto w-full px-5 md:px-10">
+      <div className="max-w-screen-2xl mx-auto w-full px-2 sm:px-3 md:px-4">
         <div className="flex items-center justify-between h-14 md:h-16">
 
           <div className="flex-1 flex items-center justify-start">
@@ -146,10 +146,10 @@ export default function Header() {
                 <Image
                   src={HEADER_CONFIG.logo.src}
                   alt={HEADER_CONFIG.logo.alt}
-                  width={HEADER_CONFIG.logo.width}
-                  height={HEADER_CONFIG.logo.height}
+                  width={180}
+                  height={54}
                   priority
-                  className="h-8 md:h-10 w-auto transition-all duration-300"
+                  className="h-11 sm:h-12 md:h-13 w-auto transition-all duration-300"
                 />
               </div>
             </Link>
@@ -180,9 +180,9 @@ export default function Header() {
             <button
               onClick={() => setUserMenuOpen((p) => !p)}
               aria-label="User menu"
-              className="hover:scale-105 active:scale-95 relative flex items-center gap-1 pl-1 pr-2 py-1 rounded-full border border-[var(--border)] bg-[var(--card)]/50 hover:bg-[var(--foreground)]/5 backdrop-blur-md transition-all duration-300 shadow-sm group"
+              className="hover:scale-105 active:scale-95 relative flex items-center gap-1.5 p-1 pr-2 rounded-full border border-[var(--border)] bg-[var(--card)]/50 hover:bg-[var(--foreground)]/5 backdrop-blur-md transition-all duration-300 shadow-sm group"
             >
-              <div className="w-7 h-7 rounded-full overflow-hidden flex items-center justify-center bg-[var(--accent)]/10 shadow-inner">
+              <div className="w-7 h-7 rounded-full overflow-hidden flex items-center justify-center bg-[var(--accent)]/10 shadow-inner flex-shrink-0">
                 {user?.avatar ? (
                   <Image src={user.avatar} alt="Avatar" width={28} height={28} className="object-cover w-full h-full" />
                 ) : (

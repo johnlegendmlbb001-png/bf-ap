@@ -29,18 +29,18 @@ export default function ThemeToggle() {
         whileHover={{ scale: 1.05 }}
         whileTap={{ scale: 0.95 }}
         onClick={toggleTheme}
-        className={`relative flex items-center gap-2 px-1.5 py-1.5 rounded-full transition-all duration-300 group border bg-[var(--background)]/50 border-[var(--border)]/30 hover:border-[var(--border)] hover:bg-[var(--background)]/80 backdrop-blur-md`}
+        className="relative flex items-center justify-center p-1 rounded-full border border-[var(--border)] bg-[var(--card)]/50 hover:bg-[var(--foreground)]/5 backdrop-blur-md transition-all duration-300 shadow-sm group"
         title={isDark ? "Switch to Light Mode" : "Switch to Dark Mode"}
       >
-        <div className={`relative flex items-center justify-center w-8 h-8 rounded-full overflow-hidden transition-all duration-300 bg-[var(--foreground)]/5 text-[var(--foreground)]`}>
+        <div className="relative flex items-center justify-center w-7 h-7 rounded-full overflow-hidden transition-all duration-300 bg-[var(--foreground)]/5 text-[var(--foreground)]">
           <AnimatePresence mode="wait">
             <motion.div
               key={theme}
-              initial={{ y: 20, opacity: 0 }}
+              initial={{ y: 15, opacity: 0 }}
               animate={{ y: 0, opacity: 1 }}
-              exit={{ y: -20, opacity: 0 }}
+              exit={{ y: -15, opacity: 0 }}
               transition={{ duration: 0.2 }}
-              className="text-sm"
+              className="text-xs flex items-center justify-center"
             >
               {isDark ? "🌙" : "☀️"}
             </motion.div>
