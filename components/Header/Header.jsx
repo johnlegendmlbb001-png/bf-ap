@@ -21,7 +21,6 @@ const HEADER_CONFIG = {
 
   nav: [
     { label: "Top-Up", href: "/games", icon: <FiShoppingBag size={14} />, color: "#a855f7" }, // Purple
-    { label: "News", href: "/blog", icon: <FiLayers size={14} />, color: "#ef4444" }, // Red
     { label: "Services", href: "/services", icon: <FiGrid size={14} />, color: "#10b981" }, // Emerald
     { label: "Products", href: "/ourproducts", icon: <FiGlobe size={14} />, color: "#00f5ff" }, // Cyan
   ],
@@ -266,11 +265,10 @@ export default function Header() {
                     {/* ── DRAWER BODY ── */}
                     <div className="relative z-10 flex-1 overflow-y-auto px-4 py-3 space-y-3 custom-scrollbar">
 
-                      {/* 1. TOP ACTION ROW (TOP-UP, NEWS, SERVICES, PRODUCTS in ONE SINGLE ROW) */}
-                      <div className="grid grid-cols-4 gap-1.5 sm:gap-2">
+                      {/* 1. TOP ACTION ROW (TOP-UP, SERVICES, PRODUCTS in ONE SINGLE ROW) */}
+                      <div className="grid grid-cols-3 gap-1.5 sm:gap-2">
                         {[
                           { label: "TOP-UP", href: "/games", icon: <FiShoppingBag size={14} />, color: "#a855f7" },
-                          { label: "NEWS", href: "/blog", icon: <FiLayers size={14} />, color: "#ef4444" },
                           { label: "SERVICES", href: "/services", icon: <FiGrid size={14} />, color: "#10b981" },
                           { label: "PRODUCTS", href: "/ourproducts", icon: <FiGlobe size={14} />, color: "#06b6d4" },
                         ].map((pill) => (

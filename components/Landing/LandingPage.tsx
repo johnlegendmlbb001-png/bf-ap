@@ -467,7 +467,7 @@ export default function LandingPage() {
               The Complete <span className="text-[var(--accent)]">Gaming Ecosystem</span>
             </SectionLabel>
             <p className="text-xs sm:text-sm text-[var(--muted)] max-w-md mx-auto mt-2 leading-relaxed">
-              Interact with the controller to explore how BlueBuff connects game servers, payment gateways, websites, and automated bots.
+              Interact with the controller to explore how BlueBuff connects game servers, player validation, and automated fulfillment.
             </p>
           </div>
           <HolographicController />
@@ -503,17 +503,17 @@ export default function LandingPage() {
               <div className="space-y-3 sm:space-y-4 max-w-xl">
                 <div className="flex items-center justify-center md:justify-start gap-2 text-[10px] font-bold text-emerald-400">
                   <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-                  Live in under 24 hours
+                  Instant API Access • Free Tier
                 </div>
                 <h2 className="text-2xl sm:text-3xl md:text-4xl font-[900] tracking-tight uppercase leading-tight">
-                  Launch Your Game <span className="text-[var(--accent)]">Top-Up Store</span> Today
+                  Start Integrating <span className="text-[var(--accent)]">Today</span>
                 </h2>
                 <p className="text-xs sm:text-sm text-[var(--muted)] leading-relaxed break-words">
-                  Whether you need raw high-speed API keys or a complete branded store website with WhatsApp and Telegram bots — we provide the complete infrastructure.
+                  Generate your free API keys, plug into our high-speed top-up endpoints, and automate game recharges across 50+ titles in under 1.2 seconds.
                 </p>
               </div>
 
-              <div className="flex flex-col sm:flex-row md:flex-col gap-3 flex-shrink-0 w-full sm:w-auto">
+              <div className="flex flex-col sm:flex-row gap-3 flex-shrink-0 w-full sm:w-auto">
                 <Link
                   href="/dashboard/digital-gametopup/api-keys"
                   className="group relative inline-flex items-center justify-center gap-3 px-8 sm:px-10 py-3.5 sm:py-4 rounded-2xl font-black text-xs sm:text-sm uppercase tracking-widest !text-white overflow-hidden transition-all active:scale-95 shadow-xl shadow-purple-500/25"
@@ -527,12 +527,6 @@ export default function LandingPage() {
                   <FiArrowRight size={15} className="relative z-10 !text-white group-hover:translate-x-1 transition-transform duration-200" />
                   <span className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none"
                     style={{ background: "linear-gradient(135deg, #c084fc 0%, #a855f7 50%, #9333ea 100%)" }} />
-                </Link>
-                <Link
-                  href="/services"
-                  className="text-center text-[10px] font-black uppercase tracking-[0.25em] text-[var(--muted)] hover:text-[var(--accent)] transition-colors py-2"
-                >
-                  Custom Store &amp; Bot Development &#x2192;
                 </Link>
               </div>
             </div>

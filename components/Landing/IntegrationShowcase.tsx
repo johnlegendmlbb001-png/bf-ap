@@ -2,76 +2,87 @@
 
 import { useState } from "react";
 import { motion } from "framer-motion";
-import { FiCode, FiBell, FiCpu, FiMessageSquare, FiSend, FiArrowUpRight, FiCheck } from "react-icons/fi";
+import { FiCode, FiBell, FiCpu, FiCheck, FiZap, FiArrowUpRight, FiShield } from "react-icons/fi";
 import Link from "next/link";
 
 const INTEGRATION_MODES = [
+  {
+    id: "order",
+    title: "Order Fulfillment API",
+    icon: FiZap,
+    badge: "Instant Delivery",
+    desc: "Send order payloads with player ID, game slug, and item pack for sub-second automated delivery.",
+    code: `// POST https://api.bluebuff.in/api/service/order
+const res = await fetch("https://api.bluebuff.in/api/service/order", {
+  method: "POST",
+  headers: {
+    "x-api-key": process.env.BLUEBUFF_API_KEY,
+    "Content-Type": "application/json"
+  },
+  body: JSON.stringify({
+    game: "mobile-legends",
+    itemId: "86-diamonds",
+    userId: "12345678",
+    zoneId: "1234"
+  })
+});
+
+const data = await res.json();
+console.log(data); // { success: true, orderId: "BB-ORD-984210", status: "COMPLETED" }`
+  },
+  {
+    id: "validate",
+    title: "Player ID Validation",
+    icon: FiCheck,
+    badge: "Zero Errors",
+    desc: "Verify player nicknames and game server zone IDs in real-time before accepting customer payments.",
+    code: `// POST https://api.bluebuff.in/api/service/validate
+const res = await fetch("https://api.bluebuff.in/api/service/validate", {
+  method: "POST",
+  headers: {
+    "x-api-key": process.env.BLUEBUFF_API_KEY,
+    "Content-Type": "application/json"
+  },
+  body: JSON.stringify({
+    game: "mobile-legends",
+    userId: "12345678",
+    zoneId: "1234"
+  })
+});
+
+const player = await res.json();
+console.log(player.username); // "MythicGlory_99" (Region: Asia)`
+  },
   {
     id: "webhooks",
     title: "Real-Time Webhooks",
     icon: FiBell,
     badge: "Event Driven",
-    desc: "Receive instant cryptographic signed HTTP POST payloads the second an order updates or completes.",
-    code: `// Express / Next.js Webhook Handler
+    desc: "Receive cryptographic signed HTTP POST payloads the second an order updates or completes.",
+    code: `// Webhook endpoint on your server
 app.post("/api/webhook/bluebuff", (req, res) => {
   const { event, orderId, status, player, diamonds } = req.body;
 
   if (event === "order.completed") {
-    console.log(\`[SUCCESS] \${diamonds} diamonds sent to \${player.username}\`);
-    // Notify your user on Telegram / Discord / WhatsApp
+    console.log(\`[SUCCESS] Order \${orderId}: \${diamonds} diamonds credited to \${player.username}\`);
+    // Update local database and notify customer
   }
   res.status(200).json({ received: true });
 });`
   },
   {
-    id: "telegram",
-    title: "Telegram Bot Integration",
-    icon: FiSend,
-    badge: "Bot Engine",
-    desc: "Connect your Telegram channel or group to accept orders, auto-recharge, and deliver items directly to players in chat.",
-    code: `// Telegram Bot (GrammY / Telegraf)
-bot.command("topup", async (ctx) => {
-  const [game, userId, zoneId] = ctx.match.split(" ");
-  
-  // 1. Verify player
-  const player = await bluebuff.validate({ game, userId, zoneId });
-  
-  // 2. Instant order delivery
-  const order = await bluebuff.createOrder({ game, itemId: "86-diamonds", userId, zoneId });
-  await ctx.reply(\`✅ Sent to \${player.username}! Order: \${order.id}\`);
-});`
-  },
-  {
-    id: "whatsapp",
-    title: "WhatsApp Store Bot",
-    icon: FiMessageSquare,
-    badge: "Instant Top-Up",
-    desc: "Automate sales on WhatsApp. Send payment QR codes, confirm Player IDs, and complete transactions automatically 24/7.",
-    code: `// WhatsApp Bot (Baileys / Cloud API)
-async function handleUserMessage(sender, message) {
-  if (message.startsWith("!buy")) {
-    const quote = await bluebuff.getRates("mobile-legends");
-    await sendWhatsAppQR(sender, quote.price);
-    // On UPI payment callback, auto fulfill via BlueBuff API!
-  }
-}`
-  },
-  {
-    id: "rest",
-    title: "REST & Microservices",
+    id: "balance",
+    title: "Wallet & Rates API",
     icon: FiCpu,
     badge: "Any Language",
-    desc: "Standard JSON over HTTPS with standard HTTP status codes, Bearer/Header auth, and sub-second execution.",
-    code: `// Python Fast-API Service
-@app.post("/recharge")
-async def recharge_player(req: RechargeRequest):
-    async with httpx.AsyncClient() as client:
-        res = await client.post(
-            "https://api.bluebuff.in/api/service/order",
-            headers={"x-api-key": os.getenv("BLUEBUFF_KEY")},
-            json=req.dict()
-        )
-        return res.json()`
+    desc: "Check developer wallet balance, reseller tier discount margins, and live item stock dynamically.",
+    code: `// GET https://api.bluebuff.in/api/service/balance
+const res = await fetch("https://api.bluebuff.in/api/service/balance", {
+  headers: { "x-api-key": process.env.BLUEBUFF_API_KEY }
+});
+
+const wallet = await res.json();
+console.log(\`Available Balance: ₹\${wallet.balance} (\${wallet.tier})\`);`
   }
 ];
 
@@ -88,11 +99,11 @@ export default function IntegrationShowcase() {
             <div className="flex items-center gap-2.5 mb-2.5">
               <div className="w-5 h-0.5 bg-[var(--accent)] rounded-full" />
               <span className="text-[10px] font-black uppercase tracking-[0.4em] text-[var(--accent)]">
-                Developer Ecosystem
+                Developer API
               </span>
             </div>
             <h2 className="text-2xl sm:text-3xl md:text-4xl font-[900] tracking-tight uppercase leading-none">
-              Built For <span className="text-[var(--accent)]">Any Stack Or Bot</span>
+              Built For <span className="text-[var(--accent)]">Any Tech Stack</span>
             </h2>
           </div>
           <Link

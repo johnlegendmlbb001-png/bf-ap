@@ -39,8 +39,8 @@ const FAQS: FAQItem[] = [
   },
   {
     category: "API & Dev",
-    q: "Can I connect BlueBuff API to my Telegram or WhatsApp Bot?",
-    a: "Yes! Our REST API is fully compatible with any bot framework (Node.js, Python Telegraf, aiogram, Baileys, WhatsApp Cloud API). We also offer turnkey custom bot setups if you want our team to build and maintain it."
+    q: "Can I integrate BlueBuff API into any backend or programming language?",
+    a: "Yes! Our REST API uses standard HTTPS JSON requests with API Key authentication. It can be integrated into any backend stack (Node.js, Python, PHP, Go, C#, Java, etc.) or custom store system within minutes."
   }
 ];
 

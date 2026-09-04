@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { FiZap, FiCreditCard, FiShoppingBag, FiArrowUpRight, FiMessageCircle, FiSend } from "react-icons/fi";
+import { FiZap, FiCreditCard, FiCheck, FiArrowUpRight, FiBell, FiShield } from "react-icons/fi";
 import Link from "next/link";
 
 /* ─────────────────────────────────────────────
@@ -36,8 +36,8 @@ const HOTSPOTS: Hotspot[] = [
   },
   {
     id: "payments",
-    label: "Payments",
-    desc: "Any gateway · zero hassle",
+    label: "Auto Wallet",
+    desc: "UPI & USDT · instant credit",
     color: "#f472b6",
     x: "50%",
     y: "30%",
@@ -45,34 +45,34 @@ const HOTSPOTS: Hotspot[] = [
     Icon: FiCreditCard,
   },
   {
-    id: "storefront",
-    label: "Your Storefront",
-    desc: "Branded · live in days",
+    id: "validation",
+    label: "Player Check",
+    desc: "Live ID & zone validation",
     color: "#a78bfa",
     x: "68%",
     y: "44%",
     tip: "left",
-    Icon: FiShoppingBag,
+    Icon: FiCheck,
   },
   {
-    id: "whatsapp",
-    label: "WhatsApp Bot",
-    desc: "Auto orders · 24/7 support",
+    id: "webhooks",
+    label: "Webhooks",
+    desc: "Real-time order callbacks",
     color: "#c084fc",
     x: "23%",
     y: "78%",
     tip: "right",
-    Icon: FiMessageCircle,
+    Icon: FiBell,
   },
   {
-    id: "telegram",
-    label: "Telegram Bot",
-    desc: "Alerts · group management",
+    id: "security",
+    label: "API Security",
+    desc: "Header keys & signed requests",
     color: "#e879f9",
     x: "77%",
     y: "78%",
     tip: "left",
-    Icon: FiSend,
+    Icon: FiShield,
   },
 ];
 
@@ -554,10 +554,11 @@ export default function HolographicController() {
         ))}
 
         <Link
-          href="/services"
+          href="/api-docs.html"
+          target="_blank"
           className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[var(--foreground)] text-[var(--background)] text-[9px] font-black uppercase tracking-widest italic hover:opacity-85 transition-all"
         >
-          All Services <FiArrowUpRight size={10} />
+          API Docs <FiArrowUpRight size={10} />
         </Link>
       </motion.div>
     </div>

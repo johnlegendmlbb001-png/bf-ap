@@ -72,7 +72,7 @@ export default function ServiceGridSection({
               className="group relative block rounded-3xl overflow-hidden border border-[var(--border)] bg-[var(--card)]/40 backdrop-blur-xl transition-all duration-500 hover:border-[var(--accent)]/50 hover:shadow-[0_20px_40px_-15px_rgba(0,0,0,0.4)]"
             >
               {/* IMAGE CONTAINER */}
-              <div className="relative w-full aspect-[16/10] overflow-hidden">
+              <div className="relative w-full aspect-square overflow-hidden">
                 <Image
                   src={item.image}
                   alt={item.name}
