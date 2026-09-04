@@ -5,6 +5,7 @@ import Order from "@/models/Order";
 import User from "@/models/User";
 import { getAppSettings } from "@/lib/settings";
 import { placeSmileOrder, canFulfillWithSmile } from "@/lib/smileOne";
+import { placeTopzyOrder, canFulfillWithTopzy } from "@/lib/topzy";
 
 export async function POST(req: Request) {
   try {
@@ -282,7 +283,9 @@ export async function POST(req: Request) {
     const responses = [];
     let successCount = 0;
 
-    const useSmileOne = settings.mlbbWeeklyProvider === "smileone";
+    const provider = settings.mlbbWeeklyProvider;
+    const useSmileOne = provider === "smileone";
+    const useTopzy = provider === "topzy";
 
     for (let i = 0; i < multiplier; i++) {
       try {
@@ -293,7 +296,7 @@ export async function POST(req: Request) {
         let isSuccess = false;
 
 
-        // Check if SmileOne has a registered mapping for this item
+        // Check if SmileOne or Topzy has a registered mapping for this item
         if (useSmileOne && canFulfillWithSmile(finalOrder.gameSlug, baseItemSlug)) {
           console.log(`[fulfillment] Using SmileOne for ${finalOrder.gameSlug}/${baseItemSlug}`);
           const smileResp = await placeSmileOrder({
@@ -305,6 +308,19 @@ export async function POST(req: Request) {
           });
           gameData = smileResp.data;
           isSuccess = smileResp.success;
+        } else if (useTopzy && canFulfillWithTopzy(finalOrder.gameSlug, baseItemSlug)) {
+          console.log(`[fulfillment] Using Topzy for ${finalOrder.gameSlug}/${baseItemSlug}`);
+          const topzyResp = await placeTopzyOrder({
+            playerId: String(finalOrder.playerId),
+            zoneId: String(finalOrder.zoneId),
+            gameSlug: finalOrder.gameSlug,
+            itemSlug: baseItemSlug,
+            orderId: multiplier > 1 ? `${orderId}-${i}` : orderId,
+            email: finalOrder.email,
+            mobile: finalOrder.phone
+          });
+          gameData = topzyResp.data;
+          isSuccess = topzyResp.success;
         } else {
           // Default provider (1game)
           const gameResp = await fetch(`${process.env.NEXT_PUBLIC_API_BASE}/api-service/order`, {

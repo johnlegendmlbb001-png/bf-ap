@@ -17,6 +17,12 @@ const PROVIDER_OPTIONS = [
         description: "Use Smile One as the fulfillment provider for MLBB Weekly Pass orders.",
         color: "bg-purple-500",
     },
+    {
+        value: "topzy",
+        label: "Topzy",
+        description: "Use Topzy as the fulfillment provider for MLBB Weekly Pass orders.",
+        color: "bg-emerald-500",
+    },
 ];
 
 const SettingsTab = () => {

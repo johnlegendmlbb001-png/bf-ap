@@ -9,6 +9,7 @@ import { ensureDailyReset } from "@/lib/apiKeyUtils";
 import { calculateItemPrice } from "@/lib/pricingUtils";
 import { getAppSettings } from "@/lib/settings";
 import { placeSmileOrder, canFulfillWithSmile } from "@/lib/smileOne";
+import { placeTopzyOrder, canFulfillWithTopzy } from "@/lib/topzy";
 import { hasNoSqlInjection, isSafeString } from "@/lib/mongoSanitize";
 
 export async function POST(req) {
@@ -224,9 +225,11 @@ export async function POST(req) {
 
             // 2. Call external fulfillment service
             const settings = await getAppSettings();
-            const useSmileOne = settings.mlbbWeeklyProvider === "smileone";
+            const provider = settings.mlbbWeeklyProvider;
+            const useSmileOne = provider === "smileone";
+            const useTopzy = provider === "topzy";
 
-            // Check if SmileOne has a registered mapping for this item
+            // Check if SmileOne or Topzy has a registered mapping for this item
             let gameData;
             let isSuccess = false;
 
@@ -240,6 +243,18 @@ export async function POST(req) {
                 });
                 gameData = smileResp.data;
                 isSuccess = smileResp.success;
+            } else if (useTopzy && canFulfillWithTopzy(gameSlug, itemSlug)) {
+                const topzyResp = await placeTopzyOrder({
+                    playerId: String(playerId),
+                    zoneId: String(zoneId || ""),
+                    gameSlug: gameSlug,
+                    itemSlug: itemSlug,
+                    orderId: orderId,
+                    email: updatedUser.email,
+                    mobile: updatedUser.phone
+                });
+                gameData = topzyResp.data;
+                isSuccess = topzyResp.success;
             } else {
                 const gameResp = await fetch(`${process.env.NEXT_PUBLIC_API_BASE}/api-service/order`, {
                     method: "POST",

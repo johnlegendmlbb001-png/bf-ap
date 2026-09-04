@@ -109,6 +109,11 @@ export default function AdminPanalPage() {
   const [queries, setQueries] = useState([]);
 
   const [balance, setBalance] = useState(null);
+  const [providerBalances, setProviderBalances] = useState({
+    oneGame: null,
+    smileOne: null,
+    topzy: null,
+  });
 
 
   /* ================= TABLE CONTROLS ================= */
@@ -138,6 +143,13 @@ export default function AdminPanalPage() {
       const res = await apiClient.get("/api/game/balance");
       const data = res.data;
       if (data.success) {
+        if (data.providers) {
+          setProviderBalances({
+            oneGame: data.providers.oneGame?.balance ?? null,
+            smileOne: data.providers.smileOne?.balance ?? null,
+            topzy: data.providers.topzy?.balance ?? null,
+          });
+        }
         setBalance(data?.balance?.data?.balance ?? data.balance);
       }
     } catch (err) {
@@ -238,45 +250,89 @@ export default function AdminPanalPage() {
     <AuthGuard>
       <section className="min-h-screen bg-[var(--background)] px-2 sm:px-4 py-3">
         <div className="w-full mx-auto">
-          {/* COMPACT HEADER ROW */}
-          <div className="mb-4 flex items-center justify-between bg-[var(--card)] py-2 px-3 sm:px-4 rounded-xl border border-[var(--border)] relative overflow-hidden">
+          {/* COMPACT HEADER ROW WITH PROVIDER BALANCES */}
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-3 bg-[var(--card)] py-2.5 px-3 sm:px-4 rounded-xl border border-[var(--border)] relative overflow-hidden">
             {/* Bottom accent bar */}
-            <div className="absolute inset-x-0 bottom-0 h-0.5 bg-gradient-to-r from-[var(--accent)] to-purple-500" />
+            <div className="absolute inset-x-0 bottom-0 h-0.5 bg-gradient-to-r from-blue-500 via-purple-500 to-emerald-500" />
             
-            {/* Left side: Admin Panel Info & Balance */}
+            {/* Left side: Admin Panel Info */}
             <div className="flex flex-col gap-0.5">
               <div className="flex items-center gap-1.5 opacity-70">
                 <h1 className="text-[9px] sm:text-[10px] font-bold tracking-widest text-[var(--foreground)] uppercase">
-                  Admin Panel
+                  Owner Panel
                 </h1>
                 <span className="h-1 w-1 rounded-full bg-[var(--accent)] shrink-0" />
               </div>
-              <div className="flex items-baseline gap-1.5">
-                <p className="text-base sm:text-lg font-black text-[var(--foreground)] tracking-tight">
-                  {balance !== null
-                    ? (() => {
-                        const num = parseFloat(String(balance).replace(/[^\d.]/g, ""));
-                        return isNaN(num) ? String(balance) : `$${num.toFixed(2)}`;
-                      })()
-                    : "Loading…"}
-                </p>
-                <span className="text-[8px] font-bold text-green-500 uppercase tracking-widest">
-                  Available
-                </span>
-              </div>
+              <p className="text-[10px] font-black text-[var(--muted)] uppercase tracking-wider">
+                API Balances
+              </p>
             </div>
 
-            {/* Right side: Hamburger Menu */}
-            <div className="flex items-center gap-3">
-              <h2 className="hidden sm:block text-[10px] font-bold text-[var(--muted)] uppercase tracking-wider">
-                {activeTab.replace('-', ' ')}
-              </h2>
-              <button
-                onClick={() => setIsSidebarOpen(true)}
-                className="p-2 rounded-lg bg-[var(--foreground)]/[0.05] hover:bg-[var(--foreground)]/[0.1] transition-colors"
-              >
-                <Menu size={18} className="text-[var(--foreground)]" />
-              </button>
+            {/* Middle/Right: Provider Balances Pills */}
+            <div className="flex flex-wrap items-center gap-2 sm:gap-3">
+              {/* 1Game Balance */}
+              <div className="flex items-center gap-2 bg-blue-500/10 border border-blue-500/20 px-2.5 py-1.5 rounded-lg">
+                <span className="w-2 h-2 rounded-full bg-blue-500 shrink-0" />
+                <div className="flex flex-col leading-none">
+                  <span className="text-[8px] font-black uppercase tracking-wider text-blue-400">1Game</span>
+                  <span className="text-xs sm:text-sm font-black text-[var(--foreground)] tracking-tight">
+                    {providerBalances.oneGame !== null
+                      ? (() => {
+                          const num = parseFloat(String(providerBalances.oneGame).replace(/[^\d.-]/g, ""));
+                          return isNaN(num) ? String(providerBalances.oneGame) : `$${num.toFixed(2)}`;
+                        })()
+                      : (balance !== null
+                          ? (() => {
+                              const num = parseFloat(String(balance).replace(/[^\d.-]/g, ""));
+                              return isNaN(num) ? String(balance) : `$${num.toFixed(2)}`;
+                            })()
+                          : "—")}
+                  </span>
+                </div>
+              </div>
+
+              {/* Smile One Balance */}
+              <div className="flex items-center gap-2 bg-purple-500/10 border border-purple-500/20 px-2.5 py-1.5 rounded-lg">
+                <span className="w-2 h-2 rounded-full bg-purple-500 shrink-0" />
+                <div className="flex flex-col leading-none">
+                  <span className="text-[8px] font-black uppercase tracking-wider text-purple-400">Smile One</span>
+                  <span className="text-xs sm:text-sm font-black text-[var(--foreground)] tracking-tight">
+                    {providerBalances.smileOne !== null
+                      ? (() => {
+                          const num = parseFloat(String(providerBalances.smileOne).replace(/[^\d.-]/g, ""));
+                          return isNaN(num) ? String(providerBalances.smileOne) : num.toLocaleString();
+                        })()
+                      : "—"}
+                  </span>
+                </div>
+              </div>
+
+              {/* Topzy Balance */}
+              <div className="flex items-center gap-2 bg-emerald-500/10 border border-emerald-500/20 px-2.5 py-1.5 rounded-lg">
+                <span className="w-2 h-2 rounded-full bg-emerald-500 shrink-0" />
+                <div className="flex flex-col leading-none">
+                  <span className="text-[8px] font-black uppercase tracking-wider text-emerald-400">Topzy</span>
+                  <span className="text-xs sm:text-sm font-black text-[var(--foreground)] tracking-tight">
+                    {providerBalances.topzy !== null
+                      ? (() => {
+                          const num = parseFloat(String(providerBalances.topzy).replace(/[^\d.-]/g, ""));
+                          return isNaN(num) ? String(providerBalances.topzy) : `₹${num.toFixed(2)}`;
+                        })()
+                      : "—"}
+                  </span>
+                </div>
+              </div>
+
+              {/* Hamburger Menu */}
+              <div className="flex items-center gap-2 pl-1">
+                <button
+                  onClick={() => setIsSidebarOpen(true)}
+                  className="p-2 rounded-lg bg-[var(--foreground)]/[0.05] hover:bg-[var(--foreground)]/[0.1] transition-colors"
+                  aria-label="Open menu"
+                >
+                  <Menu size={18} className="text-[var(--foreground)]" />
+                </button>
+              </div>
             </div>
           </div>
 

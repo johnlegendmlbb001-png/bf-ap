@@ -8,7 +8,7 @@ const AppSettingsSchema = new mongoose.Schema(
         },
         mlbbWeeklyProvider: {
             type: String,
-            enum: ["1game", "smileone"],
+            enum: ["1game", "smileone", "topzy"],
             default: "1game",
         },
         apiServiceEnabled: {

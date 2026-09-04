@@ -27,6 +27,11 @@ export default function DashboardTab() {
     });
 
     const [apiBalance, setApiBalance] = useState(null);
+    const [providerBalances, setProviderBalances] = useState({
+        oneGame: null,
+        smileOne: null,
+        topzy: null,
+    });
 
     const fetchDashboardData = useCallback(async (isRefresh = false) => {
         if (isRefresh) setRefreshing(true);
@@ -43,6 +48,13 @@ export default function DashboardTab() {
             }
 
             if (balanceRes.data?.success) {
+                if (balanceRes.data?.providers) {
+                    setProviderBalances({
+                        oneGame: balanceRes.data.providers.oneGame?.balance ?? null,
+                        smileOne: balanceRes.data.providers.smileOne?.balance ?? null,
+                        topzy: balanceRes.data.providers.topzy?.balance ?? null,
+                    });
+                }
                 setApiBalance(balanceRes.data?.balance?.data?.balance ?? balanceRes.data.balance);
             }
 
@@ -165,18 +177,41 @@ export default function DashboardTab() {
                             delay={0.2} 
                         />
                         <MetricCard 
-                            title="My API Balance" 
-                            value={apiBalance !== null ? apiBalance : "Error"} 
+                            title="1Game Balance" 
+                            value={providerBalances.oneGame !== null
+                                ? (typeof providerBalances.oneGame === 'number' ? `$${providerBalances.oneGame.toFixed(2)}` : String(providerBalances.oneGame))
+                                : (apiBalance !== null ? (typeof apiBalance === 'number' ? `$${apiBalance.toFixed(2)}` : String(apiBalance)) : "—")} 
+                            subValue="USD"
                             icon={DollarSign} 
                             color="blue" 
                             delay={0.2} 
+                        />
+                        <MetricCard 
+                            title="Smile One Balance" 
+                            value={providerBalances.smileOne !== null
+                                ? (typeof providerBalances.smileOne === 'number' ? providerBalances.smileOne.toLocaleString() : String(providerBalances.smileOne))
+                                : "—"} 
+                            subValue="Coins"
+                            icon={DollarSign} 
+                            color="purple" 
+                            delay={0.22} 
+                        />
+                        <MetricCard 
+                            title="Topzy Balance" 
+                            value={providerBalances.topzy !== null
+                                ? (typeof providerBalances.topzy === 'number' ? `₹${providerBalances.topzy.toFixed(2)}` : String(providerBalances.topzy))
+                                : "—"} 
+                            subValue="INR"
+                            icon={DollarSign} 
+                            color="emerald" 
+                            delay={0.25} 
                         />
                         <MetricCard 
                             title="User Wallets (Active)" 
                             value={data.walletTotalUsers} 
                             subValue={(data.activeWalletsCount?.toString() || "0") + " Active"}
                             icon={Wallet} 
-                            color="purple" 
+                            color="indigo" 
                             delay={0.3} 
                         />
                         <MetricCard 
