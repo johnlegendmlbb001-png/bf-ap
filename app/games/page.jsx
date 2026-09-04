@@ -102,7 +102,7 @@ export default function GamesPage() {
 
   /* ================= FILTER COUNT ================= */
   const activeFilterCount =
-    (sort !== "az" ? 1 : 0) + (hideOOS ? 1 : 0);
+    (sort !== "az" ? 1 : 0) + (hideOOS ? 1 : 0) + (activeTab !== "all" ? 1 : 0) + (viewMode !== "grid" ? 1 : 0);
 
   /* ================= PROCESSING ================= */
   const processList = useCallback((list) => {
@@ -132,6 +132,8 @@ export default function GamesPage() {
   const clearFilters = () => {
     setSort("az");
     setHideOOS(false);
+    setActiveTab("all");
+    setViewMode("grid");
     setSearchQuery("");
   };
 
@@ -158,36 +160,20 @@ export default function GamesPage() {
     </div>
   );
 
-  const TabButton = ({ id, label, icon: Icon }) => (
-    <button
-      onClick={() => setActiveTab(id)}
-      className={`flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg font-semibold tracking-tight text-[11px] sm:text-[12px] transition-all duration-300
-        ${activeTab === id
-          ? "bg-[var(--foreground)] text-[var(--background)] shadow-sm"
-          : "bg-transparent text-[var(--muted)] hover:text-[var(--foreground)] hover:bg-[var(--foreground)]/5"
-        }`}
-    >
-      <Icon size={13} className={`shrink-0 ${activeTab === id ? "stroke-[2.5px]" : ""}`} />
-      <span className="whitespace-nowrap">{label}</span>
-    </button>
-  );
-
   return (
     <main className="min-h-screen bg-[var(--background)] px-4 py-4 sm:py-6 relative overflow-hidden">
-      {/* Background Decorative Glows Removed */}
-
       <div className="max-w-7xl mx-auto relative z-10">
-        {/* ================= SIMPLER HEADER ================= */}
-        <div className="flex flex-col md:flex-row items-center gap-3 mb-10 w-full">
+        {/* ================= CLEAN SEARCH & FILTER BAR ================= */}
+        <div className="flex items-center gap-2.5 mb-8 w-full">
           
           {/* SEARCH */}
-          <div className="relative flex-1 w-full group/search shrink-0 bg-[var(--card)] rounded-xl border border-[var(--border)] shadow-sm">
-            <FiSearch className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--muted)] group-focus-within/search:text-[var(--foreground)] transition-colors" size={14} />
+          <div className="relative flex-1 group/search bg-[var(--card)] rounded-2xl border border-[var(--border)] shadow-sm flex items-center transition-all focus-within:border-[var(--accent)]/50">
+            <FiSearch className="absolute left-3.5 sm:left-4 text-[var(--muted)] group-focus-within/search:text-[var(--foreground)] transition-colors" size={16} />
             <input
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search games..."
-              className="w-full pl-9 pr-9 py-2.5 rounded-xl bg-transparent border-none focus:ring-0 outline-none text-[13px] font-medium transition-all placeholder:text-[var(--muted)]/60 text-[var(--foreground)]"
+              placeholder="Search games, titles, and items..."
+              className="w-full pl-10 sm:pl-11 pr-10 py-2.5 sm:py-3 rounded-2xl bg-transparent border-none focus:ring-0 outline-none text-[12.5px] sm:text-[13px] font-medium transition-all placeholder:text-[var(--muted)]/60 text-[var(--foreground)]"
             />
             <AnimatePresence>
               {searchQuery && (
@@ -196,7 +182,7 @@ export default function GamesPage() {
                   animate={{ opacity: 1, scale: 1 }}
                   exit={{ opacity: 0, scale: 0.8 }}
                   onClick={() => setSearchQuery("")}
-                  className="absolute right-2 top-1/2 -translate-y-1/2 p-1.5 rounded-lg hover:bg-[var(--border)] text-[var(--muted)] hover:text-[var(--foreground)] transition-colors"
+                  className="absolute right-3 p-1 rounded-lg hover:bg-[var(--border)] text-[var(--muted)] hover:text-[var(--foreground)] transition-colors"
                 >
                   <FiX size={14} />
                 </motion.button>
@@ -204,50 +190,23 @@ export default function GamesPage() {
             </AnimatePresence>
           </div>
 
-          {/* SCROLLABLE ACTION ROW */}
-          <div className="flex items-center gap-2 w-full md:w-auto overflow-x-auto no-scrollbar scroll-smooth">
-            {/* CATEGORY TABS */}
-            <div className="flex items-center p-1 shrink-0 rounded-xl bg-[var(--card)] border border-[var(--border)] shadow-sm">
-              <TabButton id="all" label="All" icon={FiGrid} />
-              <TabButton id="mlbb" label="MLBB" icon={FiZap} />
-              <TabButton id="others" label="Others" icon={FiPackage} />
-            </div>
-
-            {/* VIEW TOGGLE */}
-            <div className="flex items-center p-1 shrink-0 rounded-xl bg-[var(--card)] border border-[var(--border)] shadow-sm">
-              {[
-                { id: "grid", icon: FiGrid },
-                { id: "list", icon: FiList },
-              ].map((mode) => (
-                <button
-                  key={mode.id}
-                  onClick={() => setViewMode(mode.id)}
-                  className={`p-1.5 rounded-lg transition-all duration-300 ${viewMode === mode.id
-                    ? "bg-[var(--foreground)] text-[var(--background)] shadow-sm"
-                    : "text-[var(--muted)] hover:text-[var(--foreground)] hover:bg-[var(--foreground)]/5"
-                    }`}
-                >
-                  <mode.icon size={13} className={viewMode === mode.id ? "stroke-[2.5px]" : ""} />
-                </button>
-              ))}
-            </div>
-
-            {/* FILTER BUTTON */}
-            <button
-              onClick={() => setShowFilter(true)}
-              className={`relative shrink-0 flex items-center justify-center w-[38px] h-[38px] rounded-xl transition-all duration-300 border ${activeFilterCount > 0
-                ? "bg-[var(--accent)] text-[var(--background)] border-[var(--accent)] shadow-sm"
-                : "bg-[var(--card)] border-[var(--border)] text-[var(--muted)] hover:text-[var(--foreground)] hover:bg-[var(--foreground)]/5 shadow-sm"
-                }`}
-            >
-              <FiFilter size={14} className={activeFilterCount > 0 ? "stroke-[2.5px]" : ""} />
-              {activeFilterCount > 0 && (
-                <span className="absolute -top-1.5 -right-1.5 flex h-4 w-4 items-center justify-center bg-[var(--background)] text-[var(--foreground)] rounded-full text-[9px] font-bold border border-[var(--border)] shadow-sm">
-                  {activeFilterCount}
-                </span>
-              )}
-            </button>
-          </div>
+          {/* FILTER BUTTON */}
+          <button
+            onClick={() => setShowFilter(true)}
+            className={`relative shrink-0 flex items-center justify-center gap-2 px-3.5 sm:px-4 py-2.5 sm:py-3 rounded-2xl transition-all duration-300 border shadow-sm font-bold text-xs ${
+              activeFilterCount > 0
+                ? "bg-[var(--accent)] text-white dark:text-black border-[var(--accent)] shadow-purple-500/20"
+                : "bg-[var(--card)] border-[var(--border)] text-[var(--foreground)] hover:border-[var(--accent)]/50 hover:bg-[var(--card)]/80"
+            }`}
+          >
+            <FiFilter size={15} />
+            <span className="hidden min-[480px]:inline text-[11px] sm:text-xs font-black uppercase tracking-wider">Filters</span>
+            {activeFilterCount > 0 && (
+              <span className="w-4 h-4 sm:w-5 sm:h-5 flex items-center justify-center bg-black/30 dark:bg-white/30 text-white dark:text-black rounded-full text-[9px] sm:text-[10px] font-black">
+                {activeFilterCount}
+              </span>
+            )}
+          </button>
         </div>
 
         {/* ================= GAME CONTENT ================= */}
@@ -385,6 +344,10 @@ export default function GamesPage() {
         setSort={setSort}
         hideOOS={hideOOS}
         setHideOOS={setHideOOS}
+        activeTab={activeTab}
+        setActiveTab={setActiveTab}
+        viewMode={viewMode}
+        setViewMode={setViewMode}
       />
     </main>
   );
