@@ -45,7 +45,8 @@ export async function GET(req) {
             activeUsersCount,
             totalQueriesCount,
             pendingQueriesCount,
-            apiUsersCount
+            apiUsersCount,
+            peakHourAgg
         ] = await Promise.all([
             // 1. Total User Wallet Balance (Current snapshot, ignores date)
             User.aggregate([
@@ -139,8 +140,50 @@ export async function GET(req) {
             }),
             
             // 11. API Key Users
-            ApiKey.distinct("userId").then(users => users.length)
+            ApiKey.distinct("userId").then(users => users.length),
+
+            // 12. Peak Rush Hour in IST
+            Order.aggregate([
+                { 
+                    $match: { 
+                        paymentStatus: { $in: successStatuses },
+                        createdAt: { $gte: startDate }
+                    } 
+                },
+                { 
+                    $group: { 
+                        _id: { $hour: { date: "$createdAt", timezone: "+05:30" } },
+                        orderCount: { $sum: 1 },
+                        revenue: { $sum: "$price" }
+                    } 
+                },
+                { $sort: { orderCount: -1 } },
+                { $limit: 1 }
+            ])
         ]);
+
+        const peakHourRecord = peakHourAgg?.[0];
+        let peakHourLabel = null;
+        if (peakHourRecord && peakHourRecord._id !== undefined) {
+            const h = peakHourRecord._id;
+            const startH = h.toString().padStart(2, '0') + ":00";
+            const endH = ((h + 1) % 24).toString().padStart(2, '0') + ":00";
+            const period = h >= 12 ? "PM" : "AM";
+            const displayH = h % 12 === 0 ? 12 : h % 12;
+            const nextDisplayH = (h + 1) % 12 === 0 ? 12 : (h + 1) % 12;
+            peakHourLabel = `${displayH}:00 ${period} - ${nextDisplayH}:00 ${period} (${peakHourRecord.orderCount} orders)`;
+        }
+
+        const successRev = totalSalesAggregation.find(x => ["success", "completed"].includes(x._id))?.totalRevenue || 0;
+        const successOrd = totalSalesAggregation.find(x => ["success", "completed"].includes(x._id))?.orderCount || 0;
+        const aov = successOrd > 0 ? (successRev / successOrd) : 0;
+        const totalUnitsSold = topProducts.reduce((acc, p) => acc + (p.unitsSold || 0), 0);
+
+        const enhancedTopProducts = topProducts.map((p, idx) => ({
+            ...p,
+            rank: idx + 1,
+            sharePct: totalUnitsSold > 0 ? Math.round((p.unitsSold / totalUnitsSold) * 100) : 0
+        }));
 
         /* ================= FORMAT RESPONSE ================= */
         return Response.json({
@@ -158,9 +201,17 @@ export async function GET(req) {
                 walletTotalUsers: walletStats[0]?.totalBalance || 0,
                 
                 // Aggregated stats from totalSalesAggregation
-                totalRevenue: totalSalesAggregation.find(x => ["success", "completed"].includes(x._id))?.totalRevenue || 0,
-                totalOrders: totalSalesAggregation.find(x => ["success", "completed"].includes(x._id))?.orderCount || 0,
+                totalRevenue: successRev,
+                totalOrders: successOrd,
+                aov: aov,
                 
+                peakHour: peakHourRecord ? {
+                    hourNum: peakHourRecord._id,
+                    orders: peakHourRecord.orderCount,
+                    revenue: peakHourRecord.revenue,
+                    label: peakHourLabel
+                } : null,
+
                 refundRevenue: totalSalesAggregation.find(x => x._id === "refund")?.totalRevenue || 0,
                 refundOrders: totalSalesAggregation.find(x => x._id === "refund")?.orderCount || 0,
                 
@@ -172,7 +223,8 @@ export async function GET(req) {
                     totalSpent: c.totalSpent,
                     ordersCount: c.ordersCount
                 })),
-                topProducts: topProducts
+                topProducts: enhancedTopProducts,
+                highestSoldItem: enhancedTopProducts[0] || null
             },
         });
     } catch (err) {

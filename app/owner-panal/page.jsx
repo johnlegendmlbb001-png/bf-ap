@@ -251,31 +251,31 @@ export default function AdminPanalPage() {
       <section className="min-h-screen bg-[var(--background)] px-2 sm:px-4 py-3">
         <div className="w-full mx-auto">
           {/* COMPACT HEADER ROW WITH PROVIDER BALANCES */}
-          <div className="mb-4 flex flex-wrap items-center justify-between gap-3 bg-[var(--card)] py-2.5 px-3 sm:px-4 rounded-xl border border-[var(--border)] relative overflow-hidden">
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-2.5 bg-[var(--card)] py-2 px-3 sm:px-4 rounded-xl border border-[var(--border)] relative overflow-hidden shadow-sm">
             {/* Bottom accent bar */}
             <div className="absolute inset-x-0 bottom-0 h-0.5 bg-gradient-to-r from-blue-500 via-purple-500 to-emerald-500" />
             
             {/* Left side: Admin Panel Info */}
-            <div className="flex flex-col gap-0.5">
+            <div className="flex flex-col">
               <div className="flex items-center gap-1.5 opacity-70">
-                <h1 className="text-[9px] sm:text-[10px] font-bold tracking-widest text-[var(--foreground)] uppercase">
+                <h1 className="text-[9px] font-bold tracking-widest text-[var(--foreground)] uppercase">
                   Owner Panel
                 </h1>
                 <span className="h-1 w-1 rounded-full bg-[var(--accent)] shrink-0" />
               </div>
-              <p className="text-[10px] font-black text-[var(--muted)] uppercase tracking-wider">
+              <p className="text-[9.5px] font-black text-[var(--muted)] uppercase tracking-wider">
                 API Balances
               </p>
             </div>
 
             {/* Middle/Right: Provider Balances Pills */}
-            <div className="flex flex-wrap items-center gap-2 sm:gap-3">
+            <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
               {/* 1Game Balance */}
-              <div className="flex items-center gap-2 bg-blue-500/10 border border-blue-500/20 px-2.5 py-1.5 rounded-lg">
-                <span className="w-2 h-2 rounded-full bg-blue-500 shrink-0" />
-                <div className="flex flex-col leading-none">
-                  <span className="text-[8px] font-black uppercase tracking-wider text-blue-400">1Game</span>
-                  <span className="text-xs sm:text-sm font-black text-[var(--foreground)] tracking-tight">
+              <div className="flex items-center gap-1.5 bg-blue-500/10 border border-blue-500/20 px-2 py-1 rounded-lg">
+                <span className="w-1.5 h-1.5 rounded-full bg-blue-500 shrink-0" />
+                <div className="flex flex-col leading-tight">
+                  <span className="text-[7.5px] font-black uppercase tracking-wider text-blue-400">1Game</span>
+                  <span className="text-[11px] sm:text-xs font-black font-mono text-[var(--foreground)] tracking-tight">
                     {providerBalances.oneGame !== null
                       ? (() => {
                           const num = parseFloat(String(providerBalances.oneGame).replace(/[^\d.-]/g, ""));
@@ -292,11 +292,11 @@ export default function AdminPanalPage() {
               </div>
 
               {/* Smile One Balance */}
-              <div className="flex items-center gap-2 bg-purple-500/10 border border-purple-500/20 px-2.5 py-1.5 rounded-lg">
-                <span className="w-2 h-2 rounded-full bg-purple-500 shrink-0" />
-                <div className="flex flex-col leading-none">
-                  <span className="text-[8px] font-black uppercase tracking-wider text-purple-400">Smile One</span>
-                  <span className="text-xs sm:text-sm font-black text-[var(--foreground)] tracking-tight">
+              <div className="flex items-center gap-1.5 bg-purple-500/10 border border-purple-500/20 px-2 py-1 rounded-lg">
+                <span className="w-1.5 h-1.5 rounded-full bg-purple-500 shrink-0" />
+                <div className="flex flex-col leading-tight">
+                  <span className="text-[7.5px] font-black uppercase tracking-wider text-purple-400">Smile One</span>
+                  <span className="text-[11px] sm:text-xs font-black font-mono text-[var(--foreground)] tracking-tight">
                     {providerBalances.smileOne !== null
                       ? (() => {
                           const num = parseFloat(String(providerBalances.smileOne).replace(/[^\d.-]/g, ""));
@@ -308,11 +308,11 @@ export default function AdminPanalPage() {
               </div>
 
               {/* Topzy Balance */}
-              <div className="flex items-center gap-2 bg-emerald-500/10 border border-emerald-500/20 px-2.5 py-1.5 rounded-lg">
-                <span className="w-2 h-2 rounded-full bg-emerald-500 shrink-0" />
-                <div className="flex flex-col leading-none">
-                  <span className="text-[8px] font-black uppercase tracking-wider text-emerald-400">Topzy</span>
-                  <span className="text-xs sm:text-sm font-black text-[var(--foreground)] tracking-tight">
+              <div className="flex items-center gap-1.5 bg-emerald-500/10 border border-emerald-500/20 px-2 py-1 rounded-lg">
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0" />
+                <div className="flex flex-col leading-tight">
+                  <span className="text-[7.5px] font-black uppercase tracking-wider text-emerald-400">Topzy</span>
+                  <span className="text-[11px] sm:text-xs font-black font-mono text-[var(--foreground)] tracking-tight">
                     {providerBalances.topzy !== null
                       ? (() => {
                           const num = parseFloat(String(providerBalances.topzy).replace(/[^\d.-]/g, ""));
@@ -324,13 +324,13 @@ export default function AdminPanalPage() {
               </div>
 
               {/* Hamburger Menu */}
-              <div className="flex items-center gap-2 pl-1">
+              <div className="flex items-center pl-1">
                 <button
                   onClick={() => setIsSidebarOpen(true)}
-                  className="p-2 rounded-lg bg-[var(--foreground)]/[0.05] hover:bg-[var(--foreground)]/[0.1] transition-colors"
+                  className="p-1.5 rounded-lg bg-[var(--foreground)]/[0.05] hover:bg-[var(--foreground)]/[0.1] transition-colors"
                   aria-label="Open menu"
                 >
-                  <Menu size={18} className="text-[var(--foreground)]" />
+                  <Menu size={16} className="text-[var(--foreground)]" />
                 </button>
               </div>
             </div>

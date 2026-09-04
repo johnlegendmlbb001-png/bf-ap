@@ -142,7 +142,7 @@ export async function GET(req) {
             }
         }
 
-        // Fetch User's Top 5 Most Purchased Items
+        // Fetch User's Top 8 Most Purchased Items with Revenue
         const topSoldItems = await Order.aggregate([
             { 
                 $match: { 
@@ -154,24 +154,73 @@ export async function GET(req) {
             {
                 $group: {
                     _id: { item: "$itemName", game: "$gameSlug" },
-                    count: { $sum: 1 }
+                    count: { $sum: 1 },
+                    revenue: { $sum: "$price" }
                 }
             },
             { $sort: { count: -1 } },
-            { $limit: 5 }
+            { $limit: 8 }
         ]);
-
-        const topItems = topSoldItems.map(item => ({
-            name: item._id.item || "Unknown Item",
-            game: item._id.game || "Unknown Game",
-            sold: item.count
-        }));
 
         const totalOrders = await Order.countDocuments({
             userId,
             status: "success",
             createdAt: { $gte: start, $lte: end }
         });
+
+        const topItems = topSoldItems.map(item => ({
+            name: item._id.item || "Unknown Item",
+            game: item._id.game || "Unknown Game",
+            sold: item.count,
+            revenue: item.revenue || 0,
+            sharePct: totalOrders > 0 ? Math.round((item.count / totalOrders) * 100) : 0
+        }));
+
+        // Hourly 24-Hour Peak Traffic Aggregation (IST +05:30)
+        const hourlyTrafficAgg = await Order.aggregate([
+            {
+                $match: {
+                    userId,
+                    status: "success",
+                    createdAt: { $gte: start, $lte: end }
+                }
+            },
+            {
+                $group: {
+                    _id: { $hour: { date: "$createdAt", timezone: "+05:30" } },
+                    orders: { $sum: 1 },
+                    revenue: { $sum: "$price" }
+                }
+            },
+            { $sort: { "_id": 1 } }
+        ]);
+
+        const hourlyMap = {};
+        for (const h of hourlyTrafficAgg) {
+            hourlyMap[h._id] = { orders: h.orders, revenue: h.revenue };
+        }
+
+        const hourlyTraffic = [];
+        let peakHour = 0;
+        let peakOrders = 0;
+
+        for (let i = 0; i < 24; i++) {
+            const hourLabel = `${String(i).padStart(2, "0")}:00`;
+            const orders = hourlyMap[i]?.orders || 0;
+            const revenue = hourlyMap[i]?.revenue || 0;
+            
+            if (orders > peakOrders) {
+                peakOrders = orders;
+                peakHour = i;
+            }
+
+            hourlyTraffic.push({
+                hour: hourLabel,
+                hourNum: i,
+                orders,
+                revenue
+            });
+        }
 
         // Spend Distribution by Game
         const spendByGameAgg = await Order.aggregate([
@@ -204,6 +253,12 @@ export async function GET(req) {
             topItems,
             totalOrders,
             spendByGame,
+            hourlyTraffic,
+            peakHourInfo: {
+                peakHour,
+                peakHourLabel: `${String(peakHour).padStart(2, "0")}:00 - ${String((peakHour + 1) % 24).padStart(2, "0")}:00`,
+                peakOrders
+            },
             lastUpdated
         });
 

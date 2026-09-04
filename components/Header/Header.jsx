@@ -21,8 +21,9 @@ const HEADER_CONFIG = {
 
   nav: [
     { label: "Top-Up", href: "/games", icon: <FiShoppingBag size={14} />, color: "#a855f7" }, // Purple
+    { label: "News", href: "/blog", icon: <FiLayers size={14} />, color: "#ef4444" }, // Red
     { label: "Services", href: "/services", icon: <FiGrid size={14} />, color: "#10b981" }, // Emerald
-    { label: "Products", href: "/ourproducts", icon: <FiGrid size={14} />, color: "#00f5ff" }, // Cyan
+    { label: "Products", href: "/ourproducts", icon: <FiGlobe size={14} />, color: "#00f5ff" }, // Cyan
   ],
 
     userMenu: {
@@ -163,7 +164,7 @@ export default function Header() {
                 onClick={() => setActiveNav(item.href)}
                 className="relative px-4 py-2 text-[10px] font-black uppercase tracking-[0.2em] italic text-[var(--muted)] hover:text-[var(--accent)] transition-all group flex items-center gap-2"
               >
-                <span className="relative z-10 opacity-70 group-hover:opacity-100 transition-all">{item.icon}</span>
+                <span className="relative z-10 opacity-70 group-hover:opacity-100 transition-all" style={{ color: item.color }}>{item.icon}</span>
                 <span className="relative z-10">{item.label}</span>
                 <motion.span
                   initial={false}
@@ -265,21 +266,26 @@ export default function Header() {
                     {/* ── DRAWER BODY ── */}
                     <div className="relative z-10 flex-1 overflow-y-auto px-4 py-3 space-y-3 custom-scrollbar">
 
-                      {/* 1. TOP PILL ROW (3 buttons) */}
-                      <div className="grid grid-cols-3 gap-2">
+                      {/* 1. TOP ACTION ROW (TOP-UP, NEWS, SERVICES, PRODUCTS in ONE SINGLE ROW) */}
+                      <div className="grid grid-cols-4 gap-1.5 sm:gap-2">
                         {[
-                          { label: "STORE", href: "/games", icon: <FiShoppingBag size={12} /> },
-                          { label: "SERVICES", href: "/services", icon: <FiGrid size={12} /> },
-                          { label: "PRODUCTS", href: "/ourproducts", icon: <FiGlobe size={12} /> },
+                          { label: "TOP-UP", href: "/games", icon: <FiShoppingBag size={14} />, color: "#a855f7" },
+                          { label: "NEWS", href: "/blog", icon: <FiLayers size={14} />, color: "#ef4444" },
+                          { label: "SERVICES", href: "/services", icon: <FiGrid size={14} />, color: "#10b981" },
+                          { label: "PRODUCTS", href: "/ourproducts", icon: <FiGlobe size={14} />, color: "#06b6d4" },
                         ].map((pill) => (
                           <Link
                             key={pill.label}
                             href={pill.href}
                             onClick={() => setUserMenuOpen(false)}
-                            className="flex items-center justify-center gap-1 py-2 px-1 rounded-xl border border-blue-500/20 bg-blue-500/5 text-blue-400 hover:bg-blue-500 hover:text-white transition-all text-[9px] font-black uppercase tracking-wider"
+                            className="flex flex-col items-center justify-center gap-1 py-2 px-1 rounded-xl border border-[var(--border)] bg-[var(--card)] hover:border-[var(--accent)]/40 hover:bg-[var(--foreground)]/[0.04] transition-all text-center group shadow-xs"
                           >
-                            {pill.icon}
-                            <span>{pill.label}</span>
+                            <span style={{ color: pill.color }} className="group-hover:scale-110 transition-transform">
+                              {pill.icon}
+                            </span>
+                            <span className="text-[8px] font-black uppercase tracking-wider text-[var(--foreground)] truncate w-full">
+                              {pill.label}
+                            </span>
                           </Link>
                         ))}
                       </div>
