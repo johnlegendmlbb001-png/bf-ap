@@ -125,7 +125,6 @@ export default function ReviewAndPaymentStep({
         >
           {/* USER & ACCOUNT DETAILS */}
           <div className="relative overflow-hidden group">
-            <div className="absolute top-0 right-0 w-32 h-32 bg-[var(--accent)]/5 rounded-full blur-2xl -z-10 group-hover:bg-[var(--accent)]/10 transition-all pointer-events-none" />
             
             <div className="w-full">
               {/* Game Account */}
@@ -280,7 +279,7 @@ export default function ReviewAndPaymentStep({
             <button
               onClick={handleProceed}
               disabled={isRedirecting || !paymentMethod || (paymentMethod === "wallet" && walletBalance < totalPrice)}
-              className="w-full py-4 rounded-xl bg-[var(--accent)] text-black font-[900] uppercase tracking-widest hover:shadow-[0_0_20px_var(--accent)] hover:-translate-y-1 transition-all disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:translate-y-0 disabled:hover:shadow-none flex items-center justify-center gap-3 overflow-hidden group/btn"
+              className="w-full py-3.5 rounded-xl bg-[var(--accent)] text-black font-[900] uppercase tracking-widest hover:opacity-90 active:scale-[0.98] transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-3 overflow-hidden group/btn"
             >
               {isRedirecting ? (
                 <>
@@ -323,7 +322,7 @@ export default function ReviewAndPaymentStep({
 
           <button
             onClick={onPaymentComplete}
-            className="w-full py-4 rounded-xl bg-[var(--accent)] text-black font-[900] uppercase tracking-widest hover:shadow-[0_0_20px_var(--accent)] transition-all"
+            className="w-full py-3.5 rounded-xl bg-[var(--accent)] text-black font-[900] uppercase tracking-widest hover:opacity-90 active:scale-[0.98] transition-all"
           >
             I Have Completed Payment
           </button>

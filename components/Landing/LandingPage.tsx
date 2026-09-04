@@ -27,9 +27,9 @@ const PRIORITY_SLUGS = [
 ];
 
 const PARTNERS = [
-  "MLBB Topup", "Meowji Official", "Scammers Official", "Yuji MLBB",
+  "MLBB Topup", "Scammers Official", "Yuji MLBB",
   "Topup Memo", "Vampenttic Games", "Tronics Official", "BlueBuff", "Happy Store",
-  "Nexus Topup", "Apex Resellers", "Diamond Hub"
+  "Nexus Topup", "Apex Resellers", "Diamond Hub","Meowji"
 ];
 
 const STATS = [

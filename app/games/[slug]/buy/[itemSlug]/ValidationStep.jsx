@@ -1,5 +1,4 @@
 import { FiUser, FiGlobe, FiInfo, FiCheckCircle, FiChevronDown } from "react-icons/fi";
-import HelpImagePopup from "../../../../../components/HelpImage/HelpImagePopup";
 import RecentVerifiedPlayers from "../../../../region/RecentVerifiedPlayers";
 import { motion } from "framer-motion";
 
@@ -34,15 +33,12 @@ export default function ValidationStep({
       )}
 
       {/* Compact Header */}
-      <div className="flex items-center justify-between px-1">
-        <div>
-          <h2 className="text-lg font-[900] uppercase tracking-tight text-[var(--foreground)] flex items-center gap-2">
-            <span className="w-1.5 h-1.5 rounded-full bg-[var(--accent)] shadow-[0_0_8px_var(--accent)]" />
-            Verification
-          </h2>
-          <p className="text-[10px] text-[var(--muted)] font-bold uppercase tracking-wider mt-0.5 opacity-70">Enter details to proceed</p>
-        </div>
-        <HelpImagePopup />
+      <div className="px-1">
+        <h2 className="text-lg font-[900] uppercase tracking-tight text-[var(--foreground)] flex items-center gap-2">
+          <span className="w-1.5 h-1.5 rounded-full bg-[var(--accent)]" />
+          Verification
+        </h2>
+        <p className="text-[10px] text-[var(--muted)] font-bold uppercase tracking-wider mt-0.5 opacity-70">Enter details to proceed</p>
       </div>
 
       {/* Input Group */}
@@ -118,15 +114,14 @@ export default function ValidationStep({
       </div>
 
       {/* Action Button */}
-      <div className="relative group pt-1">
-        <div className="absolute inset-0 bg-[var(--accent)] opacity-10 blur-xl group-hover:opacity-20 transition-opacity rounded-xl" />
+      <div className="pt-1">
         <button
           onClick={onValidate}
           disabled={loading || !!error || !playerId || (fieldTwoLabel && !zoneId)}
-          className={`relative w-full py-2.5 rounded-xl font-black uppercase tracking-[0.15em] text-[13px] transition-all duration-500 flex items-center justify-center gap-2 overflow-hidden
+          className={`w-full py-2.5 rounded-xl font-black uppercase tracking-[0.15em] text-[13px] transition-all duration-300 flex items-center justify-center gap-2 overflow-hidden relative
             ${loading || error || !playerId || (fieldTwoLabel && !zoneId)
               ? "bg-white/5 text-[var(--muted)] cursor-not-allowed border border-white/5"
-              : "bg-[var(--foreground)] text-[var(--background)] hover:shadow-[0_8px_20px_rgba(0,0,0,0.4)] active:scale-[0.98]"
+              : "bg-[var(--foreground)] text-[var(--background)] hover:opacity-90 active:scale-[0.98]"
             }`}
         >
           {loading ? (
