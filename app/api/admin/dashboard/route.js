@@ -142,7 +142,7 @@ export async function GET(req) {
             // 11. API Key Users
             ApiKey.distinct("userId").then(users => users.length),
 
-            // 12. Peak Rush Hour in IST
+            // 12. Full 24-Hour Peak Traffic Aggregation (IST +05:30)
             Order.aggregate([
                 { 
                     $match: { 
@@ -153,26 +153,54 @@ export async function GET(req) {
                 { 
                     $group: { 
                         _id: { $hour: { date: "$createdAt", timezone: "+05:30" } },
-                        orderCount: { $sum: 1 },
+                        orders: { $sum: 1 },
                         revenue: { $sum: "$price" }
                     } 
                 },
-                { $sort: { orderCount: -1 } },
-                { $limit: 1 }
+                { $sort: { "_id": 1 } }
             ])
         ]);
 
-        const peakHourRecord = peakHourAgg?.[0];
-        let peakHourLabel = null;
-        if (peakHourRecord && peakHourRecord._id !== undefined) {
-            const h = peakHourRecord._id;
-            const startH = h.toString().padStart(2, '0') + ":00";
-            const endH = ((h + 1) % 24).toString().padStart(2, '0') + ":00";
-            const period = h >= 12 ? "PM" : "AM";
-            const displayH = h % 12 === 0 ? 12 : h % 12;
-            const nextDisplayH = (h + 1) % 12 === 0 ? 12 : (h + 1) % 12;
-            peakHourLabel = `${displayH}:00 ${period} - ${nextDisplayH}:00 ${period} (${peakHourRecord.orderCount} orders)`;
+        const hourlyMap = {};
+        if (Array.isArray(peakHourAgg)) {
+            for (const h of peakHourAgg) {
+                hourlyMap[h._id] = { orders: h.orders, revenue: h.revenue };
+            }
         }
+
+        const hourlyTraffic = [];
+        let peakHour = 0;
+        let peakOrders = 0;
+        let peakRevenue = 0;
+
+        for (let i = 0; i < 24; i++) {
+            const hourLabel = `${String(i).padStart(2, "0")}:00`;
+            const orders = hourlyMap[i]?.orders || 0;
+            const revenue = hourlyMap[i]?.revenue || 0;
+            
+            if (orders > peakOrders) {
+                peakOrders = orders;
+                peakHour = i;
+                peakRevenue = revenue;
+            }
+
+            hourlyTraffic.push({
+                hour: hourLabel,
+                hourNum: i,
+                orders,
+                revenue
+            });
+        }
+
+        const nextHour = (peakHour + 1) % 24;
+        const peakHourInfo = {
+            peakHour,
+            orders: peakOrders,
+            revenue: peakRevenue,
+            peakHourLabel: peakOrders > 0 
+                ? `${String(peakHour).padStart(2, "0")}:00 - ${String(nextHour).padStart(2, "0")}:00 (${peakOrders} orders)`
+                : null
+        };
 
         const successRev = totalSalesAggregation.find(x => ["success", "completed"].includes(x._id))?.totalRevenue || 0;
         const successOrd = totalSalesAggregation.find(x => ["success", "completed"].includes(x._id))?.orderCount || 0;
@@ -205,12 +233,9 @@ export async function GET(req) {
                 totalOrders: successOrd,
                 aov: aov,
                 
-                peakHour: peakHourRecord ? {
-                    hourNum: peakHourRecord._id,
-                    orders: peakHourRecord.orderCount,
-                    revenue: peakHourRecord.revenue,
-                    label: peakHourLabel
-                } : null,
+                peakHour: peakHourInfo,
+                peakHourInfo: peakHourInfo,
+                hourlyTraffic: hourlyTraffic,
 
                 refundRevenue: totalSalesAggregation.find(x => x._id === "refund")?.totalRevenue || 0,
                 refundOrders: totalSalesAggregation.find(x => x._id === "refund")?.orderCount || 0,

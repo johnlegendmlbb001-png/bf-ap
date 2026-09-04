@@ -6,6 +6,13 @@ import { motion } from "framer-motion";
 import { formatPrice } from "@/utils/currency";
 import apiClient from "@/utils/apiClient";
 
+import dynamic from "next/dynamic";
+
+const HourlyTrafficHeatmap = dynamic(
+    () => import("@/components/Dashboard/AnalyticsCharts").then((mod) => mod.HourlyTrafficHeatmap),
+    { ssr: false }
+);
+
 const TIMEFRAMES = [
     { value: 1, label: "1D" },
     { value: 7, label: "7D" },
@@ -24,6 +31,8 @@ export default function DashboardTab() {
         totalOrders: 0,
         aov: 0,
         peakHour: null,
+        peakHourInfo: null,
+        hourlyTraffic: [],
         topCustomers: [],
         topProducts: [],
         highestSoldItem: null
@@ -284,6 +293,14 @@ export default function DashboardTab() {
                             delay={0.37} 
                         />
                     </div>
+
+                    {/* 24-HOUR PEAK TRAFFIC HEATMAP */}
+                    {data.hourlyTraffic && data.hourlyTraffic.length > 0 && (
+                        <HourlyTrafficHeatmap 
+                            hourlyTraffic={data.hourlyTraffic} 
+                            peakHourInfo={data.peakHourInfo || data.peakHour || {}} 
+                        />
+                    )}
 
                     <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
                         {/* TOP CUSTOMERS */}
