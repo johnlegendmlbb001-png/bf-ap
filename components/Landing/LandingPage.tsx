@@ -20,7 +20,7 @@ const PRIORITY_SLUGS = [
   "genshin-impact742",
   "honor-of-kings57",
   "where-winds-meet280",
-  "mobile-legends270",
+  "mobile-legends114",
   "wuthering-of-waves464",
   "free-fire128",
   "point-blank199"
