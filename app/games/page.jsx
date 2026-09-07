@@ -245,37 +245,8 @@ export default function GamesPage() {
               </motion.div>
             ) : (
               <div>
-                {/* 1. FEATURED */}
-                {/* {(activeTab === "all" || activeTab === "others") && (processedFeaturedGames.filter(g => activeTab !== "others" || !isMlbbGame(g)).length > 0) && (
-                  <div className="mb-20">
-                    <SectionHeader
-                      title="Elite Picks"
-                      icon={FiTrendingUp}
-                      count={processedFeaturedGames.filter(g => activeTab !== "others" || !isMlbbGame(g)).length}
-                      gradient="from-orange-500 to-amber-600"
-                    />
-                    {viewMode === "grid"
-                      ? <GameGrid games={processedFeaturedGames.filter(g => activeTab !== "others" || !isMlbbGame(g))} isOutOfStock={isOutOfStock} />
-                      : <GameList games={processedFeaturedGames.filter(g => activeTab !== "others" || !isMlbbGame(g))} isOutOfStock={isOutOfStock} />
-                    }
-                  </div>
-                )} */}
+              
 
-                {/* 2. MLBB VARIANT */}
-                {(activeTab === "all" || activeTab === "mlbb") && processedMlbbGames.length > 0 && (
-                  <div className="mb-20">
-                    <SectionHeader
-                      title="MLBB Special"
-                      icon={FiZap}
-                      count={processedMlbbGames.length}
-                      gradient="from-blue-500 to-indigo-600"
-                    />
-                    {viewMode === "grid"
-                      ? <GameGrid games={processedMlbbGames} isOutOfStock={isOutOfStock} />
-                      : <GameList games={processedMlbbGames} isOutOfStock={isOutOfStock} />
-                    }
-                  </div>
-                )}
 
                 {/* 3. ALL GAMES */}
                 {(activeTab === "all" || activeTab === "others") && (processedGames.filter(g => activeTab !== "others" || !isMlbbGame(g)).length > 0) && (
