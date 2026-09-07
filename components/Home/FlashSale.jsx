@@ -37,7 +37,7 @@ const flashSaleData = [
         image: "/game-assets/genshin.jpg",
         price: "385",
         originalPrice: "450",
-        slug: "genshin-impact742",
+        slug: "genshin-impact265",
         badge: "Sale"
     },
     // {
