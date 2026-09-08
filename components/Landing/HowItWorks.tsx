@@ -61,7 +61,7 @@ export default function HowItWorks() {
           {STEPS.map((s) => (
             <div
               key={s.step}
-              className="relative p-6 sm:p-7 rounded-2xl bg-[var(--card)] border border-[var(--border)] hover:border-[var(--accent)]/40 transition-all flex flex-col justify-between gap-5 group hover:shadow-lg shadow-2xs"
+              className="relative p-6 sm:p-7 rounded-2xl bg-[var(--card)] border border-[var(--border)] hover:border-[var(--accent)]/40 transition-all flex flex-col justify-between gap-5 group"
             >
               {/* Step indicator top row */}
               <div className="flex items-center justify-between">
@@ -69,7 +69,7 @@ export default function HowItWorks() {
                   {s.step}
                 </span>
                 <div
-                  className="w-10 h-10 rounded-xl flex items-center justify-center border shadow-xs transition-transform duration-300 group-hover:scale-105"
+                  className="w-10 h-10 rounded-xl flex items-center justify-center border transition-transform duration-300 group-hover:scale-105"
                   style={{
                     backgroundColor: `${s.color}15`,
                     borderColor: `${s.color}30`,
@@ -103,7 +103,7 @@ export default function HowItWorks() {
         </div>
 
         {/* Bottom Services Sub-strip */}
-        <div className="mt-10 p-5 rounded-2xl bg-[var(--card)] border border-[var(--border)] flex flex-col sm:flex-row items-center justify-between gap-4 text-center sm:text-left shadow-2xs">
+        <div className="mt-10 p-5 rounded-2xl bg-[var(--card)] border border-[var(--border)] flex flex-col sm:flex-row items-center justify-between gap-4 text-center sm:text-left">
           <div className="flex items-center gap-3">
             <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse shrink-0" />
             <p className="text-xs sm:text-sm font-medium text-[var(--foreground)]">

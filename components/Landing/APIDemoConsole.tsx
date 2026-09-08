@@ -150,7 +150,7 @@ export default function APIDemoConsole() {
   return (
     <div className="w-full max-w-full min-w-0 flex flex-col gap-1.5 relative">
       {/* Compact IDE Container */}
-      <div className="w-full max-w-full min-w-0 rounded-xl sm:rounded-2xl bg-[#090b10] border border-white/10 shadow-[0_12px_35px_rgba(0,0,0,0.5)] overflow-hidden font-mono text-xs">
+      <div className="w-full max-w-full min-w-0 rounded-xl sm:rounded-2xl bg-[#090b10] border border-white/10 overflow-hidden font-mono text-xs">
         {/* Terminal Header */}
         <div className="flex items-center justify-between px-3 py-2 bg-white/[0.03] border-b border-white/[0.08] min-w-0">
           <div className="flex items-center gap-2 min-w-0">
@@ -235,7 +235,7 @@ export default function APIDemoConsole() {
             <button
               onClick={handleTestCall}
               disabled={isRunning}
-              className="flex items-center gap-1 px-2.5 py-0.5 rounded bg-emerald-500 text-black font-semibold hover:bg-emerald-400 active:scale-95 transition-all text-[10px] shadow-sm shadow-emerald-500/30 disabled:opacity-50"
+              className="flex items-center gap-1 px-2.5 py-0.5 rounded bg-emerald-500 text-black font-semibold hover:bg-emerald-400 active:scale-95 transition-all text-[10px] disabled:opacity-50"
             >
               <FiPlay size={9} fill="currentColor" />
               <span>{isRunning ? "Running..." : "Test Request"}</span>
@@ -263,7 +263,7 @@ export default function APIDemoConsole() {
               <span className="text-neutral-500">application/json</span>
             </div>
             <div
-              className="p-2 rounded-lg bg-black/80 border border-emerald-500/30 text-emerald-300 font-mono text-[10.5px] leading-tight overflow-x-auto no-scrollbar max-w-full min-w-0 shadow-inner"
+              className="p-2 rounded-lg bg-black/80 border border-emerald-500/30 text-emerald-300 font-mono text-[10.5px] leading-tight overflow-x-auto no-scrollbar max-w-full min-w-0"
               style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}
             >
               {isRunning ? (

@@ -62,18 +62,8 @@ const HOTSPOTS: Hotspot[] = [
     Icon: FiCheck,
   },
   {
-    id: "webhooks",
-    label: "Order Webhooks",
-    desc: "Instant async order completion notifications",
-    color: "#a855f7",
-    x: "23%",
-    y: "78%",
-    tip: "right",
-    Icon: FiBell,
-  },
-  {
     id: "security",
-    label: "Enterprise Security",
+    label: "Safe & Secure",
     desc: "Encrypted API keys & rate-limited gateways",
     color: "#10b981",
     x: "77%",
@@ -102,10 +92,9 @@ function Tooltip({ h }: { h: Hotspot }) {
         transition={{ duration: 0.15, ease: "easeOut" }}
       >
         <div
-          className="px-4 py-2.5 rounded-xl whitespace-nowrap shadow-2xl backdrop-blur-xl bg-[#0f111a]/95 border text-left"
+          className="px-4 py-2.5 rounded-xl whitespace-nowrap backdrop-blur-xl bg-[#0f111a]/95 border text-left"
           style={{
             borderColor: `${h.color}50`,
-            boxShadow: `0 0 25px ${h.color}20, 0 10px 30px rgba(0,0,0,0.8)`,
           }}
         >
           <div className="flex items-center gap-2 mb-0.5">
@@ -174,9 +163,6 @@ function HotspotMarker({
           style={{
             borderColor: h.color,
             backgroundColor: `${h.color}35`,
-            boxShadow: isActive
-              ? `0 0 16px ${h.color}`
-              : `0 0 8px ${h.color}60`,
           }}
           animate={isActive ? { scale: 1.25 } : { scale: 1 }}
           transition={{ duration: 0.2 }}
@@ -403,7 +389,7 @@ export default function HolographicController() {
             key={h.id}
             className={`flex items-center gap-2 px-3.5 py-1.5 rounded-xl border text-xs font-semibold transition-all ${
               active === h.id
-                ? "bg-white/[0.1] border-white/40 text-white shadow-lg shadow-cyan-500/10 scale-105"
+                ? "bg-white/[0.1] border-white/40 text-white scale-105"
                 : "bg-white/[0.03] border-white/[0.08] text-neutral-400 hover:text-white hover:bg-white/[0.06]"
             }`}
             onMouseEnter={() => setActive(h.id)}

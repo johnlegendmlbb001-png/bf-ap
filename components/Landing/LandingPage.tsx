@@ -9,9 +9,6 @@ import {
   FiKey,
   FiCheck,
   FiCpu,
-  FiShield,
-  FiSmartphone,
-  FiTrendingUp,
 } from "react-icons/fi";
 import GameCardGrid from "../Games/GameCardGrid";
 import APIDemoConsole from "./APIDemoConsole";
@@ -33,7 +30,7 @@ const PRIORITY_SLUGS = [
 ];
 
 const PARTNERS = [
-  "MLBB Topup",
+  "mlbbTopup.in",
   "Scammers Official",
   "Yuji MLBB",
   "Topup Memo",
@@ -41,10 +38,10 @@ const PARTNERS = [
   "Tronics Official",
   "BlueBuff",
   "Happy Store",
-  "Nexus Topup",
-  "Apex Resellers",
+  "Avento Games",
+  "topupbd",
   "Diamond Hub",
-  "Meowji",
+  "Meowji official",
 ];
 
 const STATS = [
@@ -173,7 +170,7 @@ export default function LandingPage() {
           <div className="lg:col-span-6 flex flex-col gap-4 order-1 min-w-0 w-full">
             
             {/* Live Status Pill */}
-            <div className="inline-flex items-center gap-2 self-start px-3 py-1 rounded-full border border-emerald-500/30 bg-emerald-500/10 backdrop-blur-md shadow-xs">
+            <div className="inline-flex items-center gap-2 self-start px-3 py-1 rounded-full border border-emerald-500/30 bg-emerald-500/10 backdrop-blur-md">
               <span className="relative flex h-2 w-2">
                 <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
                 <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
@@ -200,7 +197,7 @@ export default function LandingPage() {
             <div className="flex flex-wrap items-center gap-2.5 pt-1">
               <Link
                 href="/dashboard/digital-gametopup/api-keys"
-                className="group inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl font-bold text-xs text-white bg-gradient-to-r from-[var(--accent)] to-purple-600 hover:from-[var(--accent-hover)] hover:to-purple-500 transition-all shadow-md shadow-purple-500/25 active:scale-[0.98]"
+                className="group inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl font-bold text-xs text-white bg-gradient-to-r from-[var(--accent)] to-purple-600 hover:from-[var(--accent-hover)] hover:to-purple-500 transition-all active:scale-[0.98]"
               >
                 <FiKey size={13} className="stroke-[2.5]" />
                 <span>Get Free API Key</span>
@@ -232,7 +229,7 @@ export default function LandingPage() {
               {STATS.map((s) => (
                 <div
                   key={s.label}
-                  className="p-2 rounded-xl bg-[var(--card)] border border-[var(--border)] flex flex-col justify-center shadow-2xs"
+                  className="p-2 rounded-xl bg-[var(--card)] border border-[var(--border)] flex flex-col justify-center"
                 >
                   <div
                     className={`text-sm sm:text-base font-bold font-mono ${s.color}`}
@@ -267,7 +264,7 @@ export default function LandingPage() {
           {[...PARTNERS, ...PARTNERS].map((name, i) => (
             <div
               key={i}
-              className="flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-[var(--card)] border border-[var(--border)] hover:border-[var(--accent)]/40 transition-all cursor-default shadow-2xs"
+              className="flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-[var(--card)] border border-[var(--border)] hover:border-[var(--accent)]/40 transition-all cursor-default"
             >
               <span className="w-1.5 h-1.5 rounded-full bg-[var(--accent)]" />
               <span className="text-xs font-medium text-[var(--foreground)] whitespace-nowrap">
@@ -303,7 +300,7 @@ export default function LandingPage() {
                   onClick={() => handleFilter(cat.id)}
                   className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-all whitespace-nowrap ${
                     selectedCategory === cat.id
-                      ? "bg-[var(--accent)] text-white font-semibold shadow-xs"
+                      ? "bg-[var(--accent)] text-white font-semibold"
                       : "bg-[var(--card)] border border-[var(--border)] text-[var(--muted)] hover:text-[var(--foreground)] hover:bg-[var(--foreground)]/5"
                   }`}
                 >
@@ -345,9 +342,9 @@ export default function LandingPage() {
       </section>
 
       {/* ── KEY FEATURES / BENTO ── */}
-      <section className="py-14 sm:py-20 border-b border-[var(--border)] relative overflow-hidden bg-[var(--background)]">
+      <section className="py-10 sm:py-14 border-b border-[var(--border)] relative overflow-hidden bg-[var(--background)]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 md:px-10 relative z-10">
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-3 mb-6 sm:mb-8">
             <SectionLabel
               eyebrow="Why BlueBuff"
               description="Everything you need to run an automated top-up store or reseller business."
@@ -363,34 +360,34 @@ export default function LandingPage() {
             </Link>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-5">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5">
             {/* Bento 1: Auto Delivery */}
-            <div className="md:col-span-2 p-6 sm:p-7 rounded-2xl bg-[var(--card)] border border-[var(--border)] hover:border-[var(--accent)]/40 transition-all flex flex-col justify-between gap-5 group relative overflow-hidden shadow-xs">
-              <div className="absolute top-0 right-0 w-64 h-64 bg-[var(--accent)]/5 rounded-full blur-3xl pointer-events-none" />
+            <div className="md:col-span-2 p-4 sm:p-5 rounded-xl sm:rounded-2xl bg-[var(--card)] border border-[var(--border)] hover:border-[var(--accent)]/40 transition-all flex flex-col justify-between gap-3.5 group relative overflow-hidden">
+              <div className="absolute top-0 right-0 w-48 h-48 bg-[var(--accent)]/5 rounded-full blur-2xl pointer-events-none" />
               <div>
-                <div className="flex items-center justify-between mb-4">
+                <div className="flex items-center justify-between mb-2.5">
                   <div className="flex items-center gap-2">
-                    <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[var(--accent)]/10 text-[var(--accent)] border border-[var(--accent)]/20">
+                    <span className="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-[var(--accent)]/10 text-[var(--accent)] border border-[var(--accent)]/20">
                       Super Fast
                     </span>
-                    <span className="flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-xs font-medium text-emerald-600 dark:text-emerald-400">
+                    <span className="flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-[11px] font-medium text-emerald-600 dark:text-emerald-400">
                       <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
                       Live 24/7
                     </span>
                   </div>
-                  <div className="p-2 rounded-xl bg-[var(--accent)]/10 text-[var(--accent)] border border-[var(--accent)]/20">
-                    <FiZap size={16} />
+                  <div className="p-1.5 rounded-lg bg-[var(--accent)]/10 text-[var(--accent)] border border-[var(--accent)]/20">
+                    <FiZap size={14} />
                   </div>
                 </div>
-                <h3 className="text-lg sm:text-xl font-bold text-[var(--foreground)] mb-1.5">
+                <h3 className="text-base sm:text-lg font-bold text-[var(--foreground)] mb-1">
                   Automated Delivery in 1.2 Seconds
                 </h3>
-                <p className="text-xs sm:text-sm text-[var(--muted)] leading-relaxed max-w-xl">
+                <p className="text-xs text-[var(--muted)] leading-relaxed max-w-xl">
                   Connect your store or bot once. As soon as a customer orders, diamonds and passes are sent straight to their game account instantly.
                 </p>
               </div>
 
-              <div className="grid grid-cols-3 gap-3 pt-5 border-t border-[var(--border)]">
+              <div className="grid grid-cols-3 gap-2.5 pt-3 border-t border-[var(--border)]">
                 {[
                   {
                     val: "1.18s",
@@ -410,11 +407,11 @@ export default function LandingPage() {
                 ].map((m) => (
                   <div key={m.label}>
                     <div
-                      className={`text-base sm:text-xl font-bold font-mono ${m.color}`}
+                      className={`text-sm sm:text-base font-bold font-mono ${m.color}`}
                     >
                       {m.val}
                     </div>
-                    <div className="text-[11px] text-[var(--muted)] mt-0.5">
+                    <div className="text-[10px] text-[var(--muted)] mt-0.5">
                       {m.label}
                     </div>
                   </div>
@@ -423,17 +420,17 @@ export default function LandingPage() {
             </div>
 
             {/* Bento 2: Player ID Check */}
-            <div className="p-6 sm:p-7 rounded-2xl bg-[var(--card)] border border-[var(--border)] hover:border-blue-500/30 transition-all flex flex-col justify-between gap-5 shadow-xs">
+            <div className="p-4 sm:p-5 rounded-xl sm:rounded-2xl bg-[var(--card)] border border-[var(--border)] hover:border-blue-500/30 transition-all flex flex-col justify-between gap-3.5">
               <div>
-                <div className="flex items-center justify-between mb-4">
-                  <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-blue-500/10 text-blue-500 dark:text-blue-400 border border-blue-500/20">
+                <div className="flex items-center justify-between mb-2.5">
+                  <span className="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-blue-500/10 text-blue-500 dark:text-blue-400 border border-blue-500/20">
                     Zero Mistakes
                   </span>
-                  <div className="p-2 rounded-xl bg-blue-500/10 text-blue-500 dark:text-blue-400 border border-blue-500/20">
-                    <FiCheck size={16} />
+                  <div className="p-1.5 rounded-lg bg-blue-500/10 text-blue-500 dark:text-blue-400 border border-blue-500/20">
+                    <FiCheck size={14} />
                   </div>
                 </div>
-                <h3 className="text-base sm:text-lg font-bold text-[var(--foreground)] mb-1.5">
+                <h3 className="text-base font-bold text-[var(--foreground)] mb-1">
                   Live Player Name Check
                 </h3>
                 <p className="text-xs text-[var(--muted)] leading-relaxed">
@@ -441,7 +438,7 @@ export default function LandingPage() {
                 </p>
               </div>
 
-              <div className="p-2.5 rounded-xl bg-black/80 dark:bg-black/60 border border-white/10 font-mono text-[11px] text-emerald-400 space-y-0.5">
+              <div className="p-2 rounded-lg bg-black/80 dark:bg-black/60 border border-white/10 font-mono text-[10.5px] text-emerald-400 space-y-0.5">
                 <div className="text-neutral-400">POST /api/service/validate</div>
                 <div className="text-emerald-300">
                   ✔ Player: "MythicGlory_99" (Asia)
@@ -450,17 +447,17 @@ export default function LandingPage() {
             </div>
 
             {/* Bento 3: Reseller Tier Discounts */}
-            <div className="p-6 sm:p-7 rounded-2xl bg-[var(--card)] border border-[var(--border)] hover:border-amber-500/30 transition-all flex flex-col justify-between gap-5 shadow-xs">
+            <div className="p-4 sm:p-5 rounded-xl sm:rounded-2xl bg-[var(--card)] border border-[var(--border)] hover:border-amber-500/30 transition-all flex flex-col justify-between gap-3.5">
               <div>
-                <div className="flex items-center justify-between mb-4">
-                  <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-500/10 text-amber-500 dark:text-amber-400 border border-amber-500/20">
+                <div className="flex items-center justify-between mb-2.5">
+                  <span className="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-500/10 text-amber-500 dark:text-amber-400 border border-amber-500/20">
                     Reseller Savings
                   </span>
-                  <div className="p-2 rounded-xl bg-amber-500/10 text-amber-500 dark:text-amber-400 border border-amber-500/20">
-                    <FiCpu size={16} />
+                  <div className="p-1.5 rounded-lg bg-amber-500/10 text-amber-500 dark:text-amber-400 border border-amber-500/20">
+                    <FiCpu size={14} />
                   </div>
                 </div>
-                <h3 className="text-base sm:text-lg font-bold text-[var(--foreground)] mb-1.5">
+                <h3 className="text-base font-bold text-[var(--foreground)] mb-1">
                   Extra Discounts for Resellers
                 </h3>
                 <p className="text-xs text-[var(--muted)] leading-relaxed">
@@ -468,36 +465,36 @@ export default function LandingPage() {
                 </p>
               </div>
 
-              <div className="flex items-center justify-between pt-3 border-t border-[var(--border)] text-xs font-semibold">
+              <div className="flex items-center justify-between pt-2.5 border-t border-[var(--border)] text-[11px] font-semibold">
                 <span className="text-[var(--muted)]">Instant Wallet Balance</span>
                 <span className="text-amber-500 dark:text-amber-400">UPI &amp; USDT Instant</span>
               </div>
             </div>
 
             {/* Bento 4: Live Notifications & Webhooks */}
-            <div className="md:col-span-2 p-6 sm:p-7 rounded-2xl bg-[var(--card)] border border-[var(--border)] hover:border-purple-500/30 transition-all shadow-xs">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-5">
+            <div className="md:col-span-2 p-4 sm:p-5 rounded-xl sm:rounded-2xl bg-[var(--card)] border border-[var(--border)] hover:border-purple-500/30 transition-all">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div>
-                  <div className="flex items-center gap-2 mb-3">
-                    <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-purple-500/10 text-purple-500 dark:text-purple-400 border border-purple-500/20">
+                  <div className="flex items-center gap-2 mb-2">
+                    <span className="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-purple-500/10 text-purple-500 dark:text-purple-400 border border-purple-500/20">
                       Live Updates
                     </span>
-                    <span className="text-xs font-mono text-[var(--muted)]">
+                    <span className="text-[11px] font-mono text-[var(--muted)]">
                       order.completed
                     </span>
                   </div>
-                  <h3 className="text-lg sm:text-xl font-bold text-[var(--foreground)] mb-1.5">
+                  <h3 className="text-base sm:text-lg font-bold text-[var(--foreground)] mb-1">
                     Live Webhooks &amp; Order Alerts
                   </h3>
-                  <p className="text-xs sm:text-sm text-[var(--muted)] leading-relaxed max-w-lg">
+                  <p className="text-xs text-[var(--muted)] leading-relaxed max-w-lg">
                     Receive instant real-time webhook updates on your server or bot the moment diamonds are credited.
                   </p>
                 </div>
                 <Link
                   href="/dashboard/digital-gametopup/api-keys"
-                  className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl font-semibold text-xs text-white bg-purple-600 hover:bg-purple-500 transition-all shadow-md shadow-purple-600/25 shrink-0"
+                  className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl font-semibold text-xs text-white bg-purple-600 hover:bg-purple-500 transition-all shrink-0"
                 >
-                  <FiKey size={13} />
+                  <FiKey size={12} />
                   <span>Get API Keys</span>
                 </Link>
               </div>
@@ -532,7 +529,7 @@ export default function LandingPage() {
       {/* ── BOTTOM COMPACT CTA ── */}
       <section className="py-14 sm:py-18">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 md:px-10">
-          <div className="relative rounded-3xl border border-[var(--accent)]/30 bg-gradient-to-r from-[var(--card)] via-[var(--card)] to-[var(--accent)]/10 p-7 sm:p-10 overflow-hidden shadow-xl">
+          <div className="relative rounded-3xl border border-[var(--accent)]/30 bg-gradient-to-r from-[var(--card)] via-[var(--card)] to-[var(--accent)]/10 p-7 sm:p-10 overflow-hidden">
             <div className="absolute top-0 right-0 w-72 h-72 bg-[var(--accent)]/10 rounded-full blur-3xl pointer-events-none" />
 
             <div className="relative z-10 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6">
@@ -552,7 +549,7 @@ export default function LandingPage() {
               <div className="flex flex-wrap items-center gap-2.5 w-full lg:w-auto">
                 <Link
                   href="/dashboard/digital-gametopup/api-keys"
-                  className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl font-bold text-xs text-white bg-gradient-to-r from-[var(--accent)] to-purple-600 hover:from-[var(--accent-hover)] hover:to-purple-500 transition-all shadow-md shadow-purple-500/25 active:scale-[0.98] w-full sm:w-auto"
+                  className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl font-bold text-xs text-white bg-gradient-to-r from-[var(--accent)] to-purple-600 hover:from-[var(--accent-hover)] hover:to-purple-500 transition-all active:scale-[0.98] w-full sm:w-auto"
                 >
                   <FiKey size={13} className="stroke-[2.5]" />
                   <span>Get Free API Key</span>

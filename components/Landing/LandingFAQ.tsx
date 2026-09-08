@@ -61,9 +61,9 @@ export default function LandingFAQ() {
     return (
       <div
         key={faq.q}
-        className={`rounded-xl sm:rounded-2xl border transition-all duration-200 overflow-hidden shadow-2xs ${
+        className={`rounded-xl sm:rounded-2xl border transition-all duration-200 overflow-hidden ${
           isOpen
-            ? "border-[var(--accent)]/40 bg-[var(--card)] shadow-xs"
+            ? "border-[var(--accent)]/40 bg-[var(--card)]"
             : "border-[var(--border)] bg-[var(--card)]/50 hover:border-[var(--border)] hover:bg-[var(--card)]"
         }`}
       >
