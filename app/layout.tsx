@@ -34,7 +34,6 @@ import ValentineEffect from "@/components/Seasonal/ValentineEffect";
 import Maintaince from "@/components/Seasonal/Maintaince";
 import MaintenanceWrapper from "@/components/Layout/MaintenanceWrapper";
 import PwaRegister from "@/components/PWA/PwaRegister";
-import PwaInstallPrompt from "@/components/PWA/PwaInstallPrompt";
 import { FEATURE_FLAGS } from "@/lib/featureFlags";
 import { getAppSettings } from "@/lib/settings";
 
@@ -193,7 +192,6 @@ export default async function RootLayout({
 
           <Footer />
           {/* <SocialFloat /> */}
-          <PwaInstallPrompt />
           <PwaRegister />
 
           <div />
