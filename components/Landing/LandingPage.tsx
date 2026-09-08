@@ -4,8 +4,12 @@ import { useState, useEffect } from "react";
 import Link from "next/link";
 import { motion } from "framer-motion";
 import {
-  FiArrowRight, FiCpu,
-  FiCheck, FiArrowUpRight, FiZap, FiKey, FiShield, FiCode, FiLayers, FiRadio
+  FiArrowRight,
+  FiArrowUpRight,
+  FiZap,
+  FiKey,
+  FiCheck,
+  FiCpu,
 } from "react-icons/fi";
 import GameCardGrid from "../Games/GameCardGrid";
 import APIDemoConsole from "./APIDemoConsole";
@@ -23,22 +27,31 @@ const PRIORITY_SLUGS = [
   "mobile-legends114",
   "wuthering-of-waves464",
   "free-fire128",
-  "point-blank199"
+  "point-blank199",
 ];
 
 const PARTNERS = [
-  "MLBB Topup", "Scammers Official", "Yuji MLBB",
-  "Topup Memo", "Vampenttic Games", "Tronics Official", "BlueBuff", "Happy Store",
-  "Nexus Topup", "Apex Resellers", "Diamond Hub","Meowji"
+  "MLBB Topup",
+  "Scammers Official",
+  "Yuji MLBB",
+  "Topup Memo",
+  "Vampenttic Games",
+  "Tronics Official",
+  "BlueBuff",
+  "Happy Store",
+  "Nexus Topup",
+  "Apex Resellers",
+  "Diamond Hub",
+  "Meowji",
 ];
 
 const STATS = [
-  { value: "₹0",    label: "Setup Cost",  color: "#a855f7" },
-  { value: "Free",  label: "API Access",  color: "#22c55e" },
-  { value: "50+",   label: "Games",       color: "#3b82f6" },
-  { value: "<1.2s", label: "Delivery",    color: "#f43f5e" },
-  { value: "99.9%", label: "Uptime",      color: "#f59e0b" },
-  { value: "24/7",  label: "Support",     color: "#ec4899" },
+  { value: "₹0", label: "Setup Cost", color: "text-purple-500 dark:text-purple-400" },
+  { value: "Free", label: "API Access", color: "text-emerald-500 dark:text-emerald-400" },
+  { value: "50+", label: "Supported Games", color: "text-blue-500 dark:text-blue-400" },
+  { value: "<1.2s", label: "Avg Delivery", color: "text-cyan-600 dark:text-cyan-400" },
+  { value: "99.9%", label: "System Uptime", color: "text-amber-500 dark:text-amber-400" },
+  { value: "24/7", label: "Dev Support", color: "text-pink-500 dark:text-pink-400" },
 ];
 
 const GAME_CATEGORIES = [
@@ -50,14 +63,35 @@ const GAME_CATEGORIES = [
 ];
 
 /* --- shared section header --- */
-function SectionLabel({ eyebrow, children }: { eyebrow: string; children: React.ReactNode }) {
+function SectionLabel({
+  eyebrow,
+  children,
+  description,
+  centered = false,
+}: {
+  eyebrow: string;
+  children: React.ReactNode;
+  description?: string;
+  centered?: boolean;
+}) {
   return (
-    <div>
-      <div className="flex items-center gap-2.5 mb-2.5">
-        <div className="w-5 h-0.5 bg-[var(--accent)] rounded-full" />
-        <span className="text-[10px] font-black uppercase tracking-[0.4em] text-[var(--accent)]">{eyebrow}</span>
+    <div className={centered ? "text-center max-w-2xl mx-auto" : "max-w-2xl"}>
+      <div
+        className={`inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[var(--accent)]/10 border border-[var(--accent)]/20 text-[var(--accent)] text-xs font-semibold uppercase tracking-wider mb-3 ${
+          centered ? "justify-center" : ""
+        }`}
+      >
+        <span className="w-1.5 h-1.5 rounded-full bg-[var(--accent)]" />
+        {eyebrow}
       </div>
-      <h2 className="text-2xl sm:text-3xl md:text-4xl font-[900] tracking-tight uppercase leading-none">{children}</h2>
+      <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold tracking-tight text-[var(--foreground)] leading-tight">
+        {children}
+      </h2>
+      {description && (
+        <p className="text-sm text-[var(--muted)] mt-3 leading-relaxed">
+          {description}
+        </p>
+      )}
     </div>
   );
 }
@@ -72,23 +106,29 @@ export default function LandingPage() {
   useEffect(() => {
     (async () => {
       try {
-        const res  = await fetch("/api/games");
+        const res = await fetch("/api/games");
         const json = await res.json();
-        const all  = json?.data?.games || [];
+        const all = json?.data?.games || [];
         setAllGames(all);
-        
+
         // Default priority list
-        const priority = PRIORITY_SLUGS.map(s => all.find((g: any) => g.gameSlug === s)).filter(Boolean);
+        const priority = PRIORITY_SLUGS.map((s) =>
+          all.find((g: any) => g.gameSlug === s)
+        ).filter(Boolean);
         setDisplayedGames(priority.length > 0 ? priority : all.slice(0, 8));
-      } catch {}
-      finally { setLoading(false); }
+      } catch {
+      } finally {
+        setLoading(false);
+      }
     })();
   }, []);
 
   const handleFilter = (catId: string) => {
     setSelectedCategory(catId);
     if (catId === "all") {
-      const priority = PRIORITY_SLUGS.map(s => allGames.find((g: any) => g.gameSlug === s)).filter(Boolean);
+      const priority = PRIORITY_SLUGS.map((s) =>
+        allGames.find((g: any) => g.gameSlug === s)
+      ).filter(Boolean);
       setDisplayedGames(priority.length > 0 ? priority : allGames.slice(0, 8));
       return;
     }
@@ -96,134 +136,145 @@ export default function LandingPage() {
     const filtered = allGames.filter((g: any) => {
       const name = (g?.gameName || "").toLowerCase();
       const slug = (g?.gameSlug || "").toLowerCase();
-      if (catId === "mlbb") return name.includes("mobile legends") || name.includes("mlbb") || slug.includes("mobile-legends");
-      if (catId === "ff") return name.includes("free fire") || slug.includes("free-fire");
-      if (catId === "pubg") return name.includes("pubg") || slug.includes("pubg");
-      if (catId === "rpg") return name.includes("genshin") || name.includes("honkai") || name.includes("wuthering") || name.includes("winds");
+      if (catId === "mlbb")
+        return (
+          name.includes("mobile legends") ||
+          name.includes("mlbb") ||
+          slug.includes("mobile-legends")
+        );
+      if (catId === "ff")
+        return name.includes("free fire") || slug.includes("free-fire");
+      if (catId === "pubg")
+        return name.includes("pubg") || slug.includes("pubg");
+      if (catId === "rpg")
+        return (
+          name.includes("genshin") ||
+          name.includes("honkai") ||
+          name.includes("wuthering") ||
+          name.includes("winds")
+        );
       return true;
     });
     setDisplayedGames(filtered.length > 0 ? filtered : allGames.slice(0, 8));
   };
 
   return (
-    <div className="bg-[var(--background)] text-[var(--foreground)] min-h-screen font-sans overflow-x-hidden">
-
+    <div className="bg-[var(--background)] text-[var(--foreground)] min-h-screen font-sans transition-colors duration-300 selection:bg-[var(--accent)]/30 selection:text-[var(--accent)]">
       {/* ── HERO SECTION ── */}
-      <section className="relative pt-8 pb-16 sm:pt-12 sm:pb-24 md:pt-16 md:pb-28 overflow-hidden border-b border-[var(--border)]">
-        <div className="absolute inset-0 bg-[radial-gradient(rgba(255,255,255,0.025)_1px,transparent_1px)] [background-size:30px_30px] pointer-events-none opacity-50" />
-        <div
-          className="absolute top-0 right-0 w-[55vw] h-[55vw] max-w-[620px] max-h-[620px] pointer-events-none"
-          style={{ background: "radial-gradient(ellipse at top right, rgba(var(--accent-rgb),0.15) 0%, transparent 65%)" }}
-        />
-        <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-[var(--accent)]/40 to-transparent" />
+      <section className="relative pt-6 pb-12 sm:pt-10 sm:pb-16 md:pt-12 md:pb-20 overflow-hidden border-b border-[var(--border)]">
+        {/* Subtle Ambient Mesh Background */}
+        <div className="absolute inset-0 bg-[linear-gradient(to_right,rgba(128,128,128,0.04)_1px,transparent_1px),linear-gradient(to_bottom,rgba(128,128,128,0.04)_1px,transparent_1px)] bg-[size:36px_36px] [mask-image:radial-gradient(ellipse_60%_50%_at_50%_0%,#000_70%,transparent_100%)] pointer-events-none" />
 
-        <div className="relative z-10 max-w-7xl mx-auto w-full px-4 sm:px-6 md:px-10 grid md:grid-cols-12 gap-8 md:gap-12 items-center">
+        <div className="absolute top-0 right-1/4 w-[450px] h-[450px] bg-[var(--accent)]/10 rounded-full blur-[140px] pointer-events-none" />
+        <div className="absolute top-1/3 left-10 w-[400px] h-[400px] bg-cyan-500/10 rounded-full blur-[140px] pointer-events-none" />
 
+        <div className="relative z-10 max-w-7xl mx-auto w-full px-4 sm:px-6 md:px-10 grid lg:grid-cols-12 gap-8 lg:gap-8 items-center">
           {/* LEFT COLUMN */}
-          <div className="md:col-span-6 flex flex-col gap-4 sm:gap-5 order-1 min-w-0 w-full">
-
+          <div className="lg:col-span-6 flex flex-col gap-4 sm:gap-5 order-1 min-w-0 w-full">
             {/* Live Status Eyebrow Pill */}
-            <div className="inline-flex items-center gap-2 self-start px-3 sm:px-4 py-1.5 rounded-full border border-[var(--accent)]/30 bg-[var(--accent)]/10 backdrop-blur-xl max-w-full">
-              <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse flex-shrink-0 shadow-[0_0_8px_rgba(52,211,153,0.8)]" />
-              <span className="text-[9px] sm:text-[10px] font-black uppercase tracking-[0.2em] sm:tracking-[0.25em] text-[var(--accent)] truncate">
-                ⚡ Fast &amp; Easy Game Top-Up API
+            <div className="inline-flex items-center gap-2 self-start px-3 py-1 rounded-full border border-emerald-500/30 bg-emerald-500/10 backdrop-blur-xl">
+              <span className="relative flex h-2 w-2">
+                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+              </span>
+              <span className="text-[11px] font-semibold text-emerald-600 dark:text-emerald-300 tracking-wide">
+                Fast &amp; Automated Game Top-Up API
               </span>
             </div>
 
             {/* Headline */}
-            <h1 className="text-2xl min-[400px]:text-3xl sm:text-4xl md:text-5xl font-[900] leading-[1.12] tracking-tight uppercase break-words">
-              Automatic Game Top-Up{" "}
-              <br className="hidden sm:inline" />
-              <span className="bg-gradient-to-r from-[var(--accent)] via-purple-400 to-pink-500 bg-clip-text text-transparent italic inline-block sm:inline">
-                For Stores &amp; Resellers
-              </span>
-            </h1>
-
-            <p className="text-xs sm:text-sm text-[var(--muted)] leading-relaxed max-w-md break-words">
-              Connect your store, bot, or app to top up Mobile Legends, Free Fire, PUBG, and 50+ games in under 1.2 seconds. Free setup, live player ID check, and instant order updates.
-            </p>
+            <div className="space-y-2">
+              <h1 className="text-2xl sm:text-3xl md:text-4xl lg:text-[2.75rem] font-extrabold leading-[1.12] tracking-tight text-[var(--foreground)]">
+                Automated Game Top-Up{" "}
+                <span className="bg-gradient-to-r from-[var(--accent)] via-purple-500 to-pink-500 bg-clip-text text-transparent">
+                  For Stores &amp; Resellers
+                </span>
+              </h1>
+              <p className="text-xs sm:text-sm text-[var(--muted)] leading-relaxed max-w-xl">
+                Connect your store, bot, or app to top up Mobile Legends, Free
+                Fire, PUBG, and 50+ games in under 1.2 seconds. Free instant setup,
+                live player ID verification, and automated order fulfillment.
+              </p>
+            </div>
 
             {/* Action Buttons */}
-            <div className="flex flex-wrap gap-2.5 sm:gap-3 pt-1">
-
+            <div className="flex flex-wrap items-center gap-3 pt-2">
               {/* Primary CTA */}
               <Link
                 href="/dashboard/digital-gametopup/api-keys"
-                className="group relative inline-flex items-center justify-center gap-2 sm:gap-2.5 px-6 sm:px-7 py-3 sm:py-3.5 rounded-2xl font-black text-[10px] sm:text-[11px] uppercase tracking-widest !text-white overflow-hidden transition-all active:scale-95 shadow-lg shadow-purple-500/20"
-                style={{
-                  background: "linear-gradient(135deg, #a855f7 0%, #9333ea 50%, #7c3aed 100%)",
-                  boxShadow: "0 0 0 1px rgba(168,85,247,0.4), 0 4px 24px rgba(168,85,247,0.35), inset 0 1px 0 rgba(255,255,255,0.25)",
-                  color: "#ffffff"
-                }}
+                className="group relative inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl font-semibold text-xs tracking-wide text-white bg-gradient-to-r from-[var(--accent)] to-purple-600 hover:from-[var(--accent-hover)] hover:to-purple-500 transition-all shadow-lg shadow-purple-500/25 active:scale-[0.98]"
               >
-                <span className="relative z-10 !text-white font-black drop-shadow-sm">Get API Keys</span>
-                <FiArrowRight size={13} className="relative z-10 !text-white group-hover:translate-x-1 transition-transform duration-200" />
-                <span className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none"
-                  style={{ background: "linear-gradient(135deg, #c084fc 0%, #a855f7 50%, #9333ea 100%)" }} />
+                <FiKey size={14} className="stroke-[2.5]" />
+                <span>Get API Keys</span>
+                <FiArrowRight
+                  size={14}
+                  className="group-hover:translate-x-0.5 transition-transform"
+                />
               </Link>
 
               {/* Secondary CTA */}
               <Link
                 href="/games"
-                className="group inline-flex items-center justify-center gap-2 sm:gap-2.5 px-5 sm:px-6 py-3 sm:py-3.5 rounded-2xl font-black text-[10px] sm:text-[11px] uppercase tracking-widest transition-all active:scale-95 border border-[var(--accent)]/25 bg-[var(--accent)]/6 hover:border-[var(--accent)]/60 hover:bg-[var(--accent)]/12 text-[var(--foreground)]"
+                className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl font-semibold text-xs tracking-wide text-[var(--foreground)] bg-[var(--card)] hover:bg-[var(--foreground)]/5 border border-[var(--border)] transition-all active:scale-[0.98]"
               >
-                View Prices
-                <FiArrowRight size={13} className="group-hover:translate-x-1 transition-transform duration-200 text-[var(--accent)]" />
+                <span>View Prices &amp; Catalog</span>
               </Link>
 
               {/* Docs Link */}
               <Link
                 href="/api-docs.html"
                 target="_blank"
-                className="group inline-flex items-center justify-center gap-2 px-4 sm:px-5 py-3 sm:py-3.5 rounded-2xl font-black text-[10px] sm:text-[11px] uppercase tracking-widest transition-all active:scale-95 border border-[var(--border)] text-[var(--muted)] hover:text-[var(--foreground)] hover:border-[var(--accent)]/30"
+                className="inline-flex items-center justify-center gap-1.5 px-4 py-3 rounded-xl font-medium text-xs text-[var(--muted)] hover:text-[var(--foreground)] hover:bg-[var(--foreground)]/5 transition-all"
               >
-                API Docs
-                <FiArrowUpRight size={13} className="group-hover:-translate-y-0.5 group-hover:translate-x-0.5 transition-transform duration-200" />
+                <span>API Docs</span>
+                <FiArrowUpRight size={13} />
               </Link>
             </div>
 
             {/* Metrics Ribbon */}
-            <div className="flex flex-wrap gap-1.5 sm:gap-2 pt-4 sm:pt-5 border-t border-[var(--border)]">
+            <div className="grid grid-cols-3 sm:grid-cols-6 gap-2.5 pt-6 border-t border-[var(--border)]">
               {STATS.map((s) => (
                 <div
                   key={s.label}
-                  className="flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3 py-1.5 rounded-xl bg-[var(--card)] border border-[var(--border)] hover:border-[var(--accent)]/30 transition-all"
+                  className="p-2.5 rounded-xl bg-[var(--card)] border border-[var(--border)] flex flex-col justify-center shadow-xs"
                 >
-                  <span className="text-[11px] sm:text-xs font-[900] font-mono tabular-nums" style={{ color: s.color }}>{s.value}</span>
-                  <span className="text-[8px] sm:text-[8.5px] font-bold uppercase tracking-wider text-[var(--muted)]">{s.label}</span>
+                  <div
+                    className={`text-sm sm:text-base font-bold font-mono ${s.color}`}
+                  >
+                    {s.value}
+                  </div>
+                  <div className="text-[10px] text-[var(--muted)] font-medium tracking-tight mt-0.5 truncate">
+                    {s.label}
+                  </div>
                 </div>
               ))}
             </div>
           </div>
 
           {/* RIGHT COLUMN: Interactive Code Console */}
-          <motion.div
-            initial={{ opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, delay: 0.1 }}
-            className="md:col-span-6 order-2 w-full min-w-0 max-w-full"
-          >
+          <div className="lg:col-span-6 order-2 w-full min-w-0 max-w-full">
             <APIDemoConsole />
-          </motion.div>
-
+          </div>
         </div>
       </section>
 
       {/* ── PARTNERS MARQUEE ── */}
-      <section className="py-8 sm:py-10 border-b border-[var(--border)] overflow-hidden relative bg-[var(--card)]/20">
+      <section className="py-7 border-b border-[var(--border)] overflow-hidden relative bg-[var(--card)]/40">
         <div className="absolute inset-y-0 left-0 w-24 sm:w-36 bg-gradient-to-r from-[var(--background)] to-transparent z-10 pointer-events-none" />
         <div className="absolute inset-y-0 right-0 w-24 sm:w-36 bg-gradient-to-l from-[var(--background)] to-transparent z-10 pointer-events-none" />
-        <p className="text-center text-[8.5px] sm:text-[9px] font-black uppercase tracking-[0.45em] text-[var(--muted)]/70 mb-5">
-          Trusted by Top Game Stores &amp; Bots Across India
+        <p className="text-center text-xs font-semibold uppercase tracking-[0.25em] text-[var(--muted)] mb-4">
+          Powering Game Stores &amp; Reseller Platforms Across India
         </p>
         <div className="animate-marquee flex gap-3 w-max">
           {[...PARTNERS, ...PARTNERS].map((name, i) => (
             <div
               key={i}
-              className="flex items-center gap-2 px-4 py-2 rounded-xl bg-[var(--card)] border border-[var(--border)] hover:border-[var(--accent)]/40 transition-all cursor-default shadow-sm"
+              className="flex items-center gap-2.5 px-4 py-2 rounded-xl bg-[var(--card)] border border-[var(--border)] hover:border-[var(--accent)]/40 transition-all cursor-default shadow-xs"
             >
-              <span className="w-1.5 h-1.5 rounded-full bg-[var(--accent)] flex-shrink-0" />
-              <span className="text-[10px] font-bold text-[var(--foreground)]/80 whitespace-nowrap">{name}</span>
+              <span className="w-2 h-2 rounded-full bg-[var(--accent)]" />
+              <span className="text-xs font-medium text-[var(--foreground)] whitespace-nowrap">
+                {name}
+              </span>
             </div>
           ))}
         </div>
@@ -235,30 +286,27 @@ export default function LandingPage() {
       {/* ── GAME TOP-UP CATALOG ── */}
       <section className="py-16 sm:py-24 border-b border-[var(--border)]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 md:px-10">
-          
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-8 sm:mb-10">
-            <div>
-              <SectionLabel eyebrow="Supported Games">
-                Instant Top-Up <span className="text-[var(--accent)]">Catalog</span>
-              </SectionLabel>
-              <p className="text-xs text-[var(--muted)] mt-1.5 max-w-md">
-                Fast and direct game top-ups with live player region check and zero delay.
-              </p>
-            </div>
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
+            <SectionLabel
+              eyebrow="Supported Games"
+              description="Direct game top-ups with live player region check and zero delay."
+            >
+              Instant Top-Up Catalog
+            </SectionLabel>
 
             {/* Category Filter Pills */}
-            <div 
-              className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1"
+            <div
+              className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1"
               style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}
             >
               {GAME_CATEGORIES.map((cat) => (
                 <button
                   key={cat.id}
                   onClick={() => handleFilter(cat.id)}
-                  className={`px-3 py-1.5 rounded-xl text-[9px] font-black uppercase tracking-wider transition-all whitespace-nowrap ${
+                  className={`px-3.5 py-1.5 rounded-lg text-xs font-medium transition-all whitespace-nowrap ${
                     selectedCategory === cat.id
-                      ? "bg-[var(--accent)] text-white shadow-md shadow-purple-500/25"
-                      : "bg-[var(--card)] border border-[var(--border)] text-[var(--muted)] hover:text-[var(--foreground)]"
+                      ? "bg-[var(--accent)] text-white font-semibold shadow-md shadow-purple-500/20"
+                      : "bg-[var(--card)] border border-[var(--border)] text-[var(--muted)] hover:text-[var(--foreground)] hover:bg-[var(--foreground)]/5"
                   }`}
                 >
                   {cat.label}
@@ -266,22 +314,25 @@ export default function LandingPage() {
               ))}
               <Link
                 href="/games"
-                className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl text-[9px] font-black uppercase tracking-wider bg-[var(--card)] border border-[var(--border)] text-[var(--accent)] hover:border-[var(--accent)]/50 whitespace-nowrap"
+                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-[var(--card)] border border-[var(--border)] text-[var(--accent)] hover:border-[var(--accent)]/40 hover:bg-[var(--accent)]/10 transition-all whitespace-nowrap"
               >
-                All 50+ Games <FiArrowRight size={10} />
+                All 50+ Games <FiArrowRight size={12} />
               </Link>
             </div>
           </div>
 
           {/* Cards Grid */}
           {loading ? (
-            <div className="grid grid-cols-2 min-[440px]:grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 gap-2.5 sm:gap-4">
+            <div className="grid grid-cols-2 min-[440px]:grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 gap-3 sm:gap-4">
               {Array.from({ length: 6 }).map((_, i) => (
-                <div key={i} className="aspect-square rounded-2xl bg-[var(--card)] animate-pulse border border-[var(--border)]" />
+                <div
+                  key={i}
+                  className="aspect-square rounded-2xl bg-[var(--card)] animate-pulse border border-[var(--border)]"
+                />
               ))}
             </div>
           ) : (
-            <div className="grid grid-cols-2 min-[440px]:grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 gap-2.5 sm:gap-4">
+            <div className="grid grid-cols-2 min-[440px]:grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 gap-3 sm:gap-4">
               {displayedGames.map((game, i) => (
                 <GameCardGrid
                   key={game?.gameSlug || i}
@@ -297,161 +348,168 @@ export default function LandingPage() {
 
       {/* ── API CAPABILITIES BENTO GRID ── */}
       <section className="py-16 sm:py-24 border-b border-[var(--border)] relative overflow-hidden bg-[var(--background)]">
-        <div
-          className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[650px] h-[300px] rounded-full blur-[140px] pointer-events-none"
-          style={{ background: "rgba(var(--accent-rgb), 0.05)" }}
-        />
         <div className="max-w-7xl mx-auto px-4 sm:px-6 md:px-10 relative z-10">
-          
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10 sm:mb-14">
-            <SectionLabel eyebrow="Key Features">
-              Simple &amp; Powerful <span className="text-[var(--accent)]">Features</span>
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-12">
+            <SectionLabel
+              eyebrow="Key Features"
+              description="Engineered for high-volume resellers, game stores, and automated bots."
+            >
+              Enterprise Infrastructure For Game Stores
             </SectionLabel>
             <Link
               href="/api-docs.html"
               target="_blank"
-              className="inline-flex items-center gap-1.5 text-[10px] font-black uppercase tracking-[0.25em] text-[var(--muted)] hover:text-[var(--accent)] transition-colors whitespace-nowrap"
+              className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--accent)] hover:underline transition-colors whitespace-nowrap"
             >
-              View API Docs <FiArrowUpRight size={12} />
+              View API Documentation <FiArrowUpRight size={13} />
             </Link>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
             {/* Bento 1: Auto Delivery */}
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              className="md:col-span-2 p-5 sm:p-7 md:p-8 rounded-2xl bg-[var(--card)] border border-[var(--border)] hover:border-[var(--accent)]/40 transition-all flex flex-col justify-between gap-6 group relative overflow-hidden min-w-0"
-            >
-              <div
-                className="absolute -top-16 -right-16 w-48 h-48 rounded-full blur-3xl transition-all duration-500 group-hover:scale-125 pointer-events-none"
-                style={{ background: "rgba(var(--accent-rgb), 0.08)" }}
-              />
+            <div className="md:col-span-2 p-6 sm:p-8 rounded-2xl bg-[var(--card)] border border-[var(--border)] hover:border-[var(--accent)]/40 transition-all flex flex-col justify-between gap-6 group relative overflow-hidden shadow-sm">
+              <div className="absolute top-0 right-0 w-64 h-64 bg-[var(--accent)]/5 rounded-full blur-3xl pointer-events-none" />
               <div>
-                <div className="flex items-center justify-between mb-4 sm:mb-5">
+                <div className="flex items-center justify-between mb-5">
                   <div className="flex items-center gap-2">
-                    <span className="px-2.5 py-1 rounded-full text-[9px] font-black uppercase tracking-wider bg-[var(--accent)]/10 text-[var(--accent)] border border-[var(--accent)]/20">
-                      Fast Delivery
+                    <span className="px-3 py-1 rounded-full text-xs font-semibold bg-[var(--accent)]/10 text-[var(--accent)] border border-[var(--accent)]/20">
+                      High Speed Delivery
                     </span>
-                    <span className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-[9px] font-black text-emerald-400">
-                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-                      Live 24/7
+                    <span className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-xs font-medium text-emerald-600 dark:text-emerald-400">
+                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                      Live 24/7 Engine
                     </span>
                   </div>
-                  <FiZap size={18} className="text-[var(--accent)]" />
+                  <div className="p-2.5 rounded-xl bg-[var(--accent)]/10 text-[var(--accent)] border border-[var(--accent)]/20">
+                    <FiZap size={18} />
+                  </div>
                 </div>
-                <h3 className="text-lg sm:text-xl font-[900] tracking-tight uppercase mb-2 break-words">Super Fast Auto Delivery (Under 1.2s)</h3>
-                <p className="text-xs text-[var(--muted)] leading-relaxed max-w-xl break-words">
-                  Connect your store, website, or bot once. Deliver diamonds and game points automatically to your customers in seconds.
+                <h3 className="text-xl sm:text-2xl font-bold text-[var(--foreground)] mb-2">
+                  Sub-Second Automated Delivery
+                </h3>
+                <p className="text-sm text-[var(--muted)] leading-relaxed max-w-xl">
+                  Connect your store, website, or bot once. Top up diamonds,
+                  passes, and game currencies directly to your customers with
+                  instant confirmation.
                 </p>
               </div>
-              <div className="grid grid-cols-3 gap-2 sm:gap-4 pt-4 sm:pt-5 border-t border-[var(--border)]">
+
+              <div className="grid grid-cols-3 gap-4 pt-6 border-t border-[var(--border)]">
                 {[
-                  { val: "1.18s",  label: "Avg Delivery",   color: "text-[var(--accent)]" },
-                  { val: "99.99%", label: "Success Rate",   color: "text-emerald-400" },
-                  { val: "50+",    label: "Supported Games", color: "text-purple-400" },
-                ].map(m => (
-                  <div key={m.label} className="min-w-0">
-                    <div className={`text-base sm:text-xl font-[900] tabular-nums truncate ${m.color}`}>{m.val}</div>
-                    <div className="text-[7.5px] sm:text-[8.5px] font-bold uppercase tracking-wider text-[var(--muted)] mt-0.5 truncate">{m.label}</div>
+                  {
+                    val: "1.18s",
+                    label: "Average Delivery",
+                    color: "text-[var(--accent)]",
+                  },
+                  {
+                    val: "99.99%",
+                    label: "Success Rate",
+                    color: "text-emerald-500 dark:text-emerald-400",
+                  },
+                  {
+                    val: "50+",
+                    label: "Supported Games",
+                    color: "text-purple-500 dark:text-purple-400",
+                  },
+                ].map((m) => (
+                  <div key={m.label}>
+                    <div
+                      className={`text-lg sm:text-2xl font-bold font-mono ${m.color}`}
+                    >
+                      {m.val}
+                    </div>
+                    <div className="text-xs text-[var(--muted)] mt-0.5">
+                      {m.label}
+                    </div>
                   </div>
                 ))}
               </div>
-            </motion.div>
+            </div>
 
             {/* Bento 2: Player ID Check */}
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ delay: 0.08 }}
-              className="p-5 sm:p-7 rounded-2xl bg-[var(--card)] border border-[var(--border)] hover:border-blue-500/30 transition-all flex flex-col justify-between gap-5 min-w-0"
-            >
+            <div className="p-6 sm:p-8 rounded-2xl bg-[var(--card)] border border-[var(--border)] hover:border-blue-500/30 transition-all flex flex-col justify-between gap-6 shadow-sm">
               <div>
-                <div className="flex items-center justify-between mb-4 sm:mb-5">
-                  <span className="px-2.5 py-1 rounded-full text-[9px] font-black uppercase tracking-wider bg-blue-500/10 text-blue-400 border border-blue-500/20">
-                    Player Check
+                <div className="flex items-center justify-between mb-5">
+                  <span className="px-3 py-1 rounded-full text-xs font-semibold bg-blue-500/10 text-blue-500 dark:text-blue-400 border border-blue-500/20">
+                    Validation API
                   </span>
-                  <FiCheck size={17} className="text-blue-400" />
+                  <div className="p-2.5 rounded-xl bg-blue-500/10 text-blue-500 dark:text-blue-400 border border-blue-500/20">
+                    <FiCheck size={18} />
+                  </div>
                 </div>
-                <h3 className="text-base sm:text-lg font-[900] tracking-tight uppercase mb-2 break-words">Live Player Name Check</h3>
-                <p className="text-xs text-[var(--muted)] leading-relaxed break-words">
-                  Check the player's game name and ID before sending top-ups to prevent wrong recharges and customer complaints.
+                <h3 className="text-lg sm:text-xl font-bold text-[var(--foreground)] mb-2">
+                  Live Player ID &amp; Region Check
+                </h3>
+                <p className="text-sm text-[var(--muted)] leading-relaxed">
+                  Verify the player's in-game nickname and server region before
+                  charging or dispatching, eliminating wrong recharges.
                 </p>
               </div>
-              <div 
-                className="p-2.5 sm:p-3 rounded-xl bg-black/60 border border-white/[0.08] font-mono text-[9px] text-emerald-300 space-y-1 overflow-x-auto no-scrollbar"
-                style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}
-              >
-                <div className="truncate">GET /api/service/validate</div>
-                <div className="text-gray-400 truncate">✔ Player: "MythicGlory_99" (Asia)</div>
+
+              <div className="p-3.5 rounded-xl bg-black/80 dark:bg-black/60 border border-white/10 font-mono text-xs text-emerald-400 space-y-1">
+                <div className="text-neutral-400">POST /api/service/validate</div>
+                <div className="text-emerald-300">
+                  ✔ Player: "MythicGlory_99" (Asia)
+                </div>
               </div>
-            </motion.div>
+            </div>
 
             {/* Bento 3: Reseller Tier Discounts */}
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ delay: 0.16 }}
-              className="p-5 sm:p-7 rounded-2xl bg-[var(--card)] border border-[var(--border)] hover:border-amber-500/30 transition-all flex flex-col justify-between gap-5 min-w-0"
-            >
+            <div className="p-6 sm:p-8 rounded-2xl bg-[var(--card)] border border-[var(--border)] hover:border-amber-500/30 transition-all flex flex-col justify-between gap-6 shadow-sm">
               <div>
-                <div className="flex items-center justify-between mb-4 sm:mb-5">
-                  <span className="px-2.5 py-1 rounded-full text-[9px] font-black uppercase tracking-wider bg-amber-500/10 text-amber-400 border border-amber-500/20">
-                    Bulk Discounts
+                <div className="flex items-center justify-between mb-5">
+                  <span className="px-3 py-1 rounded-full text-xs font-semibold bg-amber-500/10 text-amber-500 dark:text-amber-400 border border-amber-500/20">
+                    Reseller Tiering
                   </span>
-                  <FiCpu size={17} className="text-amber-400" />
+                  <div className="p-2.5 rounded-xl bg-amber-500/10 text-amber-500 dark:text-amber-400 border border-amber-500/20">
+                    <FiCpu size={18} />
+                  </div>
                 </div>
-                <h3 className="text-base sm:text-lg font-[900] tracking-tight uppercase mb-2 break-words">Discounts for Resellers</h3>
-                <p className="text-xs text-[var(--muted)] leading-relaxed break-words">
-                  Get up to 5% extra discount on bulk orders. Add funds instantly to your wallet using UPI QR or USDT.
+                <h3 className="text-lg sm:text-xl font-bold text-[var(--foreground)] mb-2">
+                  Tiered Wholesale Pricing
+                </h3>
+                <p className="text-sm text-[var(--muted)] leading-relaxed">
+                  Unlock up to 5% extra discount as your volume grows. Add funds
+                  instantly with automated UPI QR or crypto USDT.
                 </p>
               </div>
-              <div className="flex items-center justify-between pt-4 border-t border-[var(--border)] text-[9px] font-black uppercase tracking-wider">
-                <span className="text-[var(--muted)]">Instant Wallet Top-up</span>
-                <span className="text-amber-400">UPI &amp; USDT Supported</span>
+
+              <div className="flex items-center justify-between pt-4 border-t border-[var(--border)] text-xs font-semibold">
+                <span className="text-[var(--muted)]">Instant Wallet Balance</span>
+                <span className="text-amber-500 dark:text-amber-400">UPI &amp; USDT Instant Credit</span>
               </div>
-            </motion.div>
+            </div>
 
             {/* Bento 4: Live Notifications & Webhooks */}
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ delay: 0.24 }}
-              className="md:col-span-2 p-5 sm:p-7 md:p-8 rounded-2xl bg-[var(--card)] border border-[var(--border)] hover:border-purple-500/30 transition-all min-w-0"
-            >
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-5 sm:gap-6">
+            <div className="md:col-span-2 p-6 sm:p-8 rounded-2xl bg-[var(--card)] border border-[var(--border)] hover:border-purple-500/30 transition-all shadow-sm">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-6">
                 <div>
-                  <div className="flex items-center gap-2 mb-3 sm:mb-4">
-                    <span className="px-2.5 py-1 rounded-full text-[9px] font-black uppercase tracking-wider bg-purple-500/10 text-purple-400 border border-purple-500/20">
-                      Auto Updates
+                  <div className="flex items-center gap-2 mb-4">
+                    <span className="px-3 py-1 rounded-full text-xs font-semibold bg-purple-500/10 text-purple-500 dark:text-purple-400 border border-purple-500/20">
+                      Real-time Webhooks
                     </span>
-                    <span className="text-[8.5px] font-mono text-gray-400">order.completed</span>
+                    <span className="text-xs font-mono text-[var(--muted)]">
+                      event: order.completed
+                    </span>
                   </div>
-                  <h3 className="text-lg sm:text-xl font-[900] tracking-tight uppercase mb-2 break-words">Instant Order Notifications</h3>
-                  <p className="text-xs text-[var(--muted)] leading-relaxed max-w-md break-words">
-                    Get instant automatic updates sent to your website or bot the moment diamonds are delivered.
+                  <h3 className="text-xl sm:text-2xl font-bold text-[var(--foreground)] mb-2">
+                    Instant Webhook Notifications
+                  </h3>
+                  <p className="text-sm text-[var(--muted)] leading-relaxed max-w-lg">
+                    Receive asynchronous order lifecycle notifications on your
+                    server or Discord/WhatsApp bots the millisecond items are
+                    credited.
                   </p>
                 </div>
                 <Link
                   href="/dashboard/digital-gametopup/api-keys"
-                  className="group relative inline-flex items-center justify-center gap-2.5 px-5 sm:px-6 py-3 rounded-2xl font-black text-[10px] sm:text-[11px] uppercase tracking-widest !text-white overflow-hidden transition-all active:scale-95 flex-shrink-0 shadow-lg shadow-purple-500/20 w-full sm:w-auto"
-                  style={{
-                    background: "linear-gradient(135deg, #a855f7 0%, #9333ea 50%, #7c3aed 100%)",
-                    boxShadow: "0 0 0 1px rgba(168,85,247,0.4), 0 4px 20px rgba(168,85,247,0.3), inset 0 1px 0 rgba(255,255,255,0.2)",
-                    color: "#ffffff"
-                  }}
+                  className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl font-semibold text-xs tracking-wide text-white bg-purple-600 hover:bg-purple-500 transition-all shadow-lg shadow-purple-600/25 shrink-0"
                 >
-                  <FiKey size={13} className="relative z-10 !text-white" />
-                  <span className="relative z-10 !text-white font-black drop-shadow-sm">Get API Keys</span>
+                  <FiKey size={14} />
+                  <span>Get API Keys</span>
                 </Link>
               </div>
-            </motion.div>
-
+            </div>
           </div>
         </div>
       </section>
@@ -460,17 +518,19 @@ export default function LandingPage() {
       <IntegrationShowcase />
 
       {/* ── HOLOGRAPHIC ECOSYSTEM CONTROLLER ── */}
-      <section className="py-16 sm:py-24 border-b border-[var(--border)] bg-[var(--card)]/10">
+      <section className="py-16 sm:py-24 border-b border-[var(--border)] bg-[var(--card)]/30">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 md:px-10">
-          <div className="text-center mb-10 sm:mb-14">
-            <SectionLabel eyebrow="All-in-One Platform">
-              Everything in <span className="text-[var(--accent)]">One Place</span>
-            </SectionLabel>
-            <p className="text-xs sm:text-sm text-[var(--muted)] max-w-md mx-auto mt-2 leading-relaxed">
-              Explore how BlueBuff connects game servers, player checks, instant payments, and automatic delivery.
-            </p>
+          <SectionLabel
+            eyebrow="Platform Architecture"
+            description="Explore how BlueBuff seamlessly unifies game servers, player validation, instant payments, and automated dispatch."
+            centered
+          >
+            Connected Gaming Ecosystem
+          </SectionLabel>
+
+          <div className="mt-12">
+            <HolographicController />
           </div>
-          <HolographicController />
         </div>
       </section>
 
@@ -478,54 +538,48 @@ export default function LandingPage() {
       <LandingFAQ />
 
       {/* ── BOTTOM COMPACT CTA ── */}
-      <section className="py-10 sm:py-14">
+      <section className="py-16 sm:py-20">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 md:px-10">
-          <motion.div
-            initial={{ opacity: 0, y: 16 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            className="relative rounded-2xl border border-[var(--accent)]/30 overflow-hidden shadow-xl"
-            style={{
-              background: "linear-gradient(135deg, rgba(var(--accent-rgb),0.08) 0%, var(--card) 60%, rgba(var(--accent-rgb),0.04) 100%)"
-            }}
-          >
-            <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-[var(--accent)]/50 to-transparent" />
+          <div className="relative rounded-3xl border border-[var(--accent)]/30 bg-gradient-to-r from-[var(--card)] via-[var(--card)] to-[var(--accent)]/10 p-8 sm:p-12 overflow-hidden shadow-xl">
+            <div className="absolute top-0 right-0 w-80 h-80 bg-[var(--accent)]/10 rounded-full blur-3xl pointer-events-none" />
 
-            <div className="relative p-5 sm:p-6 md:p-8 flex flex-col sm:flex-row items-center justify-between gap-5 sm:gap-8 text-center sm:text-left">
-              <div className="space-y-1.5 sm:space-y-2 max-w-lg">
-                <div className="inline-flex items-center justify-center sm:justify-start gap-1.5 text-[9.5px] font-bold text-emerald-400">
-                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-                  Instant Access • Free API
+            <div className="relative z-10 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-8">
+              <div className="space-y-3 max-w-xl">
+                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-600 dark:text-emerald-400 text-xs font-semibold">
+                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                  Instant Free Access • No Hidden Fees
                 </div>
-                <h2 className="text-xl sm:text-2xl md:text-3xl font-[900] tracking-tight uppercase leading-tight">
-                  Start Topping Up <span className="text-[var(--accent)]">Today</span>
+                <h2 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-[var(--foreground)] tracking-tight">
+                  Ready to automate your game top-ups?
                 </h2>
-                <p className="text-xs text-[var(--muted)] leading-relaxed">
-                  Get your free API key in seconds and automate top-ups across 50+ games.
+                <p className="text-sm text-[var(--muted)] leading-relaxed">
+                  Generate your free production API key in seconds and start
+                  delivering diamonds, credits, and passes automatically.
                 </p>
               </div>
 
-              <div className="flex-shrink-0 w-full sm:w-auto">
+              <div className="flex flex-wrap items-center gap-3 w-full lg:w-auto">
                 <Link
                   href="/dashboard/digital-gametopup/api-keys"
-                  className="group relative inline-flex items-center justify-center gap-2 px-6 sm:px-7 py-2.5 sm:py-3 rounded-xl font-black text-xs uppercase tracking-wider !text-white overflow-hidden transition-all active:scale-95 shadow-lg shadow-purple-500/20 w-full sm:w-auto"
-                  style={{
-                    background: "linear-gradient(135deg, #a855f7 0%, #9333ea 50%, #7c3aed 100%)",
-                    boxShadow: "0 0 0 1px rgba(168,85,247,0.4), 0 4px 16px rgba(168,85,247,0.3), inset 0 1px 0 rgba(255,255,255,0.2)",
-                    color: "#ffffff"
-                  }}
+                  className="inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-xl font-semibold text-xs tracking-wide text-white bg-gradient-to-r from-[var(--accent)] to-purple-600 hover:from-[var(--accent-hover)] hover:to-purple-500 transition-all shadow-lg shadow-purple-500/25 active:scale-[0.98] w-full sm:w-auto"
                 >
-                  <span className="relative z-10 !text-white font-black drop-shadow-sm">Get Free API Key</span>
-                  <FiArrowRight size={14} className="relative z-10 !text-white group-hover:translate-x-1 transition-transform duration-200" />
-                  <span className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none"
-                    style={{ background: "linear-gradient(135deg, #c084fc 0%, #a855f7 50%, #9333ea 100%)" }} />
+                  <FiKey size={14} className="stroke-[2.5]" />
+                  <span>Get Free API Key</span>
+                  <FiArrowRight size={14} />
+                </Link>
+                <Link
+                  href="/api-docs.html"
+                  target="_blank"
+                  className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl font-semibold text-xs tracking-wide text-[var(--foreground)] bg-[var(--card)] hover:bg-[var(--foreground)]/5 border border-[var(--border)] transition-all w-full sm:w-auto"
+                >
+                  <span>API Documentation</span>
+                  <FiArrowUpRight size={14} />
                 </Link>
               </div>
             </div>
-          </motion.div>
+          </div>
         </div>
       </section>
-
     </div>
   );
 }
