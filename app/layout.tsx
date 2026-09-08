@@ -5,6 +5,7 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   maximumScale: 5,
+  themeColor: "#000000",
 };
 
 // Google AdSense
@@ -32,6 +33,8 @@ import ValentinePopup from "@/components/Seasonal/ValentinePopup";
 import ValentineEffect from "@/components/Seasonal/ValentineEffect";
 import Maintaince from "@/components/Seasonal/Maintaince";
 import MaintenanceWrapper from "@/components/Layout/MaintenanceWrapper";
+import PwaRegister from "@/components/PWA/PwaRegister";
+import PwaInstallPrompt from "@/components/PWA/PwaInstallPrompt";
 import { FEATURE_FLAGS } from "@/lib/featureFlags";
 import { getAppSettings } from "@/lib/settings";
 
@@ -45,6 +48,15 @@ export const metadata: Metadata = {
   description:
     "Power up your gaming business with BlueBuff. We provide automated top-up websites, esports tournament tools, and secure payment systems. Build your store and esports empire today.",
   metadataBase: new URL("https://api.bluebuff.in"),
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: "black-translucent",
+    title: "BlueBuff",
+  },
+  icons: {
+    icon: "/favicon.ico",
+    apple: "/icons/apple-touch-icon.png",
+  },
   openGraph: {
     title: "BlueBuff | Build Your Gaming Store & Esports Empire",
     description:
@@ -181,7 +193,8 @@ export default async function RootLayout({
 
           <Footer />
           {/* <SocialFloat /> */}
-
+          <PwaInstallPrompt />
+          <PwaRegister />
 
           <div />
         </GoogleOAuthProvider>
