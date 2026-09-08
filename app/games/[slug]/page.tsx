@@ -214,88 +214,91 @@ function GameDetailContent() {
 
   /* ================= RENDER ================= */
   return (
-    <section className="min-h-screen bg-[var(--background)] text-[var(--foreground)] px-4 md:px-0 pb-10 pt-2">
-      <div className="max-w-7xl mx-auto">
+    <section className="min-h-screen bg-[var(--background)] text-[var(--foreground)] px-4 sm:px-6 md:px-10 pb-16 pt-3">
+      <div className="max-w-7xl mx-auto w-full space-y-4 sm:space-y-6">
         <GameSwitcher />
+
+        {/* ================= HEADER ================= */}
+        <motion.div
+          initial={{ opacity: 0, y: 15 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.3 }}
+        >
+          <GameHeader game={game} />
+        </motion.div>
+
+        {/* ================= PACKAGE SELECTOR ================= */}
+        <motion.div
+          initial={{ opacity: 0, y: 15 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.3, delay: 0.05 }}
+        >
+          {(isBGMI || isGenshin || isHOK) ? (
+            <PackageSelectorBgmi
+              items={visibleItems}
+              activeItem={activeItem}
+              setActiveItem={setActiveItem}
+              viewMode={viewMode}
+              setViewMode={setViewMode}
+              sliderRef={sliderRef}
+              buyPanelRef={buyPanelRef}
+              calculateDiscount={calculateDiscount}
+              scrollToItem={scrollToItem}
+            />
+          ) : (
+            <PackageSelector
+              items={visibleItems}
+              activeItem={activeItem}
+              setActiveItem={setActiveItem}
+              viewMode={viewMode}
+              setViewMode={setViewMode}
+              sliderRef={sliderRef}
+              buyPanelRef={buyPanelRef}
+              calculateDiscount={calculateDiscount}
+              scrollToItem={scrollToItem}
+            />
+          )}
+        </motion.div>
+
+        {/* ================= BUY PANEL ================= */}
+        <motion.div
+          initial={{ opacity: 0, y: 15 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.3, delay: 0.1 }}
+        >
+          {(isBGMI || isGenshin || isHOK) ? (
+            <BuyPanelBgmi
+              activeItem={activeItem}
+              gameAvailablity={game.gameAvailablity}
+              redirecting={redirecting}
+              goBuy={goBuy}
+              calculateDiscount={calculateDiscount}
+              buyPanelRef={buyPanelRef}
+            />
+          ) : (
+            <BuyPanel
+              activeItem={activeItem}
+              gameAvailablity={game.gameAvailablity}
+              redirecting={redirecting}
+              goBuy={goBuy}
+              calculateDiscount={calculateDiscount}
+              buyPanelRef={buyPanelRef}
+            />
+          )}
+        </motion.div>
+
+        {/* ================= PURCHASE GUIDE ================= */}
+        {!isBGMI && (
+          <motion.div
+            initial={{ opacity: 0, y: 15 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.3, delay: 0.15 }}
+            className="w-full pt-4"
+          >
+            <MLBBPurchaseGuide />
+          </motion.div>
+        )}
       </div>
-      {/* ================= HEADER ================= */}
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.4 }}
-      >
-        <GameHeader game={game} />
-      </motion.div>
-
-      {/* ================= PACKAGE SELECTOR ================= */}
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.4, delay: 0.1 }}
-      >
-        {(isBGMI || isGenshin || isHOK) ? (
-          <PackageSelectorBgmi
-            items={visibleItems}
-            activeItem={activeItem}
-            setActiveItem={setActiveItem}
-            viewMode={viewMode}
-            setViewMode={setViewMode}
-            sliderRef={sliderRef}
-            buyPanelRef={buyPanelRef}
-            calculateDiscount={calculateDiscount}
-            scrollToItem={scrollToItem}
-          />
-        ) : (
-          <PackageSelector
-            items={visibleItems}
-            activeItem={activeItem}
-            setActiveItem={setActiveItem}
-            viewMode={viewMode}
-            setViewMode={setViewMode}
-            sliderRef={sliderRef}
-            buyPanelRef={buyPanelRef}
-            calculateDiscount={calculateDiscount}
-            scrollToItem={scrollToItem}
-          />
-        )}
-      </motion.div>
-
-      {/* ================= BUY PANEL ================= */}
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.4, delay: 0.2 }}
-      >
-        {(isBGMI || isGenshin || isHOK) ? (
-          <BuyPanelBgmi
-            activeItem={activeItem}
-            gameAvailablity={game.gameAvailablity}
-            redirecting={redirecting}
-            goBuy={goBuy}
-            calculateDiscount={calculateDiscount}
-            buyPanelRef={buyPanelRef}
-          />
-        ) : (
-          <BuyPanel
-            activeItem={activeItem}
-            gameAvailablity={game.gameAvailablity}
-            redirecting={redirecting}
-            goBuy={goBuy}
-            calculateDiscount={calculateDiscount}
-            buyPanelRef={buyPanelRef}
-          />
-        )}
-      </motion.div>
-
-      {/* ================= PURCHASE GUIDE ================= */}
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.4, delay: 0.3 }}
-        className="max-w-6xl mx-auto mt-6"
-      >
-        {!isBGMI && <MLBBPurchaseGuide />}
-      </motion.div>
     </section>
   );
 }

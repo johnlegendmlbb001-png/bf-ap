@@ -33,7 +33,7 @@ export default function BuyPanel({
       ref={buyPanelRef}
       initial={{ y: 20, opacity: 0 }}
       animate={{ y: 0, opacity: 1 }}
-      className="relative w-full max-w-4xl mx-auto px-4 mt-8 mb-6 md:static md:p-0"
+      className="relative w-full mx-auto"
     >
       <div className="relative group p-[1px] rounded-2xl bg-gradient-to-br from-white/10 via-transparent to-white/5 overflow-hidden">
         {/* Animated Border/Glow Effect */}

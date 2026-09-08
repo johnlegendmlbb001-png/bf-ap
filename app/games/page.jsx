@@ -30,11 +30,8 @@ export default function GamesPage() {
   const [activeTab, setActiveTab] = useState("all");
 
   /* ================= CONFIG ================= */
-  const WEEKLY_PASS_SLUG = "mobile-legends114";
-
   const outOfStockGames = [
     "mobile-legends-backup826",
-
   ];
 
   const outOfStockSet = useMemo(() => new Set(outOfStockGames), []);
@@ -54,33 +51,11 @@ export default function GamesPage() {
         const json = res.data;
         if (!mounted) return;
 
-        let fetchedGames = json?.data?.games || [];
+        let fetchedGames = (json?.data?.games || []).filter(
+          (g) => (g.gameName || "").toLowerCase() !== "weekly pass"
+        );
         let fetchedFeatured = json?.data?.featuredGames || [];
         let fetchedMlbbVariant = json?.data?.mlbbVariants || [];
-
-        // Duplicate Weekly Pass (same slug)
-        const weeklyPassSource = fetchedGames.find(
-          (g) => g.gameSlug === WEEKLY_PASS_SLUG
-        );
-
-        if (weeklyPassSource) {
-          const alreadyExists = fetchedGames.some(
-            (g) =>
-              g.gameSlug === WEEKLY_PASS_SLUG &&
-              g.gameName === "Weekly Pass",
-          );
-
-          if (!alreadyExists) {
-            fetchedGames.push({
-              ...weeklyPassSource,
-              gameName: "Weekly Pass",
-              _variant: "weekly-pass",
-              gameImageId: {
-                image: "/game-assets/weeklypass.jpg",
-              },
-            });
-          }
-        }
 
         setCategory(json?.data?.category || []);
         setGames(fetchedGames);
@@ -163,50 +138,52 @@ export default function GamesPage() {
   return (
     <main className="min-h-screen bg-[var(--background)] px-4 py-4 sm:py-6 relative overflow-hidden">
       <div className="max-w-7xl mx-auto relative z-10">
-        {/* ================= CLEAN SEARCH & FILTER BAR ================= */}
-        <div className="flex items-center gap-2.5 mb-8 w-full">
-          
-          {/* SEARCH */}
-          <div className="relative flex-1 group/search bg-[var(--card)] rounded-2xl border border-[var(--border)] shadow-sm flex items-center transition-all focus-within:border-[var(--accent)]/50">
-            <FiSearch className="absolute left-3.5 sm:left-4 text-[var(--muted)] group-focus-within/search:text-[var(--foreground)] transition-colors" size={16} />
+        {/* ================= UNIFIED SEARCH & FILTER BAR ================= */}
+        <div className="mb-8 w-full">
+          <div className="relative w-full group/search bg-[var(--card)] rounded-2xl border border-[var(--border)] shadow-sm flex items-center transition-all focus-within:border-[var(--accent)]/50 pr-2">
+            <FiSearch className="absolute left-3.5 sm:left-4 text-[var(--muted)] group-focus-within/search:text-[var(--foreground)] transition-colors pointer-events-none" size={16} />
             <input
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search games, titles, and items..."
-              className="w-full pl-10 sm:pl-11 pr-10 py-2.5 sm:py-3 rounded-2xl bg-transparent border-none focus:ring-0 outline-none text-[12.5px] sm:text-[13px] font-medium transition-all placeholder:text-[var(--muted)]/60 text-[var(--foreground)]"
+              className="w-full pl-10 sm:pl-11 pr-3 py-2.5 sm:py-3 rounded-2xl bg-transparent border-none focus:ring-0 outline-none text-[12.5px] sm:text-[13px] font-medium transition-all placeholder:text-[var(--muted)]/60 text-[var(--foreground)]"
             />
-            <AnimatePresence>
-              {searchQuery && (
-                <motion.button
-                  initial={{ opacity: 0, scale: 0.8 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  exit={{ opacity: 0, scale: 0.8 }}
-                  onClick={() => setSearchQuery("")}
-                  className="absolute right-3 p-1 rounded-lg hover:bg-[var(--border)] text-[var(--muted)] hover:text-[var(--foreground)] transition-colors"
-                >
-                  <FiX size={14} />
-                </motion.button>
-              )}
-            </AnimatePresence>
-          </div>
+            
+            <div className="flex items-center gap-1.5 flex-shrink-0">
+              <AnimatePresence>
+                {searchQuery && (
+                  <motion.button
+                    initial={{ opacity: 0, scale: 0.8 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    exit={{ opacity: 0, scale: 0.8 }}
+                    onClick={() => setSearchQuery("")}
+                    aria-label="Clear search"
+                    className="p-1.5 rounded-lg hover:bg-[var(--border)] text-[var(--muted)] hover:text-[var(--foreground)] transition-colors"
+                  >
+                    <FiX size={14} />
+                  </motion.button>
+                )}
+              </AnimatePresence>
 
-          {/* FILTER BUTTON */}
-          <button
-            onClick={() => setShowFilter(true)}
-            className={`relative shrink-0 flex items-center justify-center gap-2 px-3.5 sm:px-4 py-2.5 sm:py-3 rounded-2xl transition-all duration-300 border shadow-sm font-bold text-xs ${
-              activeFilterCount > 0
-                ? "bg-[var(--accent)] text-white dark:text-black border-[var(--accent)] shadow-purple-500/20"
-                : "bg-[var(--card)] border-[var(--border)] text-[var(--foreground)] hover:border-[var(--accent)]/50 hover:bg-[var(--card)]/80"
-            }`}
-          >
-            <FiFilter size={15} />
-            <span className="hidden min-[480px]:inline text-[11px] sm:text-xs font-black uppercase tracking-wider">Filters</span>
-            {activeFilterCount > 0 && (
-              <span className="w-4 h-4 sm:w-5 sm:h-5 flex items-center justify-center bg-black/30 dark:bg-white/30 text-white dark:text-black rounded-full text-[9px] sm:text-[10px] font-black">
-                {activeFilterCount}
-              </span>
-            )}
-          </button>
+              {/* INTEGRATED FILTER ICON BUTTON */}
+              <button
+                onClick={() => setShowFilter(true)}
+                aria-label="Filter games"
+                className={`relative p-2 rounded-xl transition-all flex items-center justify-center ${
+                  activeFilterCount > 0
+                    ? "bg-[var(--accent)] text-white shadow-md shadow-purple-500/25"
+                    : "text-[var(--muted)] hover:text-[var(--foreground)] hover:bg-[var(--foreground)]/5"
+                }`}
+              >
+                <FiFilter size={16} />
+                {activeFilterCount > 0 && (
+                  <span className="absolute -top-1 -right-1 w-4 h-4 flex items-center justify-center bg-purple-600 text-white rounded-full text-[8.5px] font-black shadow-sm">
+                    {activeFilterCount}
+                  </span>
+                )}
+              </button>
+            </div>
+          </div>
         </div>
 
         {/* ================= GAME CONTENT ================= */}

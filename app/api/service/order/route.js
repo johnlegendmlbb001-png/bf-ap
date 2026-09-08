@@ -93,7 +93,7 @@ export async function POST(req) {
                 }
 
                 // ⚡ REGION RESTRICTION CHECK (Only for specific MLBB slugs)
-                const restrictedSlugs = ["mobile-legends114", "mlbb-double332", "weeklymonthly-bundle468"];
+                const restrictedSlugs = ["mobile-legends114", "mlbb-double332", "weeklymonthly-bundle646"];
                 if (isValidPlayer && restrictedSlugs.includes(gameSlug)) {
                     const finalRegion = playerRegion.toUpperCase();
                     const restrictedRegions = ["INDO", "ID", "PH", "SG", "RU", "MY", "MM"];

@@ -137,7 +137,7 @@ export default function Header() {
     >
       <div className={`absolute top-0 left-0 w-full h-[1px] bg-gradient-to-r from-transparent via-[var(--accent)]/30 to-transparent transition-opacity duration-500 ${scrolled ? "opacity-100" : "opacity-0"}`} />
 
-      <div className="max-w-screen-2xl mx-auto w-full px-2 sm:px-3 md:px-4">
+      <div className="max-w-7xl mx-auto w-full px-4 sm:px-6 md:px-10">
         <div className="flex items-center justify-between h-14 md:h-16">
 
           <div className="flex-1 flex items-center justify-start">

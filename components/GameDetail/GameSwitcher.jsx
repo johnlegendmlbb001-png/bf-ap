@@ -28,31 +28,9 @@ export default function GameSwitcher() {
 
                 if (!mounted) return;
 
-                let fetchedGames = json?.data?.games || [];
-
-                const weeklyPassSource = fetchedGames.find(
-                    (g) => g.gameSlug === WEEKLY_PASS_SLUG
+                let fetchedGames = (json?.data?.games || []).filter(
+                    (g) => (g.gameName || "").toLowerCase() !== "weekly pass"
                 );
-
-                if (weeklyPassSource) {
-                    const alreadyExists = fetchedGames.some(
-                        (g) =>
-                            g.gameSlug === WEEKLY_PASS_SLUG &&
-                            g.gameName === "Weekly Pass"
-                    );
-
-                    if (!alreadyExists) {
-                        fetchedGames.push({
-                            ...weeklyPassSource,
-                            gameName: "Weekly Pass",
-                            _variant: "weekly-pass",
-                            gameSlug: WEEKLY_PASS_SLUG,
-                            gameImageId: {
-                                image: "/game-assets/weeklypass.jpg",
-                            },
-                        });
-                    }
-                }
 
                 fetchedGames.sort((a, b) => a.gameName.localeCompare(b.gameName));
                 setGames(fetchedGames);

@@ -126,13 +126,13 @@ export default function LandingPage() {
             <div className="inline-flex items-center gap-2 self-start px-3 sm:px-4 py-1.5 rounded-full border border-[var(--accent)]/30 bg-[var(--accent)]/10 backdrop-blur-xl max-w-full">
               <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse flex-shrink-0 shadow-[0_0_8px_rgba(52,211,153,0.8)]" />
               <span className="text-[9px] sm:text-[10px] font-black uppercase tracking-[0.2em] sm:tracking-[0.25em] text-[var(--accent)] truncate">
-                ⚡ Instant Game Top-Up API Aggregator
+                ⚡ Fast &amp; Easy Game Top-Up API
               </span>
             </div>
 
             {/* Headline */}
             <h1 className="text-2xl min-[400px]:text-3xl sm:text-4xl md:text-5xl font-[900] leading-[1.12] tracking-tight uppercase break-words">
-              Automated Game Top-Up{" "}
+              Automatic Game Top-Up{" "}
               <br className="hidden sm:inline" />
               <span className="bg-gradient-to-r from-[var(--accent)] via-purple-400 to-pink-500 bg-clip-text text-transparent italic inline-block sm:inline">
                 For Stores &amp; Resellers
@@ -140,7 +140,7 @@ export default function LandingPage() {
             </h1>
 
             <p className="text-xs sm:text-sm text-[var(--muted)] leading-relaxed max-w-md break-words">
-              Plug into high-speed API infrastructure to deliver Mobile Legends, Free Fire, PUBG, and 50+ titles in under 1.2 seconds. Zero setup fee, live player ID check, and instant webhook confirmations.
+              Connect your store, bot, or app to top up Mobile Legends, Free Fire, PUBG, and 50+ games in under 1.2 seconds. Free setup, live player ID check, and instant order updates.
             </p>
 
             {/* Action Buttons */}
@@ -167,7 +167,7 @@ export default function LandingPage() {
                 href="/games"
                 className="group inline-flex items-center justify-center gap-2 sm:gap-2.5 px-5 sm:px-6 py-3 sm:py-3.5 rounded-2xl font-black text-[10px] sm:text-[11px] uppercase tracking-widest transition-all active:scale-95 border border-[var(--accent)]/25 bg-[var(--accent)]/6 hover:border-[var(--accent)]/60 hover:bg-[var(--accent)]/12 text-[var(--foreground)]"
               >
-                View Rates
+                View Prices
                 <FiArrowRight size={13} className="group-hover:translate-x-1 transition-transform duration-200 text-[var(--accent)]" />
               </Link>
 
@@ -214,7 +214,7 @@ export default function LandingPage() {
         <div className="absolute inset-y-0 left-0 w-24 sm:w-36 bg-gradient-to-r from-[var(--background)] to-transparent z-10 pointer-events-none" />
         <div className="absolute inset-y-0 right-0 w-24 sm:w-36 bg-gradient-to-l from-[var(--background)] to-transparent z-10 pointer-events-none" />
         <p className="text-center text-[8.5px] sm:text-[9px] font-black uppercase tracking-[0.45em] text-[var(--muted)]/70 mb-5">
-          Powering Game Stores &amp; Bot Networks Across India
+          Trusted by Top Game Stores &amp; Bots Across India
         </p>
         <div className="animate-marquee flex gap-3 w-max">
           {[...PARTNERS, ...PARTNERS].map((name, i) => (
@@ -238,11 +238,11 @@ export default function LandingPage() {
           
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-8 sm:mb-10">
             <div>
-              <SectionLabel eyebrow="Supported Titles">
+              <SectionLabel eyebrow="Supported Games">
                 Instant Top-Up <span className="text-[var(--accent)]">Catalog</span>
               </SectionLabel>
               <p className="text-xs text-[var(--muted)] mt-1.5 max-w-md">
-                Direct server-to-server top-ups with region validation and zero latency.
+                Fast and direct game top-ups with live player region check and zero delay.
               </p>
             </div>
 
@@ -304,15 +304,15 @@ export default function LandingPage() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 md:px-10 relative z-10">
           
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10 sm:mb-14">
-            <SectionLabel eyebrow="High-Speed Core">
-              API Infrastructure &amp; <span className="text-[var(--accent)]">Capabilities</span>
+            <SectionLabel eyebrow="Key Features">
+              Simple &amp; Powerful <span className="text-[var(--accent)]">Features</span>
             </SectionLabel>
             <Link
               href="/api-docs.html"
               target="_blank"
               className="inline-flex items-center gap-1.5 text-[10px] font-black uppercase tracking-[0.25em] text-[var(--muted)] hover:text-[var(--accent)] transition-colors whitespace-nowrap"
             >
-              View API Documentation <FiArrowUpRight size={12} />
+              View API Docs <FiArrowUpRight size={12} />
             </Link>
           </div>
 
@@ -333,24 +333,24 @@ export default function LandingPage() {
                 <div className="flex items-center justify-between mb-4 sm:mb-5">
                   <div className="flex items-center gap-2">
                     <span className="px-2.5 py-1 rounded-full text-[9px] font-black uppercase tracking-wider bg-[var(--accent)]/10 text-[var(--accent)] border border-[var(--accent)]/20">
-                      Sub-Second Engine
+                      Fast Delivery
                     </span>
                     <span className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-[9px] font-black text-emerald-400">
                       <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-                      Live Clusters
+                      Live 24/7
                     </span>
                   </div>
                   <FiZap size={18} className="text-[var(--accent)]" />
                 </div>
-                <h3 className="text-lg sm:text-xl font-[900] tracking-tight uppercase mb-2 break-words">Ultra-Fast Automatic Delivery (&lt;1.2s)</h3>
+                <h3 className="text-lg sm:text-xl font-[900] tracking-tight uppercase mb-2 break-words">Super Fast Auto Delivery (Under 1.2s)</h3>
                 <p className="text-xs text-[var(--muted)] leading-relaxed max-w-xl break-words">
-                  Connect your store, app, or bot once and deliver Mobile Legends, Free Fire, PUBG, HOK, and 50+ games automatically in real-time.
+                  Connect your store, website, or bot once. Deliver diamonds and game points automatically to your customers in seconds.
                 </p>
               </div>
               <div className="grid grid-cols-3 gap-2 sm:gap-4 pt-4 sm:pt-5 border-t border-[var(--border)]">
                 {[
-                  { val: "1.18s",  label: "Avg Fulfillment", color: "text-[var(--accent)]" },
-                  { val: "99.99%", label: "Success Rate",    color: "text-emerald-400" },
+                  { val: "1.18s",  label: "Avg Delivery",   color: "text-[var(--accent)]" },
+                  { val: "99.99%", label: "Success Rate",   color: "text-emerald-400" },
                   { val: "50+",    label: "Supported Games", color: "text-purple-400" },
                 ].map(m => (
                   <div key={m.label} className="min-w-0">
@@ -372,13 +372,13 @@ export default function LandingPage() {
               <div>
                 <div className="flex items-center justify-between mb-4 sm:mb-5">
                   <span className="px-2.5 py-1 rounded-full text-[9px] font-black uppercase tracking-wider bg-blue-500/10 text-blue-400 border border-blue-500/20">
-                    Pre-Order Check
+                    Player Check
                   </span>
                   <FiCheck size={17} className="text-blue-400" />
                 </div>
-                <h3 className="text-base sm:text-lg font-[900] tracking-tight uppercase mb-2 break-words">Live Player Nickname Lookup</h3>
+                <h3 className="text-base sm:text-lg font-[900] tracking-tight uppercase mb-2 break-words">Live Player Name Check</h3>
                 <p className="text-xs text-[var(--muted)] leading-relaxed break-words">
-                  Verify Player ID and Zone ID live before placing an order to avoid wrong top-ups and customer chargebacks.
+                  Check the player's game name and ID before sending top-ups to prevent wrong recharges and customer complaints.
                 </p>
               </div>
               <div 
@@ -401,18 +401,18 @@ export default function LandingPage() {
               <div>
                 <div className="flex items-center justify-between mb-4 sm:mb-5">
                   <span className="px-2.5 py-1 rounded-full text-[9px] font-black uppercase tracking-wider bg-amber-500/10 text-amber-400 border border-amber-500/20">
-                    Tiered Pricing
+                    Bulk Discounts
                   </span>
                   <FiCpu size={17} className="text-amber-400" />
                 </div>
-                <h3 className="text-base sm:text-lg font-[900] tracking-tight uppercase mb-2 break-words">Reseller Bulk Discounts</h3>
+                <h3 className="text-base sm:text-lg font-[900] tracking-tight uppercase mb-2 break-words">Discounts for Resellers</h3>
                 <p className="text-xs text-[var(--muted)] leading-relaxed break-words">
-                  Get up to 5% extra discount on high volume top-ups. Instant wallet recharge via UPI QR and USDT (TRC20/BEP20).
+                  Get up to 5% extra discount on bulk orders. Add funds instantly to your wallet using UPI QR or USDT.
                 </p>
               </div>
               <div className="flex items-center justify-between pt-4 border-t border-[var(--border)] text-[9px] font-black uppercase tracking-wider">
-                <span className="text-[var(--muted)]">Auto Wallet Credit</span>
-                <span className="text-amber-400">Instant UPI &amp; USDT</span>
+                <span className="text-[var(--muted)]">Instant Wallet Top-up</span>
+                <span className="text-amber-400">UPI &amp; USDT Supported</span>
               </div>
             </motion.div>
 
@@ -428,13 +428,13 @@ export default function LandingPage() {
                 <div>
                   <div className="flex items-center gap-2 mb-3 sm:mb-4">
                     <span className="px-2.5 py-1 rounded-full text-[9px] font-black uppercase tracking-wider bg-purple-500/10 text-purple-400 border border-purple-500/20">
-                      Webhook Streams
+                      Auto Updates
                     </span>
                     <span className="text-[8.5px] font-mono text-gray-400">order.completed</span>
                   </div>
-                  <h3 className="text-lg sm:text-xl font-[900] tracking-tight uppercase mb-2 break-words">Instant Order Webhooks</h3>
+                  <h3 className="text-lg sm:text-xl font-[900] tracking-tight uppercase mb-2 break-words">Instant Order Notifications</h3>
                   <p className="text-xs text-[var(--muted)] leading-relaxed max-w-md break-words">
-                    Get signed webhook event payloads dispatched directly to your backend or bot the moment diamonds are credited.
+                    Get instant automatic updates sent to your website or bot the moment diamonds are delivered.
                   </p>
                 </div>
                 <Link
@@ -463,11 +463,11 @@ export default function LandingPage() {
       <section className="py-16 sm:py-24 border-b border-[var(--border)] bg-[var(--card)]/10">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 md:px-10">
           <div className="text-center mb-10 sm:mb-14">
-            <SectionLabel eyebrow="Complete Gaming Engine">
-              The Complete <span className="text-[var(--accent)]">Gaming Ecosystem</span>
+            <SectionLabel eyebrow="All-in-One Platform">
+              Everything in <span className="text-[var(--accent)]">One Place</span>
             </SectionLabel>
             <p className="text-xs sm:text-sm text-[var(--muted)] max-w-md mx-auto mt-2 leading-relaxed">
-              Interact with the controller to explore how BlueBuff connects game servers, player validation, and automated fulfillment.
+              Explore how BlueBuff connects game servers, player checks, instant payments, and automatic delivery.
             </p>
           </div>
           <HolographicController />
@@ -477,54 +477,46 @@ export default function LandingPage() {
       {/* ── DEVELOPER FAQ ── */}
       <LandingFAQ />
 
-      {/* ── BOTTOM HIGH-IMPACT CONVERSION CTA ── */}
-      <section className="py-16 sm:py-24">
+      {/* ── BOTTOM COMPACT CTA ── */}
+      <section className="py-10 sm:py-14">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 md:px-10">
           <motion.div
-            initial={{ opacity: 0, y: 24 }}
+            initial={{ opacity: 0, y: 16 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
-            className="relative rounded-3xl border border-[var(--accent)]/30 overflow-hidden shadow-2xl"
+            className="relative rounded-2xl border border-[var(--accent)]/30 overflow-hidden shadow-xl"
             style={{
-              background: "linear-gradient(135deg, rgba(var(--accent-rgb),0.09) 0%, var(--background) 50%, rgba(var(--accent-rgb),0.05) 100%)"
+              background: "linear-gradient(135deg, rgba(var(--accent-rgb),0.08) 0%, var(--card) 60%, rgba(var(--accent-rgb),0.04) 100%)"
             }}
           >
-            <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-[var(--accent)]/60 to-transparent" />
-            <div
-              className="absolute -top-28 -left-28 w-72 h-72 rounded-full blur-3xl pointer-events-none"
-              style={{ background: "rgba(var(--accent-rgb),0.15)" }}
-            />
-            <div
-              className="absolute -bottom-28 -right-28 w-72 h-72 rounded-full blur-3xl pointer-events-none"
-              style={{ background: "rgba(var(--accent-rgb),0.1)" }}
-            />
+            <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-[var(--accent)]/50 to-transparent" />
 
-            <div className="relative p-6 sm:p-10 md:p-14 flex flex-col md:flex-row items-center justify-between gap-8 text-center md:text-left">
-              <div className="space-y-3 sm:space-y-4 max-w-xl">
-                <div className="flex items-center justify-center md:justify-start gap-2 text-[10px] font-bold text-emerald-400">
-                  <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-                  Instant API Access • Free Tier
+            <div className="relative p-5 sm:p-6 md:p-8 flex flex-col sm:flex-row items-center justify-between gap-5 sm:gap-8 text-center sm:text-left">
+              <div className="space-y-1.5 sm:space-y-2 max-w-lg">
+                <div className="inline-flex items-center justify-center sm:justify-start gap-1.5 text-[9.5px] font-bold text-emerald-400">
+                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                  Instant Access • Free API
                 </div>
-                <h2 className="text-2xl sm:text-3xl md:text-4xl font-[900] tracking-tight uppercase leading-tight">
-                  Start Integrating <span className="text-[var(--accent)]">Today</span>
+                <h2 className="text-xl sm:text-2xl md:text-3xl font-[900] tracking-tight uppercase leading-tight">
+                  Start Topping Up <span className="text-[var(--accent)]">Today</span>
                 </h2>
-                <p className="text-xs sm:text-sm text-[var(--muted)] leading-relaxed break-words">
-                  Generate your free API keys, plug into our high-speed top-up endpoints, and automate game recharges across 50+ titles in under 1.2 seconds.
+                <p className="text-xs text-[var(--muted)] leading-relaxed">
+                  Get your free API key in seconds and automate top-ups across 50+ games.
                 </p>
               </div>
 
-              <div className="flex flex-col sm:flex-row gap-3 flex-shrink-0 w-full sm:w-auto">
+              <div className="flex-shrink-0 w-full sm:w-auto">
                 <Link
                   href="/dashboard/digital-gametopup/api-keys"
-                  className="group relative inline-flex items-center justify-center gap-3 px-8 sm:px-10 py-3.5 sm:py-4 rounded-2xl font-black text-xs sm:text-sm uppercase tracking-widest !text-white overflow-hidden transition-all active:scale-95 shadow-xl shadow-purple-500/25"
+                  className="group relative inline-flex items-center justify-center gap-2 px-6 sm:px-7 py-2.5 sm:py-3 rounded-xl font-black text-xs uppercase tracking-wider !text-white overflow-hidden transition-all active:scale-95 shadow-lg shadow-purple-500/20 w-full sm:w-auto"
                   style={{
                     background: "linear-gradient(135deg, #a855f7 0%, #9333ea 50%, #7c3aed 100%)",
-                    boxShadow: "0 0 0 1px rgba(168,85,247,0.5), 0 8px 32px rgba(168,85,247,0.4), inset 0 1px 0 rgba(255,255,255,0.25)",
+                    boxShadow: "0 0 0 1px rgba(168,85,247,0.4), 0 4px 16px rgba(168,85,247,0.3), inset 0 1px 0 rgba(255,255,255,0.2)",
                     color: "#ffffff"
                   }}
                 >
-                  <span className="relative z-10 !text-white font-black drop-shadow-sm">Generate Free API Keys</span>
-                  <FiArrowRight size={15} className="relative z-10 !text-white group-hover:translate-x-1 transition-transform duration-200" />
+                  <span className="relative z-10 !text-white font-black drop-shadow-sm">Get Free API Key</span>
+                  <FiArrowRight size={14} className="relative z-10 !text-white group-hover:translate-x-1 transition-transform duration-200" />
                   <span className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none"
                     style={{ background: "linear-gradient(135deg, #c084fc 0%, #a855f7 50%, #9333ea 100%)" }} />
                 </Link>

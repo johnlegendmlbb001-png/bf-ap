@@ -8,10 +8,10 @@ import Link from "next/link";
 const INTEGRATION_MODES = [
   {
     id: "order",
-    title: "Order Fulfillment API",
+    title: "Send Top-Up Order",
     icon: FiZap,
     badge: "Instant Delivery",
-    desc: "Send order payloads with player ID, game slug, and item pack for sub-second automated delivery.",
+    desc: "Send the player ID, game name, and diamond pack to deliver the order in seconds.",
     code: `// POST https://api.bluebuff.in/api/service/order
 const res = await fetch("https://api.bluebuff.in/api/service/order", {
   method: "POST",
@@ -32,10 +32,10 @@ console.log(data); // { success: true, orderId: "BB-ORD-984210", status: "COMPLE
   },
   {
     id: "validate",
-    title: "Player ID Validation",
+    title: "Check Player Name",
     icon: FiCheck,
-    badge: "Zero Errors",
-    desc: "Verify player nicknames and game server zone IDs in real-time before accepting customer payments.",
+    badge: "Avoid Mistakes",
+    desc: "Check the player's in-game name and server ID before placing the order.",
     code: `// POST https://api.bluebuff.in/api/service/validate
 const res = await fetch("https://api.bluebuff.in/api/service/validate", {
   method: "POST",
@@ -55,10 +55,10 @@ console.log(player.username); // "MythicGlory_99" (Region: Asia)`
   },
   {
     id: "webhooks",
-    title: "Real-Time Webhooks",
+    title: "Instant Notifications",
     icon: FiBell,
-    badge: "Event Driven",
-    desc: "Receive cryptographic signed HTTP POST payloads the second an order updates or completes.",
+    badge: "Auto Updates",
+    desc: "Get an instant message sent to your server or bot as soon as the diamonds are delivered.",
     code: `// Webhook endpoint on your server
 app.post("/api/webhook/bluebuff", (req, res) => {
   const { event, orderId, status, player, diamonds } = req.body;
@@ -72,10 +72,10 @@ app.post("/api/webhook/bluebuff", (req, res) => {
   },
   {
     id: "balance",
-    title: "Wallet & Rates API",
+    title: "Check Balance & Prices",
     icon: FiCpu,
-    badge: "Any Language",
-    desc: "Check developer wallet balance, reseller tier discount margins, and live item stock dynamically.",
+    badge: "Live Data",
+    desc: "Check your current wallet balance, special discount rates, and item prices anytime.",
     code: `// GET https://api.bluebuff.in/api/service/balance
 const res = await fetch("https://api.bluebuff.in/api/service/balance", {
   headers: { "x-api-key": process.env.BLUEBUFF_API_KEY }
@@ -99,11 +99,11 @@ export default function IntegrationShowcase() {
             <div className="flex items-center gap-2.5 mb-2.5">
               <div className="w-5 h-0.5 bg-[var(--accent)] rounded-full" />
               <span className="text-[10px] font-black uppercase tracking-[0.4em] text-[var(--accent)]">
-                Developer API
+                Simple Code Examples
               </span>
             </div>
             <h2 className="text-2xl sm:text-3xl md:text-4xl font-[900] tracking-tight uppercase leading-none">
-              Built For <span className="text-[var(--accent)]">Any Tech Stack</span>
+              Easy to Connect with <span className="text-[var(--accent)]">Any Language</span>
             </h2>
           </div>
           <Link
@@ -111,7 +111,7 @@ export default function IntegrationShowcase() {
             target="_blank"
             className="inline-flex items-center gap-1.5 text-[10px] font-black uppercase tracking-[0.25em] text-[var(--muted)] hover:text-[var(--accent)] transition-colors whitespace-nowrap"
           >
-            Full API Documentation <FiArrowUpRight size={12} />
+            View Full API Docs <FiArrowUpRight size={12} />
           </Link>
         </div>
 
@@ -186,7 +186,7 @@ export default function IntegrationShowcase() {
                   </span>
                 </div>
                 <span className="text-[9px] font-sans font-black text-purple-400 bg-purple-500/10 px-2.5 py-0.5 rounded-full border border-purple-500/20">
-                  Ready to Deploy
+                  Ready to Use
                 </span>
               </div>
 
@@ -203,7 +203,7 @@ export default function IntegrationShowcase() {
               {/* Footer */}
               <div className="px-4 py-3 bg-black/80 border-t border-white/10 flex items-center justify-between text-xs font-sans text-gray-400">
                 <span className="flex items-center gap-1.5 text-emerald-400 text-[11px] font-bold">
-                  <FiCheck size={13} /> Tested & verified with production clusters
+                  <FiCheck size={13} /> Fast, tested, and reliable
                 </span>
                 <Link
                   href="/dashboard/digital-gametopup/api-keys"

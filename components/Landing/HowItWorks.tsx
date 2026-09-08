@@ -7,27 +7,27 @@ import Link from "next/link";
 const STEPS = [
   {
     step: "01",
-    title: "Generate API Key",
-    tag: "Instant Sandbox & Live",
-    desc: "Sign up in 30 seconds, access your developer dashboard, and copy your live and test credentials with one click.",
+    title: "Get Your API Key",
+    tag: "Instant Free Access",
+    desc: "Sign up in 30 seconds and copy your free API key directly from your dashboard.",
     code: `X-API-KEY: bb_live_8f92a17b0...`,
     icon: FiKey,
     color: "#a855f7", // purple
   },
   {
     step: "02",
-    title: "Verify Player ID",
-    tag: "Live Nickname Check",
-    desc: "Query our live validation endpoint before placing an order to verify player username and region — eliminating wrongful top-up chargebacks.",
+    title: "Check Player ID",
+    tag: "Avoid Wrong Orders",
+    desc: "Check the player's in-game name and server ID before placing the order to avoid mistakes.",
     code: `POST /api/service/validate`,
     icon: FiUserCheck,
     color: "#3b82f6", // blue
   },
   {
     step: "03",
-    title: "Automate Top-Up Delivery",
-    tag: "<1.2s Average Latency",
-    desc: "Submit top-up orders with your custom order ID. Items are delivered instantly directly to the player's account with real-time webhook callback.",
+    title: "Deliver Top-Up Instantly",
+    tag: "Under 1.2 Seconds",
+    desc: "Submit your order and diamonds or game items will be delivered straight to the player's account in seconds.",
     code: `POST /api/service/order`,
     icon: FiZap,
     color: "#22c55e", // emerald
@@ -48,15 +48,15 @@ export default function HowItWorks() {
             <div className="flex items-center gap-2.5 mb-2.5">
               <div className="w-5 h-0.5 bg-[var(--accent)] rounded-full" />
               <span className="text-[10px] font-black uppercase tracking-[0.4em] text-[var(--accent)]">
-                Simple Integration
+                Easy Setup
               </span>
             </div>
             <h2 className="text-2xl sm:text-3xl md:text-4xl font-[900] tracking-tight uppercase leading-none">
-              Start Delivering In <span className="text-[var(--accent)]">3 Quick Steps</span>
+              How It Works In <span className="text-[var(--accent)]">3 Simple Steps</span>
             </h2>
           </div>
           <p className="text-xs text-[var(--muted)] max-w-sm leading-relaxed">
-            Zero complicated setup. Connect your website, Discord bot, WhatsApp bot, or app in under 10 minutes.
+            No complicated setup. Connect your website, Discord bot, WhatsApp bot, or app in just a few minutes.
           </p>
         </div>
 
@@ -118,14 +118,14 @@ export default function HowItWorks() {
           <div className="flex items-center gap-3">
             <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse flex-shrink-0" />
             <p className="text-xs font-bold text-[var(--foreground)]">
-              Need a full white-label website or bot built for you? We deploy in 24 hours.
+              Want a ready-made top-up website or bot? We can build and launch it for you in 24 hours.
             </p>
           </div>
           <Link
             href="/services"
             className="inline-flex items-center gap-1.5 text-xs font-black uppercase tracking-widest text-[var(--accent)] hover:underline whitespace-nowrap"
           >
-            Explore Custom Services <FiArrowRight size={13} />
+            View Our Services <FiArrowRight size={13} />
           </Link>
         </div>
 

@@ -181,22 +181,25 @@ function AuthContent() {
             <motion.div
               animate={{ rotate: 360 }}
               transition={{ duration: 20, repeat: Infinity, ease: "linear" }}
-              className="absolute w-72 h-72 rounded-full border border-[var(--accent)]/20 border-dashed"
+              className="absolute w-88 h-88 rounded-full border border-[var(--accent)]/20 border-dashed"
+              style={{ width: "22rem", height: "22rem" }}
             />
             {/* Inner Ring */}
             <motion.div
               animate={{ rotate: -360 }}
               transition={{ duration: 15, repeat: Infinity, ease: "linear" }}
-              className="absolute w-56 h-56 rounded-full border-2 border-[var(--accent)]/10"
+              className="absolute w-72 h-72 rounded-full border-2 border-[var(--accent)]/10"
+              style={{ width: "18rem", height: "18rem" }}
             />
             {/* Logo container */}
-            <div className="bg-[var(--background)] p-8 rounded-full border border-[var(--border)] shadow-2xl relative z-10">
+            <div className="bg-[var(--background)] p-7 rounded-full border border-[var(--border)] shadow-2xl relative z-10 flex items-center justify-center">
               <Image
                 src="/logoBB.png"
                 alt="Logo"
-                width={140}
-                height={140}
-                className="drop-shadow-lg"
+                width={195}
+                height={195}
+                className="drop-shadow-lg w-48 sm:w-52 h-auto"
+                priority
               />
             </div>
           </motion.div>
@@ -222,12 +225,13 @@ function AuthContent() {
                   variants={itemVariants}
                   className="relative mb-3 lg:hidden"
                 >
-                  <div className="bg-[var(--background)] p-2 rounded-full border border-[var(--border)] shadow-xl">
+                  <div className="bg-[var(--background)] p-2.5 rounded-full border border-[var(--border)] shadow-xl flex items-center justify-center">
                     <Image
                       src="/logoBB.png"
                       alt="Logo"
-                      width={64}
-                      height={64}
+                      width={80}
+                      height={80}
+                      className="w-16 h-auto"
                     />
                   </div>
                 </motion.div>

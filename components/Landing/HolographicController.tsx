@@ -26,8 +26,8 @@ interface Hotspot {
 const HOTSPOTS: Hotspot[] = [
   {
     id: "api",
-    label: "Game API",
-    desc: "50+ titles · instant delivery",
+    label: "50+ Games",
+    desc: "Instant game top-ups & diamonds",
     color: "var(--accent)",
     x: "29%",
     y: "44%",
@@ -36,8 +36,8 @@ const HOTSPOTS: Hotspot[] = [
   },
   {
     id: "payments",
-    label: "Auto Wallet",
-    desc: "UPI & USDT · instant credit",
+    label: "Easy Wallet",
+    desc: "Add money with UPI & USDT",
     color: "#f472b6",
     x: "50%",
     y: "30%",
@@ -47,7 +47,7 @@ const HOTSPOTS: Hotspot[] = [
   {
     id: "validation",
     label: "Player Check",
-    desc: "Live ID & zone validation",
+    desc: "Check player name & ID live",
     color: "#a78bfa",
     x: "68%",
     y: "44%",
@@ -56,8 +56,8 @@ const HOTSPOTS: Hotspot[] = [
   },
   {
     id: "webhooks",
-    label: "Webhooks",
-    desc: "Real-time order callbacks",
+    label: "Auto Alerts",
+    desc: "Instant order completion alerts",
     color: "#c084fc",
     x: "23%",
     y: "78%",
@@ -66,8 +66,8 @@ const HOTSPOTS: Hotspot[] = [
   },
   {
     id: "security",
-    label: "API Security",
-    desc: "Header keys & signed requests",
+    label: "Safe & Secure",
+    desc: "Secure API keys & encrypted calls",
     color: "#e879f9",
     x: "77%",
     y: "78%",

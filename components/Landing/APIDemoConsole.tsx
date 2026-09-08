@@ -300,13 +300,13 @@ export default function APIDemoConsole() {
         {/* Bottom Bar */}
         <div className="px-3 py-1.5 sm:py-2 bg-[var(--foreground)]/[0.02] border-t border-[var(--border)] flex items-center justify-between text-[8.5px] sm:text-[9.5px] font-sans text-[var(--muted)]">
           <span className="flex items-center gap-1 text-emerald-600 dark:text-emerald-400 font-bold">
-            <FiShield size={11} /> Enterprise 99.99% Uptime
+            <FiShield size={11} /> 99.99% Uptime • Fast Delivery
           </span>
           <Link
             href="/dashboard/digital-gametopup/api-keys"
             className="text-[var(--accent)] hover:underline font-black flex items-center gap-1 transition-colors"
           >
-            <FiKey size={11} /> Generate Live API Keys →
+            <FiKey size={11} /> Get Free API Key →
           </Link>
         </div>
 
