@@ -20,10 +20,10 @@ export default function GameCardGrid({ game, isOutOfStock, index = 0 }) {
     if (!name) return null;
     const lower = name.toLowerCase();
     if (lower.includes("all region")) {
-      return { text: "All Region", badge: "bg-blue-500 text-white border-blue-600 shadow-sm" };
+      return { text: "All Region", badge: "bg-blue-600/90 text-white" };
     }
     if (lower.includes("double") || lower.includes("india") || lower === "mobile legends" || lower.includes("indian")) {
-      return { text: "Indian", badge: "bg-emerald-500 text-white border-emerald-600 shadow-sm" }; 
+      return { text: "Indian", badge: "bg-emerald-600/90 text-white" }; 
     }
     return null;
   };
@@ -34,12 +34,12 @@ export default function GameCardGrid({ game, isOutOfStock, index = 0 }) {
     <div className="h-full">
       <Link href={disabled ? "#" : `/games/${game.gameSlug}`} className="block outline-none group">
         {/* Full-width Square Image Tile */}
-        <div className="relative w-full aspect-square rounded-2xl overflow-hidden bg-[var(--card)] border border-[var(--border)] shadow-xs">
+        <div className="relative w-full aspect-square rounded-xl overflow-hidden bg-[var(--card)] border border-[var(--border)] group-hover:border-[var(--muted)]/50 transition-colors">
           
           {/* Tag / Badge */}
           {tag && (
             <div className="absolute top-1.5 left-1.5 z-20">
-              <span className={`px-2 py-0.5 rounded-full text-[8px] sm:text-[9px] font-black uppercase tracking-wider shadow-md backdrop-blur-md border ${tag.badge}`}>
+              <span className={`px-1.5 py-0.5 rounded text-[9px] font-medium tracking-tight shadow-xs backdrop-blur-xs ${tag.badge}`}>
                 {tag.text}
               </span>
             </div>
@@ -50,13 +50,13 @@ export default function GameCardGrid({ game, isOutOfStock, index = 0 }) {
               src={game.gameImageId.image}
               alt={game.gameName}
               fill
-              sizes="(max-width: 768px) 50vw, (max-width: 1200px) 25vw, 15vw"
-              className={`object-cover ${disabled ? "grayscale opacity-80" : ""}`}
+              sizes="(max-width: 768px) 33vw, (max-width: 1200px) 20vw, 15vw"
+              className={`object-cover group-hover:scale-105 transition-transform duration-300 ${disabled ? "grayscale opacity-70" : ""}`}
               onError={() => setImgError(true)}
             />
           ) : (
             <div className="absolute inset-0 flex items-center justify-center bg-[var(--accent)]/5">
-              <span className="text-2xl font-black tracking-tight text-[var(--accent)] opacity-30">
+              <span className="text-xl font-medium tracking-tight text-[var(--accent)] opacity-40">
                 {getFallbackLetter(game.gameName)}
               </span>
             </div>
@@ -64,8 +64,8 @@ export default function GameCardGrid({ game, isOutOfStock, index = 0 }) {
           
           {/* Out of Stock Overlay */}
           {disabled && (
-            <div className="absolute inset-0 flex items-center justify-center bg-black/60 backdrop-blur-sm z-30">
-              <span className="px-2 py-1 rounded-lg border border-white/20 bg-black/80 text-white text-[9px] font-black uppercase tracking-widest shadow-md">
+            <div className="absolute inset-0 flex items-center justify-center bg-black/60 backdrop-blur-xs z-30">
+              <span className="px-2 py-0.5 rounded border border-white/20 bg-black/80 text-white text-[9px] font-medium tracking-wide shadow-xs">
                 Sold Out
               </span>
             </div>
@@ -75,8 +75,8 @@ export default function GameCardGrid({ game, isOutOfStock, index = 0 }) {
         {/* Bottom Title Container */}
         <div className="pt-1.5 px-0.5">
           <h3
-            className={`text-[11px] sm:text-[12px] font-bold tracking-tight leading-snug line-clamp-2 ${
-              disabled ? "text-[var(--muted)]" : "text-[var(--foreground)]"
+            className={`text-xs font-medium leading-snug line-clamp-2 transition-colors ${
+              disabled ? "text-[var(--muted)]" : "text-[var(--foreground)] group-hover:text-[var(--accent)]"
             }`}
             title={game.gameName}
           >

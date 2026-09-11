@@ -119,34 +119,36 @@ export default function GamesPage() {
   };
 
   /* ================= RENDER COMPONENTS ================= */
-  const SectionHeader = ({ title, icon: Icon, count, gradient }) => (
-    <div className="flex items-center gap-3 mb-6">
-      <div className="w-8 h-8 rounded-lg bg-[var(--accent)]/10 flex items-center justify-center text-[var(--accent)] shrink-0">
-        <Icon size={16} />
-      </div>
-      <div className="flex flex-col">
-        <h2 className="text-[15px] sm:text-[16px] font-black tracking-tight text-[var(--foreground)] leading-none mb-1">
+  const SectionHeader = ({ title, icon: Icon, count }) => (
+    <div className="flex items-center justify-between gap-3 mb-4 pb-2 border-b border-[var(--border)]">
+      <div className="flex items-center gap-2.5">
+        <div className="w-7 h-7 rounded-lg bg-[var(--accent)]/10 text-[var(--accent)] flex items-center justify-center shrink-0">
+          <Icon size={14} />
+        </div>
+        <h2 className="text-sm sm:text-base font-semibold text-[var(--foreground)]">
           {title}
         </h2>
-        <span className="text-[10px] font-bold uppercase tracking-widest text-[var(--muted)]">
-          {count} Items Found
-        </span>
       </div>
+      {count !== undefined && (
+        <span className="text-[11px] font-medium text-[var(--muted)] bg-[var(--card)] px-2 py-0.5 rounded-md border border-[var(--border)]">
+          {count} {count === 1 ? "item" : "items"}
+        </span>
+      )}
     </div>
   );
 
   return (
-    <main className="min-h-screen bg-[var(--background)] px-4 py-4 sm:py-6 relative overflow-hidden">
-      <div className="max-w-7xl mx-auto relative z-10">
+    <main className="min-h-screen bg-[var(--background)] px-4 py-4 sm:py-6">
+      <div className="max-w-7xl mx-auto">
         {/* ================= UNIFIED SEARCH & FILTER BAR ================= */}
-        <div className="mb-8 w-full">
-          <div className="relative w-full group/search bg-[var(--card)] rounded-2xl border border-[var(--border)] shadow-sm flex items-center transition-all focus-within:border-[var(--accent)]/50 pr-2">
+        <div className="mb-6 w-full">
+          <div className="relative w-full group/search bg-[var(--card)] rounded-xl border border-[var(--border)] shadow-xs flex items-center transition-all focus-within:border-[var(--accent)] pr-2">
             <FiSearch className="absolute left-3.5 sm:left-4 text-[var(--muted)] group-focus-within/search:text-[var(--foreground)] transition-colors pointer-events-none" size={16} />
             <input
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search games, titles, and items..."
-              className="w-full pl-10 sm:pl-11 pr-3 py-2.5 sm:py-3 rounded-2xl bg-transparent border-none focus:ring-0 outline-none text-[12.5px] sm:text-[13px] font-medium transition-all placeholder:text-[var(--muted)]/60 text-[var(--foreground)]"
+              className="w-full pl-10 sm:pl-11 pr-3 py-2.5 sm:py-2.5 rounded-xl bg-transparent border-none focus:ring-0 outline-none text-xs sm:text-sm font-normal transition-all placeholder:text-[var(--muted)] text-[var(--foreground)]"
             />
             
             <div className="flex items-center gap-1.5 flex-shrink-0">
@@ -169,15 +171,15 @@ export default function GamesPage() {
               <button
                 onClick={() => setShowFilter(true)}
                 aria-label="Filter games"
-                className={`relative p-2 rounded-xl transition-all flex items-center justify-center ${
+                className={`relative p-2 rounded-lg border transition-all flex items-center justify-center ${
                   activeFilterCount > 0
-                    ? "bg-[var(--accent)] text-white shadow-md shadow-purple-500/25"
-                    : "text-[var(--muted)] hover:text-[var(--foreground)] hover:bg-[var(--foreground)]/5"
+                    ? "bg-[var(--accent)] text-white border-[var(--accent)] shadow-xs"
+                    : "border-[var(--border)] bg-[var(--background)] text-[var(--muted)] hover:text-[var(--foreground)] hover:bg-[var(--card)]"
                 }`}
               >
-                <FiFilter size={16} />
+                <FiFilter size={15} />
                 {activeFilterCount > 0 && (
-                  <span className="absolute -top-1 -right-1 w-4 h-4 flex items-center justify-center bg-purple-600 text-white rounded-full text-[8.5px] font-black shadow-sm">
+                  <span className="absolute -top-1 -right-1 w-4 h-4 flex items-center justify-center bg-[var(--accent)] text-white rounded-full text-[9px] font-semibold border-2 border-[var(--card)]">
                     {activeFilterCount}
                   </span>
                 )}
@@ -187,7 +189,7 @@ export default function GamesPage() {
         </div>
 
         {/* ================= GAME CONTENT ================= */}
-        <div className="space-y-20">
+        <div>
           <AnimatePresence mode="wait">
             {loading ? (
               <motion.div
@@ -195,10 +197,10 @@ export default function GamesPage() {
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
-                className="py-20 text-center flex flex-col items-center justify-center"
+                className="py-20 text-center flex flex-col items-center justify-center gap-3"
               >
-                <div className="w-12 h-12 border-4 border-[var(--accent)] border-t-transparent rounded-full animate-spin mb-4"></div>
-                <h3 className="text-lg font-black italic uppercase tracking-widest text-[var(--muted)]">Loading Games...</h3>
+                <div className="w-8 h-8 border-2 border-[var(--accent)] border-t-transparent rounded-full animate-spin"></div>
+                <p className="text-xs text-[var(--muted)] font-medium">Loading catalog...</p>
               </motion.div>
             ) : isEmpty ? (
               <motion.div
@@ -206,33 +208,31 @@ export default function GamesPage() {
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
-                className="py-20 text-center"
+                className="py-16 text-center max-w-sm mx-auto"
               >
-                <div className="w-24 h-24 bg-[var(--card)] border border-[var(--border)] rounded-full flex items-center justify-center mx-auto mb-6">
-                  <FiX size={40} className="text-[var(--muted)]/30" />
+                <div className="w-12 h-12 bg-[var(--card)] border border-[var(--border)] rounded-full flex items-center justify-center mx-auto mb-3 text-[var(--muted)]">
+                  <FiSearch size={20} />
                 </div>
-                <h3 className="text-2xl font-black italic uppercase tracking-tighter mb-2">No Games Found</h3>
-                <p className="text-[var(--muted)] text-sm mb-8">Try adjusting your search or filters to find what you're looking for.</p>
+                <h3 className="text-sm font-semibold text-[var(--foreground)] mb-1">No Games Found</h3>
+                <p className="text-xs text-[var(--muted)] mb-4 leading-relaxed">
+                  Try adjusting your search query or reset your filters to view all catalog items.
+                </p>
                 <button
                   onClick={clearFilters}
-                  className="px-8 py-4 rounded-2xl bg-[var(--accent)] text-black font-black uppercase tracking-widest text-xs italic hover:scale-105 transition-transform"
+                  className="px-4 py-2 rounded-lg bg-[var(--accent)] text-white text-xs font-medium hover:opacity-90 transition-opacity"
                 >
-                  Reset All Filters
+                  Reset Filters
                 </button>
               </motion.div>
             ) : (
-              <div>
-              
-
-
+              <div className="space-y-8">
                 {/* 3. ALL GAMES */}
                 {(activeTab === "all" || activeTab === "others") && (processedGames.filter(g => activeTab !== "others" || !isMlbbGame(g)).length > 0) && (
-                  <div className="mb-20">
+                  <div>
                     <SectionHeader
                       title="All Games"
                       icon={FiPackage}
                       count={processedGames.filter(g => activeTab !== "others" || !isMlbbGame(g)).length}
-                      gradient="from-[var(--accent)] to-cyan-600"
                     />
                     {viewMode === "grid"
                       ? <GameGrid games={processedGames.filter(g => activeTab !== "others" || !isMlbbGame(g))} isOutOfStock={isOutOfStock} />
@@ -243,12 +243,11 @@ export default function GamesPage() {
 
                 {/* 4. OTT SECTION */}
                 {(activeTab === "all" || activeTab === "streaming") && otts?.items?.length > 0 && !searchQuery && (
-                  <div className="mb-10 border-t border-[var(--border)]/50 pt-10">
+                  <div className="pt-2">
                     <SectionHeader
                       title="Streaming Apps"
                       icon={FiTv}
                       count={otts.items.length}
-                      gradient="from-purple-500 to-indigo-600"
                     />
                     <ServiceGridSection
                       title={null}
@@ -261,12 +260,11 @@ export default function GamesPage() {
 
                 {/* 5. MEMBERSHIP SECTION */}
                 {(activeTab === "all" || activeTab === "memberships") && memberships?.items?.length > 0 && !searchQuery && (
-                  <div className="mb-10 border-t border-[var(--border)]/50 pt-10">
+                  <div className="pt-2">
                     <SectionHeader
                       title="Memberships"
                       icon={FiPackage}
                       count={memberships.items.length}
-                      gradient="from-amber-500 to-yellow-600"
                     />
                     <ServiceGridSection
                       title={null}
@@ -274,7 +272,7 @@ export default function GamesPage() {
                       items={memberships.items}
                       hrefPrefix="/games"
                       showCategory={false}
-                      ctaText="Join Now →"
+                      ctaText="Join Now"
                     />
                   </div>
                 )}

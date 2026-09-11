@@ -1,6 +1,5 @@
 import { FiUser, FiGlobe, FiInfo, FiCheckCircle, FiChevronDown } from "react-icons/fi";
 import RecentVerifiedPlayers from "../../../../region/RecentVerifiedPlayers";
-import { motion } from "framer-motion";
 
 export default function ValidationStep({
   game,
@@ -16,38 +15,37 @@ export default function ValidationStep({
   const isValidationRequired = game?.isValidationRequired !== false;
   const fieldOneLabel = game?.inputFieldOne || "Player ID";
   const fieldTwoLabel = game?.inputFieldTwo;
-  const buttonText = isValidationRequired ? "Check Player" : "Continue Order";
+  const buttonText = isValidationRequired ? "Check Player" : "Continue to Payment";
 
   return (
     <div className="space-y-4">
-      {/* Premium Error State */}
-      {error && (
-        <motion.div
-          initial={{ opacity: 0, y: -10 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="bg-red-500/10 border border-red-500/20 text-red-500 px-3 py-2.5 rounded-xl text-[13px] font-bold flex items-center gap-2"
-        >
-          <FiInfo className="shrink-0" />
-          {error}
-        </motion.div>
-      )}
-
-      {/* Compact Header */}
-      <div className="px-1">
-        <h2 className="text-lg font-[900] uppercase tracking-tight text-[var(--foreground)] flex items-center gap-2">
-          <span className="w-1.5 h-1.5 rounded-full bg-[var(--accent)]" />
-          Verification
+      {/* Header */}
+      <div>
+        <h2 className="text-base font-semibold text-[var(--foreground)]">
+          Account Verification
         </h2>
-        <p className="text-[10px] text-[var(--muted)] font-bold uppercase tracking-wider mt-0.5 opacity-70">Enter details to proceed</p>
+        <p className="text-xs text-[var(--muted)] mt-0.5">
+          Enter your {game?.gameName || "game"} account details to proceed.
+        </p>
       </div>
+
+      {/* Error State */}
+      {error && (
+        <div className="bg-rose-500/10 border border-rose-500/20 text-rose-500 px-3 py-2 rounded-lg text-xs font-medium flex items-center gap-2">
+          <FiInfo size={14} className="shrink-0" />
+          <span>{error}</span>
+        </div>
+      )}
 
       {/* Input Group */}
       <div className={`grid grid-cols-1 ${fieldTwoLabel ? "sm:grid-cols-2" : ""} gap-3`}>
         <div className="space-y-1.5">
-          <label className="text-[10px] font-black uppercase tracking-widest text-[var(--muted)] ml-1 opacity-60">{fieldOneLabel}</label>
-          <div className="relative group">
-            <div className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--muted)] group-focus-within:text-[var(--accent)] transition-colors duration-300">
-              <FiUser className="text-lg" />
+          <label className="text-xs font-medium text-[var(--foreground)]">
+            {fieldOneLabel}
+          </label>
+          <div className="relative">
+            <div className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--muted)] pointer-events-none">
+              <FiUser size={15} />
             </div>
             <input
               value={playerId}
@@ -56,8 +54,8 @@ export default function ValidationStep({
                 if (error && setError) setError("");
               }}
               placeholder={`Enter ${fieldOneLabel}`}
-              className={`w-full pl-11 pr-4 py-2.5 rounded-xl bg-white/[0.03] border text-sm text-[var(--foreground)] placeholder-[var(--muted)]/40 focus:ring-2 focus:ring-[var(--accent)]/10 outline-none transition-all duration-300 font-bold
-                ${error ? "border-red-500/30 focus:border-red-500" : "border-white/5 focus:border-[var(--accent)]"}
+              className={`w-full pl-9 pr-3 py-2 rounded-lg bg-[var(--background)] border text-xs sm:text-sm text-[var(--foreground)] placeholder:text-[var(--muted)] outline-none transition-colors
+                ${error ? "border-rose-500 focus:border-rose-500" : "border-[var(--border)] focus:border-[var(--accent)]"}
               `}
               disabled={loading}
             />
@@ -66,16 +64,18 @@ export default function ValidationStep({
 
         {fieldTwoLabel && (
           <div className="space-y-1.5">
-            <label className="text-[10px] font-black uppercase tracking-widest text-[var(--muted)] ml-1 opacity-60">{fieldTwoLabel}</label>
-            <div className="relative group">
-              <div className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--muted)] group-focus-within:text-[var(--accent)] transition-colors duration-300 z-10 pointer-events-none">
-                <FiGlobe className="text-lg" />
+            <label className="text-xs font-medium text-[var(--foreground)]">
+              {fieldTwoLabel}
+            </label>
+            <div className="relative">
+              <div className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--muted)] pointer-events-none z-10">
+                <FiGlobe size={15} />
               </div>
               
               {game?.inputFieldTwoOptions && game.inputFieldTwoOptions.length > 0 ? (
                 <>
                   <div className="absolute right-3 top-1/2 -translate-y-1/2 text-[var(--muted)] pointer-events-none z-10">
-                    <FiChevronDown className="text-lg group-hover:translate-y-0.5 transition-transform" />
+                    <FiChevronDown size={15} />
                   </div>
                   <select
                     value={zoneId}
@@ -84,11 +84,11 @@ export default function ValidationStep({
                       if (error && setError) setError("");
                     }}
                     disabled={loading}
-                    className="w-full pl-11 pr-10 py-2.5 rounded-xl bg-white/[0.03] border border-white/5 text-sm text-[var(--foreground)] focus:border-[var(--accent)] focus:ring-2 focus:ring-[var(--accent)]/10 outline-none transition-all duration-300 font-bold appearance-none cursor-pointer"
+                    className="w-full pl-9 pr-8 py-2 rounded-lg bg-[var(--background)] border border-[var(--border)] text-xs sm:text-sm text-[var(--foreground)] focus:border-[var(--accent)] outline-none transition-colors appearance-none cursor-pointer"
                   >
-                    <option value="" disabled className="bg-[var(--card)] text-white">Select {fieldTwoLabel}</option>
+                    <option value="" disabled>Select {fieldTwoLabel}</option>
                     {game.inputFieldTwoOptions.map((opt) => (
-                      <option key={opt.value} value={opt.value} className="bg-[var(--card)] text-white font-medium text-sm">
+                      <option key={opt.value} value={opt.value} className="bg-[var(--card)] text-[var(--foreground)]">
                         {opt.label}
                       </option>
                     ))}
@@ -102,8 +102,8 @@ export default function ValidationStep({
                     if (error && setError) setError("");
                   }}
                   placeholder={`Enter ${fieldTwoLabel}`}
-                  className={`w-full pl-11 pr-4 py-2.5 rounded-xl bg-white/[0.03] border text-sm text-[var(--foreground)] placeholder-[var(--muted)]/40 focus:ring-2 focus:ring-[var(--accent)]/10 outline-none transition-all duration-300 font-bold
-                    ${error ? "border-red-500/30 focus:border-red-500" : "border-white/5 focus:border-[var(--accent)]"}
+                  className={`w-full pl-9 pr-3 py-2 rounded-lg bg-[var(--background)] border text-xs sm:text-sm text-[var(--foreground)] placeholder:text-[var(--muted)] outline-none transition-colors
+                    ${error ? "border-rose-500 focus:border-rose-500" : "border-[var(--border)] focus:border-[var(--accent)]"}
                   `}
                   disabled={loading}
                 />
@@ -118,38 +118,27 @@ export default function ValidationStep({
         <button
           onClick={onValidate}
           disabled={loading || !!error || !playerId || (fieldTwoLabel && !zoneId)}
-          className={`w-full py-2.5 rounded-xl font-black uppercase tracking-[0.15em] text-[13px] transition-all duration-300 flex items-center justify-center gap-2 overflow-hidden relative
+          className={`w-full h-10 rounded-lg text-xs sm:text-sm font-medium transition-opacity flex items-center justify-center gap-2
             ${loading || error || !playerId || (fieldTwoLabel && !zoneId)
-              ? "bg-white/5 text-[var(--muted)] cursor-not-allowed border border-white/5"
-              : "bg-[var(--foreground)] text-[var(--background)] hover:opacity-90 active:scale-[0.98]"
+              ? "bg-[var(--card)] text-[var(--muted)] cursor-not-allowed border border-[var(--border)]"
+              : "bg-[var(--accent)] text-white hover:opacity-90 active:scale-[0.99]"
             }`}
         >
           {loading ? (
-            <span className="flex items-center gap-3">
-              <span className="w-4 h-4 border-2 border-current border-t-transparent rounded-full animate-spin" />
-              Verifying
+            <span className="flex items-center gap-2">
+              <span className="w-3.5 h-3.5 border-2 border-white border-t-transparent rounded-full animate-spin" />
+              <span>Verifying...</span>
             </span>
           ) : (
             <>
-              {buttonText}
-              <FiCheckCircle className="text-lg" />
+              <span>{buttonText}</span>
+              <FiCheckCircle size={15} />
             </>
-          )}
-
-          {/* Subtle Button Shimmer */}
-          {!loading && !error && (
-            <div className="absolute inset-0 pointer-events-none overflow-hidden">
-              <motion.div
-                animate={{ x: ["-100%", "200%"] }}
-                transition={{ repeat: Infinity, duration: 3, ease: "linear", repeatDelay: 1 }}
-                className="absolute inset-0 bg-gradient-to-r from-transparent via-white/10 to-transparent w-full skew-x-[-20deg]"
-              />
-            </div>
           )}
         </button>
       </div>
 
-      {/* Compact Recent List */}
+      {/* Recent Players List */}
       <div className="pt-2">
         <RecentVerifiedPlayers
           limit={3}
@@ -162,4 +151,3 @@ export default function ValidationStep({
     </div>
   );
 }
-

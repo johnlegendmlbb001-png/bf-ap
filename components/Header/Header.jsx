@@ -218,44 +218,46 @@ export default function Header() {
                     <div className="absolute bottom-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-[var(--accent)]/30 to-transparent pointer-events-none" />
 
                     {/* ── PROFILE HEADER ── */}
-                    <div className="relative z-10 px-4 pt-4 pb-3 border-b border-[var(--border)]">
-                      <div className="flex items-center justify-between gap-2">
+                    <div className="relative z-10 px-4.5 pt-4 pb-3.5 border-b border-[var(--border)]/60 bg-[var(--card)]/40 backdrop-blur-md">
+                      <div className="flex items-center justify-between gap-3">
                         {user ? (
-                          <div className="flex items-center gap-2.5 min-w-0 flex-1">
-                            <div className="w-10 h-10 rounded-xl overflow-hidden bg-blue-500/10 border border-blue-500/20 flex items-center justify-center text-blue-500 font-black text-sm flex-shrink-0">
+                          <div className="flex items-center gap-3 min-w-0 flex-1">
+                            <div className="relative w-10 h-10 rounded-xl overflow-hidden ring-1 ring-[var(--accent)]/30 bg-gradient-to-br from-[var(--accent)]/15 to-[var(--accent)]/5 text-[var(--accent)] flex items-center justify-center font-bold text-sm flex-shrink-0 shadow-sm">
                               {user?.avatar ? (
                                 <Image src={user.avatar} alt="Avatar" width={40} height={40} className="object-cover w-full h-full" />
                               ) : (
-                                <span>{user.name?.charAt(0)}</span>
+                                <span>{user.name?.charAt(0)?.toUpperCase()}</span>
                               )}
                             </div>
                             <div className="flex flex-col min-w-0 flex-1">
                               <div className="flex items-center gap-1.5">
-                                <span className="text-sm font-black text-[var(--foreground)] truncate">{user.name}</span>
-                                <span className="text-[8px] font-black uppercase text-blue-500 bg-blue-500/10 px-1.5 py-0.5 rounded border border-blue-500/20">{user.userType || "User"}</span>
+                                <span className="text-xs font-semibold text-[var(--foreground)] tracking-tight truncate">{user.name}</span>
+                                <span className="text-[9px] font-mono font-semibold uppercase tracking-wider text-[var(--accent)] bg-[var(--accent)]/10 px-1.5 py-0.5 rounded-md border border-[var(--accent)]/20">
+                                  {user.userType || "User"}
+                                </span>
                               </div>
-                              <span className="text-[10px] text-[var(--muted)] truncate">{user.email}</span>
+                              <span className="text-[10px] text-[var(--muted)] font-mono truncate">{user.email}</span>
                             </div>
                           </div>
                         ) : (
-                          <div className="flex items-center gap-2.5">
-                            <div className="w-10 h-10 rounded-xl bg-[var(--accent)]/10 flex items-center justify-center text-[var(--accent)]">
+                          <div className="flex items-center gap-3">
+                            <div className="w-10 h-10 rounded-xl bg-[var(--accent)]/10 text-[var(--accent)] flex items-center justify-center">
                               <FiUser size={18} />
                             </div>
                             <div>
-                              <p className="text-xs font-black text-[var(--foreground)]">Guest User</p>
-                              <p className="text-[9px] text-[var(--muted)]">Sign in to continue</p>
+                              <p className="text-xs font-semibold text-[var(--foreground)]">Guest Account</p>
+                              <p className="text-[10px] text-[var(--muted)]">Sign in for full access</p>
                             </div>
                           </div>
                         )}
 
                         <div className="flex items-center gap-1 flex-shrink-0">
                           {user && (
-                            <button onClick={handleLogout} className="w-7 h-7 rounded-lg hover:bg-red-500/10 flex items-center justify-center text-red-400 transition-colors" title="Logout">
-                              <FiLogOut size={14} />
+                            <button onClick={handleLogout} className="p-1.5 rounded-lg hover:bg-rose-500/10 text-[var(--muted)] hover:text-rose-400 transition-colors" title="Logout">
+                              <FiLogOut size={15} />
                             </button>
                           )}
-                          <button onClick={() => setUserMenuOpen(false)} className="w-7 h-7 rounded-lg hover:bg-[var(--foreground)]/8 flex items-center justify-center text-[var(--muted)] transition-colors">
+                          <button onClick={() => setUserMenuOpen(false)} className="p-1.5 rounded-lg hover:bg-[var(--foreground)]/5 text-[var(--muted)] hover:text-[var(--foreground)] transition-colors">
                             <FiX size={16} />
                           </button>
                         </div>
@@ -263,167 +265,171 @@ export default function Header() {
                     </div>
 
                     {/* ── DRAWER BODY ── */}
-                    <div className="relative z-10 flex-1 overflow-y-auto px-4 py-3 space-y-3 custom-scrollbar">
+                    <div className="relative z-10 flex-1 overflow-y-auto px-4 py-3 space-y-2.5 custom-scrollbar">
 
                       {user ? (
                         <>
-                          {/* 1. TOP ACTION ROW */}
-                          <div className="grid grid-cols-3 gap-1.5 sm:gap-2">
+                          {/* 1. TOP QUICK NAVIGATION PILLS */}
+                          <div className="grid grid-cols-3 gap-1.5">
                             {[
-                              { label: "TOP-UP", href: "/games", icon: <FiShoppingBag size={14} />, color: "#a855f7" },
-                              { label: "SERVICES", href: "/services", icon: <FiGrid size={14} />, color: "#10b981" },
-                              { label: "PRODUCTS", href: "/ourproducts", icon: <FiGlobe size={14} />, color: "#06b6d4" },
+                              { label: "Top-Up", href: "/games", icon: <FiShoppingBag size={14} />, badge: "Instant" },
+                              { label: "Services", href: "/services", icon: <FiGrid size={14} />, badge: null },
+                              { label: "Products", href: "/ourproducts", icon: <FiGlobe size={14} />, badge: null },
                             ].map((pill) => (
                               <Link
                                 key={pill.label}
                                 href={pill.href}
                                 onClick={() => setUserMenuOpen(false)}
-                                className="flex flex-col items-center justify-center gap-1 py-2 px-1 rounded-xl border border-[var(--border)] bg-[var(--card)] hover:border-[var(--accent)]/40 hover:bg-[var(--foreground)]/[0.04] transition-all text-center group shadow-xs"
+                                className="relative flex flex-col items-center justify-center gap-1 py-2.5 px-2 rounded-xl border border-[var(--border)] bg-[var(--card)]/60 hover:bg-[var(--card)] hover:border-[var(--accent)]/40 transition-all text-center group"
                               >
-                                <span style={{ color: pill.color }} className="group-hover:scale-110 transition-transform">
+                                <span className="text-[var(--accent)] group-hover:scale-110 transition-transform">
                                   {pill.icon}
                                 </span>
-                                <span className="text-[8px] font-black uppercase tracking-wider text-[var(--foreground)] truncate w-full">
+                                <span className="text-[11px] font-medium text-[var(--foreground)] truncate w-full">
                                   {pill.label}
                                 </span>
                               </Link>
                             ))}
                           </div>
 
-                          {/* 2. FEATURED ACTION CARDS (Full Width) */}
-                          <div className="space-y-2">
+                          {/* 2. PRIMARY ACCOUNT CARDS */}
+                          <div className="space-y-1.5">
                             {/* MY ORDERS */}
                             <Link
                               href="/dashboard/digital-gametopup/orders"
                               onClick={() => setUserMenuOpen(false)}
-                              className="flex items-center justify-between p-3 rounded-2xl border border-cyan-500/20 bg-cyan-500/5 hover:bg-cyan-500/10 transition-all group"
+                              className="flex items-center justify-between p-3 rounded-xl border border-[var(--border)] bg-gradient-to-r from-[var(--card)] to-[var(--background)] hover:border-[var(--accent)]/40 hover:from-[var(--card)] hover:to-[var(--card)] transition-all group shadow-xs"
                             >
                               <div className="flex items-center gap-3">
-                                <div className="w-9 h-9 rounded-xl bg-cyan-500/15 text-cyan-400 flex items-center justify-center flex-shrink-0">
-                                  <FiShoppingBag size={16} />
+                                <div className="w-8 h-8 rounded-lg bg-[var(--accent)]/10 text-[var(--accent)] flex items-center justify-center flex-shrink-0">
+                                  <FiShoppingBag size={15} />
                                 </div>
                                 <div>
-                                  <p className="text-xs font-black uppercase tracking-wider text-[var(--foreground)]">MY ORDERS</p>
-                                  <p className="text-[9px] text-[var(--muted)] uppercase tracking-wider">TRACK YOUR TOP-UPS &amp; API LOGS</p>
+                                  <p className="text-xs font-semibold text-[var(--foreground)]">My Orders</p>
+                                  <p className="text-[10px] text-[var(--muted)]">Track live deliveries &amp; order history</p>
                                 </div>
                               </div>
-                              <FiChevronRight size={14} className="text-[var(--muted)] group-hover:text-cyan-400 transition-transform" />
+                              <FiChevronRight size={13} className="text-[var(--muted)] group-hover:text-[var(--foreground)] group-hover:translate-x-0.5 transition-all" />
                             </Link>
 
                             {/* MY WALLET */}
                             <Link
                               href="/dashboard/digital-gametopup/wallet"
                               onClick={() => setUserMenuOpen(false)}
-                              className="flex items-center justify-between p-3 rounded-2xl border border-pink-500/20 bg-pink-500/5 hover:bg-pink-500/10 transition-all group"
+                              className="flex items-center justify-between p-3 rounded-xl border border-[var(--border)] bg-gradient-to-r from-[var(--card)] to-[var(--background)] hover:border-emerald-500/40 hover:from-[var(--card)] hover:to-[var(--card)] transition-all group shadow-xs"
                             >
                               <div className="flex items-center gap-3">
-                                <div className="w-9 h-9 rounded-xl bg-pink-500/15 text-pink-400 flex items-center justify-center flex-shrink-0">
-                                  <FiCreditCard size={16} />
+                                <div className="w-8 h-8 rounded-lg bg-emerald-500/10 text-emerald-500 flex items-center justify-center flex-shrink-0">
+                                  <FiCreditCard size={15} />
                                 </div>
                                 <div>
-                                  <p className="text-xs font-black uppercase tracking-wider text-[var(--foreground)]">MY WALLET</p>
-                                  <p className="text-[9px] text-[var(--muted)] uppercase tracking-wider">BALANCE &amp; RECHARGE</p>
+                                  <p className="text-xs font-semibold text-[var(--foreground)]">My Wallet</p>
+                                  <p className="text-[10px] text-[var(--muted)]">Available balance &amp; deposits</p>
                                 </div>
                               </div>
-                              <span className="text-xs font-black text-pink-400 bg-pink-500/10 px-2 py-0.5 rounded-full border border-pink-500/20">
+                              <span className="text-xs font-semibold font-mono text-emerald-500 bg-emerald-500/10 border border-emerald-500/20 px-2 py-0.5 rounded-md">
                                 {formatPrice(walletBalance)}
                               </span>
                             </Link>
                           </div>
 
-                          {/* 3. COMPACT 2x2 ACTION GRID */}
-                          <div className="grid grid-cols-2 gap-2">
+                          {/* 3. 2x2 FEATURE GRID */}
+                          <div className="grid grid-cols-2 gap-1.5">
                             {[
-                              { label: "ANALYTICS", desc: "SALES & REVENUE", href: "/dashboard/digital-gametopup/analytics", icon: <FiBarChart2 size={14} />, color: "#f59e0b" },
-                              { label: "API KEYS", desc: "DEVELOPER ACCESS", href: "/dashboard/digital-gametopup/api-keys", icon: <FiKey size={14} />, color: "#10b981" },
-                              { label: "REFER & EARN", desc: "EARN REWARDS", href: "/dashboard/earning/referral", icon: <FiUsers size={14} />, color: "#8b5cf6" },
-                              { label: "REDEEM CODE", desc: "CLAIM GIFT CREDITS", href: "/dashboard/earning/redeem", icon: <FiGift size={14} />, color: "#ec4899" },
+                              { label: "Analytics", desc: "Sales & revenue", href: "/dashboard/digital-gametopup/analytics", icon: <FiBarChart2 size={13} /> },
+                              { label: "API Keys", desc: "Developer portal", href: "/dashboard/digital-gametopup/api-keys", icon: <FiKey size={13} /> },
+                              { label: "Refer & Earn", desc: "Reward commissions", href: "/dashboard/earning/referral", icon: <FiUsers size={13} /> },
+                              { label: "Redeem Code", desc: "Instant vouchers", href: "/dashboard/earning/redeem", icon: <FiGift size={13} /> },
                             ].map((item) => (
                               <Link
                                 key={item.label}
                                 href={item.href}
                                 onClick={() => setUserMenuOpen(false)}
-                                className="flex flex-col p-2.5 rounded-2xl border border-[var(--border)] bg-[var(--card)]/50 hover:border-[var(--accent)]/40 transition-all group"
+                                className="flex flex-col p-2.5 rounded-xl border border-[var(--border)] bg-[var(--card)]/70 hover:bg-[var(--card)] hover:border-[var(--accent)]/30 transition-all group"
                               >
-                                <div className="flex items-center gap-2 mb-1.5">
-                                  <div className="w-6 h-6 rounded-lg flex items-center justify-center" style={{ background: `${item.color}15`, color: item.color }}>
+                                <div className="flex items-center gap-2 mb-1">
+                                  <div className="w-5 h-5 rounded-md bg-[var(--accent)]/10 text-[var(--accent)] flex items-center justify-center">
                                     {item.icon}
                                   </div>
-                                  <span className="text-[10px] font-black uppercase tracking-wider text-[var(--foreground)]">{item.label}</span>
+                                  <span className="text-[11px] font-semibold text-[var(--foreground)]">{item.label}</span>
                                 </div>
-                                <span className="text-[8px] font-bold text-[var(--muted)] uppercase tracking-tight">{item.desc}</span>
+                                <span className="text-[9px] text-[var(--muted)] truncate">{item.desc}</span>
                               </Link>
                             ))}
                           </div>
 
-                          {/* 4. THIN BOTTOM LINK ROWS */}
-                          <div className="space-y-1 pt-1">
+                          {/* 4. ACCOUNT SETTINGS & SUPPORT */}
+                          <div className="space-y-1 pt-0.5">
                             {[
-                              { label: "MY PROFILE", desc: "VIEW & EDIT PROFILE", href: "/dashboard/account", icon: <FiUser size={14} /> },
-                              { label: "SUPPORT", desc: "GET HELP 24/7", href: "/dashboard/support", icon: <FiMessageSquare size={14} /> },
+                              { label: "Account Profile", desc: "Security & preferences", href: "/dashboard/account", icon: <FiUser size={13} /> },
+                              { label: "Support Desk", desc: "Priority 24/7 assistance", href: "/dashboard/support", icon: <FiMessageSquare size={13} /> },
                             ].map((row) => (
                               <Link
                                 key={row.label}
                                 href={row.href}
                                 onClick={() => setUserMenuOpen(false)}
-                                className="flex items-center justify-between p-2.5 rounded-xl bg-[var(--card)]/30 border border-[var(--border)] hover:border-[var(--accent)]/30 transition-all group"
+                                className="flex items-center justify-between p-2.5 rounded-xl border border-[var(--border)] bg-[var(--card)]/40 hover:bg-[var(--card)] hover:border-[var(--accent)]/30 transition-all group"
                               >
                                 <div className="flex items-center gap-2.5">
-                                  <div className="w-6 h-6 rounded-lg bg-[var(--foreground)]/5 text-[var(--muted)] flex items-center justify-center group-hover:text-[var(--accent)] transition-colors">
+                                  <div className="w-6 h-6 rounded-md bg-[var(--foreground)]/5 text-[var(--muted)] flex items-center justify-center group-hover:text-[var(--accent)] transition-colors">
                                     {row.icon}
                                   </div>
                                   <div>
-                                    <p className="text-[10px] font-black uppercase tracking-wider text-[var(--foreground)]">{row.label}</p>
-                                    <p className="text-[8px] text-[var(--muted)] uppercase tracking-wider">{row.desc}</p>
+                                    <p className="text-xs font-medium text-[var(--foreground)]">{row.label}</p>
+                                    <p className="text-[9px] text-[var(--muted)]">{row.desc}</p>
                                   </div>
                                 </div>
-                                <FiChevronRight size={13} className="text-[var(--muted)] group-hover:text-[var(--accent)] transition-transform" />
+                                <FiChevronRight size={13} className="text-[var(--muted)] group-hover:text-[var(--foreground)] group-hover:translate-x-0.5 transition-all" />
                               </Link>
                             ))}
                           </div>
 
-                          {/* 5. ADMIN CONSOLE (for Owner) */}
+                          {/* 5. ADMIN CONSOLE (Owner Special) */}
                           {user?.userType === "owner" && (
                             <Link
                               href="/owner-panal"
                               onClick={() => setUserMenuOpen(false)}
-                              className="flex items-center justify-between p-3 rounded-2xl bg-gradient-to-r from-purple-950 via-slate-900 to-purple-950 border border-purple-500/40 transition-all group shadow-lg mt-2"
+                              className="flex items-center justify-between p-3 rounded-xl bg-gradient-to-r from-[var(--accent)]/10 via-[var(--card)] to-[var(--card)] border border-[var(--accent)]/30 hover:border-[var(--accent)] transition-all group mt-1.5 shadow-xs"
                             >
-                              <div className="flex items-center gap-3">
-                                <div className="w-8 h-8 rounded-xl bg-purple-600 text-white flex items-center justify-center shadow">
-                                  <FiZap size={15} />
+                              <div className="flex items-center gap-2.5">
+                                <div className="w-7 h-7 rounded-lg bg-[var(--accent)] text-white flex items-center justify-center shadow-sm">
+                                  <FiZap size={14} />
                                 </div>
                                 <div>
-                                  <p className="text-xs font-black uppercase tracking-widest text-white">ADMIN CONSOLE</p>
+                                  <p className="text-xs font-semibold text-[var(--foreground)]">Admin Console</p>
                                   <div className="flex items-center gap-1.5 mt-0.5">
-                                    <span className="text-[8px] font-black uppercase bg-purple-500/30 text-purple-300 px-1.5 py-0.5 rounded border border-purple-500/40">OWNER</span>
-                                    <span className="text-[8px] font-bold text-emerald-400 flex items-center gap-1"><span className="w-1 h-1 rounded-full bg-emerald-400 animate-pulse" /> Active</span>
+                                    <span className="text-[9px] font-mono uppercase font-semibold text-[var(--accent)] bg-[var(--accent)]/10 border border-[var(--accent)]/20 px-1.5 py-0.2 rounded">
+                                      Owner
+                                    </span>
+                                    <span className="text-[9px] text-emerald-500 font-medium flex items-center gap-1">
+                                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" /> Active
+                                    </span>
                                   </div>
                                 </div>
                               </div>
-                              <FiChevronRight size={14} className="text-purple-300 group-hover:translate-x-0.5 transition-transform" />
+                              <FiChevronRight size={14} className="text-[var(--muted)] group-hover:text-[var(--accent)] group-hover:translate-x-0.5 transition-all" />
                             </Link>
                           )}
                         </>
                       ) : (
                         /* GUEST USER VIEW */
-                        <div className="space-y-3.5 py-1">
+                        <div className="space-y-3 py-1">
                           {/* SIGN IN CTA CARD */}
-                          <div className="p-4 rounded-2xl border border-[var(--accent)]/20 bg-gradient-to-br from-[var(--accent)]/10 via-[var(--card)] to-transparent relative overflow-hidden shadow-sm">
-                            <div className="relative z-10 space-y-2.5">
+                          <div className="p-3.5 rounded-xl border border-[var(--border)] bg-[var(--card)] relative overflow-hidden">
+                            <div className="space-y-2">
                               <div className="flex items-center gap-2">
-                                <div className="w-7 h-7 rounded-lg bg-[var(--accent)] text-white flex items-center justify-center shadow-sm">
-                                  <FiLogIn size={14} />
+                                <div className="w-6 h-6 rounded-md bg-[var(--accent)] text-white flex items-center justify-center">
+                                  <FiLogIn size={13} />
                                 </div>
-                                <p className="text-xs font-black uppercase tracking-wider text-[var(--foreground)]">Welcome to BlueBuff</p>
+                                <p className="text-xs font-semibold text-[var(--foreground)]">Welcome to BlueBuff</p>
                               </div>
-                              <p className="text-[10px] text-[var(--muted)] leading-relaxed">
+                              <p className="text-[11px] text-[var(--muted)] leading-relaxed">
                                 Sign in to access your wallet, track top-up orders, use developer API keys, and earn rewards.
                               </p>
                               <Link
                                 href="/login"
                                 onClick={() => setUserMenuOpen(false)}
-                                className="w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-[var(--accent)] text-white text-xs font-black uppercase tracking-wider hover:brightness-110 active:scale-[0.98] transition-all shadow-[0_4px_12px_rgba(var(--accent-rgb),0.25)]"
+                                className="w-full flex items-center justify-center gap-1.5 py-2 px-3 rounded-lg bg-[var(--accent)] text-white text-xs font-semibold hover:brightness-110 active:scale-[0.99] transition-all"
                               >
                                 <FiLogIn size={13} />
                                 <span>Sign In / Register</span>
@@ -433,23 +439,23 @@ export default function Header() {
 
                           {/* PUBLIC EXPLORE NAVIGATION */}
                           <div className="space-y-1.5">
-                            <p className="text-[9px] font-black text-[var(--muted)] uppercase tracking-widest px-1">Quick Access</p>
-                            <div className="grid grid-cols-3 gap-1.5 sm:gap-2">
+                            <p className="text-[10px] font-medium text-[var(--muted)] px-1">Quick Access</p>
+                            <div className="grid grid-cols-3 gap-1.5">
                               {[
-                                { label: "TOP-UP", href: "/games", icon: <FiShoppingBag size={14} />, color: "#a855f7" },
-                                { label: "SERVICES", href: "/services", icon: <FiGrid size={14} />, color: "#10b981" },
-                                { label: "PRODUCTS", href: "/ourproducts", icon: <FiGlobe size={14} />, color: "#06b6d4" },
+                                { label: "Top-Up", href: "/games", icon: <FiShoppingBag size={14} /> },
+                                { label: "Services", href: "/services", icon: <FiGrid size={14} /> },
+                                { label: "Products", href: "/ourproducts", icon: <FiGlobe size={14} /> },
                               ].map((pill) => (
                                 <Link
                                   key={pill.label}
                                   href={pill.href}
                                   onClick={() => setUserMenuOpen(false)}
-                                  className="flex flex-col items-center justify-center gap-1 py-2.5 px-1 rounded-xl border border-[var(--border)] bg-[var(--card)] hover:border-[var(--accent)]/40 hover:bg-[var(--foreground)]/[0.04] transition-all text-center group shadow-xs"
+                                  className="flex flex-col items-center justify-center gap-1 py-2 px-1 rounded-xl border border-[var(--border)] bg-[var(--card)] hover:border-[var(--accent)]/40 hover:bg-[var(--foreground)]/[0.02] transition-all text-center group"
                                 >
-                                  <span style={{ color: pill.color }} className="group-hover:scale-110 transition-transform">
+                                  <span className="text-[var(--accent)] group-hover:scale-105 transition-transform">
                                     {pill.icon}
                                   </span>
-                                  <span className="text-[8px] font-black uppercase tracking-wider text-[var(--foreground)] truncate w-full">
+                                  <span className="text-[10px] font-medium text-[var(--foreground)] truncate w-full">
                                     {pill.label}
                                   </span>
                                 </Link>
@@ -458,22 +464,22 @@ export default function Header() {
                           </div>
 
                           {/* PUBLIC SUPPORT LINK */}
-                          <div className="pt-1">
+                          <div className="pt-0.5">
                             <Link
                               href="/dashboard/support"
                               onClick={() => setUserMenuOpen(false)}
-                              className="flex items-center justify-between p-2.5 rounded-xl bg-[var(--card)]/30 border border-[var(--border)] hover:border-[var(--accent)]/30 transition-all group"
+                              className="flex items-center justify-between p-2.5 rounded-xl border border-[var(--border)] bg-[var(--card)] hover:border-[var(--accent)]/30 hover:bg-[var(--foreground)]/[0.01] transition-all group"
                             >
                               <div className="flex items-center gap-2.5">
-                                <div className="w-6 h-6 rounded-lg bg-[var(--foreground)]/5 text-[var(--muted)] flex items-center justify-center group-hover:text-[var(--accent)] transition-colors">
-                                  <FiMessageSquare size={14} />
+                                <div className="w-6 h-6 rounded-md bg-[var(--foreground)]/5 text-[var(--muted)] flex items-center justify-center group-hover:text-[var(--accent)] transition-colors">
+                                  <FiMessageSquare size={13} />
                                 </div>
                                 <div>
-                                  <p className="text-[10px] font-black uppercase tracking-wider text-[var(--foreground)]">SUPPORT</p>
-                                  <p className="text-[8px] text-[var(--muted)] uppercase tracking-wider">GET HELP 24/7</p>
+                                  <p className="text-xs font-medium text-[var(--foreground)]">Support</p>
+                                  <p className="text-[9px] text-[var(--muted)]">Get help 24/7</p>
                                 </div>
                               </div>
-                              <FiChevronRight size={13} className="text-[var(--muted)] group-hover:text-[var(--accent)] transition-transform" />
+                              <FiChevronRight size={13} className="text-[var(--muted)] group-hover:text-[var(--foreground)] group-hover:translate-x-0.5 transition-all" />
                             </Link>
                           </div>
                         </div>

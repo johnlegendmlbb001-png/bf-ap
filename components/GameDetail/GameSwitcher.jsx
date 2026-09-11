@@ -74,27 +74,24 @@ export default function GameSwitcher() {
     };
 
     if (loading) return (
-        <div className="w-full flex gap-4 overflow-hidden mb-8">
+        <div className="w-full flex gap-3 overflow-hidden mb-4">
             {[1, 2, 3, 4, 5, 6].map(i => (
-                <div key={i} className="flex-shrink-0 w-16 h-16 md:w-20 md:h-20 rounded-2xl bg-white/5 animate-pulse" />
+                <div key={i} className="flex-shrink-0 w-12 h-12 md:w-14 md:h-14 rounded-xl bg-[var(--card)] border border-[var(--border)] animate-pulse" />
             ))}
         </div>
     );
 
     return (
-        <div className="w-full mb-5 relative z-20">
-            <div className="flex items-center justify-between mb-2.5 px-1">
-                <div className="flex items-center gap-2.5">
-                    <div className="w-6 h-[2px] bg-[var(--accent)]" />
-                    <h3 className="text-[9px] md:text-[10px] font-black text-[var(--foreground)] uppercase tracking-[0.3em] opacity-50">
-                        Quick Switch
-                    </h3>
-                </div>
+        <div className="w-full mb-3 relative z-20">
+            <div className="flex items-center gap-2 mb-2 px-0.5">
+                <span className="text-[11px] font-medium text-[var(--muted)]">
+                    Other Games
+                </span>
             </div>
 
             <div
                 ref={scrollContainerRef}
-                className="flex gap-3 overflow-x-auto pb-2 -mx-4 px-4 scrollbar-hide snap-x no-scrollbar"
+                className="flex gap-2.5 overflow-x-auto pb-1 -mx-4 px-4 scrollbar-hide snap-x no-scrollbar"
                 style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
             >
                 {games.map((game, idx) => (
@@ -117,31 +114,21 @@ function SwitcherItem({ game, idx, isActive, handleSwitch }) {
 
     return (
         <div
-            className="flex-shrink-0 flex flex-col items-center gap-1.5 snap-center transition-all duration-500 w-[52px] md:w-[60px]"
+            className="flex-shrink-0 flex flex-col items-center gap-1 snap-center w-[54px] md:w-[60px]"
         >
-            <motion.button
+            <button
                 onClick={() => handleSwitch(game)}
-                initial={{ opacity: 0, scale: 0.9 }}
-                animate={{ opacity: 1, scale: 1 }}
-                transition={{ delay: idx * 0.05 }}
-                whileHover={{ scale: 1.05, y: -2 }}
-                whileTap={{ scale: 0.95 }}
                 className={`
-                    relative w-12 h-12 md:w-14 md:h-14 rounded-2xl transition-all duration-500 group
+                    relative w-11 h-11 md:w-12 md:h-12 rounded-xl transition-all duration-200 overflow-hidden border
                     ${isActive
-                        ? "ring-2 ring-[var(--accent)] shadow-[0_8px_20px_-5px_rgba(var(--accent-rgb),0.4)]"
-                        : "opacity-50 hover:opacity-100 grayscale hover:grayscale-0"
+                        ? "border-[var(--accent)] ring-1 ring-[var(--accent)] shadow-xs"
+                        : "border-[var(--border)] bg-[var(--card)] opacity-70 hover:opacity-100 hover:border-[var(--muted)]/50"
                     }
                 `}
             >
-                {/* Reflection Shimmer */}
-                <div className="absolute inset-0 pointer-events-none overflow-hidden rounded-2xl z-20 opacity-0 group-hover:opacity-100 transition-opacity duration-500">
-                    <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/5 to-transparent w-full skew-x-[-20deg]" />
-                </div>
-
-                <div className="relative w-full h-full rounded-2xl overflow-hidden bg-[var(--card)] ring-1 ring-white/10 group-hover:ring-white/20 flex items-center justify-center">
+                <div className="relative w-full h-full flex items-center justify-center">
                     {(!game.gameImageId?.image || imgError) ? (
-                        <div className="w-full h-full flex items-center justify-center bg-[var(--accent)]/10 text-[var(--accent)] font-black text-lg italic uppercase">
+                        <div className="w-full h-full flex items-center justify-center bg-[var(--accent)]/10 text-[var(--accent)] font-semibold text-sm">
                             {game.gameName?.charAt(0)}
                         </div>
                     ) : (
@@ -150,23 +137,17 @@ function SwitcherItem({ game, idx, isActive, handleSwitch }) {
                             alt={game.gameName}
                             fill
                             unoptimized
-                            className="object-cover transition-transform duration-700 group-hover:scale-110"
+                            className="object-cover"
                             onError={() => setImgError(true)}
                         />
                     )}
-                    <div className={`absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 ${isActive ? 'opacity-100' : ''}`} />
                 </div>
+            </button>
 
-                {/* Active Glow Backdrop */}
-                {isActive && (
-                    <div className="absolute inset-0 -z-10 bg-[var(--accent)] blur-xl opacity-20 scale-125 rounded-2xl" />
-                )}
-            </motion.button>
-
-            {/* Game Name Label - Always Visible */}
+            {/* Game Name Label */}
             <p className={`
-                text-[7px] md:text-[8px] font-black uppercase tracking-wider text-center transition-colors duration-300 w-full line-clamp-2 break-words leading-tight
-                ${isActive ? 'text-[var(--accent)]' : 'text-[var(--muted)] opacity-60 group-hover:opacity-100'}
+                text-[9px] font-medium text-center line-clamp-1 break-words w-full transition-colors
+                ${isActive ? 'text-[var(--accent)] font-semibold' : 'text-[var(--muted)]'}
             `}>
                 {game.gameName}
             </p>

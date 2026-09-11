@@ -1,12 +1,10 @@
 "use client";
 
-import { FiGrid, FiList, FiCheckCircle } from "react-icons/fi";
-import { motion, AnimatePresence } from "framer-motion";
+import { FiCheckCircle } from "react-icons/fi";
 import Image from "next/image";
 import { formatPrice } from "@/utils/currency";
 
-
-export default function PackageSelector({
+export default function PackageSelectorBgmi({
   items,
   activeItem,
   setActiveItem,
@@ -20,19 +18,19 @@ export default function PackageSelector({
   return (
     <div className="w-full">
       {/* ================= HEADER ================= */}
-      <div className="mb-3.5 flex items-center justify-between gap-3">
+      <div className="mb-3 flex items-center justify-between gap-3">
         <div className="flex items-center gap-2">
-          <h2 className="text-sm sm:text-base font-extrabold uppercase tracking-wider text-[var(--foreground)]">
-            Select <span className="text-[var(--accent)]">Package</span>
+          <h2 className="text-sm font-semibold text-[var(--foreground)]">
+            Select Package
           </h2>
-          <span className="text-[11px] font-semibold text-[var(--muted)]">
+          <span className="text-xs font-medium text-[var(--muted)]">
             ({items.length})
           </span>
         </div>
       </div>
 
       {/* ================= CONTENT ================= */}
-      <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-2 sm:gap-2.5 pb-8">
+      <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-2 sm:gap-2.5 pb-4">
         {items.map((item) => {
           const discount = calculateDiscount(item.sellingPrice, item.dummyPrice);
           const isActive = activeItem?.itemSlug === item.itemSlug;
@@ -49,8 +47,8 @@ export default function PackageSelector({
               }}
               className={`relative group rounded-xl p-2.5 sm:p-3 cursor-pointer border transition-all duration-150 overflow-hidden active:scale-[0.98] flex flex-col justify-between ${
                 isActive
-                  ? "border-[var(--accent)] bg-[var(--accent)]/[0.06] shadow-md shadow-purple-500/10 ring-1 ring-[var(--accent)]/50"
-                  : "border-[var(--border)] bg-[var(--card)]/60 hover:bg-[var(--card)] hover:border-[var(--accent)]/40"
+                  ? "border-[var(--accent)] bg-[var(--accent)]/5 shadow-xs ring-1 ring-[var(--accent)]"
+                  : "border-[var(--border)] bg-[var(--card)] hover:border-[var(--muted)]/50"
               }`}
             >
               {/* Top Row: Icon + Name + Selection */}
@@ -67,8 +65,8 @@ export default function PackageSelector({
                   />
                 </div>
 
-                <p className={`text-[11px] font-bold tracking-tight line-clamp-1 flex-1 leading-snug ${
-                  isActive ? "text-[var(--foreground)] font-extrabold" : "text-[var(--foreground)]/90"
+                <p className={`text-xs font-medium tracking-tight line-clamp-1 flex-1 leading-snug ${
+                  isActive ? "text-[var(--foreground)] font-semibold" : "text-[var(--foreground)]"
                 }`}>
                   {item.itemName}
                 </p>
@@ -83,31 +81,31 @@ export default function PackageSelector({
               {/* Out of Stock Overlay */}
               {item.itemAvailablity === false && (
                 <div className="absolute inset-0 flex items-center justify-center bg-black/60 backdrop-blur-xs z-30 pointer-events-none">
-                  <span className="bg-rose-500 text-white text-[7px] font-black px-1.5 py-0.5 rounded uppercase tracking-wider">
+                  <span className="bg-rose-500 text-white text-[8px] font-medium px-1.5 py-0.5 rounded tracking-wide">
                     Out of Stock
                   </span>
                 </div>
               )}
 
               {/* Price & Discount Row */}
-              <div className={`pt-2 border-t border-[var(--border)]/60 flex items-baseline justify-between gap-1 ${
+              <div className={`pt-2 border-t border-[var(--border)] flex items-baseline justify-between gap-1 ${
                 item.itemAvailablity === false ? "opacity-30" : ""
               }`}>
                 <div className="flex items-baseline gap-1.5">
-                  <span className={`text-sm sm:text-base font-black tracking-tight leading-none ${
+                  <span className={`text-sm sm:text-base font-bold tracking-tight leading-none ${
                     isActive ? "text-[var(--accent)]" : "text-[var(--foreground)]"
                   }`}>
                     {formatPrice(item.sellingPrice)}
                   </span>
                   {item.dummyPrice && (
-                    <span className="text-[9px] font-semibold text-[var(--muted)] line-through opacity-50">
+                    <span className="text-[10px] font-normal text-[var(--muted)] line-through">
                       {formatPrice(item.dummyPrice)}
                     </span>
                   )}
                 </div>
 
                 {discount > 0 && (
-                  <span className="px-1.5 py-0.2 rounded bg-[var(--accent)]/15 text-[var(--accent)] text-[8px] font-black uppercase">
+                  <span className="px-1.5 py-0.5 rounded bg-[var(--accent)]/10 text-[var(--accent)] text-[9px] font-semibold">
                     -{discount}%
                   </span>
                 )}

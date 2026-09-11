@@ -1,10 +1,8 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, Suspense } from "react";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
-import { motion } from "framer-motion";
 
-import Loader from "@/components/Loader/Loader";
 import GameSkeleton from "@/components/Skeleton/GameSkeleton";
 import MLBBPurchaseGuide from "@/components/HelpImage/MLBBPurchaseGuide";
 
@@ -15,9 +13,6 @@ import PackageSelector from "@/components/GameDetail/PackageSelector";
 import BuyPanel from "@/components/GameDetail/BuyPanel";
 import PackageSelectorBgmi from "@/components/GameDetail/PackageSelectorBgmi";
 import BuyPanelBgmi from "@/components/GameDetail/BuyPanelBgmi";
-
-import { Suspense } from "react";
-
 import apiClient from "@/utils/apiClient";
 
 function GameDetailContent() {
@@ -111,64 +106,44 @@ function GameDetailContent() {
   if (error || !game || !activeItem) {
     return (
       <section className="min-h-screen bg-[var(--background)] flex items-center justify-center px-4 py-20">
-        <motion.div
-          initial={{ opacity: 0, scale: 0.9 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ duration: 0.3 }}
-          className="max-w-md w-full text-center"
-        >
-          {/* Icon */}
-          <div className="mb-8 flex justify-center">
-            <div className="relative">
-              <motion.div
-                animate={{ scale: [1, 1.2, 1] }}
-                transition={{ duration: 2, repeat: Infinity }}
-                className="absolute inset-0 bg-[var(--accent)]/20 blur-3xl rounded-full"
+        <div className="max-w-sm w-full text-center">
+          <div className="w-12 h-12 bg-[var(--card)] border border-[var(--border)] rounded-full flex items-center justify-center mx-auto mb-3 text-[var(--muted)]">
+            <svg
+              className="w-6 h-6"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth={1.5}
+                d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4"
               />
-              <svg
-                className="w-28 h-28 text-[var(--accent)]/60 relative"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={1.5}
-                  d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4"
-                />
-              </svg>
-            </div>
+            </svg>
           </div>
 
-          {/* Title */}
-          <h2 className="text-3xl font-extrabold mb-4 bg-gradient-to-r from-[var(--accent)] to-purple-400 bg-clip-text text-transparent">
-            No Items Found
+          <h2 className="text-base font-semibold text-[var(--foreground)] mb-1">
+            No Packages Found
           </h2>
 
-          {/* Message */}
-          <p className="text-[var(--muted)] mb-10 text-base">
-            {error || "We couldn't find any packages for this game. Please try again later or contact support."}
+          <p className="text-xs text-[var(--muted)] mb-5 leading-relaxed">
+            {error || "We couldn't find any packages for this game. Please try again later or check other games."}
           </p>
 
-          {/* Action Button */}
-          <motion.button
-            whileHover={{ scale: 1.05 }}
-            whileTap={{ scale: 0.95 }}
-            onClick={() => router.push("/")}
-            className="px-8 py-4 bg-gradient-to-r from-[var(--accent)] to-purple-600 hover:from-[var(--accent)] hover:to-purple-700 text-white font-semibold rounded-xl transition-all duration-300 shadow-lg shadow-[var(--accent)]/25 hover:shadow-[var(--accent)]/40"
+          <button
+            onClick={() => router.push("/games")}
+            className="px-4 py-2 bg-[var(--accent)] text-white text-xs font-medium rounded-lg hover:opacity-90 transition-opacity"
           >
-            Back to Home
-          </motion.button>
-        </motion.div>
+            Back to Games
+          </button>
+        </div>
       </section>
     );
   }
 
   /* ================= ITEMS ================= */
   const items = game.allItems;
-
-  /** ✅ SHOW ALL ITEMS ALWAYS */
   const visibleItems = items;
 
   /* ================= HELPERS ================= */
@@ -205,8 +180,6 @@ function GameDetailContent() {
     });
     const basePath = `/games/${slug}/buy`;
 
-
-
     router.push(
       `${basePath}/${item.itemSlug}?${query.toString()}`
     );
@@ -214,89 +187,66 @@ function GameDetailContent() {
 
   /* ================= RENDER ================= */
   return (
-    <section className="min-h-screen bg-[var(--background)] text-[var(--foreground)] px-4 sm:px-6 md:px-10 pb-16 pt-3">
-      <div className="max-w-7xl mx-auto w-full space-y-4 sm:space-y-6">
+    <section className="min-h-screen bg-[var(--background)] text-[var(--foreground)] px-4 sm:px-6 md:px-8 pb-16 pt-3">
+      <div className="max-w-7xl mx-auto w-full space-y-3.5">
         <GameSwitcher />
 
         {/* ================= HEADER ================= */}
-        <motion.div
-          initial={{ opacity: 0, y: 15 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.3 }}
-        >
-          <GameHeader game={game} />
-        </motion.div>
+        <GameHeader game={game} />
 
         {/* ================= PACKAGE SELECTOR ================= */}
-        <motion.div
-          initial={{ opacity: 0, y: 15 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.3, delay: 0.05 }}
-        >
-          {(isBGMI || isGenshin || isHOK) ? (
-            <PackageSelectorBgmi
-              items={visibleItems}
-              activeItem={activeItem}
-              setActiveItem={setActiveItem}
-              viewMode={viewMode}
-              setViewMode={setViewMode}
-              sliderRef={sliderRef}
-              buyPanelRef={buyPanelRef}
-              calculateDiscount={calculateDiscount}
-              scrollToItem={scrollToItem}
-            />
-          ) : (
-            <PackageSelector
-              items={visibleItems}
-              activeItem={activeItem}
-              setActiveItem={setActiveItem}
-              viewMode={viewMode}
-              setViewMode={setViewMode}
-              sliderRef={sliderRef}
-              buyPanelRef={buyPanelRef}
-              calculateDiscount={calculateDiscount}
-              scrollToItem={scrollToItem}
-            />
-          )}
-        </motion.div>
+        {(isBGMI || isGenshin || isHOK) ? (
+          <PackageSelectorBgmi
+            items={visibleItems}
+            activeItem={activeItem}
+            setActiveItem={setActiveItem}
+            viewMode={viewMode}
+            setViewMode={setViewMode}
+            sliderRef={sliderRef}
+            buyPanelRef={buyPanelRef}
+            calculateDiscount={calculateDiscount}
+            scrollToItem={scrollToItem}
+          />
+        ) : (
+          <PackageSelector
+            items={visibleItems}
+            activeItem={activeItem}
+            setActiveItem={setActiveItem}
+            viewMode={viewMode}
+            setViewMode={setViewMode}
+            sliderRef={sliderRef}
+            buyPanelRef={buyPanelRef}
+            calculateDiscount={calculateDiscount}
+            scrollToItem={scrollToItem}
+          />
+        )}
 
         {/* ================= BUY PANEL ================= */}
-        <motion.div
-          initial={{ opacity: 0, y: 15 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.3, delay: 0.1 }}
-        >
-          {(isBGMI || isGenshin || isHOK) ? (
-            <BuyPanelBgmi
-              activeItem={activeItem}
-              gameAvailablity={game.gameAvailablity}
-              redirecting={redirecting}
-              goBuy={goBuy}
-              calculateDiscount={calculateDiscount}
-              buyPanelRef={buyPanelRef}
-            />
-          ) : (
-            <BuyPanel
-              activeItem={activeItem}
-              gameAvailablity={game.gameAvailablity}
-              redirecting={redirecting}
-              goBuy={goBuy}
-              calculateDiscount={calculateDiscount}
-              buyPanelRef={buyPanelRef}
-            />
-          )}
-        </motion.div>
+        {(isBGMI || isGenshin || isHOK) ? (
+          <BuyPanelBgmi
+            activeItem={activeItem}
+            gameAvailablity={game.gameAvailablity}
+            redirecting={redirecting}
+            goBuy={goBuy}
+            calculateDiscount={calculateDiscount}
+            buyPanelRef={buyPanelRef}
+          />
+        ) : (
+          <BuyPanel
+            activeItem={activeItem}
+            gameAvailablity={game.gameAvailablity}
+            redirecting={redirecting}
+            goBuy={goBuy}
+            calculateDiscount={calculateDiscount}
+            buyPanelRef={buyPanelRef}
+          />
+        )}
 
         {/* ================= PURCHASE GUIDE ================= */}
         {!isBGMI && (
-          <motion.div
-            initial={{ opacity: 0, y: 15 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.3, delay: 0.15 }}
-            className="w-full pt-4"
-          >
+          <div className="w-full pt-2">
             <MLBBPurchaseGuide />
-          </motion.div>
+          </div>
         )}
       </div>
     </section>

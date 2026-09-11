@@ -2,8 +2,8 @@
 
 import { useEffect, useState, Suspense } from "react";
 import { useParams, useSearchParams } from "next/navigation";
-import { motion, AnimatePresence } from "framer-motion";
-import { FiCheck, FiShoppingBag, FiCreditCard, FiUserCheck, FiLoader } from "react-icons/fi";
+import { AnimatePresence } from "framer-motion";
+import { FiCheck, FiLoader } from "react-icons/fi";
 
 import AuthGuard from "@/components/AuthGuard";
 import ValidationStep from "./ValidationStep";
@@ -221,64 +221,42 @@ function BuyFlowContent() {
 
   return (
     <AuthGuard>
-      <section className="min-h-screen px-4 pt-2 pb-12 md:pt-4 md:pb-16 bg-gradient-to-b from-[var(--background)] to-[var(--card)]/20">
+      <section className="min-h-screen px-4 pt-3 pb-12 md:pt-6 md:pb-16 bg-[var(--background)]">
         <div className="max-w-7xl mx-auto">
 
           {/* ================= HEADER & PROGRESS ================= */}
-          <div className="mb-4 relative">
-            <div className="max-w-[320px] mx-auto px-2">
-              <div className="flex items-center justify-between relative text-center">
-                {/* Progress Line Background */}
-                <div className="absolute top-[16px] left-0 w-full h-[1px] bg-[var(--border)]/10 -z-10" />
-
-                {/* Animated Progress Line */}
-                <div className="absolute top-[16px] left-0 w-full h-[1px] -z-10">
-                  <motion.div
-                    className="h-full bg-[var(--accent)]"
-                    initial={{ width: "0%" }}
-                    animate={{
-                      width: step === 1 ? "0%" : step === 2 ? "50%" : "100%"
-                    }}
-                    transition={{ duration: 0.6, ease: "circOut" }}
-                  />
-                </div>
+          <div className="mb-6 relative">
+            <div className="max-w-xs mx-auto">
+              <div className="flex items-center justify-between relative">
+                {/* Connecting Line */}
+                <div className="absolute top-3 left-6 right-6 h-[1px] bg-[var(--border)] -z-0" />
 
                 {/* Steps */}
                 {[
-                  { id: 1, label: "Verify", icon: FiUserCheck },
-                  { id: 2, label: "Confirm", icon: FiShoppingBag },
-                  { id: 3, label: "Pay", icon: FiCreditCard },
+                  { id: 1, label: "Verify" },
+                  { id: 2, label: "Confirm" },
+                  { id: 3, label: "Pay" },
                 ].map((s) => {
                   const isActive = step === s.id;
                   const isCompleted = step > s.id;
 
                   return (
-                    <div key={s.id} className="flex flex-col items-center gap-1.5">
-                      <div className="relative">
-                        <motion.div
-                          animate={{
-                            scale: isActive ? 1.05 : 1,
-                            borderColor: isActive || isCompleted ? "var(--accent)" : "var(--border)"
-                          }}
-                          className={`
-                            w-8 h-8 rounded-full border flex items-center justify-center transition-all duration-300 relative z-10
-                            ${isCompleted
-                              ? "bg-[var(--accent)] text-[var(--background)]"
-                              : isActive
-                                ? "bg-[var(--foreground)] text-[var(--background)] border-[var(--foreground)]/20"
-                                : "bg-[var(--foreground)]/[0.03] text-[var(--muted)] border-[var(--foreground)]/5"
-                            }
-                          `}
-                        >
-                          {isCompleted ? (
-                            <FiCheck className="text-xs stroke-[3]" />
-                          ) : (
-                            <s.icon className={`text-xs ${isActive ? "opacity-100" : "opacity-30"}`} />
-                          )}
-                        </motion.div>
+                    <div key={s.id} className="flex flex-col items-center gap-1 z-10">
+                      <div
+                        className={`
+                          w-6 h-6 rounded-full flex items-center justify-center text-[11px] font-medium transition-colors
+                          ${isCompleted
+                            ? "bg-[var(--accent)] text-white"
+                            : isActive
+                              ? "bg-[var(--foreground)] text-[var(--background)] shadow-xs"
+                              : "bg-[var(--card)] text-[var(--muted)] border border-[var(--border)]"
+                          }
+                        `}
+                      >
+                        {isCompleted ? <FiCheck size={11} /> : s.id}
                       </div>
 
-                      <span className={`text-[7px] font-black uppercase tracking-[0.15em] transition-all duration-500 ${isActive || isCompleted ? "text-[var(--foreground)] opacity-100" : "text-[var(--muted)] opacity-30"}`}>
+                      <span className={`text-[11px] font-medium transition-colors ${isActive || isCompleted ? "text-[var(--foreground)]" : "text-[var(--muted)]"}`}>
                         {s.label}
                       </span>
                     </div>
@@ -288,86 +266,35 @@ function BuyFlowContent() {
             </div>
           </div>
 
-          <div className="flex flex-col md:flex-row gap-4 md:gap-6 items-start">
-
-            {/* ================= ITEM SUMMARY CARD ================= */}
-            {(item || fallbackName) && (
-              <motion.div
-                initial={{ opacity: 0, x: -20 }}
-                animate={{ opacity: 1, x: 0 }}
-                className="w-full md:w-1/3 order-1 md:order-2"
-              >
-                <div className="sticky top-24 bg-[var(--card)]/50 backdrop-blur-xl border border-[var(--foreground)]/5 rounded-2xl p-3.5 shadow-sm overflow-hidden relative group/card">
-                  <div className="absolute inset-0 bg-[url('https://grainy-gradients.vercel.app/noise.svg')] opacity-[0.03] pointer-events-none" />
-
-                  <div className="flex items-center gap-3.5">
-                    <div className="relative w-16 h-16 rounded-xl overflow-hidden border border-[var(--foreground)]/10 shrink-0 group">
-                      {(item?.itemImageId?.image || fallbackImage) && (
-                        <img
-                          src={item?.itemImageId?.image || fallbackImage || ""}
-                          alt={item?.itemName || fallbackName}
-                          className="object-cover w-full h-full transition-transform duration-700 group-hover:scale-110"
-                        />
-                      )}
-                      <div className="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent pointer-events-none" />
-                    </div>
-
-                    <div className="flex-1 min-w-0">
-                      <div className="flex items-center gap-1.5 mb-0.5">
-                        <div className="w-1 h-1 rounded-full bg-[var(--accent)]" />
-                        <h3 className="text-[9px] font-[900] uppercase tracking-[0.2em] text-[var(--muted)]/80 italic">
-                          Pack Details
-                        </h3>
-                      </div>
-                      <h4 className="font-[900] text-[13px] leading-tight uppercase tracking-tight truncate text-[var(--foreground)]/90 mb-1">{item?.itemName || fallbackName}</h4>
-
-                      <div className="flex items-end gap-2">
-                        <span className="text-lg font-[900] text-[var(--accent)] leading-none">{formatPrice(totalPrice)}</span>
-                        {discount > 0 && (
-                          <span className="text-[10px] font-bold text-[var(--muted)]/50 line-through decoration-red-500/30 pb-0.5">
-                            {formatPrice(price + discount)}
-                          </span>
-                        )}
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </motion.div>
-            )}
+          <div className="flex flex-col md:flex-row gap-4 md:gap-5 items-start">
 
             {/* ================= MAIN FORM STEPS ================= */}
             <div className="w-full md:w-2/3 order-2 md:order-1">
               <AnimatePresence mode="wait">
                 {showSuccess ? (
-                  <motion.div
+                  <div
                     key="success"
-                    initial={{ opacity: 0, scale: 0.9 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    className="bg-green-500/10 border border-green-500/20 p-8 rounded-3xl text-center backdrop-blur-sm"
+                    className="bg-[var(--card)] border border-[var(--border)] p-8 rounded-xl text-center shadow-xs"
                   >
-                    <div className="w-20 h-20 bg-green-500 rounded-full flex items-center justify-center mx-auto mb-6">
-                      <FiCheck className="text-4xl text-white" />
+                    <div className="w-12 h-12 bg-emerald-500/10 text-emerald-500 rounded-full flex items-center justify-center mx-auto mb-3">
+                      <FiCheck size={22} />
                     </div>
-                    <h2 className="text-3xl font-[900] text-green-400 mb-2 uppercase tracking-tight">Payment Successful!</h2>
-                    <p className="text-[var(--muted)] max-w-sm mx-auto mb-8 font-medium">
-                      Your verification was successful and your order has been placed.
+                    <h2 className="text-base font-semibold text-[var(--foreground)] mb-1">Payment Successful</h2>
+                    <p className="text-xs text-[var(--muted)] max-w-sm mx-auto mb-6">
+                      Your order has been placed successfully and is being processed.
                     </p>
                     <button
                       onClick={() => window.location.href = "/"}
-                      className="px-8 py-3 bg-[var(--card)] hover:bg-[var(--accent)] hover:text-white border border-[var(--border)] hover:border-[var(--accent)] rounded-xl font-bold uppercase tracking-widest transition-all"
+                      className="px-5 py-2.5 bg-[var(--accent)] text-white rounded-lg text-xs font-medium hover:opacity-90 transition-opacity"
                     >
-                      Return Home
+                      Return to Home
                     </button>
-                  </motion.div>
+                  </div>
                 ) : (
                   step === 1 ? (
-                    <motion.div
+                    <div
                       key="step1"
-                      initial={{ opacity: 0, x: 20 }}
-                      animate={{ opacity: 1, x: 0 }}
-                      exit={{ opacity: 0, x: -20 }}
-                      transition={{ duration: 0.3 }}
-                      className="bg-[var(--card)]/40 backdrop-blur-md border border-[var(--border)] rounded-none p-5 md:p-6 shadow-sm relative overflow-hidden"
+                      className="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 shadow-xs"
                     >
                       <ValidationStep
                         game={gameWithOptions}
@@ -380,15 +307,11 @@ function BuyFlowContent() {
                         error={error}
                         setError={setError}
                       />
-                    </motion.div>
+                    </div>
                   ) : (
-                    <motion.div
+                    <div
                       key="step2"
-                      initial={{ opacity: 0, x: 20 }}
-                      animate={{ opacity: 1, x: 0 }}
-                      exit={{ opacity: 0, x: -20 }}
-                      transition={{ duration: 0.3 }}
-                      className="bg-[var(--card)]/40 backdrop-blur-md border border-[var(--border)] rounded-none p-4 md:p-6 shadow-sm relative overflow-hidden"
+                      className="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 shadow-xs"
                     >
                       {(step === 2 || step === 3) && reviewData && (
                         <ReviewAndPaymentStep
@@ -412,11 +335,48 @@ function BuyFlowContent() {
                           itemSlug={itemSlug}
                         />
                       )}
-                    </motion.div>
+                    </div>
                   )
                 )}
               </AnimatePresence>
             </div>
+
+            {/* ================= ITEM SUMMARY CARD ================= */}
+            {(item || fallbackName) && (
+              <div className="w-full md:w-1/3 order-1 md:order-2">
+                <div className="sticky top-20 bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5 sm:p-4 shadow-xs">
+                  <div className="flex items-center gap-3">
+                    <div className="relative w-12 h-12 sm:w-14 sm:h-14 rounded-lg overflow-hidden border border-[var(--border)] bg-[var(--background)] shrink-0">
+                      {(item?.itemImageId?.image || fallbackImage) && (
+                        <img
+                          src={item?.itemImageId?.image || fallbackImage || ""}
+                          alt={item?.itemName || fallbackName}
+                          className="object-cover w-full h-full"
+                        />
+                      )}
+                    </div>
+
+                    <div className="flex-1 min-w-0">
+                      <span className="text-[11px] font-medium text-[var(--muted)] block">Selected Item</span>
+                      <h4 className="font-semibold text-xs sm:text-sm text-[var(--foreground)] truncate mb-1">
+                        {item?.itemName || fallbackName}
+                      </h4>
+
+                      <div className="flex items-baseline gap-2">
+                        <span className="text-sm sm:text-base font-bold text-[var(--foreground)] leading-none">
+                          {formatPrice(totalPrice)}
+                        </span>
+                        {discount > 0 && (
+                          <span className="text-xs text-[var(--muted)] line-through">
+                            {formatPrice(price + discount)}
+                          </span>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            )}
 
           </div>
         </div>

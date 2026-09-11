@@ -32,28 +32,28 @@ export default function GameCardList({ game, isOutOfStock, index = 0 }) {
 
   return (
     <div className="h-full">
-      <Link href={disabled ? "#" : `/games/${game.gameSlug}`} className="block h-full">
+      <Link href={disabled ? "#" : `/games/${game.gameSlug}`} className="block h-full group">
         
-        {/* Premium Minimalist Card */}
-        <div className={`relative h-full bg-[var(--card)] rounded-[20px] p-2.5 sm:p-3 flex items-center gap-4 sm:gap-5 transition-all duration-300 ease-out
+        {/* Minimalist Card */}
+        <div className={`relative h-full bg-[var(--card)] rounded-xl p-2.5 sm:p-3 flex items-center gap-3.5 sm:gap-4 transition-colors
           ${disabled 
             ? "opacity-60 cursor-not-allowed border border-[var(--border)]" 
-            : "border border-[var(--border)] shadow-sm"}`}
+            : "border border-[var(--border)] group-hover:border-[var(--muted)]/50 shadow-xs"}`}
         >
           {/* Left Image Container */}
-          <div className="relative shrink-0 w-20 h-20 sm:w-24 sm:h-24 rounded-[14px] overflow-hidden bg-[var(--background)] border border-[var(--border)]/50">
+          <div className="relative shrink-0 w-16 h-16 sm:w-20 sm:h-20 rounded-lg overflow-hidden bg-[var(--background)] border border-[var(--border)]">
             {!imgError && game.gameImageId?.image ? (
               <Image
                 src={game.gameImageId.image}
                 alt={game.gameName}
                 fill
-                sizes="120px"
-                className={`object-cover ${disabled ? "grayscale opacity-80" : ""}`}
+                sizes="100px"
+                className={`object-cover group-hover:scale-105 transition-transform duration-300 ${disabled ? "grayscale opacity-70" : ""}`}
                 onError={() => setImgError(true)}
               />
             ) : (
               <div className="absolute inset-0 flex items-center justify-center bg-[var(--accent)]/5">
-                <span className="text-3xl font-medium tracking-tight text-[var(--accent)] opacity-30">
+                <span className="text-xl font-medium tracking-tight text-[var(--accent)] opacity-40">
                   {getFallbackLetter(game.gameName)}
                 </span>
               </div>
@@ -61,8 +61,8 @@ export default function GameCardList({ game, isOutOfStock, index = 0 }) {
             
             {/* Out of Stock Overlay */}
             {disabled && (
-              <div className="absolute inset-0 flex items-center justify-center bg-[var(--background)]/80 backdrop-blur-sm z-30">
-                <span className="px-2 py-1 rounded border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] text-[8px] font-semibold uppercase tracking-widest shadow-sm">
+              <div className="absolute inset-0 flex items-center justify-center bg-black/60 backdrop-blur-xs z-30">
+                <span className="px-1.5 py-0.5 rounded border border-white/20 bg-black/80 text-white text-[8px] font-medium tracking-wide shadow-xs">
                   Sold Out
                 </span>
               </div>
@@ -71,31 +71,29 @@ export default function GameCardList({ game, isOutOfStock, index = 0 }) {
 
           {/* Right Content Container */}
           <div className="flex-1 min-w-0 flex flex-col justify-center">
-            {/* Added min-w-0 wrapper ensures truncation works smoothly */}
             <div className="min-w-0 w-full pr-2">
-              <h3 className={`text-[15px] sm:text-[16px] font-bold tracking-tight leading-snug whitespace-normal transition-colors duration-300 mb-2.5
-                ${disabled ? "text-[var(--muted)]" : "text-[var(--foreground)]"}`}
-                style={{ wordBreak: 'break-word', overflowWrap: 'anywhere' }}
+              <h3 className={`text-sm sm:text-[15px] font-medium tracking-tight leading-snug line-clamp-2 transition-colors mb-1.5
+                ${disabled ? "text-[var(--muted)]" : "text-[var(--foreground)] group-hover:text-[var(--accent)]"}`}
                 title={game.gameName}
               >
                 {game.gameName}
               </h3>
             </div>
 
-            <div className="flex items-center gap-2">
-              {tag && (
-                <span className={`px-2.5 py-1 rounded-md border text-[10px] font-semibold tracking-wide shadow-sm ${tag.badge}`}>
+            {tag && (
+              <div className="flex items-center gap-2">
+                <span className={`px-2 py-0.5 rounded text-[10px] font-medium tracking-tight shadow-xs ${tag.badge}`}>
                   {tag.text}
                 </span>
-              )}
-            </div>
+              </div>
+            )}
           </div>
 
           {/* Minimal Arrow */}
           {!disabled && (
-            <div className="shrink-0 pr-2 sm:pr-3 flex items-center">
-               <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-[var(--background)] border border-[var(--border)] flex items-center justify-center text-[var(--muted)] shadow-sm">
-                 <FiArrowRight size={14} />
+            <div className="shrink-0 pr-1 flex items-center">
+               <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-[var(--background)] border border-[var(--border)] flex items-center justify-center text-[var(--muted)] group-hover:text-[var(--foreground)] transition-colors shadow-xs">
+                 <FiArrowRight size={13} />
                </div>
             </div>
           )}
