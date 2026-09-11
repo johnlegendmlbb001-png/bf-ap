@@ -19,7 +19,7 @@ export default function BuyPanel({
   const itemImage =
     activeItem?.itemImageId?.image ||
     activeItem?.image ||
-    "/logo.png";
+    "/bb-api-logo.png";
 
   const discount = calculateDiscount(
     activeItem.sellingPrice,

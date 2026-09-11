@@ -13,8 +13,8 @@ import { FiChevronRight, FiLogOut, FiCheckCircle, FiShield, FiZap, FiMenu, FiX, 
 /* ================= CONFIG ================= */
 const HEADER_CONFIG = {
   logo: {
-    src: "/logoBB.png",
-    alt: "Blue Buff",
+    src: "/bb-api-logo.png",
+    alt: "Blue Buff API",
     width: 140,
     height: 40,
   },

@@ -194,7 +194,7 @@ function AuthContent() {
             {/* Logo container */}
             <div className="bg-[var(--background)] p-7 rounded-full border border-[var(--border)] shadow-2xl relative z-10 flex items-center justify-center">
               <Image
-                src="/logoBB.png"
+                src="/bb-api-logo.png"
                 alt="Logo"
                 width={195}
                 height={195}
@@ -227,7 +227,7 @@ function AuthContent() {
                 >
                   <div className="bg-[var(--background)] p-2.5 rounded-full border border-[var(--border)] shadow-xl flex items-center justify-center">
                     <Image
-                      src="/logoBB.png"
+                      src="/bb-api-logo.png"
                       alt="Logo"
                       width={80}
                       height={80}

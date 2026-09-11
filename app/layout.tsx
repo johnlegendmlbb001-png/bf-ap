@@ -64,10 +64,10 @@ export const metadata: Metadata = {
     siteName: "BlueBuff",
     images: [
       {
-        url: "/logoBB.png",
+        url: "/bb-api-logo.png",
         width: 800,
         height: 600,
-        alt: "BlueBuff - Gaming Store Infrastructure",
+        alt: "BlueBuff API",
       },
     ],
     locale: "en_IN",
@@ -77,7 +77,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "BlueBuff | Build Your Gaming Store & Esports Empire",
     description: "The complete infrastructure for gaming entrepreneurs. Automated top-up websites, esports hubs, and secure payment solutions. Scale your gaming business with BlueBuff.",
-    images: ["/logoBB.png"],
+    images: ["/bb-api-logo.png"],
     creator: "@bluebuff_india",
   },
   alternates: {
@@ -151,9 +151,9 @@ export default async function RootLayout({
             __html: JSON.stringify({
               "@context": "https://schema.org",
               "@type": "Organization",
-              "name": "Blue Buff",
+              "name": "BlueBuff",
               "url": "https://api.bluebuff.in",
-              "logo": "https://api.bluebuff.in/logoBB.png",
+              "logo": "https://api.bluebuff.in/bb-api-logo.png",
               "contactPoint": {
                 "@type": "ContactPoint",
                 "telephone": "+91-9178521537",

@@ -1,9 +1,11 @@
 // BlueBuff Simple PWA Service Worker (No Analytics)
-const CACHE_NAME = 'bluebuff-pwa-v1';
+const CACHE_NAME = 'bluebuff-pwa-v2';
 const PRECACHE_ASSETS = [
   '/',
   '/favicon.ico',
+  '/bb-api-logo.png',
   '/logoBB.png',
+  '/logo.png',
   '/icons/icon-192x192.png',
   '/icons/icon-512x512.png',
   '/icons/apple-touch-icon.png'

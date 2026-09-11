@@ -90,10 +90,10 @@ export default function BlueBuffLoader({
             />
             <div className="relative w-32 h-32 md:w-40 md:h-40">
               <Image
-                src="/logo.png"
+                src="/bb-api-logo.png"
                 alt="BlueBuff"
                 fill
-                className="object-contain drop-shadow-[0_0_15px_rgba(0,229,255,0.3)]"
+                className="object-contain drop-shadow-[0_0_15px_rgba(255,102,0,0.3)]"
                 priority
               />
             </div>

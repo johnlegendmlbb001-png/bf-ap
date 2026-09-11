@@ -31,7 +31,7 @@ export default function IdCard({ item }: IdCardProps) {
       {/* IMAGE */}
       <div className="relative h-44 w-full overflow-hidden">
         <Image
-          src={item.media?.images?.[0] || "/logo.png"}
+          src={item.media?.images?.[0] || "/bb-api-logo.png"}
           alt={item.title}
           fill
           className="object-cover transition-transform duration-500

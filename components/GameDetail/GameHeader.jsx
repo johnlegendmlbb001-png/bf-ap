@@ -34,7 +34,7 @@ export default function GameHeader({ game }) {
                 </div>
               ) : (
                 <Image
-                  src={game.gameImageId?.image || "/logo.png"}
+                  src={game.gameImageId?.image || "/bb-api-logo.png"}
                   alt={game.gameName}
                   fill
                   className="object-cover"

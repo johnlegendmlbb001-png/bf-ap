@@ -59,7 +59,7 @@ export default function PackageSelector({
                   isActive ? "ring-1 ring-[var(--accent)]" : "bg-[var(--foreground)]/5"
                 }`}>
                   <Image
-                    src={item?.itemImageId?.image || item?.image || "/logo.png"}
+                    src={item?.itemImageId?.image || item?.image || "/bb-api-logo.png"}
                     alt={item.itemName}
                     fill
                     unoptimized
