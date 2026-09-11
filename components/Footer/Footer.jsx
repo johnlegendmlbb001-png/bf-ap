@@ -2,6 +2,7 @@
 
 import { motion } from "framer-motion";
 import Link from "next/link";
+import Image from "next/image";
 import { QRCodeCanvas } from "qrcode.react";
 import {
   FiInstagram,
@@ -55,26 +56,33 @@ export default function Footer() {
   const scrollToTop = () => window.scrollTo({ top: 0, behavior: "smooth" });
 
   return (
-    <footer className="relative mt-2 bg-[var(--background)] border-t border-[var(--border)] pt-6 pb-2 overflow-hidden">
+    <footer className="relative mt-2 bg-[var(--background)] border-t border-[var(--border)] pt-8 pb-4 overflow-hidden">
       {/* Subtle Ambient Lighting */}
       <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full h-[1px] bg-gradient-to-r from-transparent via-[var(--accent)]/20 to-transparent" />
       <div className="absolute bottom-0 left-[10%] w-[30%] h-[100px] bg-[var(--accent)]/5 rounded-full blur-[90px] pointer-events-none" />
 
       <div className="max-w-7xl w-full px-6 lg:px-12 xl:px-16 mx-auto relative z-10">
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-8 mb-4">
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-8 mb-6">
 
-          {/* BRAND BLOCK - REFINED SPACE */}
-          <div className="md:col-span-5 space-y-4">
-            <div className="block space-y-3">
-              <Link href="/" className="group inline-block">
-                <h2 className="text-3xl md:text-4xl font-black italic tracking-tighter uppercase leading-none bg-gradient-to-r from-[var(--accent)] via-[var(--foreground)] to-[var(--accent)] bg-clip-text text-transparent group-hover:brightness-110 transition-all">
+          {/* BRAND BLOCK */}
+          <div className="md:col-span-5 space-y-3.5">
+            <div className="block space-y-2.5">
+              <Link href="/" className="group inline-flex items-center gap-2.5">
+                <Image
+                  src="/bb-api-logo.png"
+                  alt="BlueBuff API Logo"
+                  width={34}
+                  height={34}
+                  className="w-8 h-8 object-contain drop-shadow-sm group-hover:scale-105 transition-transform"
+                />
+                <h2 className="text-2xl sm:text-3xl font-black italic tracking-tight uppercase leading-none bg-gradient-to-r from-[var(--accent)] via-[var(--foreground)] to-[var(--accent)] bg-clip-text text-transparent group-hover:brightness-110 transition-all">
                   API.BLUEBUFF.IN
                 </h2>
               </Link>
 
               {/* Product Badge Pill */}
               <div>
-                <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[var(--accent)]/10 border border-[var(--accent)]/20 text-[9px] font-black uppercase tracking-wider text-[var(--accent)] shadow-sm">
+                <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[var(--accent)]/10 border border-[var(--accent)]/20 text-[9px] font-black uppercase tracking-wider text-[var(--accent)] shadow-sm">
                   <span>A PRODUCT FROM</span>
                   <a
                     href="https://bluebuff.in"
@@ -88,22 +96,22 @@ export default function Footer() {
               </div>
 
               {/* Aggregator Description */}
-              <p className="text-[10px] font-black uppercase tracking-[0.18em] text-[var(--muted)] italic leading-relaxed max-w-[420px]">
-                3RD PARTY GAME API SERVICE AGGREGATOR FOR AUTOMATED TOP-UPS, API KEYS, AND DIGITAL GAMING ASSETS.
+              <p className="text-[11px] font-medium text-[var(--muted)] leading-relaxed max-w-[400px]">
+                3rd-party game API service aggregator for automated top-ups, developer API keys, and digital gaming solutions.
               </p>
             </div>
 
-            {/* Trustpilot Card - Compact High-End */}
+            {/* Trustpilot Card - Compact */}
             <a
               href={TRUSTPILOT_URL}
               target="_blank"
               rel="noopener noreferrer"
-              className="hover:scale-[1.02] inline-flex items-center gap-2.5 px-3 py-2 rounded-xl bg-[var(--card)]/40 backdrop-blur-sm border border-[var(--border)] hover:border-[var(--accent)]/40 transition-all group w-fit"
+              className="hover:scale-[1.02] inline-flex items-center gap-2.5 px-3 py-1.5 rounded-xl bg-[var(--card)]/40 backdrop-blur-sm border border-[var(--border)] hover:border-[var(--accent)]/40 transition-all group w-fit"
             >
               <div className="bg-white p-0.5 rounded-md shadow-sm group-hover:rotate-2 transition-transform flex-shrink-0">
                 <QRCodeCanvas
                   value={TRUSTPILOT_URL}
-                  size={30}
+                  size={26}
                   bgColor="#ffffff"
                   fgColor="#000000"
                   level="Q"

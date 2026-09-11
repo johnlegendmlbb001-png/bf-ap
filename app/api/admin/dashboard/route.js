@@ -46,7 +46,9 @@ export async function GET(req) {
             totalQueriesCount,
             pendingQueriesCount,
             apiUsersCount,
-            peakHourAgg
+            peakHourAgg,
+            paymentMethodsAgg,
+            gameBreakdownAgg
         ] = await Promise.all([
             // 1. Total User Wallet Balance (Current snapshot, ignores date)
             User.aggregate([
@@ -158,6 +160,44 @@ export async function GET(req) {
                     } 
                 },
                 { $sort: { "_id": 1 } }
+            ]),
+
+            // 13. Payment Methods Breakdown
+            Order.aggregate([
+                {
+                    $match: {
+                        paymentStatus: { $in: successStatuses },
+                        createdAt: { $gte: startDate }
+                    }
+                },
+                {
+                    $group: {
+                        _id: { $ifNull: ["$paymentMethod", "WALLET"] },
+                        totalRevenue: { $sum: "$price" },
+                        count: { $sum: 1 }
+                    }
+                },
+                { $sort: { totalRevenue: -1 } },
+                { $limit: 5 }
+            ]),
+
+            // 14. Game / Brand Breakdown
+            Order.aggregate([
+                {
+                    $match: {
+                        paymentStatus: { $in: successStatuses },
+                        createdAt: { $gte: startDate }
+                    }
+                },
+                {
+                    $group: {
+                        _id: "$gameSlug",
+                        totalRevenue: { $sum: "$price" },
+                        ordersCount: { $sum: 1 }
+                    }
+                },
+                { $sort: { totalRevenue: -1 } },
+                { $limit: 6 }
             ])
         ]);
 
@@ -204,7 +244,13 @@ export async function GET(req) {
 
         const successRev = totalSalesAggregation.find(x => ["success", "completed"].includes(x._id))?.totalRevenue || 0;
         const successOrd = totalSalesAggregation.find(x => ["success", "completed"].includes(x._id))?.orderCount || 0;
+        const failedOrd  = totalSalesAggregation.find(x => ["failed"].includes(x._id))?.orderCount || 0;
+        const pendingOrd = totalSalesAggregation.find(x => ["pending"].includes(x._id))?.orderCount || 0;
+        const refundOrd  = totalSalesAggregation.find(x => ["refund"].includes(x._id))?.orderCount || 0;
+        const overallOrders = totalSalesAggregation.reduce((acc, x) => acc + (x.orderCount || 0), 0);
+        const overallRevenue = totalSalesAggregation.reduce((acc, x) => acc + (x.totalRevenue || 0), 0);
         const aov = successOrd > 0 ? (successRev / successOrd) : 0;
+        const successRate = overallOrders > 0 ? Math.round((successOrd / overallOrders) * 100) : 100;
         const totalUnitsSold = topProducts.reduce((acc, p) => acc + (p.unitsSold || 0), 0);
 
         const enhancedTopProducts = topProducts.map((p, idx) => ({
@@ -231,6 +277,9 @@ export async function GET(req) {
                 // Aggregated stats from totalSalesAggregation
                 totalRevenue: successRev,
                 totalOrders: successOrd,
+                failedOrders: failedOrd,
+                pendingOrders: pendingOrd,
+                successRate: successRate,
                 aov: aov,
                 
                 peakHour: peakHourInfo,
@@ -238,10 +287,22 @@ export async function GET(req) {
                 hourlyTraffic: hourlyTraffic,
 
                 refundRevenue: totalSalesAggregation.find(x => x._id === "refund")?.totalRevenue || 0,
-                refundOrders: totalSalesAggregation.find(x => x._id === "refund")?.orderCount || 0,
+                refundOrders: refundOrd,
                 
-                overallRevenue: totalSalesAggregation.reduce((acc, x) => acc + (x.totalRevenue || 0), 0),
-                overallOrders: totalSalesAggregation.reduce((acc, x) => acc + (x.orderCount || 0), 0),
+                overallRevenue,
+                overallOrders,
+
+                paymentMethods: (paymentMethodsAgg || []).map(m => ({
+                    method: m._id || "WALLET",
+                    revenue: m.totalRevenue || 0,
+                    count: m.count || 0
+                })),
+
+                topGames: (gameBreakdownAgg || []).map(g => ({
+                    gameSlug: g._id || "Unknown",
+                    revenue: g.totalRevenue || 0,
+                    ordersCount: g.ordersCount || 0
+                })),
 
                 topCustomers: topCustomers.map(c => ({
                     email: c._id || c.userId || "Unknown",

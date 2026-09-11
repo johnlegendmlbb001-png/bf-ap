@@ -168,9 +168,9 @@ function AuthContent() {
         <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full h-full bg-[radial-gradient(circle_at_50%_0%,rgba(var(--accent-rgb),0.08),transparent_70%)] lg:bg-[radial-gradient(circle_at_25%_50%,rgba(var(--accent-rgb),0.08),transparent_50%)]" />
       </div>
 
-      <div className="w-full max-w-4xl lg:max-w-5xl mx-auto flex flex-col lg:flex-row items-center justify-center lg:gap-14 xl:gap-20 relative z-10 lg:-translate-x-8">
+      <div className="w-full max-w-4xl lg:max-w-5xl mx-auto flex flex-col lg:flex-row items-center justify-center lg:gap-14 xl:gap-20 relative z-10">
         {/* LEFT SIDE DESKTOP LOGO */}
-        <div className="hidden lg:flex flex-1 flex-col items-center justify-center relative z-10">
+        <div className="hidden lg:flex flex-1 flex-col items-center justify-center relative z-10 lg:-translate-x-14 xl:-translate-x-20">
           <motion.div
             initial={{ opacity: 0, scale: 0.8 }}
             animate={{ opacity: 1, scale: 1 }}

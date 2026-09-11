@@ -8,7 +8,7 @@ import ThemeToggle from "../ThemeToggle/ThemeToggle";
 import { formatPrice } from "@/utils/currency";
 import { useAuthStore } from "../../store/useAuthStore";
 
-import { FiChevronRight, FiLogOut, FiCheckCircle, FiShield, FiZap, FiMenu, FiX, FiLayers, FiCompass, FiGrid, FiShoppingBag, FiMessageSquare, FiUser, FiBell, FiUsers, FiKey, FiGift, FiGlobe, FiBarChart2, FiExternalLink, FiCreditCard } from "react-icons/fi";
+import { FiChevronRight, FiLogOut, FiCheckCircle, FiShield, FiZap, FiMenu, FiX, FiLayers, FiCompass, FiGrid, FiShoppingBag, FiMessageSquare, FiUser, FiBell, FiUsers, FiKey, FiGift, FiGlobe, FiBarChart2, FiExternalLink, FiCreditCard, FiLogIn } from "react-icons/fi";
 
 /* ================= CONFIG ================= */
 const HEADER_CONFIG = {
@@ -265,142 +265,218 @@ export default function Header() {
                     {/* ── DRAWER BODY ── */}
                     <div className="relative z-10 flex-1 overflow-y-auto px-4 py-3 space-y-3 custom-scrollbar">
 
-                      {/* 1. TOP ACTION ROW (TOP-UP, SERVICES, PRODUCTS in ONE SINGLE ROW) */}
-                      <div className="grid grid-cols-3 gap-1.5 sm:gap-2">
-                        {[
-                          { label: "TOP-UP", href: "/games", icon: <FiShoppingBag size={14} />, color: "#a855f7" },
-                          { label: "SERVICES", href: "/services", icon: <FiGrid size={14} />, color: "#10b981" },
-                          { label: "PRODUCTS", href: "/ourproducts", icon: <FiGlobe size={14} />, color: "#06b6d4" },
-                        ].map((pill) => (
-                          <Link
-                            key={pill.label}
-                            href={pill.href}
-                            onClick={() => setUserMenuOpen(false)}
-                            className="flex flex-col items-center justify-center gap-1 py-2 px-1 rounded-xl border border-[var(--border)] bg-[var(--card)] hover:border-[var(--accent)]/40 hover:bg-[var(--foreground)]/[0.04] transition-all text-center group shadow-xs"
-                          >
-                            <span style={{ color: pill.color }} className="group-hover:scale-110 transition-transform">
-                              {pill.icon}
-                            </span>
-                            <span className="text-[8px] font-black uppercase tracking-wider text-[var(--foreground)] truncate w-full">
-                              {pill.label}
-                            </span>
-                          </Link>
-                        ))}
-                      </div>
+                      {user ? (
+                        <>
+                          {/* 1. TOP ACTION ROW */}
+                          <div className="grid grid-cols-3 gap-1.5 sm:gap-2">
+                            {[
+                              { label: "TOP-UP", href: "/games", icon: <FiShoppingBag size={14} />, color: "#a855f7" },
+                              { label: "SERVICES", href: "/services", icon: <FiGrid size={14} />, color: "#10b981" },
+                              { label: "PRODUCTS", href: "/ourproducts", icon: <FiGlobe size={14} />, color: "#06b6d4" },
+                            ].map((pill) => (
+                              <Link
+                                key={pill.label}
+                                href={pill.href}
+                                onClick={() => setUserMenuOpen(false)}
+                                className="flex flex-col items-center justify-center gap-1 py-2 px-1 rounded-xl border border-[var(--border)] bg-[var(--card)] hover:border-[var(--accent)]/40 hover:bg-[var(--foreground)]/[0.04] transition-all text-center group shadow-xs"
+                              >
+                                <span style={{ color: pill.color }} className="group-hover:scale-110 transition-transform">
+                                  {pill.icon}
+                                </span>
+                                <span className="text-[8px] font-black uppercase tracking-wider text-[var(--foreground)] truncate w-full">
+                                  {pill.label}
+                                </span>
+                              </Link>
+                            ))}
+                          </div>
 
-                      {/* 2. FEATURED ACTION CARDS (Full Width) */}
-                      <div className="space-y-2">
-                        {/* MY ORDERS */}
-                        <Link
-                          href={user ? "/dashboard/digital-gametopup/orders" : "/login"}
-                          onClick={() => setUserMenuOpen(false)}
-                          className="flex items-center justify-between p-3 rounded-2xl border border-cyan-500/20 bg-cyan-500/5 hover:bg-cyan-500/10 transition-all group"
-                        >
-                          <div className="flex items-center gap-3">
-                            <div className="w-9 h-9 rounded-xl bg-cyan-500/15 text-cyan-400 flex items-center justify-center flex-shrink-0">
-                              <FiShoppingBag size={16} />
-                            </div>
-                            <div>
-                              <p className="text-xs font-black uppercase tracking-wider text-[var(--foreground)]">MY ORDERS</p>
-                              <p className="text-[9px] text-[var(--muted)] uppercase tracking-wider">TRACK YOUR TOP-UPS &amp; API LOGS</p>
+                          {/* 2. FEATURED ACTION CARDS (Full Width) */}
+                          <div className="space-y-2">
+                            {/* MY ORDERS */}
+                            <Link
+                              href="/dashboard/digital-gametopup/orders"
+                              onClick={() => setUserMenuOpen(false)}
+                              className="flex items-center justify-between p-3 rounded-2xl border border-cyan-500/20 bg-cyan-500/5 hover:bg-cyan-500/10 transition-all group"
+                            >
+                              <div className="flex items-center gap-3">
+                                <div className="w-9 h-9 rounded-xl bg-cyan-500/15 text-cyan-400 flex items-center justify-center flex-shrink-0">
+                                  <FiShoppingBag size={16} />
+                                </div>
+                                <div>
+                                  <p className="text-xs font-black uppercase tracking-wider text-[var(--foreground)]">MY ORDERS</p>
+                                  <p className="text-[9px] text-[var(--muted)] uppercase tracking-wider">TRACK YOUR TOP-UPS &amp; API LOGS</p>
+                                </div>
+                              </div>
+                              <FiChevronRight size={14} className="text-[var(--muted)] group-hover:text-cyan-400 transition-transform" />
+                            </Link>
+
+                            {/* MY WALLET */}
+                            <Link
+                              href="/dashboard/digital-gametopup/wallet"
+                              onClick={() => setUserMenuOpen(false)}
+                              className="flex items-center justify-between p-3 rounded-2xl border border-pink-500/20 bg-pink-500/5 hover:bg-pink-500/10 transition-all group"
+                            >
+                              <div className="flex items-center gap-3">
+                                <div className="w-9 h-9 rounded-xl bg-pink-500/15 text-pink-400 flex items-center justify-center flex-shrink-0">
+                                  <FiCreditCard size={16} />
+                                </div>
+                                <div>
+                                  <p className="text-xs font-black uppercase tracking-wider text-[var(--foreground)]">MY WALLET</p>
+                                  <p className="text-[9px] text-[var(--muted)] uppercase tracking-wider">BALANCE &amp; RECHARGE</p>
+                                </div>
+                              </div>
+                              <span className="text-xs font-black text-pink-400 bg-pink-500/10 px-2 py-0.5 rounded-full border border-pink-500/20">
+                                {formatPrice(walletBalance)}
+                              </span>
+                            </Link>
+                          </div>
+
+                          {/* 3. COMPACT 2x2 ACTION GRID */}
+                          <div className="grid grid-cols-2 gap-2">
+                            {[
+                              { label: "ANALYTICS", desc: "SALES & REVENUE", href: "/dashboard/digital-gametopup/analytics", icon: <FiBarChart2 size={14} />, color: "#f59e0b" },
+                              { label: "API KEYS", desc: "DEVELOPER ACCESS", href: "/dashboard/digital-gametopup/api-keys", icon: <FiKey size={14} />, color: "#10b981" },
+                              { label: "REFER & EARN", desc: "EARN REWARDS", href: "/dashboard/earning/referral", icon: <FiUsers size={14} />, color: "#8b5cf6" },
+                              { label: "REDEEM CODE", desc: "CLAIM GIFT CREDITS", href: "/dashboard/earning/redeem", icon: <FiGift size={14} />, color: "#ec4899" },
+                            ].map((item) => (
+                              <Link
+                                key={item.label}
+                                href={item.href}
+                                onClick={() => setUserMenuOpen(false)}
+                                className="flex flex-col p-2.5 rounded-2xl border border-[var(--border)] bg-[var(--card)]/50 hover:border-[var(--accent)]/40 transition-all group"
+                              >
+                                <div className="flex items-center gap-2 mb-1.5">
+                                  <div className="w-6 h-6 rounded-lg flex items-center justify-center" style={{ background: `${item.color}15`, color: item.color }}>
+                                    {item.icon}
+                                  </div>
+                                  <span className="text-[10px] font-black uppercase tracking-wider text-[var(--foreground)]">{item.label}</span>
+                                </div>
+                                <span className="text-[8px] font-bold text-[var(--muted)] uppercase tracking-tight">{item.desc}</span>
+                              </Link>
+                            ))}
+                          </div>
+
+                          {/* 4. THIN BOTTOM LINK ROWS */}
+                          <div className="space-y-1 pt-1">
+                            {[
+                              { label: "MY PROFILE", desc: "VIEW & EDIT PROFILE", href: "/dashboard/account", icon: <FiUser size={14} /> },
+                              { label: "SUPPORT", desc: "GET HELP 24/7", href: "/dashboard/support", icon: <FiMessageSquare size={14} /> },
+                            ].map((row) => (
+                              <Link
+                                key={row.label}
+                                href={row.href}
+                                onClick={() => setUserMenuOpen(false)}
+                                className="flex items-center justify-between p-2.5 rounded-xl bg-[var(--card)]/30 border border-[var(--border)] hover:border-[var(--accent)]/30 transition-all group"
+                              >
+                                <div className="flex items-center gap-2.5">
+                                  <div className="w-6 h-6 rounded-lg bg-[var(--foreground)]/5 text-[var(--muted)] flex items-center justify-center group-hover:text-[var(--accent)] transition-colors">
+                                    {row.icon}
+                                  </div>
+                                  <div>
+                                    <p className="text-[10px] font-black uppercase tracking-wider text-[var(--foreground)]">{row.label}</p>
+                                    <p className="text-[8px] text-[var(--muted)] uppercase tracking-wider">{row.desc}</p>
+                                  </div>
+                                </div>
+                                <FiChevronRight size={13} className="text-[var(--muted)] group-hover:text-[var(--accent)] transition-transform" />
+                              </Link>
+                            ))}
+                          </div>
+
+                          {/* 5. ADMIN CONSOLE (for Owner) */}
+                          {user?.userType === "owner" && (
+                            <Link
+                              href="/owner-panal"
+                              onClick={() => setUserMenuOpen(false)}
+                              className="flex items-center justify-between p-3 rounded-2xl bg-gradient-to-r from-purple-950 via-slate-900 to-purple-950 border border-purple-500/40 transition-all group shadow-lg mt-2"
+                            >
+                              <div className="flex items-center gap-3">
+                                <div className="w-8 h-8 rounded-xl bg-purple-600 text-white flex items-center justify-center shadow">
+                                  <FiZap size={15} />
+                                </div>
+                                <div>
+                                  <p className="text-xs font-black uppercase tracking-widest text-white">ADMIN CONSOLE</p>
+                                  <div className="flex items-center gap-1.5 mt-0.5">
+                                    <span className="text-[8px] font-black uppercase bg-purple-500/30 text-purple-300 px-1.5 py-0.5 rounded border border-purple-500/40">OWNER</span>
+                                    <span className="text-[8px] font-bold text-emerald-400 flex items-center gap-1"><span className="w-1 h-1 rounded-full bg-emerald-400 animate-pulse" /> Active</span>
+                                  </div>
+                                </div>
+                              </div>
+                              <FiChevronRight size={14} className="text-purple-300 group-hover:translate-x-0.5 transition-transform" />
+                            </Link>
+                          )}
+                        </>
+                      ) : (
+                        /* GUEST USER VIEW */
+                        <div className="space-y-3.5 py-1">
+                          {/* SIGN IN CTA CARD */}
+                          <div className="p-4 rounded-2xl border border-[var(--accent)]/20 bg-gradient-to-br from-[var(--accent)]/10 via-[var(--card)] to-transparent relative overflow-hidden shadow-sm">
+                            <div className="relative z-10 space-y-2.5">
+                              <div className="flex items-center gap-2">
+                                <div className="w-7 h-7 rounded-lg bg-[var(--accent)] text-white flex items-center justify-center shadow-sm">
+                                  <FiLogIn size={14} />
+                                </div>
+                                <p className="text-xs font-black uppercase tracking-wider text-[var(--foreground)]">Welcome to BlueBuff</p>
+                              </div>
+                              <p className="text-[10px] text-[var(--muted)] leading-relaxed">
+                                Sign in to access your wallet, track top-up orders, use developer API keys, and earn rewards.
+                              </p>
+                              <Link
+                                href="/login"
+                                onClick={() => setUserMenuOpen(false)}
+                                className="w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-[var(--accent)] text-white text-xs font-black uppercase tracking-wider hover:brightness-110 active:scale-[0.98] transition-all shadow-[0_4px_12px_rgba(var(--accent-rgb),0.25)]"
+                              >
+                                <FiLogIn size={13} />
+                                <span>Sign In / Register</span>
+                              </Link>
                             </div>
                           </div>
-                          <FiChevronRight size={14} className="text-[var(--muted)] group-hover:text-cyan-400 transition-transform" />
-                        </Link>
 
-                        {/* MY WALLET */}
-                        <Link
-                          href={user ? "/dashboard/digital-gametopup/wallet" : "/login"}
-                          onClick={() => setUserMenuOpen(false)}
-                          className="flex items-center justify-between p-3 rounded-2xl border border-pink-500/20 bg-pink-500/5 hover:bg-pink-500/10 transition-all group"
-                        >
-                          <div className="flex items-center gap-3">
-                            <div className="w-9 h-9 rounded-xl bg-pink-500/15 text-pink-400 flex items-center justify-center flex-shrink-0">
-                              <FiCreditCard size={16} />
-                            </div>
-                            <div>
-                              <p className="text-xs font-black uppercase tracking-wider text-[var(--foreground)]">MY WALLET</p>
-                              <p className="text-[9px] text-[var(--muted)] uppercase tracking-wider">BALANCE &amp; RECHARGE</p>
+                          {/* PUBLIC EXPLORE NAVIGATION */}
+                          <div className="space-y-1.5">
+                            <p className="text-[9px] font-black text-[var(--muted)] uppercase tracking-widest px-1">Quick Access</p>
+                            <div className="grid grid-cols-3 gap-1.5 sm:gap-2">
+                              {[
+                                { label: "TOP-UP", href: "/games", icon: <FiShoppingBag size={14} />, color: "#a855f7" },
+                                { label: "SERVICES", href: "/services", icon: <FiGrid size={14} />, color: "#10b981" },
+                                { label: "PRODUCTS", href: "/ourproducts", icon: <FiGlobe size={14} />, color: "#06b6d4" },
+                              ].map((pill) => (
+                                <Link
+                                  key={pill.label}
+                                  href={pill.href}
+                                  onClick={() => setUserMenuOpen(false)}
+                                  className="flex flex-col items-center justify-center gap-1 py-2.5 px-1 rounded-xl border border-[var(--border)] bg-[var(--card)] hover:border-[var(--accent)]/40 hover:bg-[var(--foreground)]/[0.04] transition-all text-center group shadow-xs"
+                                >
+                                  <span style={{ color: pill.color }} className="group-hover:scale-110 transition-transform">
+                                    {pill.icon}
+                                  </span>
+                                  <span className="text-[8px] font-black uppercase tracking-wider text-[var(--foreground)] truncate w-full">
+                                    {pill.label}
+                                  </span>
+                                </Link>
+                              ))}
                             </div>
                           </div>
-                          <span className="text-xs font-black text-pink-400 bg-pink-500/10 px-2 py-0.5 rounded-full border border-pink-500/20">
-                            {formatPrice(walletBalance)}
-                          </span>
-                        </Link>
-                      </div>
 
-                      {/* 3. COMPACT 2x2 ACTION GRID */}
-                      <div className="grid grid-cols-2 gap-2">
-                        {[
-                          { label: "ANALYTICS", desc: "SALES & REVENUE", href: user ? "/dashboard/digital-gametopup/analytics" : "/login", icon: <FiBarChart2 size={14} />, color: "#f59e0b" },
-                          { label: "API KEYS", desc: "DEVELOPER ACCESS", href: user ? "/dashboard/digital-gametopup/api-keys" : "/login", icon: <FiKey size={14} />, color: "#10b981" },
-                          { label: "REFER & EARN", desc: "EARN REWARDS", href: user ? "/dashboard/earning/referral" : "/login", icon: <FiUsers size={14} />, color: "#8b5cf6" },
-                          { label: "REDEEM CODE", desc: "CLAIM GIFT CREDITS", href: user ? "/dashboard/earning/redeem" : "/login", icon: <FiGift size={14} />, color: "#ec4899" },
-                        ].map((item) => (
-                          <Link
-                            key={item.label}
-                            href={item.href}
-                            onClick={() => setUserMenuOpen(false)}
-                            className="flex flex-col p-2.5 rounded-2xl border border-[var(--border)] bg-[var(--card)]/50 hover:border-[var(--accent)]/40 transition-all group"
-                          >
-                            <div className="flex items-center gap-2 mb-1.5">
-                              <div className="w-6 h-6 rounded-lg flex items-center justify-center" style={{ background: `${item.color}15`, color: item.color }}>
-                                {item.icon}
+                          {/* PUBLIC SUPPORT LINK */}
+                          <div className="pt-1">
+                            <Link
+                              href="/dashboard/support"
+                              onClick={() => setUserMenuOpen(false)}
+                              className="flex items-center justify-between p-2.5 rounded-xl bg-[var(--card)]/30 border border-[var(--border)] hover:border-[var(--accent)]/30 transition-all group"
+                            >
+                              <div className="flex items-center gap-2.5">
+                                <div className="w-6 h-6 rounded-lg bg-[var(--foreground)]/5 text-[var(--muted)] flex items-center justify-center group-hover:text-[var(--accent)] transition-colors">
+                                  <FiMessageSquare size={14} />
+                                </div>
+                                <div>
+                                  <p className="text-[10px] font-black uppercase tracking-wider text-[var(--foreground)]">SUPPORT</p>
+                                  <p className="text-[8px] text-[var(--muted)] uppercase tracking-wider">GET HELP 24/7</p>
+                                </div>
                               </div>
-                              <span className="text-[10px] font-black uppercase tracking-wider text-[var(--foreground)]">{item.label}</span>
-                            </div>
-                            <span className="text-[8px] font-bold text-[var(--muted)] uppercase tracking-tight">{item.desc}</span>
-                          </Link>
-                        ))}
-                      </div>
-
-                      {/* 4. THIN BOTTOM LINK ROWS */}
-                      <div className="space-y-1 pt-1">
-                        {[
-                          { label: "MY PROFILE", desc: "VIEW & EDIT PROFILE", href: user ? "/dashboard/account" : "/login", icon: <FiUser size={14} /> },
-                          { label: "SUPPORT", desc: "GET HELP 24/7", href: user ? "/dashboard/support" : "/contact", icon: <FiMessageSquare size={14} /> },
-                        ].map((row) => (
-                          <Link
-                            key={row.label}
-                            href={row.href}
-                            onClick={() => setUserMenuOpen(false)}
-                            className="flex items-center justify-between p-2.5 rounded-xl bg-[var(--card)]/30 border border-[var(--border)] hover:border-[var(--accent)]/30 transition-all group"
-                          >
-                            <div className="flex items-center gap-2.5">
-                              <div className="w-6 h-6 rounded-lg bg-[var(--foreground)]/5 text-[var(--muted)] flex items-center justify-center group-hover:text-[var(--accent)] transition-colors">
-                                {row.icon}
-                              </div>
-                              <div>
-                                <p className="text-[10px] font-black uppercase tracking-wider text-[var(--foreground)]">{row.label}</p>
-                                <p className="text-[8px] text-[var(--muted)] uppercase tracking-wider">{row.desc}</p>
-                              </div>
-                            </div>
-                            <FiChevronRight size={13} className="text-[var(--muted)] group-hover:text-[var(--accent)] transition-transform" />
-                          </Link>
-                        ))}
-                      </div>
-
-                      {/* 5. ADMIN CONSOLE (for Owner) */}
-                      {user?.userType === "owner" && (
-                        <Link
-                          href="/owner-panal"
-                          onClick={() => setUserMenuOpen(false)}
-                          className="flex items-center justify-between p-3 rounded-2xl bg-gradient-to-r from-purple-950 via-slate-900 to-purple-950 border border-purple-500/40 transition-all group shadow-lg mt-2"
-                        >
-                          <div className="flex items-center gap-3">
-                            <div className="w-8 h-8 rounded-xl bg-purple-600 text-white flex items-center justify-center shadow">
-                              <FiZap size={15} />
-                            </div>
-                            <div>
-                              <p className="text-xs font-black uppercase tracking-widest text-white">ADMIN CONSOLE</p>
-                              <div className="flex items-center gap-1.5 mt-0.5">
-                                <span className="text-[8px] font-black uppercase bg-purple-500/30 text-purple-300 px-1.5 py-0.5 rounded border border-purple-500/40">OWNER</span>
-                                <span className="text-[8px] font-bold text-emerald-400 flex items-center gap-1"><span className="w-1 h-1 rounded-full bg-emerald-400 animate-pulse" /> Active</span>
-                              </div>
-                            </div>
+                              <FiChevronRight size={13} className="text-[var(--muted)] group-hover:text-[var(--accent)] transition-transform" />
+                            </Link>
                           </div>
-                          <FiChevronRight size={14} className="text-purple-300 group-hover:translate-x-0.5 transition-transform" />
-                        </Link>
+                        </div>
                       )}
 
                     </div>

@@ -3,7 +3,7 @@
 import Header from "../../components/Header/Header";
 import Footer from "../../components/Footer/Footer";
 import { motion } from "framer-motion";
-import { FiLayers, FiZap, FiChevronRight, FiCheckCircle, FiShield, FiGlobe, FiCpu, FiShare2 } from "react-icons/fi";
+import { FiLayers, FiZap, FiChevronRight, FiCheckCircle, FiShield, FiGlobe, FiCpu, FiShare2, FiMessageCircle, FiUsers, FiAward } from "react-icons/fi";
 import Link from "next/link";
 
 export default function OurProductsPage() {
@@ -23,6 +23,7 @@ export default function OurProductsPage() {
         "Safe and secure payments"
       ],
       link: "https://mlbbtopup.in",
+      docs: "/api-docs.html",
       color: "from-blue-600 to-cyan-400"
     },
     {
@@ -40,6 +41,7 @@ export default function OurProductsPage() {
         "24/7 monitoring"
       ],
       link: "https://xyzpay.site",
+      docs: "https://xyzpay.site",
       color: "from-purple-600 to-indigo-400"
     },
     {
@@ -57,6 +59,7 @@ export default function OurProductsPage() {
         "User-friendly interface"
       ],
       link: "https://games.bluebuff.in",
+      docs: "/games",
       color: "from-green-600 to-emerald-400"
     },
     {
@@ -75,7 +78,46 @@ export default function OurProductsPage() {
         "Mobile-first design"
       ],
       link: "https://web.bluebuff.in",
+      docs: "https://web.bluebuff.in",
       color: "from-pink-600 to-rose-400"
+    },
+    {
+      id: "api-bluebuff",
+      name: "API.BlueBuff.in",
+      tagline: "High-Performance Game Top-Up API",
+      desc: "Enterprise 3rd party game API aggregator with automated order fulfillment, sub-second latency, and developer SDKs.",
+      icon: FiCpu,
+      isNew: true,
+      features: [
+        "Sub-second order delivery",
+        "Real-time balance & webhooks",
+        "Multi-game API support",
+        "Developer API keys",
+        "Player ID auto validation",
+        "99.9% Uptime SLA"
+      ],
+      link: "https://api.bluebuff.in",
+      docs: "/api-docs.html",
+      color: "from-cyan-600 to-blue-400"
+    },
+    {
+      id: "bot-bluebuff",
+      name: "BlueBuff Automation Bots",
+      tagline: "Automated Telegram & WhatsApp Bots",
+      desc: "Run your game top-up business on autopilot with automated Telegram and WhatsApp bot ordering systems.",
+      icon: FiMessageCircle,
+      isNew: true,
+      features: [
+        "Telegram & WhatsApp bots",
+        "Automated wallet deduction",
+        "Custom brand white-labeling",
+        "Instant order alerts",
+        "24/7 Bot uptime",
+        "Admin control panel"
+      ],
+      link: "https://wa.me/919178521537",
+      docs: "/services",
+      color: "from-emerald-600 to-teal-400"
     }
   ];
 
@@ -153,9 +195,9 @@ export default function OurProductsPage() {
                   <a href={product.link || "#"} target="_blank" rel="noopener noreferrer" className="flex-1 py-2 rounded-lg bg-[var(--accent)] !text-black text-[8px] font-black uppercase italic tracking-widest hover:brightness-110 shadow-lg shadow-[var(--accent)]/20 transition-all text-center">
                     Get Started
                   </a>
-                  <button className="px-3 py-2 rounded-lg bg-[var(--foreground)]/5 text-[8px] font-black uppercase italic tracking-widest text-[var(--muted)] hover:text-[var(--foreground)] transition-all">
+                  <a href={(product as any).docs || product.link || "#"} target="_blank" rel="noopener noreferrer" className="px-3 py-2 rounded-lg bg-[var(--foreground)]/5 text-[8px] font-black uppercase italic tracking-widest text-[var(--muted)] hover:text-[var(--foreground)] transition-all">
                     Docs
-                  </button>
+                  </a>
                 </div>
               </motion.div>
             ))}
