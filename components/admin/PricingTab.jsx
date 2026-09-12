@@ -105,7 +105,7 @@ export default function PricingTab({
         let items = json.data.items || [];
 
         /* ================= INJECT COMBO OFFERS (ADMIN) ================= */
-        const weeklyPass = items.find((i) => i.itemSlug === "weekly-pass816");
+        const weeklyPass = items.find((i) => i.itemSlug === "weekly-pass932");
         if (weeklyPass) {
           const combos = [
             { multiplier: 2, label: "2x" },

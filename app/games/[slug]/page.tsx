@@ -91,7 +91,7 @@ function GameDetailContent() {
     const weeklyPass = game.allItems.find(
       (i: any) =>
         i.itemName === "Weekly Pass" &&
-        i.itemSlug === "weekly-pass816"
+        i.itemSlug === "weekly-pass932"
     );
 
     if (weeklyPass) {
