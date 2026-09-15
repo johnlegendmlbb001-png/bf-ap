@@ -181,7 +181,7 @@ export default function DashboardTab() {
             ) : (
                 <>
                     {/* EXPANDED KPIS (14 Cards Grid) */}
-                    <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-7 gap-2 sm:gap-2.5">
+                    <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-7 gap-2 sm:gap-2.5">
                         <MetricCard 
                             title={`Total GMV (${timeframe}d)`} 
                             value={data.overallRevenue || 0} 
@@ -227,11 +227,9 @@ export default function DashboardTab() {
                             icon={DollarSign} 
                         />
                         <MetricCard 
-                            title="Smile One Balance" 
-                            value={providerBalances.smileOne !== null
-                                ? (typeof providerBalances.smileOne === 'number' ? providerBalances.smileOne.toLocaleString() : String(providerBalances.smileOne))
-                                : "—"} 
-                            subValue="Coins"
+                            title="Smile One" 
+                            value={providerBalances.smileOne !== null ? "Connected" : "—"} 
+                            subValue={providerBalances.smileOne !== null ? "✓ Active" : "Not Connected"}
                             icon={DollarSign} 
                         />
                         <MetricCard 

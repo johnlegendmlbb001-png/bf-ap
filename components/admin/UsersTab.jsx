@@ -113,16 +113,16 @@ export default function UsersTab() {
 
       {/* ── STATS BAR ── */}
       <div className="flex items-center gap-3 p-3 rounded-xl bg-[var(--card)] border border-[var(--border)]">
-        <div className="w-7 h-7 rounded-lg bg-[var(--accent)]/10 text-[var(--accent)] flex items-center justify-center">
+        <div className="w-7 h-7 rounded-lg bg-[var(--accent)]/10 text-[var(--accent)] flex items-center justify-center shrink-0">
           <Activity size={13} />
         </div>
-        <div className="flex items-center gap-4 text-xs">
+        <div className="flex items-center gap-3 flex-wrap text-xs">
           <span><span className="font-semibold text-[var(--foreground)]">{pagination.total}</span> <span className="text-[var(--muted)]">total</span></span>
           <span><span className="font-semibold text-emerald-500">{newStats.day}</span> <span className="text-[var(--muted)]">new today</span></span>
           <span><span className="font-semibold text-blue-500">{activeStats.day}</span> <span className="text-[var(--muted)]">active</span></span>
         </div>
-        <div className="ml-auto flex items-center gap-2">
-          <span className="text-xs text-[var(--muted)]">{pagination.total} users</span>
+        <div className="ml-auto flex items-center gap-2 shrink-0">
+          <span className="hidden sm:inline text-xs text-[var(--muted)]">{pagination.total} users</span>
           <button onClick={() => { fetchUsersStats(); fetchUsersList(); }} className="p-1.5 rounded-lg border border-[var(--border)] text-[var(--muted)] hover:text-[var(--foreground)] transition-colors">
             <RefreshCcw size={12} className={loading ? "animate-spin" : ""} />
           </button>

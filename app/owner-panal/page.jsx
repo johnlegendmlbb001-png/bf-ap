@@ -275,7 +275,7 @@ export default function AdminPanelPage() {
           </div>
 
           {/* Provider balances */}
-          <div className="flex items-center gap-2 flex-wrap">
+          <div className="hidden sm:flex items-center gap-1.5 flex-wrap">
             <BalancePill label="1Game"    value={fmtBalance(providerBalances.oneGame)}  color="blue" />
             <BalancePill label="Smile"    value={fmtBalance(providerBalances.smileOne, "")} color="purple" />
             <BalancePill label="Topzy"    value={fmtBalance(providerBalances.topzy, "₹")} color="emerald" />

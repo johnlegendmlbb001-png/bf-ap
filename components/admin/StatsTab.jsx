@@ -213,17 +213,17 @@ export default function StatsTab() {
     return (
         <div className="space-y-4 pb-8">
             {/* ================= HEADER ================= */}
-            <div className="flex items-center justify-between pb-2 border-b border-[var(--border)]">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2 border-b border-[var(--border)]">
                 <div>
                     <h2 className="text-base font-bold text-[var(--foreground)]">
                         Wallet Management
                     </h2>
                     <p className="text-xs text-[var(--muted)]">
-                        Manage user balances & view transaction history
+                        Manage user balances &amp; view transaction history
                     </p>
                 </div>
 
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-2 shrink-0">
                     {/* TABS */}
                     <div className="flex bg-[var(--background)] p-1 rounded-lg border border-[var(--border)]">
                         <button
@@ -350,11 +350,11 @@ export default function StatsTab() {
                             />
                         </div>
                         
-                        <div className="flex gap-2 w-full sm:w-auto">
+                        <div className="flex gap-2 w-full sm:w-auto flex-wrap">
                             <select
                                 value={historyType}
                                 onChange={(e) => { setHistoryType(e.target.value); setHistoryPage(1); }}
-                                className="px-3 py-2 rounded-lg bg-[var(--card)] border border-[var(--border)] text-xs text-[var(--foreground)] focus:outline-none"
+                                className="flex-1 sm:flex-none px-3 py-2 rounded-lg bg-[var(--card)] border border-[var(--border)] text-xs text-[var(--foreground)] focus:outline-none"
                             >
                                 <option value="">All Actions</option>
                                 <option value="credit">Added (+)</option>
@@ -364,7 +364,7 @@ export default function StatsTab() {
                             <select
                                 value={historyStatus}
                                 onChange={(e) => { setHistoryStatus(e.target.value); setHistoryPage(1); }}
-                                className="px-3 py-2 rounded-lg bg-[var(--card)] border border-[var(--border)] text-xs text-[var(--foreground)] focus:outline-none"
+                                className="flex-1 sm:flex-none px-3 py-2 rounded-lg bg-[var(--card)] border border-[var(--border)] text-xs text-[var(--foreground)] focus:outline-none"
                             >
                                 <option value="">All Status</option>
                                 <option value="success">Success</option>
@@ -532,7 +532,8 @@ export default function StatsTab() {
 
                     {/* WALLETS TABLE */}
                     <div className="rounded-xl border border-[var(--border)] bg-[var(--card)] overflow-hidden">
-                        <table className="w-full text-left text-xs">
+                        <div className="overflow-x-auto">
+                        <table className="w-full text-left text-xs min-w-[380px]">
                             <thead className="bg-[var(--background)] border-b border-[var(--border)] text-[var(--muted)]">
                                 <tr>
                                     <th className="px-4 py-3 font-medium w-12 text-center">#</th>
@@ -584,6 +585,7 @@ export default function StatsTab() {
                                 )}
                             </tbody>
                         </table>
+                        </div>
                     </div>
 
                     {/* PAGINATION */}
