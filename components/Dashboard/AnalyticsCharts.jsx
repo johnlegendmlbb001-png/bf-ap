@@ -152,6 +152,7 @@ export function HourlyTrafficHeatmap({ hourlyTraffic = [], peakHourInfo = {} }) 
     const afternoonOrders = hourlyTraffic.slice(12, 18).reduce((a, b) => a + b.orders, 0);
     const eveningOrders = hourlyTraffic.slice(18, 24).reduce((a, b) => a + b.orders, 0);
     const nightOrders = hourlyTraffic.slice(0, 6).reduce((a, b) => a + b.orders, 0);
+    const maxSegmentOrders = Math.max(morningOrders, afternoonOrders, eveningOrders, nightOrders);
 
     return (
         <motion.div
@@ -162,35 +163,37 @@ export function HourlyTrafficHeatmap({ hourlyTraffic = [], peakHourInfo = {} }) 
         >
             {/* Header */}
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5">
-                <div className="flex items-center gap-2">
-                    <div className="w-6 h-6 rounded-md bg-purple-500/10 text-purple-500 flex items-center justify-center shrink-0">
+                <div className="flex items-center gap-2 min-w-0">
+                    <div className="w-6 h-6 rounded-md bg-purple-500/10 text-purple-400 flex items-center justify-center shrink-0">
                         <FiBarChart2 size={13} />
                     </div>
-                    <div>
-                        <h3 className="text-xs font-black uppercase tracking-wider text-[var(--foreground)]">
-                            Hourly Peak Traffic (24-Hour Rush Analysis)
+                    <div className="min-w-0">
+                        <h3 className="text-xs font-bold text-[var(--foreground)] truncate">
+                            Hourly Peak Traffic (24-Hour Rush)
                         </h3>
-                        <p className="text-[8.5px] font-bold text-[var(--muted)] uppercase tracking-wider">
-                            Order Frequency &amp; Customer Rush by Hour (IST)
+                        <p className="text-[9px] text-[var(--muted)] truncate">
+                            Order frequency &amp; customer rush by hour (IST)
                         </p>
                     </div>
                 </div>
 
                 {hasRush && peakHourInfo?.peakHourLabel ? (
-                    <div className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-[var(--accent)]/10 border border-[var(--accent)]/30 text-[var(--accent)] text-[8.5px] font-black uppercase tracking-wider self-start sm:self-auto">
-                        <span>🔥 Peak:</span>
-                        <span className="font-mono text-[var(--foreground)]">{peakHourInfo.peakHourLabel}</span>
+                    <div className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-lg bg-rose-500/10 border border-rose-500/30 text-rose-400 text-[10px] font-bold font-mono self-start sm:self-auto shrink-0 shadow-xs">
+                        <span>🔥 Peak: {peakHourInfo.peakHourLabel}</span>
                     </div>
                 ) : (
-                    <span className="text-[8.5px] font-mono font-bold text-[var(--muted)] self-start sm:self-auto">
+                    <span className="text-[9px] font-mono text-[var(--muted)] self-start sm:self-auto">
                         {totalOrders} Total Orders
                     </span>
                 )}
             </div>
 
-            {/* 24-Hour Sleek Unified Bar Chart Grid */}
+            {/* 24-Hour Sleek Continuous Single-Row Bar Chart */}
             <div className="bg-[var(--background)]/70 p-2 sm:p-2.5 rounded-xl border border-[var(--border)]/70">
-                <div className="grid grid-cols-12 md:grid-cols-24 gap-1 sm:gap-1.5 items-end h-16 sm:h-20 pt-2">
+                <div 
+                    className="gap-0.5 sm:gap-1 items-end h-20 sm:h-24 pt-2"
+                    style={{ display: "grid", gridTemplateColumns: "repeat(24, minmax(0, 1fr))" }}
+                >
                     {hourlyTraffic.map((h, i) => {
                         const isPeak = hasRush && peakHourInfo?.peakHour === h.hourNum && h.orders > 0;
                         const heightPct = h.orders > 0 ? Math.max((h.orders / maxOrders) * 100, 15) : 0;
@@ -201,12 +204,23 @@ export function HourlyTrafficHeatmap({ hourlyTraffic = [], peakHourInfo = {} }) 
                                 title={`${h.hour}: ${h.orders} orders (${formatPrice(h.revenue)})`}
                                 className="group relative flex flex-col items-center h-full justify-end cursor-pointer"
                             >
+                                {/* Hover tooltip badge */}
+                                <div className="absolute -top-7 left-1/2 -translate-x-1/2 hidden group-hover:flex items-center px-1.5 py-0.5 rounded bg-black/90 border border-white/10 text-white text-[8px] font-mono whitespace-nowrap z-20 shadow-lg pointer-events-none">
+                                    {h.hour}: <strong className="ml-1 text-[var(--accent)]">{h.orders} {h.orders === 1 ? "order" : "orders"}</strong>
+                                </div>
+
                                 {/* Track & Bar */}
-                                <div className="w-full max-w-[14px] bg-[var(--card)] rounded-full h-full flex flex-col justify-end p-0.5 border border-[var(--border)]/40 group-hover:border-[var(--accent)]/60 transition-all">
+                                <div className={`w-full max-w-[10px] sm:max-w-[14px] rounded-full h-full flex flex-col justify-end p-0.5 border transition-all ${
+                                    isPeak 
+                                        ? "bg-rose-500/10 border-rose-500/50 shadow-xs" 
+                                        : h.orders > 0 
+                                        ? "bg-[var(--accent)]/5 border-[var(--accent)]/30" 
+                                        : "bg-[var(--card)] border-[var(--border)]/30"
+                                } group-hover:border-[var(--accent)]`}>
                                     <div
                                         className={`w-full rounded-full transition-all duration-300 ${
                                             isPeak
-                                                ? "bg-gradient-to-t from-[var(--accent)] via-pink-500 to-rose-400 shadow-sm"
+                                                ? "bg-gradient-to-t from-[var(--accent)] via-pink-500 to-rose-400"
                                                 : h.orders > 0
                                                 ? "bg-gradient-to-t from-[var(--accent)] to-purple-400"
                                                 : "bg-transparent"
@@ -215,14 +229,19 @@ export function HourlyTrafficHeatmap({ hourlyTraffic = [], peakHourInfo = {} }) 
                                     />
                                 </div>
 
-                                {/* Hour Label */}
-                                <span className="text-[7px] sm:text-[7.5px] font-mono font-bold text-[var(--muted)] group-hover:text-[var(--foreground)] mt-1 truncate">
-                                    {h.hour.split(":")[0]}h
-                                </span>
-
-                                {/* Hover tooltip badge */}
-                                <div className="absolute -top-7 left-1/2 -translate-x-1/2 hidden group-hover:flex items-center px-1.5 py-0.5 rounded bg-black text-white text-[8px] font-mono whitespace-nowrap z-20 shadow-lg pointer-events-none">
-                                    {h.hour}: {h.orders} orders
+                                {/* Clean Hour Axis Label / Marker */}
+                                <div className="flex flex-col items-center justify-center mt-1 h-3">
+                                    {(i % 3 === 0 || isPeak) ? (
+                                        <span className={`text-[7.5px] sm:text-[8.5px] font-mono leading-none ${
+                                            isPeak 
+                                                ? "text-rose-400 font-bold" 
+                                                : "text-[var(--muted)] font-medium"
+                                        }`}>
+                                            {h.hourNum}h
+                                        </span>
+                                    ) : (
+                                        <span className="w-0.5 h-0.5 rounded-full bg-[var(--muted)]/40" />
+                                    )}
                                 </div>
                             </div>
                         );
@@ -231,31 +250,53 @@ export function HourlyTrafficHeatmap({ hourlyTraffic = [], peakHourInfo = {} }) 
             </div>
 
             {/* Day Segment Quick Insights */}
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 pt-1">
-                <div className="p-1.5 sm:p-2 rounded-lg bg-[var(--background)] border border-[var(--border)]/70 flex items-center justify-between">
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 pt-0.5">
+                <div className={`p-1.5 sm:p-2 rounded-lg border flex items-center justify-between transition-colors ${
+                    morningOrders === maxSegmentOrders && maxSegmentOrders > 0
+                        ? "bg-[var(--accent)]/5 border-[var(--accent)]/40"
+                        : "bg-[var(--background)] border-[var(--border)]/70"
+                }`}>
                     <div>
-                        <p className="text-[7.5px] font-black uppercase tracking-wider text-[var(--muted)]">🌅 Morning (6-12h)</p>
-                        <p className="text-[11px] font-mono font-black text-[var(--foreground)]">{morningOrders} orders</p>
-                    </div>
-                </div>
-                <div className="p-1.5 sm:p-2 rounded-lg bg-[var(--background)] border border-[var(--border)]/70 flex items-center justify-between">
-                    <div>
-                        <p className="text-[7.5px] font-black uppercase tracking-wider text-[var(--muted)]">☀️ Afternoon (12-18h)</p>
-                        <p className="text-[11px] font-mono font-black text-[var(--foreground)]">{afternoonOrders} orders</p>
-                    </div>
-                </div>
-                <div className="p-1.5 sm:p-2 rounded-lg bg-[var(--background)] border border-[var(--border)]/70 flex items-center justify-between">
-                    <div>
-                        <p className="text-[7.5px] font-black uppercase tracking-wider text-[var(--muted)]">🌙 Evening (18-24h)</p>
-                        <p className={`text-[11px] font-mono font-black ${eveningOrders > 0 ? 'text-emerald-500' : 'text-[var(--foreground)]'}`}>
-                            {eveningOrders} orders
+                        <p className="text-[7.5px] font-bold uppercase tracking-wider text-[var(--muted)]">🌅 Morning (6-12h)</p>
+                        <p className="text-[11px] font-mono font-bold text-[var(--foreground)]">
+                            {morningOrders} {morningOrders === 1 ? "order" : "orders"}
                         </p>
                     </div>
                 </div>
-                <div className="p-1.5 sm:p-2 rounded-lg bg-[var(--background)] border border-[var(--border)]/70 flex items-center justify-between">
+                <div className={`p-1.5 sm:p-2 rounded-lg border flex items-center justify-between transition-colors ${
+                    afternoonOrders === maxSegmentOrders && maxSegmentOrders > 0
+                        ? "bg-[var(--accent)]/5 border-[var(--accent)]/40"
+                        : "bg-[var(--background)] border-[var(--border)]/70"
+                }`}>
                     <div>
-                        <p className="text-[7.5px] font-black uppercase tracking-wider text-[var(--muted)]">🌌 Night (0-6h)</p>
-                        <p className="text-[11px] font-mono font-black text-[var(--foreground)]">{nightOrders} orders</p>
+                        <p className="text-[7.5px] font-bold uppercase tracking-wider text-[var(--muted)]">☀️ Afternoon (12-18h)</p>
+                        <p className="text-[11px] font-mono font-bold text-[var(--foreground)]">
+                            {afternoonOrders} {afternoonOrders === 1 ? "order" : "orders"}
+                        </p>
+                    </div>
+                </div>
+                <div className={`p-1.5 sm:p-2 rounded-lg border flex items-center justify-between transition-colors ${
+                    eveningOrders === maxSegmentOrders && maxSegmentOrders > 0
+                        ? "bg-[var(--accent)]/5 border-[var(--accent)]/40"
+                        : "bg-[var(--background)] border-[var(--border)]/70"
+                }`}>
+                    <div>
+                        <p className="text-[7.5px] font-bold uppercase tracking-wider text-[var(--muted)]">🌙 Evening (18-24h)</p>
+                        <p className={`text-[11px] font-mono font-bold ${eveningOrders > 0 ? "text-emerald-400" : "text-[var(--foreground)]"}`}>
+                            {eveningOrders} {eveningOrders === 1 ? "order" : "orders"}
+                        </p>
+                    </div>
+                </div>
+                <div className={`p-1.5 sm:p-2 rounded-lg border flex items-center justify-between transition-colors ${
+                    nightOrders === maxSegmentOrders && maxSegmentOrders > 0
+                        ? "bg-[var(--accent)]/5 border-[var(--accent)]/40"
+                        : "bg-[var(--background)] border-[var(--border)]/70"
+                }`}>
+                    <div>
+                        <p className="text-[7.5px] font-bold uppercase tracking-wider text-[var(--muted)]">🌌 Night (0-6h)</p>
+                        <p className="text-[11px] font-mono font-bold text-[var(--foreground)]">
+                            {nightOrders} {nightOrders === 1 ? "order" : "orders"}
+                        </p>
                     </div>
                 </div>
             </div>

@@ -125,7 +125,7 @@ async function resolvePrice(
       );
 
       if (fixed?.fixedPrice != null && fixed.useOverride) {
-        price = Number(fixed.fixedPrice);
+        return Number(fixed.fixedPrice);
       } else if (pricingConfig.slabs?.length) {
         const slab = pricingConfig.slabs.find(
           (s: any) => price >= s.min && price < s.max

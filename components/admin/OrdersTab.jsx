@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import { formatPrice } from "@/utils/currency";
 import apiClient from "@/utils/apiClient";
+import CopyButton from "@/components/UI/CopyButton";
 
 export default function OrdersTab() {
   const [orders, setOrders] = useState([]);
@@ -231,38 +232,78 @@ export default function OrdersTab() {
           </div>
 
           {/* MOBILE LIST */}
-          <div className="lg:hidden space-y-2">
+          <div className="lg:hidden space-y-2.5">
             {orders.map((o) => (
               <div
                 key={o._id}
                 onClick={() => setSelectedOrder(o)}
-                className="p-3.5 rounded-xl border border-[var(--border)] bg-[var(--card)] space-y-2.5 cursor-pointer hover:border-[var(--accent)]/20 transition-all"
+                className="p-3.5 rounded-xl border border-[var(--border)] bg-[var(--card)] space-y-2.5 cursor-pointer hover:border-[var(--accent)]/30 transition-all shadow-sm"
               >
+                {/* Top Row: Game & Price */}
                 <div className="flex justify-between items-start gap-2">
-                  <div className="flex items-center gap-2 min-w-0">
-                    <div className="w-7 h-7 rounded-lg bg-[var(--accent)]/10 text-[var(--accent)] flex items-center justify-center shrink-0">
-                      <Gamepad2 size={13} />
+                  <div className="flex items-center gap-2 min-w-0 flex-1">
+                    <div className="w-8 h-8 rounded-lg bg-[var(--accent)]/10 text-[var(--accent)] flex items-center justify-center shrink-0">
+                      <Gamepad2 size={15} />
                     </div>
-                    <div className="min-w-0">
-                      <span className="text-xs font-medium text-[var(--foreground)] truncate block uppercase">{o.gameSlug}</span>
-                      <span className="text-[10px] text-[var(--muted)] truncate block">{o.email}</span>
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-center gap-1.5 flex-wrap">
+                        <span className="text-xs font-bold text-[var(--foreground)] truncate uppercase">
+                          {o.gameSlug}
+                        </span>
+                        <span className="text-[9px] font-bold text-[var(--muted)] bg-[var(--foreground)]/5 border border-[var(--border)] px-1.5 py-0.5 rounded uppercase">
+                          {o.paymentMethod || "N/A"}
+                        </span>
+                      </div>
+                      <div className="flex items-center gap-1 mt-0.5" onClick={(e) => e.stopPropagation()}>
+                        <span className="text-[10px] font-mono text-[var(--accent)] uppercase font-semibold">
+                          #{o.orderId}
+                        </span>
+                        <CopyButton text={o.orderId} variant="icon" iconSize={10} className="p-0.5 text-[var(--muted)] hover:text-[var(--accent)]" title="Copy Order ID" />
+                      </div>
                     </div>
                   </div>
+
                   <div className="text-right shrink-0">
-                    <span className="text-xs font-semibold text-emerald-500 font-mono block">{formatPrice(o.price)}</span>
-                    <span className="text-[9px] text-[var(--muted)]">{o.paymentMethod}</span>
+                    <span className="text-sm font-bold text-emerald-500 font-mono block">
+                      {formatPrice(o.price)}
+                    </span>
                   </div>
                 </div>
 
-                <div className="text-[10px] flex items-center justify-between text-[var(--muted)] border-t border-[var(--border)] pt-2">
-                  <span className="truncate max-w-[150px]">{o.itemName}</span>
-                  <span className="font-mono">ID: {o.playerId}</span>
+                {/* Middle Row: Item & Player Details */}
+                <div className="bg-[var(--background)]/70 rounded-lg p-2.5 border border-[var(--border)]/40 space-y-1.5 text-[11px]">
+                  <div className="flex justify-between items-center gap-2">
+                    <span className="font-semibold text-[var(--foreground)] truncate">
+                      {o.itemName}
+                    </span>
+                    {o.playerName && (
+                      <span className="text-[10px] text-[var(--muted)] font-medium truncate">
+                        {o.playerName}
+                      </span>
+                    )}
+                  </div>
+                  
+                  <div className="flex items-center justify-between gap-2 text-[10px] text-[var(--muted)] pt-1 border-t border-[var(--border)]/30 flex-wrap">
+                    <div className="flex items-center gap-1 min-w-0">
+                      <span className="truncate max-w-[150px] text-[var(--foreground)]/80">{o.email}</span>
+                    </div>
+                    <div className="flex items-center gap-1 font-mono shrink-0" onClick={(e) => e.stopPropagation()}>
+                      <span className="text-[var(--foreground)] font-semibold">ID: {o.playerId}</span>
+                      {o.zoneId && <span className="text-[var(--muted)]">({o.zoneId})</span>}
+                      <CopyButton text={o.playerId} variant="icon" iconSize={10} className="p-0.5 text-[var(--muted)]" title="Copy Player ID" />
+                    </div>
+                  </div>
                 </div>
 
-                <div className="flex items-center justify-between pt-1" onClick={(e) => e.stopPropagation()}>
-                  <span className="text-[10px] text-[var(--muted)]">
-                    {new Date(o.createdAt).toLocaleDateString("en-IN")} {new Date(o.createdAt).toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit", hour12: true })}
-                  </span>
+                {/* Bottom Row: Timestamp & Status Dropdown */}
+                <div className="flex items-center justify-between gap-2 pt-1 border-t border-[var(--border)]/40" onClick={(e) => e.stopPropagation()}>
+                  <div className="flex items-center gap-1 text-[10px] text-[var(--muted)] font-mono">
+                    <Clock size={10} className="shrink-0" />
+                    <span>
+                      {new Date(o.createdAt).toLocaleDateString("en-IN", { day: "2-digit", month: "short" })}{" "}
+                      {new Date(o.createdAt).toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit", hour12: true })}
+                    </span>
+                  </div>
                   <StatusDropdown
                     value={o.status}
                     compact

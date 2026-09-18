@@ -692,6 +692,8 @@ function TransactionHistorySection({ onResumeUsdt }: { onResumeUsdt: (txn: any) 
   const [debouncedSearch, setDebouncedSearch] = useState("");
   const [type, setType] = useState("all");
   const [status, setStatus] = useState("all");
+  const [showFilters, setShowFilters] = useState(false);
+  const hasActiveFilters = type !== "all" || status !== "all";
 
   useEffect(() => {
     const handler = setTimeout(() => {
@@ -714,7 +716,7 @@ function TransactionHistorySection({ onResumeUsdt }: { onResumeUsdt: (txn: any) 
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.2 }}
         >
-          <div className="flex flex-col sm:flex-row gap-2 mb-3">
+          <div className="flex gap-2 items-center mb-3">
              <div className="relative flex-1">
                <FiSearch className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--muted)]/60" size={13} />
                <input 
@@ -725,38 +727,129 @@ function TransactionHistorySection({ onResumeUsdt }: { onResumeUsdt: (txn: any) 
                  className="w-full pl-9 pr-3 py-2 rounded-xl border border-[var(--border)] bg-[var(--card)] focus:border-[var(--accent)]/40 text-xs font-medium text-[var(--foreground)] placeholder:text-[var(--muted)]/50 outline-none transition-all"
                />
              </div>
-             <div className="flex gap-2">
-               <div className="relative flex-1 sm:flex-none">
-                 <FiFilter className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--muted)]/60" size={13} />
-                 <select 
-                   value={type} 
-                   onChange={(e) => setType(e.target.value)} 
-                   className="w-full pl-9 pr-8 py-2 rounded-xl border border-[var(--border)] bg-[var(--card)] focus:border-[var(--accent)]/40 text-xs font-bold text-[var(--foreground)] outline-none transition-all appearance-none"
+
+             <div className="flex gap-1.5 shrink-0">
+               <button
+                 type="button"
+                 onClick={() => setShowFilters(true)}
+                 className={`px-3 py-2 rounded-xl border text-xs font-semibold flex items-center gap-1.5 transition-all ${
+                   hasActiveFilters
+                     ? "bg-[var(--accent)] text-white border-[var(--accent)] shadow-sm"
+                     : "bg-[var(--card)] border-[var(--border)] text-[var(--muted)] hover:text-[var(--foreground)]"
+                 }`}
+                 title="Filter History"
+               >
+                 <FiFilter size={12} />
+                 <span>Filter</span>
+                 {hasActiveFilters && (
+                   <span className="w-1.5 h-1.5 rounded-full bg-white ml-0.5" />
+                 )}
+               </button>
+
+               {hasActiveFilters && (
+                 <button
+                   type="button"
+                   onClick={() => {
+                     setType("all");
+                     setStatus("all");
+                   }}
+                   className="px-3 py-2 rounded-xl border border-rose-500/20 text-rose-500 hover:bg-rose-500/10 text-xs font-semibold transition-colors"
                  >
-                    <option value="all">All Types</option>
-                    <option value="credit">Credit</option>
-                    <option value="debit">Debit</option>
-                 </select>
-                 <div className="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none text-[var(--muted)]/50 text-[10px]">▼</div>
-               </div>
-               <div className="relative flex-1 sm:flex-none">
-                 <FiFilter className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--muted)]/60" size={13} />
-                 <select 
-                   value={status} 
-                   onChange={(e) => setStatus(e.target.value)} 
-                   className="w-full pl-9 pr-8 py-2 rounded-xl border border-[var(--border)] bg-[var(--card)] focus:border-[var(--accent)]/40 text-xs font-bold text-[var(--foreground)] outline-none transition-all appearance-none"
-                 >
-                    <option value="all">All Statuses</option>
-                    <option value="success">Success</option>
-                    <option value="pending">Pending</option>
-                    <option value="failed">Failed</option>
-                    <option value="waiting">Waiting</option>
-                    <option value="expired">Expired</option>
-                 </select>
-                 <div className="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none text-[var(--muted)]/50 text-[10px]">▼</div>
-               </div>
+                   Clear
+                 </button>
+               )}
              </div>
           </div>
+
+          {/* FILTER DRAWER */}
+          {showFilters && (
+            <div className="fixed inset-0 z-[1200] flex justify-end">
+              <div className="absolute inset-0 bg-black/50 backdrop-blur-sm" onClick={() => setShowFilters(false)} />
+              <div className="relative w-full max-w-xs bg-[var(--card)] border-l border-[var(--border)] shadow-2xl p-5 space-y-5 flex flex-col justify-between">
+                <div className="space-y-4">
+                  <div className="flex items-center justify-between pb-2 border-b border-[var(--border)]">
+                    <span className="text-sm font-semibold text-[var(--foreground)]">Filter Transactions</span>
+                    <button onClick={() => setShowFilters(false)} className="p-1.5 rounded-lg hover:bg-[var(--foreground)]/5 text-[var(--muted)]">
+                      <FiXCircle size={15} />
+                    </button>
+                  </div>
+
+                  {/* Type Filter */}
+                  <div>
+                    <p className="text-[10px] text-[var(--muted)] font-semibold uppercase tracking-wider mb-2">Type</p>
+                    <div className="grid grid-cols-3 gap-1.5">
+                      {[
+                        { val: "all", label: "All" },
+                        { val: "credit", label: "Credit" },
+                        { val: "debit", label: "Debit" },
+                      ].map((opt) => (
+                        <button
+                          key={opt.val}
+                          type="button"
+                          onClick={() => setType(opt.val)}
+                          className={`py-2 px-1 rounded-xl text-xs font-medium text-center transition-all ${
+                            type === opt.val
+                              ? "bg-[var(--accent)] text-white font-semibold shadow-sm"
+                              : "border border-[var(--border)] text-[var(--muted)] hover:text-[var(--foreground)] bg-[var(--background)]"
+                          }`}
+                        >
+                          {opt.label}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* Status Filter */}
+                  <div>
+                    <p className="text-[10px] text-[var(--muted)] font-semibold uppercase tracking-wider mb-2">Status</p>
+                    <div className="grid grid-cols-2 gap-1.5">
+                      {[
+                        { val: "all", label: "All Statuses" },
+                        { val: "success", label: "Success" },
+                        { val: "pending", label: "Pending" },
+                        { val: "failed", label: "Failed" },
+                        { val: "waiting", label: "Waiting" },
+                        { val: "expired", label: "Expired" },
+                      ].map((opt) => (
+                        <button
+                          key={opt.val}
+                          type="button"
+                          onClick={() => setStatus(opt.val)}
+                          className={`py-2 px-2 rounded-xl text-xs font-medium text-center capitalize transition-all ${
+                            status === opt.val
+                              ? "bg-[var(--accent)] text-white font-semibold shadow-sm"
+                              : "border border-[var(--border)] text-[var(--muted)] hover:text-[var(--foreground)] bg-[var(--background)]"
+                          }`}
+                        >
+                          {opt.label}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+
+                <div className="flex gap-2 pt-4 border-t border-[var(--border)]">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setType("all");
+                      setStatus("all");
+                    }}
+                    className="flex-1 py-2 rounded-xl border border-[var(--border)] text-xs font-medium text-[var(--muted)] hover:text-[var(--foreground)] transition-colors"
+                  >
+                    Reset
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setShowFilters(false)}
+                    className="flex-1 py-2 rounded-xl bg-[var(--accent)] text-white text-xs font-semibold hover:brightness-110 transition-colors"
+                  >
+                    Apply
+                  </button>
+                </div>
+              </div>
+            </div>
+          )}
 
           <TransactionHistoryWrapper filter={filter} search={debouncedSearch} type={type} status={status} onResumeUsdt={onResumeUsdt} />
         </motion.div>

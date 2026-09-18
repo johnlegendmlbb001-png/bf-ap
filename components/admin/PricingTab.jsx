@@ -21,6 +21,7 @@ import {
 } from "lucide-react";
 
 import apiClient from "@/utils/apiClient";
+import { getUsdRate, roundToCents } from "@/utils/currency";
 
 const API_BASE = "https://game-off-ten.vercel.app/api/v1";
 
@@ -140,7 +141,7 @@ export default function PricingTab({
     if (!gameSlug) return;
     setLoadingFixedPrices(true);
     try {
-      const items = await fetchItemsForGame(gameSlug);
+      const rate = getUsdRate();
       const hydrated = items.map((item) => {
         const existing = overrides.find(
           (o) => o.gameSlug === gameSlug && o.itemSlug === item.itemSlug
@@ -150,8 +151,8 @@ export default function PricingTab({
           itemSlug: item.itemSlug,
           itemName: item.itemName,
           fixedPrice: existing?.fixedPrice !== undefined 
-            ? Number(Number(existing.fixedPrice).toFixed(2)) 
-            : Number(Number(item.sellingPrice || 0).toFixed(2)),
+            ? roundToCents(existing.fixedPrice) 
+            : roundToCents((Number(item.sellingPrice) || 0) / rate),
           useOverride: existing?.useOverride ?? false,
         };
       });
@@ -196,7 +197,7 @@ export default function PricingTab({
       if ((fixedGameFilter && o.gameSlug !== fixedGameFilter) || (fixedItemFilter && o.itemSlug !== fixedItemFilter)) {
         return o;
       }
-      return { ...o, fixedPrice: Number((o.fixedPrice * multiplier).toFixed(2)) };
+      return { ...o, fixedPrice: roundToCents(o.fixedPrice * multiplier) };
     });
     setOverrides(next);
     setBulkPercent("");

@@ -102,32 +102,26 @@ export default function DashboardTab() {
         fetchDashboardData();
     }, [fetchDashboardData]);
 
-    const MetricCard = ({ title, value, subValue, icon: Icon, badgeColor }) => {
-        return (
-            <div className="p-3 rounded-xl bg-[var(--card)] border border-[var(--border)] flex flex-col justify-between">
-                <div className="flex items-center justify-between gap-1.5 mb-1.5">
-                    <span className="text-[10px] font-medium text-[var(--muted)] truncate">
-                        {title}
+    const MetricCard = ({ title, value, subValue, icon: Icon }) => (
+        <div className="px-2.5 py-1.5 rounded-lg bg-[var(--card)] border border-[var(--border)] flex flex-col justify-between hover:border-[var(--accent)]/30 transition-colors shadow-xs">
+            <div className="flex items-center justify-between gap-1">
+                <span className="text-[10px] font-medium text-[var(--muted)] truncate flex items-center gap-1.5">
+                    <Icon size={11} className="text-[var(--accent)] shrink-0 opacity-80" />
+                    {title}
+                </span>
+                {subValue && (
+                    <span className="text-[9px] text-[var(--muted)] font-mono shrink-0">
+                        {subValue}
                     </span>
-                    <div className={`w-5 h-5 rounded-md flex items-center justify-center shrink-0 ${
-                        badgeColor || "bg-[var(--accent)]/10 text-[var(--accent)]"
-                    }`}>
-                        <Icon size={12} />
-                    </div>
-                </div>
-                <div className="flex items-baseline justify-between gap-1">
-                    <p className="text-sm font-semibold text-[var(--foreground)] font-mono truncate">
-                        {typeof value === "number" ? formatPrice(value) : value}
-                    </p>
-                    {subValue && (
-                        <span className="text-[9px] text-[var(--muted)] font-mono truncate max-w-[50%] text-right">
-                            {subValue}
-                        </span>
-                    )}
-                </div>
+                )}
             </div>
-        );
-    };
+            <div className="mt-1">
+                <p className="text-xs sm:text-sm font-bold text-[var(--foreground)] font-mono truncate leading-none">
+                    {typeof value === "number" ? formatPrice(value) : value}
+                </p>
+            </div>
+        </div>
+    );
 
     return (
         <div className="space-y-4 pb-8 max-w-full overflow-x-hidden">
@@ -143,7 +137,8 @@ export default function DashboardTab() {
                     )}
                 </div>
 
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-2 flex-wrap">
+
                     {/* TIMEFRAME SELECTOR */}
                     <div className="flex bg-[var(--background)] p-1 rounded-lg border border-[var(--border)]">
                         {TIMEFRAMES.map((t) => (
@@ -180,44 +175,99 @@ export default function DashboardTab() {
                 </div>
             ) : (
                 <>
-                    {/* EXPANDED KPIS (14 Cards Grid) */}
-                    <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-7 gap-2 sm:gap-2.5">
-                        <MetricCard 
-                            title={`Total GMV (${timeframe}d)`} 
-                            value={data.overallRevenue || 0} 
-                            subValue={(data.overallOrders || 0) + " TX"}
-                            icon={Package} 
-                        />
-                        <MetricCard 
-                            title={`Success Sales (${timeframe}d)`} 
-                            value={data.totalRevenue} 
-                            subValue={(data.totalOrders || 0) + " TX"}
-                            icon={TrendingUp} 
-                        />
-                        <MetricCard 
-                            title="Success Rate" 
-                            value={`${data.successRate ?? 100}%`}
-                            subValue={`${data.failedOrders || 0} Failed`}
-                            icon={CheckCircle2} 
-                        />
-                        <MetricCard 
-                            title="Avg Order (AOV)" 
-                            value={data.aov || 0} 
-                            subValue="Per Order"
-                            icon={Activity} 
-                        />
-                        <MetricCard 
-                            title={`Peak Rush (${timeframe}d)`} 
-                            value={data.peakHour?.label ? data.peakHour.label.split("(")[0].trim() : "—"} 
-                            subValue={data.peakHour?.orders ? `${data.peakHour.orders} Orders` : "No Peak"}
-                            icon={Clock} 
-                        />
-                        <MetricCard 
-                            title={`Refunded (${timeframe}d)`} 
-                            value={data.refundRevenue || 0} 
-                            subValue={(data.refundOrders || 0) + " TX"}
-                            icon={RefreshCcw} 
-                        />
+                    {/* KPIS (METRICS IN DIRECT COMPACT FORM) */}
+                    <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 2xl:grid-cols-7 gap-1.5 sm:gap-2">
+                        {/* COMBINED: TOTAL GMV & SUCCESS RATE */}
+                        <div 
+                            className="px-2.5 py-1.5 rounded-lg bg-[var(--card)] border border-[var(--border)] flex flex-col justify-between hover:border-[var(--accent)]/30 transition-colors shadow-xs"
+                            title={`Total GMV: ${formatPrice(data.overallRevenue || 0)} (${data.overallOrders || 0} TX) | Success Rate: ${data.successRate ?? 100}% (${data.failedOrders || 0} failed)`}
+                        >
+                            <div className="flex items-center justify-between gap-1">
+                                <span className="text-[10px] font-medium text-[var(--muted)] truncate flex items-center gap-1.5">
+                                    <Package size={11} className="text-[var(--accent)] shrink-0 opacity-80" />
+                                    Total GMV ({timeframe}d)
+                                </span>
+                                <span className="text-[9px] text-[var(--muted)] font-mono shrink-0">
+                                    {(data.overallOrders || 0)} TX
+                                </span>
+                            </div>
+                            <div className="flex items-baseline justify-between gap-1.5 mt-1">
+                                <p className="text-xs sm:text-sm font-bold text-[var(--foreground)] font-mono truncate leading-none">
+                                    {formatPrice(data.overallRevenue || 0)}
+                                </p>
+                                <div className="flex items-center gap-1 shrink-0">
+                                    <span className="text-[10px] font-bold text-emerald-500 dark:text-emerald-400 font-mono flex items-center gap-0.5">
+                                        <CheckCircle2 size={10} className="text-emerald-500 dark:text-emerald-400 shrink-0" />
+                                        {data.successRate ?? 100}%
+                                    </span>
+                                    <span className={`text-[9px] font-mono ${
+                                        (data.failedOrders || 0) > 0 ? "text-rose-500 dark:text-rose-400 font-medium" : "text-[var(--muted)]"
+                                    }`}>
+                                        ({data.failedOrders || 0} fail)
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+
+                        {/* COMBINED: SUCCESS SALES & REFUNDED */}
+                        <div 
+                            className="px-2.5 py-1.5 rounded-lg bg-[var(--card)] border border-[var(--border)] flex flex-col justify-between hover:border-[var(--accent)]/30 transition-colors shadow-xs"
+                            title={`Successful Sales: ${formatPrice(data.totalRevenue || 0)} (${data.totalOrders || 0} TX) | Refunded: ${formatPrice(data.refundRevenue || 0)} (${data.refundOrders || 0} TX)`}
+                        >
+                            <div className="flex items-center justify-between gap-1">
+                                <span className="text-[10px] font-medium text-[var(--muted)] truncate flex items-center gap-1.5">
+                                    <TrendingUp size={11} className="text-[var(--accent)] shrink-0 opacity-80" />
+                                    Success Sales ({timeframe}d)
+                                </span>
+                                <span className="text-[9px] text-[var(--muted)] font-mono shrink-0">
+                                    {data.totalOrders || 0} TX
+                                </span>
+                            </div>
+                            <div className="flex items-baseline justify-between gap-1.5 mt-1">
+                                <p className="text-xs sm:text-sm font-bold text-[var(--foreground)] font-mono truncate leading-none">
+                                    {formatPrice(data.totalRevenue || 0)}
+                                </p>
+                                <div className="flex items-center gap-1 shrink-0">
+                                    {(data.refundRevenue || 0) > 0 ? (
+                                        <span className="text-[10px] font-semibold text-rose-500 dark:text-rose-400 font-mono flex items-center gap-0.5" title="Total Refunded">
+                                            <RefreshCcw size={9} className="shrink-0" />
+                                            -{formatPrice(data.refundRevenue || 0)}
+                                        </span>
+                                    ) : (
+                                        <span className="text-[9px] text-[var(--muted)] font-mono flex items-center gap-0.5">
+                                            <RefreshCcw size={9} className="shrink-0 opacity-60" />
+                                            0 ref
+                                        </span>
+                                    )}
+                                </div>
+                            </div>
+                        </div>
+                        {/* COMBINED: AVG ORDER VALUE (AOV) & PEAK RUSH HOUR */}
+                        <div 
+                            className="px-2.5 py-1.5 rounded-lg bg-[var(--card)] border border-[var(--border)] flex flex-col justify-between hover:border-[var(--accent)]/30 transition-colors shadow-xs"
+                            title={`Avg Order Value (AOV): ${formatPrice(data.aov || 0)} | Peak Rush Hour: ${data.peakHour?.label || "None"} (${data.peakHour?.orders || 0} orders)`}
+                        >
+                            <div className="flex items-center justify-between gap-1">
+                                <span className="text-[10px] font-medium text-[var(--muted)] truncate flex items-center gap-1.5">
+                                    <Activity size={11} className="text-[var(--accent)] shrink-0 opacity-80" />
+                                    Avg Order (AOV)
+                                </span>
+                                <span className="text-[9px] text-[var(--muted)] font-mono shrink-0">
+                                    {data.peakHour?.orders ? `${data.peakHour.orders} Peak` : "Per Order"}
+                                </span>
+                            </div>
+                            <div className="flex items-baseline justify-between gap-1.5 mt-1">
+                                <p className="text-xs sm:text-sm font-bold text-[var(--foreground)] font-mono truncate leading-none">
+                                    {formatPrice(data.aov || 0)}
+                                </p>
+                                <div className="flex items-center gap-1 shrink-0">
+                                    <span className="text-[10px] font-semibold text-amber-500 dark:text-amber-400 font-mono flex items-center gap-0.5" title="Peak Rush Hour">
+                                        <Clock size={10} className="shrink-0" />
+                                        {data.peakHour?.label ? data.peakHour.label.split("(")[0].trim() : "No Peak"}
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
                         <MetricCard 
                             title="1Game Balance" 
                             value={providerBalances.oneGame !== null
@@ -225,6 +275,12 @@ export default function DashboardTab() {
                                 : (apiBalance !== null ? (typeof apiBalance === 'number' ? `$${apiBalance.toFixed(2)}` : String(apiBalance)) : "—")} 
                             subValue="USD"
                             icon={DollarSign} 
+                        />
+                        <MetricCard 
+                            title="User Wallets" 
+                            value={data.walletTotalUsers} 
+                            subValue={(data.activeWalletsCount?.toString() || "0") + " Active"}
+                            icon={Wallet} 
                         />
                         <MetricCard 
                             title="Smile One" 
@@ -240,24 +296,32 @@ export default function DashboardTab() {
                             subValue="INR"
                             icon={DollarSign} 
                         />
-                        <MetricCard 
-                            title="User Wallets" 
-                            value={data.walletTotalUsers} 
-                            subValue={(data.activeWalletsCount?.toString() || "0") + " Active"}
-                            icon={Wallet} 
-                        />
-                        <MetricCard 
-                            title={`Users (${timeframe}d)`} 
-                            value={data.totalUsers?.toString() || "0"} 
-                            subValue={`${data.newUsers || 0} New`}
-                            icon={Users} 
-                        />
-                        <MetricCard 
-                            title={`Active Users (${timeframe}d)`} 
-                            value={data.activeUsers?.toString() || "0"} 
-                            subValue="Logged In"
-                            icon={Users} 
-                        />
+                        {/* COMBINED: USERS & ACTIVE USERS */}
+                        <div 
+                            className="px-2.5 py-1.5 rounded-lg bg-[var(--card)] border border-[var(--border)] flex flex-col justify-between hover:border-[var(--accent)]/30 transition-colors shadow-xs"
+                            title={`Total Users: ${data.totalUsers || 0} | Active (Logged In): ${data.activeUsers || 0} | New: ${data.newUsers || 0}`}
+                        >
+                            <div className="flex items-center justify-between gap-1">
+                                <span className="text-[10px] font-medium text-[var(--muted)] truncate flex items-center gap-1.5">
+                                    <Users size={11} className="text-[var(--accent)] shrink-0 opacity-80" />
+                                    Users ({timeframe}d)
+                                </span>
+                                <span className="text-[9px] text-[var(--muted)] font-mono shrink-0">
+                                    {data.newUsers || 0} New
+                                </span>
+                            </div>
+                            <div className="flex items-baseline justify-between gap-1.5 mt-1">
+                                <p className="text-xs sm:text-sm font-bold text-[var(--foreground)] font-mono truncate leading-none">
+                                    {data.totalUsers?.toString() || "0"}
+                                </p>
+                                <div className="flex items-center gap-1 shrink-0">
+                                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse inline-block" />
+                                    <span className="text-[10px] font-semibold text-emerald-500 dark:text-emerald-400 font-mono">
+                                        {data.activeUsers?.toString() || "0"} Active
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
                         <MetricCard 
                             title={`Support Queries`} 
                             value={`${data.pendingQueries || 0} Open`} 

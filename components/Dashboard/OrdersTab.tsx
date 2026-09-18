@@ -10,6 +10,7 @@ import {
   FiActivity,
   FiLayers,
   FiFilter,
+  FiXCircle,
 } from "react-icons/fi";
 import OrderItem, { OrderType } from "./OrderItem";
 import apiClient from "@/utils/apiClient";
@@ -19,6 +20,8 @@ export default function OrdersTab() {
   const [search, setSearch] = useState("");
   const [debouncedSearch, setDebouncedSearch] = useState("");
   const [status, setStatus] = useState("all");
+  const [showFilters, setShowFilters] = useState(false);
+  const hasActiveFilters = status !== "all";
   const [page, setPage] = useState(1);
   const [limit] = useState(10);
   const [totalCount, setTotalCount] = useState(0);
@@ -71,8 +74,8 @@ export default function OrdersTab() {
     <div className="space-y-4">
       {/* MINIMAL STATS & SEARCH */}
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 border-b border-[var(--border)]/50 pb-3 mb-2">
-        <div className="flex flex-row w-full sm:w-auto gap-2 flex-1">
-          <div className="relative flex-[2] sm:w-72 group">
+        <div className="flex items-center gap-2 flex-1 w-full sm:w-auto">
+          <div className="relative flex-1 group">
             <FiSearch className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--muted)]/50 group-focus-within:text-[var(--accent)] transition-all duration-300" size={13} />
             <input
               value={search}
@@ -81,29 +84,98 @@ export default function OrdersTab() {
               className="w-full pl-10 pr-4 py-2 rounded-xl bg-[var(--card)] border border-[var(--border)] focus:border-[var(--accent)] text-xs font-semibold outline-none transition-all placeholder:text-[var(--muted)]/40 text-[var(--foreground)]"
             />
           </div>
-          <div className="relative flex-[1] sm:w-44 group">
-            <FiFilter className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--muted)]/50 group-focus-within:text-[var(--accent)] transition-all duration-300" size={13} />
-            <select
-              value={status}
-              onChange={(e) => setStatus(e.target.value)}
-              className="w-full pl-10 pr-8 py-2 rounded-xl bg-[var(--card)] border border-[var(--border)] focus:border-[var(--accent)] text-xs font-semibold outline-none transition-all text-[var(--foreground)] appearance-none cursor-pointer"
+          
+          <div className="flex gap-1.5 shrink-0">
+            <button
+              onClick={() => setShowFilters(true)}
+              className={`px-3 py-2 rounded-xl border text-xs font-semibold flex items-center gap-1.5 transition-all ${
+                hasActiveFilters
+                  ? "bg-[var(--accent)] text-white border-[var(--accent)] shadow-sm"
+                  : "bg-[var(--card)] border-[var(--border)] text-[var(--muted)] hover:text-[var(--foreground)]"
+              }`}
+              title="Filters"
             >
-              <option value="all">All Statuses</option>
-              <option value="success">Success</option>
-              <option value="pending">Pending</option>
-              <option value="processing">Processing</option>
-              <option value="failed">Failed</option>
-              <option value="cancelled">Cancelled</option>
-            </select>
-            <div className="absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none text-[var(--muted)]/50 text-[10px]">▼</div>
+              <FiFilter size={12} />
+              <span>Filter</span>
+              {hasActiveFilters && (
+                <span className="w-1.5 h-1.5 rounded-full bg-white ml-0.5" />
+              )}
+            </button>
+
+            {hasActiveFilters && (
+              <button
+                onClick={() => setStatus("all")}
+                className="px-3 py-2 rounded-xl border border-rose-500/20 text-rose-500 hover:bg-rose-500/10 text-xs font-semibold transition-colors"
+              >
+                Clear
+              </button>
+            )}
           </div>
         </div>
 
-        <div className="flex items-center gap-2 self-end sm:self-auto px-3 py-1.5 rounded-xl bg-[var(--card)] border border-[var(--border)]">
+        <div className="flex items-center gap-2 self-end sm:self-auto px-3 py-1.5 rounded-xl bg-[var(--card)] border border-[var(--border)] shrink-0">
           <span className="text-[9px] font-black uppercase tracking-wider text-[var(--muted)]">Total Orders:</span>
           <span className="text-xs font-mono font-black text-[var(--foreground)]">{loading ? "..." : totalCount}</span>
         </div>
       </div>
+
+      {/* FILTER DRAWER */}
+      {showFilters && (
+        <div className="fixed inset-0 z-[1200] flex justify-end">
+          <div className="absolute inset-0 bg-black/50 backdrop-blur-sm" onClick={() => setShowFilters(false)} />
+          <div className="relative w-full max-w-xs bg-[var(--card)] border-l border-[var(--border)] shadow-2xl p-5 space-y-5 flex flex-col justify-between">
+            <div className="space-y-4">
+              <div className="flex items-center justify-between pb-2 border-b border-[var(--border)]">
+                <span className="text-sm font-semibold text-[var(--foreground)]">Filter Orders</span>
+                <button onClick={() => setShowFilters(false)} className="p-1.5 rounded-lg hover:bg-[var(--foreground)]/5 text-[var(--muted)]">
+                  <FiXCircle size={15} />
+                </button>
+              </div>
+
+              <div>
+                <p className="text-[10px] text-[var(--muted)] font-semibold uppercase tracking-wider mb-2">Status</p>
+                <div className="grid grid-cols-2 gap-1.5">
+                  {[
+                    { val: "all", label: "All Statuses" },
+                    { val: "success", label: "Success" },
+                    { val: "pending", label: "Pending" },
+                    { val: "processing", label: "Processing" },
+                    { val: "failed", label: "Failed" },
+                    { val: "cancelled", label: "Cancelled" },
+                  ].map((opt) => (
+                    <button
+                      key={opt.val}
+                      onClick={() => setStatus(opt.val)}
+                      className={`py-2 px-2 rounded-xl text-xs font-medium text-center capitalize transition-all ${
+                        status === opt.val
+                          ? "bg-[var(--accent)] text-white font-semibold shadow-sm"
+                          : "border border-[var(--border)] text-[var(--muted)] hover:text-[var(--foreground)] bg-[var(--background)]"
+                      }`}
+                    >
+                      {opt.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </div>
+
+            <div className="flex gap-2 pt-4 border-t border-[var(--border)]">
+              <button
+                onClick={() => setStatus("all")}
+                className="flex-1 py-2 rounded-xl border border-[var(--border)] text-xs font-medium text-[var(--muted)] hover:text-[var(--foreground)] transition-colors"
+              >
+                Reset
+              </button>
+              <button
+                onClick={() => setShowFilters(false)}
+                className="flex-1 py-2 rounded-xl bg-[var(--accent)] text-white text-xs font-semibold hover:brightness-110 transition-colors"
+              >
+                Apply
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* ORDERS LIST */}
       <div className="min-h-[400px] relative">

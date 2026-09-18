@@ -2,15 +2,20 @@
 
 import { useEffect, useState, useCallback } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
+import Link from "next/link";
+import Image from "next/image";
 import {
   Wallet, DollarSign, List, ShoppingCart, Tag, Gift,
   Users, MessageSquare, Mail, Key, BarChart2, Settings,
   FileText, Menu, X, ChevronRight
 } from "lucide-react";
+import { FiExternalLink } from "react-icons/fi";
 import apiClient from "@/utils/apiClient";
 import AuthGuard from "@/components/AuthGuard";
 import dynamic from "next/dynamic";
 import { useAuthStore } from "@/store/useAuthStore";
+import ThemeToggle from "@/components/ThemeToggle/ThemeToggle";
+import { getUsdRate, roundToCents } from "@/utils/currency";
 
 const LoadingFallback = () => (
   <div className="p-12 flex justify-center items-center text-sm text-[var(--muted)] animate-pulse">
@@ -163,13 +168,13 @@ export default function AdminPanelPage() {
       const res  = await apiClient.get(`/api/admin/pricing?userType=${type}`);
       const d    = res.data;
       if (!d.success) return;
-      const rate = Number(process.env.NEXT_PUBLIC_USD_RATE) || 98;
+      const rate = getUsdRate();
       setSlabs(
         (d.data?.slabs || []).length
-          ? d.data.slabs.map(s => ({ ...s, min: +(s.min / rate).toFixed(2), max: +(s.max / rate).toFixed(2) }))
+          ? d.data.slabs.map(s => ({ ...s, min: roundToCents(s.min / rate), max: roundToCents(s.max / rate) }))
           : [{ min: 0, max: 0, percent: 0 }]
       );
-      setOverrides((d.data?.overrides || []).map(o => ({ ...o, fixedPrice: +(o.fixedPrice / rate).toFixed(2) })));
+      setOverrides((d.data?.overrides || []).map(o => ({ ...o, fixedPrice: roundToCents(o.fixedPrice / rate) })));
     } catch {}
   };
 
@@ -180,11 +185,11 @@ export default function AdminPanelPage() {
   const savePricing = async () => {
     try {
       setSavingPricing(true);
-      const rate = Number(process.env.NEXT_PUBLIC_USD_RATE) || 98;
+      const rate = getUsdRate();
       const res  = await apiClient.patch("/api/admin/pricing", {
         userType: pricingType,
-        slabs:    [...slabs].sort((a, b) => a.min - b.min).map(s => ({ ...s, min: Math.round(s.min * rate), max: Math.round(s.max * rate) })),
-        overrides: overrides.map(o => ({ ...o, fixedPrice: Math.round(o.fixedPrice * rate), useOverride: Boolean(o.useOverride) })),
+        slabs:    [...slabs].sort((a, b) => a.min - b.min).map(s => ({ ...s, min: roundToCents(s.min) * rate, max: roundToCents(s.max) * rate })),
+        overrides: overrides.map(o => ({ ...o, fixedPrice: roundToCents(o.fixedPrice) * rate, useOverride: Boolean(o.useOverride) })),
       });
       alert(res.data.success ? "Pricing updated!" : res.data.message || "Failed");
     } catch (err) {
@@ -256,29 +261,63 @@ export default function AdminPanelPage() {
 
   return (
     <AuthGuard>
-      <div className="min-h-screen bg-[var(--background)] flex flex-col">
+      <div className="min-h-screen bg-[var(--background)] flex flex-col -mt-16 -mb-24 md:-mb-0">
 
         {/* ── TOP HEADER ── */}
-        <header className="sticky top-0 z-40 flex items-center justify-between gap-3 px-3 sm:px-5 py-2.5 bg-[var(--card)] border-b border-[var(--border)]">
-          <div className="flex items-center gap-3">
+        <header className="sticky top-0 z-40 flex items-center justify-between gap-3 px-3 sm:px-5 py-2.5 bg-[var(--card)]/95 backdrop-blur-md border-b border-[var(--border)]">
+          <div className="flex items-center gap-2.5 sm:gap-3.5">
             {/* Mobile hamburger */}
             <button
               onClick={() => setMobileOpen(true)}
+              aria-label="Open menu"
               className="lg:hidden p-1.5 rounded-lg hover:bg-[var(--foreground)]/5 transition-colors"
             >
               <Menu size={18} className="text-[var(--foreground)]" />
             </button>
+
+            <Link href="/" className="flex items-center gap-2 hover:opacity-85 transition-opacity shrink-0">
+              <Image
+                src="/bb-api-logo.png"
+                alt="BlueBuff API"
+                width={110}
+                height={32}
+                priority
+                className="h-7 sm:h-8 w-auto object-contain"
+              />
+            </Link>
+
+            <div className="h-4 w-[1px] bg-[var(--border)] hidden sm:block" />
+
             <div>
-              <p className="text-xs font-semibold text-[var(--foreground)]">Owner Panel</p>
+              <div className="flex items-center gap-1.5">
+                <p className="text-xs font-bold text-[var(--foreground)] leading-tight">Owner Console</p>
+                <span className="text-[9px] font-black uppercase tracking-wider px-1.5 py-0.5 rounded bg-[var(--accent)]/15 text-[var(--accent)]">
+                  Admin
+                </span>
+              </div>
               <p className="text-[10px] text-[var(--muted)]">{getTabLabel(activeTab)}</p>
             </div>
           </div>
 
-          {/* Provider balances */}
-          <div className="hidden sm:flex items-center gap-1.5 flex-wrap">
-            <BalancePill label="1Game"    value={fmtBalance(providerBalances.oneGame)}  color="blue" />
-            <BalancePill label="Smile"    value={fmtBalance(providerBalances.smileOne, "")} color="purple" />
-            <BalancePill label="Topzy"    value={fmtBalance(providerBalances.topzy, "₹")} color="emerald" />
+          {/* Right actions */}
+          <div className="flex items-center gap-2 sm:gap-3">
+            {/* Provider balances */}
+            <div className="hidden sm:flex items-center gap-1.5 flex-wrap">
+              <BalancePill label="1Game"    value={fmtBalance(providerBalances.oneGame)}  color="blue" />
+              <BalancePill label="Smile"    value={fmtBalance(providerBalances.smileOne, "")} color="purple" />
+              <BalancePill label="Topzy"    value={fmtBalance(providerBalances.topzy, "₹")} color="emerald" />
+            </div>
+
+            <ThemeToggle />
+
+            <Link
+              href="/"
+              className="hidden sm:flex items-center gap-1 text-[11px] font-semibold text-[var(--muted)] hover:text-[var(--accent)] px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--foreground)]/5 transition-all"
+              title="Return to Main Store"
+            >
+              <span>Store</span>
+              <FiExternalLink size={12} />
+            </Link>
           </div>
         </header>
 
@@ -291,16 +330,67 @@ export default function AdminPanelPage() {
 
           {/* ── MOBILE DRAWER ── */}
           {mobileOpen && (
-            <div className="fixed inset-0 z-50 lg:hidden">
-              <div className="absolute inset-0 bg-black/50 backdrop-blur-sm" onClick={() => setMobileOpen(false)} />
-              <div className="absolute top-0 left-0 h-full w-64 bg-[var(--card)] border-r border-[var(--border)] shadow-2xl overflow-y-auto">
-                <div className="flex items-center justify-between px-4 py-3 border-b border-[var(--border)]">
-                  <span className="text-sm font-semibold text-[var(--foreground)]">Menu</span>
-                  <button onClick={() => setMobileOpen(false)} className="p-1 rounded-md hover:bg-[var(--foreground)]/5">
-                    <X size={16} className="text-[var(--muted)]" />
+            <div className="fixed inset-0 z-[100] lg:hidden">
+              {/* Backdrop */}
+              <div
+                className="absolute inset-0 bg-black/60 backdrop-blur-sm transition-opacity"
+                onClick={() => setMobileOpen(false)}
+              />
+              {/* Slide Drawer */}
+              <div className="absolute top-0 left-0 h-full w-72 max-w-[85vw] bg-[var(--card)] border-r border-[var(--border)] shadow-2xl flex flex-col z-10">
+                {/* Drawer Header */}
+                <div className="flex items-center justify-between px-4 py-3 border-b border-[var(--border)] bg-[var(--card)]">
+                  <Link href="/" onClick={() => setMobileOpen(false)} className="flex items-center gap-2">
+                    <Image
+                      src="/bb-api-logo.png"
+                      alt="BlueBuff API"
+                      width={100}
+                      height={28}
+                      priority
+                      className="h-6 w-auto object-contain"
+                    />
+                    <span className="text-[9px] font-black uppercase tracking-wider px-1.5 py-0.5 rounded bg-[var(--accent)]/15 text-[var(--accent)]">
+                      Owner
+                    </span>
+                  </Link>
+                  <button
+                    onClick={() => setMobileOpen(false)}
+                    aria-label="Close menu"
+                    className="p-1.5 rounded-md hover:bg-[var(--foreground)]/5 text-[var(--muted)] hover:text-[var(--foreground)] transition-colors"
+                  >
+                    <X size={18} />
                   </button>
                 </div>
-                <SidebarContent />
+
+                {/* Drawer Nav with no-scrollbar to remove purple scrollbar thumb */}
+                <div className="flex-1 overflow-y-auto no-scrollbar">
+                  <SidebarContent />
+
+                  {/* Mobile Provider Balances inside drawer */}
+                  <div className="px-4 py-3 border-t border-[var(--border)] sm:hidden flex flex-col gap-2">
+                    <p className="text-[9px] font-semibold uppercase tracking-[0.18em] text-[var(--muted)]/60 px-1">
+                      Provider Balances
+                    </p>
+                    <div className="grid grid-cols-1 gap-1.5">
+                      <BalancePill label="1Game" value={fmtBalance(providerBalances.oneGame)} color="blue" />
+                      <BalancePill label="Smile" value={fmtBalance(providerBalances.smileOne, "")} color="purple" />
+                      <BalancePill label="Topzy" value={fmtBalance(providerBalances.topzy, "₹")} color="emerald" />
+                    </div>
+                  </div>
+                </div>
+
+                {/* Drawer Footer */}
+                <div className="p-3 border-t border-[var(--border)] flex items-center justify-between bg-[var(--background)]/50">
+                  <Link
+                    href="/"
+                    onClick={() => setMobileOpen(false)}
+                    className="flex items-center gap-1.5 text-xs font-semibold text-[var(--muted)] hover:text-[var(--accent)] transition-colors"
+                  >
+                    <FiExternalLink size={13} />
+                    <span>Visit Store</span>
+                  </Link>
+                  <ThemeToggle />
+                </div>
               </div>
             </div>
           )}

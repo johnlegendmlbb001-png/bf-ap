@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import { formatPrice } from "@/utils/currency";
 import apiClient from "@/utils/apiClient";
+import CopyButton from "@/components/UI/CopyButton";
 
 export default function TransactionsTab() {
   const [transactions, setTransactions] = useState([]);
@@ -187,35 +188,60 @@ export default function TransactionsTab() {
           </div>
 
           {/* MOBILE LIST */}
-          <div className="lg:hidden space-y-2">
+          <div className="lg:hidden space-y-2.5">
             {transactions.map((t) => {
               const meta = statusMeta[t.status] || statusMeta.pending;
               return (
                 <div
                   key={t._id}
                   onClick={() => setSelectedTx(t)}
-                  className="p-3.5 rounded-xl border border-[var(--border)] bg-[var(--card)] space-y-2.5 cursor-pointer hover:border-[var(--accent)]/20 transition-all"
+                  className="p-3.5 rounded-xl border border-[var(--border)] bg-[var(--card)] space-y-2.5 cursor-pointer hover:border-[var(--accent)]/30 transition-all shadow-sm"
                 >
                   <div className="flex justify-between items-start gap-2">
-                    <div className="min-w-0">
-                      <div className="flex items-center gap-1.5 mb-1">
-                        <span className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[9px] font-medium ${meta.class}`}>
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-center gap-1.5 mb-1.5 flex-wrap">
+                        <span className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[9px] font-semibold ${meta.class}`}>
                           {meta.icon} {meta.label}
                         </span>
-                        <span className="text-[10px] text-[var(--muted)] uppercase">{t.paymentMethod}</span>
+                        <span className="text-[9px] font-bold text-[var(--muted)] bg-[var(--foreground)]/5 border border-[var(--border)] px-1.5 py-0.5 rounded uppercase">
+                          {t.paymentMethod || "N/A"}
+                        </span>
                       </div>
-                      <p className="text-xs font-medium text-[var(--foreground)] uppercase truncate">{t.gameSlug}</p>
-                      <p className="text-[10px] text-[var(--muted)] truncate">{t.email || "Guest"}</p>
+                      <div className="flex items-center gap-1" onClick={(e) => e.stopPropagation()}>
+                        <span className="text-[10px] font-mono text-[var(--accent)] uppercase font-semibold">
+                          #{t.orderId}
+                        </span>
+                        <CopyButton text={t.orderId} variant="icon" iconSize={10} className="p-0.5 text-[var(--muted)] hover:text-[var(--accent)]" title="Copy Order ID" />
+                      </div>
                     </div>
+
                     <div className="text-right shrink-0">
-                      <span className="text-xs font-semibold text-emerald-500 font-mono block">{formatPrice(t.price)}</span>
-                      <span className="text-[10px] text-[var(--muted)]">{new Date(t.createdAt).toLocaleDateString("en-IN")}</span>
+                      <span className="text-sm font-bold text-emerald-500 font-mono block">{formatPrice(t.price)}</span>
                     </div>
                   </div>
 
-                  <div className="text-[10px] font-mono text-[var(--muted)] border-t border-[var(--border)] pt-2 flex justify-between items-center">
-                    <span className="uppercase">{t.orderId}</span>
-                    <span className="text-[var(--accent)]">View &rarr;</span>
+                  <div className="bg-[var(--background)]/70 rounded-lg p-2.5 border border-[var(--border)]/40 space-y-1 text-[11px]">
+                    <div className="flex items-center gap-1.5 font-bold uppercase text-[var(--foreground)]">
+                      <Gamepad2 size={13} className="text-[var(--accent)]" />
+                      <span>{t.gameSlug}</span>
+                    </div>
+                    <div className="flex items-center justify-between gap-2 text-[10px] text-[var(--muted)] pt-1 border-t border-[var(--border)]/30 flex-wrap">
+                      <span className="truncate max-w-[150px] text-[var(--foreground)]/80">{t.email || "Guest"}</span>
+                      {t.playerId && (
+                        <span className="font-mono text-[var(--foreground)] font-semibold">ID: {t.playerId}</span>
+                      )}
+                    </div>
+                  </div>
+
+                  <div className="flex justify-between items-center text-[10px] border-t border-[var(--border)]/40 pt-1 text-[var(--muted)]">
+                    <div className="flex items-center gap-1 font-mono">
+                      <Clock size={10} className="shrink-0" />
+                      <span>
+                        {new Date(t.createdAt).toLocaleDateString("en-IN", { day: "2-digit", month: "short" })}{" "}
+                        {new Date(t.createdAt).toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit", hour12: true })}
+                      </span>
+                    </div>
+                    <span className="text-[var(--accent)] font-semibold hover:underline">Details &rarr;</span>
                   </div>
                 </div>
               );

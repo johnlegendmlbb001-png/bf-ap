@@ -40,7 +40,7 @@ export async function GET(req, { params }) {
             };
         }));
 
-        const rate = Number(process.env.NEXT_PUBLIC_USD_RATE) || 98.5;
+        const rate = Number(process.env.NEXT_PUBLIC_USD_RATE) || 98;
 
         return NextResponse.json({
             success: true,

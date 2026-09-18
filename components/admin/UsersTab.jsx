@@ -7,6 +7,7 @@ import {
   Tag, Plus, Crown
 } from "lucide-react";
 import apiClient from "@/utils/apiClient";
+import CopyButton from "@/components/UI/CopyButton";
 
 const ALLOWED_TAGS = ["premium", "rare", "new", "loyal", "vip", "special"];
 
@@ -226,21 +227,28 @@ export default function UsersTab() {
           </div>
 
           {/* Mobile */}
-          <div className="lg:hidden space-y-2">
+          <div className="lg:hidden space-y-2.5">
             {users.map(u => (
-              <div key={u._id} onClick={() => setSelectedUser(u)} className="p-3 rounded-xl bg-[var(--card)] border border-[var(--border)] cursor-pointer hover:border-[var(--accent)]/20 transition-colors">
+              <div key={u._id} onClick={() => setSelectedUser(u)} className="p-3.5 rounded-xl bg-[var(--card)] border border-[var(--border)] cursor-pointer hover:border-[var(--accent)]/30 transition-all shadow-sm space-y-2.5">
                 <div className="flex items-start justify-between gap-2">
-                  <div className="flex items-center gap-2.5 min-w-0">
+                  <div className="flex items-center gap-2.5 min-w-0 flex-1">
                     <Avatar user={u} />
-                    <div className="min-w-0">
-                      <p className="text-xs font-medium text-[var(--foreground)] truncate">{u.name}</p>
-                      <p className="text-[10px] text-[var(--muted)] truncate">{u.email}</p>
-                      <div className="flex gap-1 mt-1">
-                        {u.tags?.map(tag => <span key={tag} className={`px-1 py-0.5 rounded text-[9px] ${tagColor(tag)}`}>#{tag}</span>)}
+                    <div className="min-w-0 flex-1">
+                      <p className="text-xs font-semibold text-[var(--foreground)] truncate">{u.name}</p>
+                      <div className="flex items-center gap-1 text-[10px] font-mono text-[var(--muted)]" onClick={e => e.stopPropagation()}>
+                        <span>ID: {u.userId}</span>
+                        <CopyButton text={u.userId} variant="icon" iconSize={10} className="p-0.5 text-[var(--muted)] hover:text-[var(--accent)]" title="Copy User ID" />
                       </div>
+                      <p className="text-[10px] text-[var(--muted)] truncate mt-0.5">{u.email}</p>
+                      {u.phone && <p className="text-[10px] text-[var(--muted)] truncate">{u.phone}</p>}
+                      {u.tags && u.tags.length > 0 && (
+                        <div className="flex gap-1 mt-1 flex-wrap">
+                          {u.tags.map(tag => <span key={tag} className={`px-1.5 py-0.5 rounded text-[9px] font-medium ${tagColor(tag)}`}>#{tag}</span>)}
+                        </div>
+                      )}
                     </div>
                   </div>
-                  <div onClick={e => e.stopPropagation()}>
+                  <div onClick={e => e.stopPropagation()} className="shrink-0">
                     <RoleDropdown
                       value={u.userType} compact
                       disabled={updatingUserId === u.userId || u.userType === "owner"}
@@ -248,8 +256,9 @@ export default function UsersTab() {
                     />
                   </div>
                 </div>
-                <div className="flex items-center gap-4 mt-2 pt-2 border-t border-[var(--border)] text-[10px] text-[var(--muted)]">
-                  <span>{u.totalOrders || 0} orders</span>
+
+                <div className="flex items-center justify-between pt-2 border-t border-[var(--border)]/40 text-[10px] text-[var(--muted)] flex-wrap gap-2">
+                  <span className="font-medium text-[var(--foreground)]">{u.totalOrders || 0} orders</span>
                   <span>Joined {fmtDate(u.createdAt, { day: "2-digit", month: "short" })}</span>
                   <span>Active {u.lastLogin ? fmtDate(u.lastLogin, { day: "2-digit", month: "short" }) : "Never"}</span>
                 </div>

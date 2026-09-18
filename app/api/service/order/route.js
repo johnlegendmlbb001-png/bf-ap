@@ -171,7 +171,7 @@ export async function POST(req) {
             return NextResponse.json({
                 success: false,
                 status: "failed",
-                message: `Insufficient wallet balance. Required: $${(price / (Number(process.env.NEXT_PUBLIC_USD_RATE) || 98.5)).toFixed(2)}`
+                message: `Insufficient wallet balance. Required: $${(price / (Number(process.env.NEXT_PUBLIC_USD_RATE) || 98)).toFixed(2)}`
             }, { status: 403 });
         }
 
@@ -289,7 +289,7 @@ export async function POST(req) {
 
                 // ⚡ AUTOMATIC REFUND: Fulfillment failed
                 const refundedUser = await User.findByIdAndUpdate(auth.user.id, { $inc: { wallet: price } }, { new: true });
-                console.log(`[Service API] Order ${orderId} failed. Automatically refunded $${(price / (Number(process.env.NEXT_PUBLIC_USD_RATE) || 98.5)).toFixed(2)}.`);
+                console.log(`[Service API] Order ${orderId} failed. Automatically refunded $${(price / (Number(process.env.NEXT_PUBLIC_USD_RATE) || 98)).toFixed(2)}.`);
 
                 // 🛡️ Record Wallet Transaction (Refund)
                 const refundTxId = `TXN${Date.now()}${Math.random().toString(36).substring(2, 7).toUpperCase()}`;
@@ -311,7 +311,7 @@ export async function POST(req) {
             newOrder.externalResponse = [gameData];
             await newOrder.save();
 
-            const rate = Number(process.env.NEXT_PUBLIC_USD_RATE) || 98.5;
+            const rate = Number(process.env.NEXT_PUBLIC_USD_RATE) || 98;
 
             if (isSuccess) {
                 return NextResponse.json({

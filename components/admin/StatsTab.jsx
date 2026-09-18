@@ -12,11 +12,15 @@ import {
     FiFilter,
     FiCheckCircle,
     FiXCircle,
-    FiChevronDown
+    FiChevronDown,
+    FiClock,
+    FiArrowDownLeft,
+    FiArrowUpRight
 } from "react-icons/fi";
 import { Loader2 } from "lucide-react";
 import { formatPrice } from "@/utils/currency";
 import apiClient from "@/utils/apiClient";
+import CopyButton from "@/components/UI/CopyButton";
 
 export default function StatsTab() {
     const [loading, setLoading] = useState(true);
@@ -47,6 +51,8 @@ export default function StatsTab() {
     const [historyType, setHistoryType] = useState("");
     const [historyStatus, setHistoryStatus] = useState("");
     const [historyTotalPages, setHistoryTotalPages] = useState(1);
+    const [showHistoryFilters, setShowHistoryFilters] = useState(false);
+    const hasActiveHistoryFilters = Boolean(historyType || historyStatus);
 
     // Tab State
     const [activeTab, setActiveTab] = useState("history"); // history | wallets
@@ -339,38 +345,45 @@ export default function StatsTab() {
             {/* ================= TAB 1: HISTORY ================= */}
             {activeTab === "history" && (
                 <div className="space-y-3">
-                    <div className="flex flex-col sm:flex-row gap-2 items-center justify-between">
-                        <div className="relative flex-1 w-full">
+                    <div className="flex gap-2 items-center">
+                        <div className="relative flex-1">
                             <FiSearch className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--muted)]" size={13} />
                             <input
                                 value={historySearch}
                                 onChange={(e) => { setHistorySearch(e.target.value); setHistoryPage(1); }}
                                 placeholder="Search transactions..."
-                                className="w-full pl-9 pr-3 py-2 rounded-lg bg-[var(--card)] border border-[var(--border)] text-xs text-[var(--foreground)] focus:outline-none focus:border-[var(--accent)]"
+                                className="w-full pl-9 pr-3 py-2 rounded-lg bg-[var(--card)] border border-[var(--border)] text-xs text-[var(--foreground)] focus:outline-none focus:border-[var(--accent)] placeholder:text-[var(--muted)]/50"
                             />
                         </div>
                         
-                        <div className="flex gap-2 w-full sm:w-auto flex-wrap">
-                            <select
-                                value={historyType}
-                                onChange={(e) => { setHistoryType(e.target.value); setHistoryPage(1); }}
-                                className="flex-1 sm:flex-none px-3 py-2 rounded-lg bg-[var(--card)] border border-[var(--border)] text-xs text-[var(--foreground)] focus:outline-none"
+                        <div className="flex gap-1.5 shrink-0">
+                            <button
+                                onClick={() => setShowHistoryFilters(true)}
+                                className={`px-3 py-2 rounded-lg border text-xs flex items-center gap-1.5 transition-colors ${
+                                    hasActiveHistoryFilters
+                                        ? "bg-[var(--accent)] text-white border-[var(--accent)] font-semibold shadow-sm"
+                                        : "bg-[var(--card)] border-[var(--border)] text-[var(--muted)] hover:text-[var(--foreground)]"
+                                }`}
+                                title="Filters"
                             >
-                                <option value="">All Actions</option>
-                                <option value="credit">Added (+)</option>
-                                <option value="debit">Spent (-)</option>
-                            </select>
+                                <FiFilter size={12} /> Filter
+                                {hasActiveHistoryFilters && (
+                                    <span className="w-1.5 h-1.5 rounded-full bg-white ml-0.5" />
+                                )}
+                            </button>
 
-                            <select
-                                value={historyStatus}
-                                onChange={(e) => { setHistoryStatus(e.target.value); setHistoryPage(1); }}
-                                className="flex-1 sm:flex-none px-3 py-2 rounded-lg bg-[var(--card)] border border-[var(--border)] text-xs text-[var(--foreground)] focus:outline-none"
-                            >
-                                <option value="">All Status</option>
-                                <option value="success">Success</option>
-                                <option value="failed">Failed</option>
-                                <option value="pending">Pending</option>
-                            </select>
+                            {hasActiveHistoryFilters && (
+                                <button
+                                    onClick={() => {
+                                        setHistoryType("");
+                                        setHistoryStatus("");
+                                        setHistoryPage(1);
+                                    }}
+                                    className="px-3 py-2 rounded-lg border border-rose-500/20 text-rose-500 hover:bg-rose-500/10 text-xs transition-colors"
+                                >
+                                    Clear
+                                </button>
+                            )}
                         </div>
                     </div>
 
@@ -468,26 +481,110 @@ export default function StatsTab() {
                     </div>
 
                     {/* MOBILE CARDS */}
-                    <div className="md:hidden space-y-2">
-                        {history.map((txn) => (
-                            <div key={txn._id} className="p-3 rounded-xl border border-[var(--border)] bg-[var(--card)] space-y-2">
-                                <div className="flex justify-between items-start">
-                                    <div>
-                                        <p className="text-xs font-medium text-[var(--foreground)]">{txn.userId || txn.email}</p>
-                                        <p className="text-[10px] font-mono text-[var(--muted)]">{txn.transactionId}</p>
-                                    </div>
-                                    <span className={`text-xs font-bold font-mono ${txn.type === "credit" ? "text-emerald-500" : "text-rose-500"}`}>
-                                        {txn.type === "credit" ? "+" : "-"}{formatPrice(txn.amount)}
-                                    </span>
-                                </div>
-                                <div className="flex items-center justify-between text-[10px] border-t border-[var(--border)] pt-2">
-                                    <span className="text-[var(--muted)] truncate max-w-[140px]">{txn.description || "—"}</span>
-                                    <span className={`px-1.5 py-0.5 rounded ${txn.status === "success" ? "text-emerald-500" : "text-rose-500"}`}>
-                                        {txn.status}
-                                    </span>
-                                </div>
+                    <div className="md:hidden space-y-2.5">
+                        {historyLoading ? (
+                            <div className="p-8 text-center text-[var(--muted)] border border-[var(--border)] rounded-xl bg-[var(--card)]">
+                                <Loader2 className="animate-spin mx-auto mb-2 text-[var(--accent)]" size={18} />
+                                Loading history...
                             </div>
-                        ))}
+                        ) : history.length === 0 ? (
+                            <div className="p-8 text-center text-[var(--muted)] border border-[var(--border)] rounded-xl bg-[var(--card)] text-xs">
+                                No transactions found.
+                            </div>
+                        ) : (
+                            history.map((txn) => (
+                                <div key={txn._id} className="p-3.5 rounded-xl border border-[var(--border)] bg-[var(--card)] space-y-2.5 shadow-sm">
+                                    {/* Top Row: User details & Amount */}
+                                    <div className="flex justify-between items-start gap-2">
+                                        <div className="min-w-0 flex-1">
+                                            <div className="flex items-center gap-1.5 flex-wrap">
+                                                <span className="text-xs font-semibold text-[var(--foreground)] truncate">
+                                                    {txn.userId || txn.email || "Unknown User"}
+                                                </span>
+                                                {txn.userId && (
+                                                    <CopyButton text={txn.userId} variant="icon" iconSize={10} className="p-0.5 text-[var(--muted)] hover:text-[var(--accent)]" title="Copy User ID" />
+                                                )}
+                                            </div>
+                                            {txn.email && txn.userId && (
+                                                <p className="text-[10px] text-[var(--muted)] truncate mt-0.5">{txn.email}</p>
+                                            )}
+                                        </div>
+                                        <div className="text-right shrink-0">
+                                            <span className={`text-xs font-bold font-mono block ${txn.type === "credit" ? "text-emerald-500" : "text-rose-500"}`}>
+                                                {txn.type === "credit" ? "+" : "-"}{formatPrice(txn.amount)}
+                                            </span>
+                                            <span className={`inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-[8px] font-bold uppercase tracking-wider mt-0.5 ${
+                                                txn.type === "credit" ? "bg-emerald-500/10 text-emerald-500 border border-emerald-500/20" : "bg-rose-500/10 text-rose-500 border border-rose-500/20"
+                                            }`}>
+                                                {txn.type === "credit" ? <FiArrowDownLeft size={9} /> : <FiArrowUpRight size={9} />}
+                                                {txn.type === "credit" ? "Added" : "Spent"}
+                                            </span>
+                                        </div>
+                                    </div>
+
+                                    {/* Middle: Txn ID & Description */}
+                                    <div className="bg-[var(--background)]/70 rounded-lg p-2 border border-[var(--border)]/40 space-y-1">
+                                        <div className="flex items-center justify-between gap-1 text-[10px] font-mono">
+                                            <span className="text-[var(--muted)] truncate" title={txn.transactionId}>
+                                                {txn.transactionId}
+                                            </span>
+                                            <CopyButton text={txn.transactionId} variant="icon" iconSize={10} className="p-0.5 text-[var(--muted)]" title="Copy Txn ID" />
+                                        </div>
+                                        {txn.description && (
+                                            <p className="text-[11px] text-[var(--foreground)] font-medium leading-tight break-words">
+                                                {txn.description}
+                                            </p>
+                                        )}
+                                    </div>
+
+                                    {/* Bottom: Date/Time, Status & Actions */}
+                                    <div className="flex items-center justify-between gap-2 pt-1 border-t border-[var(--border)]/40 text-[10px]">
+                                        <div className="flex items-center gap-1 text-[var(--muted)] font-mono">
+                                            <FiClock size={10} className="shrink-0" />
+                                            <span>
+                                                {new Date(txn.createdAt).toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "2-digit" })}{" "}
+                                                {new Date(txn.createdAt).toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit", hour12: true })}
+                                            </span>
+                                        </div>
+
+                                        <div className="flex items-center gap-1.5 shrink-0">
+                                            <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded text-[9px] font-semibold uppercase ${
+                                                txn.status === "success"
+                                                    ? "bg-emerald-500/10 text-emerald-500 border border-emerald-500/20"
+                                                    : txn.status === "failed"
+                                                    ? "bg-rose-500/10 text-rose-500 border border-rose-500/20"
+                                                    : "bg-amber-500/10 text-amber-500 border border-amber-500/20"
+                                            }`}>
+                                                <span className={`w-1.5 h-1.5 rounded-full ${
+                                                    txn.status === "success" ? "bg-emerald-500" : txn.status === "failed" ? "bg-rose-500" : "bg-amber-500 animate-pulse"
+                                                }`} />
+                                                {txn.status || "success"}
+                                            </span>
+
+                                            {/* Action buttons on mobile */}
+                                            {txn.status !== "success" && (
+                                                <button
+                                                    onClick={() => handleStatusUpdate(txn._id, "success")}
+                                                    className="p-1 rounded bg-emerald-500/10 text-emerald-500 border border-emerald-500/20 hover:bg-emerald-500/20 transition-colors"
+                                                    title="Mark Success"
+                                                >
+                                                    <FiCheckCircle size={12} />
+                                                </button>
+                                            )}
+                                            {txn.status !== "failed" && (
+                                                <button
+                                                    onClick={() => handleStatusUpdate(txn._id, "failed")}
+                                                    className="p-1 rounded bg-rose-500/10 text-rose-500 border border-rose-500/20 hover:bg-rose-500/20 transition-colors"
+                                                    title="Mark Failed"
+                                                >
+                                                    <FiXCircle size={12} />
+                                                </button>
+                                            )}
+                                        </div>
+                                    </div>
+                                </div>
+                            ))
+                        )}
                     </div>
 
                     {/* PAGINATION */}
@@ -530,8 +627,8 @@ export default function StatsTab() {
                         </div>
                     </div>
 
-                    {/* WALLETS TABLE */}
-                    <div className="rounded-xl border border-[var(--border)] bg-[var(--card)] overflow-hidden">
+                    {/* WALLETS TABLE (DESKTOP) */}
+                    <div className="hidden md:block rounded-xl border border-[var(--border)] bg-[var(--card)] overflow-hidden">
                         <div className="overflow-x-auto">
                         <table className="w-full text-left text-xs min-w-[380px]">
                             <thead className="bg-[var(--background)] border-b border-[var(--border)] text-[var(--muted)]">
@@ -586,6 +683,62 @@ export default function StatsTab() {
                             </tbody>
                         </table>
                         </div>
+                    </div>
+
+                    {/* WALLETS MOBILE CARDS */}
+                    <div className="md:hidden space-y-2.5">
+                        {walletLoading ? (
+                            <div className="p-8 text-center text-[var(--muted)] border border-[var(--border)] rounded-xl bg-[var(--card)]">
+                                <Loader2 className="animate-spin mx-auto mb-2 text-[var(--accent)]" size={18} />
+                                Loading wallets...
+                            </div>
+                        ) : (!data.wallets || !data.wallets.length) ? (
+                            <div className="p-8 text-center text-[var(--muted)] border border-[var(--border)] rounded-xl bg-[var(--card)] text-xs">
+                                No users found.
+                            </div>
+                        ) : (
+                            data.wallets.map((user, idx) => (
+                                <div key={user._id} className="p-3.5 rounded-xl border border-[var(--border)] bg-[var(--card)] space-y-2.5 shadow-sm">
+                                    <div className="flex justify-between items-start gap-2">
+                                        <div className="min-w-0 flex-1">
+                                            <div className="flex items-center gap-1.5 flex-wrap">
+                                                <span className="text-xs font-semibold text-[var(--foreground)] truncate">
+                                                    {user.name || "Unknown User"}
+                                                </span>
+                                                {user.userType === "owner" && (
+                                                    <span className="px-1.5 py-0.5 rounded text-[8px] bg-rose-500/10 text-rose-500 font-bold border border-rose-500/20">
+                                                        OWNER
+                                                    </span>
+                                                )}
+                                            </div>
+                                            <p className="text-[11px] text-[var(--foreground)]/80 truncate mt-0.5">{user.email || "No Email"}</p>
+                                            <div className="flex items-center gap-1 text-[10px] font-mono text-[var(--muted)] mt-1">
+                                                <span>ID: {user.userId}</span>
+                                                {user.userId && (
+                                                    <CopyButton text={user.userId} variant="icon" iconSize={10} className="p-0.5 text-[var(--muted)]" title="Copy User ID" />
+                                                )}
+                                            </div>
+                                        </div>
+
+                                        <div className="text-right shrink-0">
+                                            <span className="text-xs font-bold font-mono text-[var(--foreground)] block">
+                                                {formatPrice(user.wallet)}
+                                            </span>
+                                            <button
+                                                onClick={() => {
+                                                    setSelectedUserForWallet(user);
+                                                    setQuickAmount("");
+                                                }}
+                                                className="mt-1.5 px-2.5 py-1 rounded-lg border border-[var(--accent)]/30 bg-[var(--accent)]/10 text-[var(--accent)] hover:bg-[var(--accent)] hover:text-white text-[10px] font-semibold flex items-center gap-1 transition-all"
+                                                title="Adjust Balance"
+                                            >
+                                                <FiDollarSign size={10} /> Adjust
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            ))
+                        )}
                     </div>
 
                     {/* PAGINATION */}
@@ -673,6 +826,98 @@ export default function StatsTab() {
                                     <FiPlus size={13} /> Add
                                 </button>
                             </div>
+                        </div>
+                    </div>
+                </div>
+            )}
+
+            {/* ================= HISTORY FILTER DRAWER ================= */}
+            {showHistoryFilters && (
+                <div className="fixed inset-0 z-[1200] flex justify-end">
+                    <div className="absolute inset-0 bg-black/50 backdrop-blur-sm" onClick={() => setShowHistoryFilters(false)} />
+                    <div className="relative w-full max-w-xs bg-[var(--card)] border-l border-[var(--border)] shadow-2xl p-5 space-y-5 flex flex-col justify-between">
+                        <div className="space-y-4">
+                            <div className="flex items-center justify-between pb-2 border-b border-[var(--border)]">
+                                <span className="text-sm font-semibold text-[var(--foreground)]">Filter Transactions</span>
+                                <button onClick={() => setShowHistoryFilters(false)} className="p-1.5 rounded-lg hover:bg-[var(--foreground)]/5 text-[var(--muted)]">
+                                    <FiXCircle size={15} />
+                                </button>
+                            </div>
+
+                            {/* Action / Type Filter */}
+                            <div>
+                                <p className="text-[10px] text-[var(--muted)] font-semibold uppercase tracking-wider mb-2">Action / Type</p>
+                                <div className="grid grid-cols-3 gap-1.5">
+                                    {[
+                                        { val: "", label: "All" },
+                                        { val: "credit", label: "Added (+)" },
+                                        { val: "debit", label: "Spent (-)" },
+                                    ].map((opt) => (
+                                        <button
+                                            key={opt.val}
+                                            onClick={() => {
+                                                setHistoryType(opt.val);
+                                                setHistoryPage(1);
+                                            }}
+                                            className={`py-2 px-1 rounded-lg text-xs font-medium text-center transition-all ${
+                                                historyType === opt.val
+                                                    ? "bg-[var(--accent)] text-white font-semibold"
+                                                    : "border border-[var(--border)] text-[var(--muted)] hover:text-[var(--foreground)] bg-[var(--background)]"
+                                            }`}
+                                        >
+                                            {opt.label}
+                                        </button>
+                                    ))}
+                                </div>
+                            </div>
+
+                            {/* Status Filter */}
+                            <div>
+                                <p className="text-[10px] text-[var(--muted)] font-semibold uppercase tracking-wider mb-2">Status</p>
+                                <div className="grid grid-cols-2 gap-1.5">
+                                    {[
+                                        { val: "", label: "All Status" },
+                                        { val: "success", label: "Success" },
+                                        { val: "failed", label: "Failed" },
+                                        { val: "pending", label: "Pending" },
+                                    ].map((opt) => (
+                                        <button
+                                            key={opt.val}
+                                            onClick={() => {
+                                                setHistoryStatus(opt.val);
+                                                setHistoryPage(1);
+                                            }}
+                                            className={`py-2 px-2 rounded-lg text-xs font-medium text-center capitalize transition-all ${
+                                                historyStatus === opt.val
+                                                    ? "bg-[var(--accent)] text-white font-semibold"
+                                                    : "border border-[var(--border)] text-[var(--muted)] hover:text-[var(--foreground)] bg-[var(--background)]"
+                                            }`}
+                                        >
+                                            {opt.label}
+                                        </button>
+                                    ))}
+                                </div>
+                            </div>
+                        </div>
+
+                        {/* Drawer Actions */}
+                        <div className="flex gap-2 pt-4 border-t border-[var(--border)]">
+                            <button
+                                onClick={() => {
+                                    setHistoryType("");
+                                    setHistoryStatus("");
+                                    setHistoryPage(1);
+                                }}
+                                className="flex-1 py-2 rounded-lg border border-[var(--border)] text-xs font-medium text-[var(--muted)] hover:text-[var(--foreground)] transition-colors"
+                            >
+                                Reset
+                            </button>
+                            <button
+                                onClick={() => setShowHistoryFilters(false)}
+                                className="flex-1 py-2 rounded-lg bg-[var(--accent)] text-white text-xs font-semibold hover:brightness-110 transition-colors"
+                            >
+                                Apply
+                            </button>
                         </div>
                     </div>
                 </div>

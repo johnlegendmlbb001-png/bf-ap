@@ -3,6 +3,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import { useState, useEffect, useRef } from "react";
+import { usePathname } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
 import ThemeToggle from "../ThemeToggle/ThemeToggle";
 import { formatPrice } from "@/utils/currency";
@@ -49,6 +50,11 @@ const HEADER_CONFIG = {
 };
 
 export default function Header() {
+  const pathname = usePathname();
+  if (pathname?.startsWith("/owner-panal")) {
+    return null;
+  }
+
   const [scrolled, setScrolled] = useState(false);
   const [userMenuOpen, setUserMenuOpen] = useState(false);
   const [activeNav, setActiveNav] = useState("/");
