@@ -1,6 +1,6 @@
 "use client";
 
-import React from "react";
+import React, { useState } from "react";
 import {
     LineChart,
     Line,
@@ -141,6 +141,7 @@ export function SpendPieChart({ spendByGame }) {
 
 
 export function HourlyTrafficHeatmap({ hourlyTraffic = [], peakHourInfo = {} }) {
+    const [selectedHour, setSelectedHour] = useState(null);
     if (!hourlyTraffic || hourlyTraffic.length === 0) return null;
 
     const totalOrders = hourlyTraffic.reduce((acc, h) => acc + (h.orders || 0), 0);
@@ -153,6 +154,8 @@ export function HourlyTrafficHeatmap({ hourlyTraffic = [], peakHourInfo = {} }) 
     const eveningOrders = hourlyTraffic.slice(18, 24).reduce((a, b) => a + b.orders, 0);
     const nightOrders = hourlyTraffic.slice(0, 6).reduce((a, b) => a + b.orders, 0);
     const maxSegmentOrders = Math.max(morningOrders, afternoonOrders, eveningOrders, nightOrders);
+
+    const activeDisplayHour = selectedHour || (hasRush ? hourlyTraffic.find(h => h.hourNum === peakHourInfo?.peakHour) : null);
 
     return (
         <motion.div
@@ -177,15 +180,20 @@ export function HourlyTrafficHeatmap({ hourlyTraffic = [], peakHourInfo = {} }) 
                     </div>
                 </div>
 
-                {hasRush && peakHourInfo?.peakHourLabel ? (
-                    <div className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-lg bg-rose-500/10 border border-rose-500/30 text-rose-400 text-[10px] font-bold font-mono self-start sm:self-auto shrink-0 shadow-xs">
-                        <span>🔥 Peak: {peakHourInfo.peakHourLabel}</span>
-                    </div>
-                ) : (
-                    <span className="text-[9px] font-mono text-[var(--muted)] self-start sm:self-auto">
-                        {totalOrders} Total Orders
-                    </span>
-                )}
+                <div className="flex items-center gap-2 flex-wrap sm:flex-nowrap">
+                    {activeDisplayHour && (
+                        <div className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-[var(--accent)]/10 border border-[var(--accent)]/20 text-[var(--accent)] text-[10px] font-mono font-bold shrink-0">
+                            <span>{activeDisplayHour.hour}:</span>
+                            <span className="text-[var(--foreground)]">{activeDisplayHour.orders} orders</span>
+                            <span className="text-emerald-500 hidden sm:inline">({formatPrice(activeDisplayHour.revenue)})</span>
+                        </div>
+                    )}
+                    {hasRush && peakHourInfo?.peakHourLabel && (
+                        <div className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-lg bg-rose-500/10 border border-rose-500/30 text-rose-400 text-[10px] font-bold font-mono shrink-0 shadow-xs">
+                            <span>🔥 Peak: {peakHourInfo.peakHourLabel}</span>
+                        </div>
+                    )}
+                </div>
             </div>
 
             {/* 24-Hour Sleek Continuous Single-Row Bar Chart */}
@@ -196,12 +204,14 @@ export function HourlyTrafficHeatmap({ hourlyTraffic = [], peakHourInfo = {} }) 
                 >
                     {hourlyTraffic.map((h, i) => {
                         const isPeak = hasRush && peakHourInfo?.peakHour === h.hourNum && h.orders > 0;
+                        const isSelected = selectedHour?.hourNum === h.hourNum;
                         const heightPct = h.orders > 0 ? Math.max((h.orders / maxOrders) * 100, 15) : 0;
 
                         return (
                             <div
                                 key={i}
                                 title={`${h.hour}: ${h.orders} orders (${formatPrice(h.revenue)})`}
+                                onClick={() => setSelectedHour(isSelected ? null : h)}
                                 className="group relative flex flex-col items-center h-full justify-end cursor-pointer"
                             >
                                 {/* Hover tooltip badge */}
@@ -211,7 +221,9 @@ export function HourlyTrafficHeatmap({ hourlyTraffic = [], peakHourInfo = {} }) 
 
                                 {/* Track & Bar */}
                                 <div className={`w-full max-w-[10px] sm:max-w-[14px] rounded-full h-full flex flex-col justify-end p-0.5 border transition-all ${
-                                    isPeak 
+                                    isSelected
+                                        ? "bg-[var(--accent)]/20 border-[var(--accent)] shadow-[0_0_8px_rgba(var(--accent-rgb),0.5)]"
+                                        : isPeak 
                                         ? "bg-rose-500/10 border-rose-500/50 shadow-xs" 
                                         : h.orders > 0 
                                         ? "bg-[var(--accent)]/5 border-[var(--accent)]/30" 
@@ -219,7 +231,7 @@ export function HourlyTrafficHeatmap({ hourlyTraffic = [], peakHourInfo = {} }) 
                                 } group-hover:border-[var(--accent)]`}>
                                     <div
                                         className={`w-full rounded-full transition-all duration-300 ${
-                                            isPeak
+                                            isSelected || isPeak
                                                 ? "bg-gradient-to-t from-[var(--accent)] via-pink-500 to-rose-400"
                                                 : h.orders > 0
                                                 ? "bg-gradient-to-t from-[var(--accent)] to-purple-400"
@@ -229,14 +241,18 @@ export function HourlyTrafficHeatmap({ hourlyTraffic = [], peakHourInfo = {} }) 
                                     />
                                 </div>
 
-                                {/* Clean Hour Axis Label / Marker */}
+                                {/* Clean Non-Overlapping Hour Axis Labels */}
                                 <div className="flex flex-col items-center justify-center mt-1 h-3">
-                                    {(i % 3 === 0 || isPeak) ? (
-                                        <span className={`text-[7.5px] sm:text-[8.5px] font-mono leading-none ${
-                                            isPeak 
-                                                ? "text-rose-400 font-bold" 
-                                                : "text-[var(--muted)] font-medium"
-                                        }`}>
+                                    {isPeak ? (
+                                        <span className="text-[7px] sm:text-[8.5px] font-mono leading-none text-rose-400 font-bold">
+                                            {h.hourNum}h
+                                        </span>
+                                    ) : (i % 6 === 0) ? (
+                                        <span className="text-[7px] sm:text-[8.5px] font-mono leading-none text-[var(--muted)] font-medium">
+                                            {h.hourNum}h
+                                        </span>
+                                    ) : (i % 3 === 0) ? (
+                                        <span className="hidden sm:inline text-[8.5px] font-mono leading-none text-[var(--muted)] font-medium">
                                             {h.hourNum}h
                                         </span>
                                     ) : (

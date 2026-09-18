@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   Percent,
@@ -17,7 +17,11 @@ import {
   Loader2,
   Package,
   Power,
-  PowerOff
+  PowerOff,
+  Search,
+  Check,
+  X,
+  Globe
 } from "lucide-react";
 
 import apiClient from "@/utils/apiClient";
@@ -42,6 +46,13 @@ export default function PricingTab({
   const [fixedItemFilter, setFixedItemFilter] = useState("");
   const [loadingFixedPrices, setLoadingFixedPrices] = useState(false);
   const [bulkPercent, setBulkPercent] = useState("");
+  const [gameDropdownOpen, setGameDropdownOpen] = useState(false);
+  const [gameSearchQuery, setGameSearchQuery] = useState("");
+  const gameDropdownRef = useRef(null);
+  const [itemFilterStatus, setItemFilterStatus] = useState("all"); // "all" | "override" | "active" | "disabled"
+  const [itemSearchText, setItemSearchText] = useState("");
+  const [allGamesHydrated, setAllGamesHydrated] = useState(false);
+  const [displayLimit, setDisplayLimit] = useState(60);
 
   /* ===== DISABLED ITEMS STATE ===== */
   const [disabledKeys, setDisabledKeys] = useState(new Set());
@@ -69,6 +80,27 @@ export default function PricingTab({
       })
       .catch(() => {});
   }, []);
+
+  useEffect(() => {
+    const handleClickOutside = (e) => {
+      if (gameDropdownRef.current && !gameDropdownRef.current.contains(e.target)) {
+        setGameDropdownOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, []);
+
+  const filteredGames = useMemo(() => {
+    if (!gameSearchQuery.trim()) return games;
+    const q = gameSearchQuery.toLowerCase();
+    return games.filter((g) => (g.gameName || g.gameSlug).toLowerCase().includes(q));
+  }, [games, gameSearchQuery]);
+
+  const selectedGameName = useMemo(() => {
+    if (!fixedGameFilter) return `All Games (${overrides.length} items configured)`;
+    return games.find((g) => g.gameSlug === fixedGameFilter)?.gameName || fixedGameFilter;
+  }, [games, fixedGameFilter, overrides.length]);
 
   const toggleItem = async (gameSlug, itemSlug) => {
     const key = `${gameSlug}_${itemSlug}`;
@@ -141,6 +173,7 @@ export default function PricingTab({
     if (!gameSlug) return;
     setLoadingFixedPrices(true);
     try {
+      const items = await fetchItemsForGame(gameSlug);
       const rate = getUsdRate();
       const hydrated = items.map((item) => {
         const existing = overrides.find(
@@ -156,36 +189,156 @@ export default function PricingTab({
           useOverride: existing?.useOverride ?? false,
         };
       });
-      setOverrides(hydrated);
+      setOverrides((prev) => {
+        const otherGames = prev.filter((o) => o.gameSlug !== gameSlug);
+        return [...otherGames, ...hydrated];
+      });
       setFixedItemFilter("");
     } finally {
       setLoadingFixedPrices(false);
     }
   };
 
+  const hydrateAllGames = async (gameList) => {
+    if (!gameList || gameList.length === 0) return;
+    setLoadingFixedPrices(true);
+    try {
+      const rate = getUsdRate();
+      const allResults = await Promise.all(
+        gameList.map(async (g) => {
+          try {
+            const items = await fetchItemsForGame(g.gameSlug);
+            return { gameSlug: g.gameSlug, items };
+          } catch {
+            return { gameSlug: g.gameSlug, items: [] };
+          }
+        })
+      );
+
+      setOverrides((prev) => {
+        const existingMap = new Map();
+        for (const o of prev) {
+          existingMap.set(`${o.gameSlug}_${o.itemSlug}`, o);
+        }
+
+        const next = [];
+        for (const res of allResults) {
+          for (const item of res.items) {
+            const key = `${res.gameSlug}_${item.itemSlug}`;
+            const existing = existingMap.get(key);
+            next.push({
+              gameSlug: res.gameSlug,
+              itemSlug: item.itemSlug,
+              itemName: item.itemName || existing?.itemName || item.itemSlug,
+              fixedPrice: existing?.fixedPrice !== undefined 
+                ? roundToCents(existing.fixedPrice) 
+                : roundToCents((Number(item.sellingPrice) || 0) / rate),
+              useOverride: existing?.useOverride ?? false,
+            });
+            existingMap.delete(key);
+          }
+        }
+
+        // Retain any remaining overrides not in upstream list
+        for (const leftover of existingMap.values()) {
+          next.push(leftover);
+        }
+
+        return next;
+      });
+      setAllGamesHydrated(true);
+    } catch (e) {
+      console.error("Hydrate all games error", e);
+    } finally {
+      setLoadingFixedPrices(false);
+    }
+  };
+
+  // Reset hydrated flag when role changes so new role's prices load
+  useEffect(() => {
+    setAllGamesHydrated(false);
+  }, [pricingType]);
+
   useEffect(() => {
     if (pricingMode !== "fixed") return;
-    if (!fixedGameFilter) return;
+    if (!fixedGameFilter) {
+      if (games.length > 0 && !allGamesHydrated) {
+        hydrateAllGames(games);
+      }
+      return;
+    }
     hydrateFixedPricing(fixedGameFilter);
-  }, [pricingMode, pricingType, fixedGameFilter]);
+    setItemSearchText("");
+    setItemFilterStatus("all");
+  }, [pricingMode, pricingType, fixedGameFilter, games, allGamesHydrated]);
+
+  const gameOverrides = useMemo(() => {
+    if (!fixedGameFilter) return overrides;
+    return overrides.filter((o) => o.gameSlug === fixedGameFilter);
+  }, [overrides, fixedGameFilter]);
+
+  const itemCounts = useMemo(() => {
+    let all = gameOverrides.length;
+    let overrideCount = 0;
+    let activeCount = 0;
+    let disabledCount = 0;
+
+    for (const o of gameOverrides) {
+      if (o.useOverride) overrideCount++;
+      const isDisabled = disabledKeys.has(`${o.gameSlug}_${o.itemSlug}`);
+      if (isDisabled) {
+        disabledCount++;
+      } else {
+        activeCount++;
+      }
+    }
+
+    return { all, overrideCount, activeCount, disabledCount };
+  }, [gameOverrides, disabledKeys]);
 
   const visibleOverrides = useMemo(() => {
-    return overrides.filter((o) => {
-      if (fixedGameFilter && o.gameSlug !== fixedGameFilter) return false;
-      if (fixedItemFilter && o.itemSlug !== fixedItemFilter) return false;
+    return gameOverrides.filter((o) => {
+      if (itemFilterStatus === "override" && !o.useOverride) return false;
+      if (itemFilterStatus === "active" && disabledKeys.has(`${o.gameSlug}_${o.itemSlug}`)) return false;
+      if (itemFilterStatus === "disabled" && !disabledKeys.has(`${o.gameSlug}_${o.itemSlug}`)) return false;
+
+      if (itemSearchText.trim()) {
+        const q = itemSearchText.toLowerCase();
+        const matchesName = (o.itemName || "").toLowerCase().includes(q);
+        const matchesSlug = (o.itemSlug || "").toLowerCase().includes(q);
+        const gameInfo = games.find((g) => g.gameSlug === o.gameSlug);
+        const matchesGame = (gameInfo?.gameName || o.gameSlug).toLowerCase().includes(q);
+        if (!matchesName && !matchesSlug && !matchesGame) return false;
+      }
+
       return true;
     });
-  }, [overrides, fixedGameFilter, fixedItemFilter]);
+  }, [gameOverrides, itemFilterStatus, disabledKeys, itemSearchText, games]);
 
-  const updateOverridePrice = (i, value) => {
-    setOverrides(prev => prev.map((item, idx) => 
-      idx === i ? { ...item, fixedPrice: Math.max(0, Number(value) || 0) } : item
+  useEffect(() => {
+    setDisplayLimit(60);
+  }, [fixedGameFilter, itemFilterStatus, itemSearchText]);
+
+  const renderedOverrides = useMemo(() => {
+    if (itemSearchText.trim() || itemFilterStatus !== "all" || fixedGameFilter) {
+      return visibleOverrides;
+    }
+    return visibleOverrides.slice(0, displayLimit);
+  }, [visibleOverrides, displayLimit, itemSearchText, itemFilterStatus, fixedGameFilter]);
+
+  const updateOverridePrice = (itemSlug, gameSlug, value) => {
+    setOverrides(prev => prev.map((item) => 
+      item.itemSlug === itemSlug && item.gameSlug === gameSlug
+        ? { ...item, fixedPrice: Math.max(0, Number(value) || 0) }
+        : item
     ));
   };
 
-  const toggleOverride = (i) => {
-    setOverrides(prev => prev.map((item, idx) => 
-      idx === i ? { ...item, useOverride: !item.useOverride } : item
+  const toggleOverride = (itemSlug, gameSlug) => {
+    setOverrides(prev => prev.map((item) => 
+      item.itemSlug === itemSlug && item.gameSlug === gameSlug
+        ? { ...item, useOverride: !item.useOverride }
+        : item
     ));
   };
 
@@ -382,21 +535,104 @@ export default function PricingTab({
                     <h3 className="text-sm font-black text-[var(--foreground)] tracking-tight">Set Custom Prices for Items</h3>
                   </div>
 
-                  <div className="relative">
-                    <Gamepad2 className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--muted)]/60" size={14} />
-                    <select
-                      value={fixedGameFilter}
-                      onChange={(e) => setFixedGameFilter(e.target.value)}
-                      className="w-full h-9 pl-9 pr-8 rounded-lg border border-[var(--border)]/60 bg-[var(--foreground)]/[0.02] text-[var(--foreground)] font-bold text-xs outline-none appearance-none cursor-pointer focus:border-[var(--accent)] focus:ring-1 focus:ring-[var(--accent)]/20 transition-all [color-scheme:dark]"
+                  {/* Custom Searchable Game Dropdown */}
+                  <div className="relative" ref={gameDropdownRef}>
+                    <button
+                      type="button"
+                      onClick={() => setGameDropdownOpen((prev) => !prev)}
+                      className="w-full h-9 pl-9 pr-8 rounded-lg border border-[var(--border)]/60 bg-[var(--card)] hover:bg-[var(--foreground)]/[0.03] text-[var(--foreground)] font-bold text-xs flex items-center justify-between transition-all focus:border-[var(--accent)] focus:ring-1 focus:ring-[var(--accent)]/20 shadow-xs text-left"
                     >
-                      <option value="">Choose a Game...</option>
-                      {games.map((g) => (
-                        <option key={g.gameSlug} value={g.gameSlug}>
-                          {g.gameName}
-                        </option>
-                      ))}
-                    </select>
-                    <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 text-[var(--muted)]/40 pointer-events-none" size={14} />
+                      <Gamepad2 className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--accent)]" size={14} />
+                      <span className={`truncate ${fixedGameFilter ? "text-[var(--foreground)] font-bold" : "text-[var(--muted)]"}`}>
+                        {selectedGameName || "Choose a Game..."}
+                      </span>
+                      <ChevronDown
+                        className={`text-[var(--muted)] transition-transform duration-200 pointer-events-none ${gameDropdownOpen ? "rotate-180 text-[var(--accent)]" : ""}`}
+                        size={14}
+                      />
+                    </button>
+
+                    {/* Dropdown Menu */}
+                    {gameDropdownOpen && (
+                      <div className="absolute z-50 left-0 right-0 top-full mt-1.5 bg-[var(--card)] border border-[var(--border)] rounded-xl shadow-2xl overflow-hidden flex flex-col max-h-72">
+                        {/* Search Input */}
+                        <div className="p-2 border-b border-[var(--border)] bg-[var(--background)]/70 sticky top-0 z-10 backdrop-blur-sm">
+                          <div className="relative">
+                            <Search size={13} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-[var(--muted)]" />
+                            <input
+                              type="text"
+                              value={gameSearchQuery}
+                              onChange={(e) => setGameSearchQuery(e.target.value)}
+                              placeholder="Search game..."
+                              autoFocus
+                              className="w-full h-8 pl-8 pr-7 rounded-lg bg-[var(--card)] border border-[var(--border)] text-xs text-[var(--foreground)] placeholder:text-[var(--muted)]/60 font-medium outline-none focus:border-[var(--accent)] transition-all"
+                            />
+                            {gameSearchQuery && (
+                              <button
+                                type="button"
+                                onClick={() => setGameSearchQuery("")}
+                                className="absolute right-2 top-1/2 -translate-y-1/2 text-[var(--muted)] hover:text-[var(--foreground)] p-0.5"
+                              >
+                                <X size={12} />
+                              </button>
+                            )}
+                          </div>
+                        </div>
+
+                        {/* Options List */}
+                        <div className="overflow-y-auto no-scrollbar py-1 divide-y divide-[var(--border)]/20">
+                          {/* All Games option */}
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setFixedGameFilter("");
+                              setGameDropdownOpen(false);
+                              setGameSearchQuery("");
+                            }}
+                            className={`w-full px-3.5 py-2.5 text-xs text-left flex items-center justify-between gap-2 transition-colors border-b border-[var(--border)]/30 ${
+                              !fixedGameFilter
+                                ? "bg-[var(--accent)]/15 text-[var(--accent)] font-bold"
+                                : "text-[var(--foreground)] hover:bg-[var(--foreground)]/5 font-medium"
+                            }`}
+                          >
+                            <div className="flex items-center gap-2 min-w-0">
+                              <Globe size={13} className={!fixedGameFilter ? "text-[var(--accent)]" : "text-[var(--muted)]"} />
+                              <span className="truncate">All Games ({overrides.length} items configured)</span>
+                            </div>
+                            {!fixedGameFilter && <Check size={14} className="text-[var(--accent)] shrink-0" />}
+                          </button>
+
+                          {filteredGames.length === 0 ? (
+                            <div className="p-4 text-center text-xs text-[var(--muted)]">
+                              No games found matching "{gameSearchQuery}"
+                            </div>
+                          ) : (
+                            filteredGames.map((g) => {
+                              const isSelected = fixedGameFilter === g.gameSlug;
+                              return (
+                                <button
+                                  key={g.gameSlug}
+                                  type="button"
+                                  onClick={() => {
+                                    setFixedGameFilter(g.gameSlug);
+                                    setGameDropdownOpen(false);
+                                    setGameSearchQuery("");
+                                  }}
+                                  className={`w-full px-3.5 py-2.5 text-xs text-left flex items-center justify-between gap-2 transition-colors ${
+                                    isSelected
+                                      ? "bg-[var(--accent)]/15 text-[var(--accent)] font-bold"
+                                      : "text-[var(--foreground)] hover:bg-[var(--foreground)]/5 font-medium"
+                                  }`}
+                                >
+                                  <span className="truncate">{g.gameName || g.gameSlug}</span>
+                                  {isSelected && <Check size={14} className="text-[var(--accent)] shrink-0" />}
+                                </button>
+                              );
+                            })
+                          )}
+                        </div>
+                      </div>
+                    )}
                   </div>
 
                   {fixedGameFilter && (
@@ -428,84 +664,204 @@ export default function PricingTab({
                   )}
                 </div>
 
-                {/* ITEMS GRID */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-2">
-                  <AnimatePresence>
-                    {loadingFixedPrices ? (
-                      <div className="col-span-full py-16 flex flex-col items-center justify-center opacity-40">
-                        <Loader2 size={24} className="animate-spin text-[var(--accent)] mb-3" />
-                        <p className="text-[9px] font-black uppercase tracking-widest">Fetching Prices...</p>
-                      </div>
-                    ) : (
-                      visibleOverrides.map((o, idx) => (
-                        <motion.div
-                          key={o.itemSlug}
-                          initial={{ opacity: 0, y: 5 }}
-                          animate={{ opacity: 1, y: 0 }}
-                          transition={{ delay: idx * 0.01 }}
-                          className="p-2.5 sm:p-3 rounded-xl border border-[var(--border)]/60 bg-[var(--card)] shadow-sm hover:shadow-md transition-all flex flex-col gap-2 relative overflow-hidden"
+                {/* ITEMS FILTER & SEARCH BAR */}
+                {!loadingFixedPrices && gameOverrides.length > 0 && (
+                  <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5 bg-[var(--card)] p-2.5 rounded-xl border border-[var(--border)]/40 shadow-xs">
+                    {/* Status Tabs */}
+                    <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+                      {[
+                        { id: "all", label: "All", count: itemCounts.all },
+                        { id: "override", label: "Overrides", count: itemCounts.overrideCount, activeClass: "bg-purple-500/20 text-purple-400 border-purple-500/40" },
+                        { id: "active", label: "Active", count: itemCounts.activeCount, activeClass: "bg-emerald-500/20 text-emerald-400 border-emerald-500/40" },
+                        { id: "disabled", label: "Disabled", count: itemCounts.disabledCount, activeClass: "bg-rose-500/20 text-rose-400 border-rose-500/40" },
+                      ].map((f) => {
+                        const isSelected = itemFilterStatus === f.id;
+                        return (
+                          <button
+                            key={f.id}
+                            type="button"
+                            onClick={() => setItemFilterStatus(f.id)}
+                            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold border transition-all shrink-0 ${
+                              isSelected
+                                ? (f.activeClass || "bg-[var(--accent)] text-white border-[var(--accent)]")
+                                : "bg-[var(--foreground)]/[0.02] border-[var(--border)]/60 text-[var(--muted)] hover:text-[var(--foreground)] hover:bg-[var(--foreground)]/5"
+                            }`}
+                          >
+                            <span>{f.label}</span>
+                            <span
+                              className={`text-[10px] px-1.5 py-0.2 rounded-md font-mono font-black ${
+                                isSelected
+                                  ? "bg-white/20 text-white"
+                                  : "bg-[var(--foreground)]/5 text-[var(--muted)]"
+                              }`}
+                            >
+                              {f.count}
+                            </span>
+                          </button>
+                        );
+                      })}
+                    </div>
+
+                    {/* Search items input */}
+                    <div className="relative flex-1 sm:max-w-xs">
+                      <Search size={13} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-[var(--muted)]" />
+                      <input
+                        type="text"
+                        value={itemSearchText}
+                        onChange={(e) => setItemSearchText(e.target.value)}
+                        placeholder="Search items..."
+                        className="w-full h-8 pl-8 pr-7 rounded-lg bg-[var(--background)] border border-[var(--border)]/60 text-xs text-[var(--foreground)] placeholder:text-[var(--muted)]/50 font-medium outline-none focus:border-[var(--accent)] focus:ring-1 focus:ring-[var(--accent)]/20 transition-all"
+                      />
+                      {itemSearchText && (
+                        <button
+                          type="button"
+                          onClick={() => setItemSearchText("")}
+                          className="absolute right-2 top-1/2 -translate-y-1/2 text-[var(--muted)] hover:text-[var(--foreground)] p-0.5"
                         >
-                          <div className="flex items-start justify-between gap-2">
-                            <div className="flex flex-col min-w-0 pr-2">
-                              <p className="text-[11px] font-bold text-[var(--foreground)] truncate leading-tight" title={o.itemName || o.itemSlug}>{o.itemName || o.itemSlug}</p>
-                              <p className="text-[9px] font-bold text-[var(--muted)]/50 uppercase tracking-widest truncate leading-tight mt-0.5">{o.gameSlug}</p>
+                          <X size={12} />
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                )}
+
+                {/* ITEMS GRID */}
+                {loadingFixedPrices ? (
+                  <div className="py-16 flex flex-col items-center justify-center opacity-70 bg-[var(--card)]/40 rounded-xl border border-dashed border-[var(--border)]">
+                    <Loader2 size={24} className="animate-spin text-[var(--accent)] mb-3" />
+                    <p className="text-[10px] font-black uppercase tracking-widest text-[var(--foreground)]">
+                      Fetching Items Across All Games...
+                    </p>
+                    <p className="text-[11px] text-[var(--muted)] mt-1">
+                      Loading full game catalog with custom pricing...
+                    </p>
+                  </div>
+                ) : visibleOverrides.length === 0 ? (
+                  <div className="py-12 flex flex-col items-center justify-center text-center p-6 rounded-xl border border-dashed border-[var(--border)] bg-[var(--card)]/40">
+                    <Package size={28} className="text-[var(--muted)]/40 mb-2" />
+                    <p className="text-xs font-bold text-[var(--foreground)]">No matching items found</p>
+                    <p className="text-[11px] text-[var(--muted)] mt-0.5 max-w-sm">
+                      {itemFilterStatus !== "all" || itemSearchText
+                        ? `No items match the selected filter "${itemFilterStatus !== "all" ? itemFilterStatus : ""}" ${itemSearchText ? `("${itemSearchText}")` : ""}.`
+                        : !fixedGameFilter
+                        ? "No items configured across games yet. Select a specific game above to configure new items."
+                        : "No items found for this game."}
+                    </p>
+                    {(itemFilterStatus !== "all" || itemSearchText) && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setItemFilterStatus("all");
+                          setItemSearchText("");
+                        }}
+                        className="mt-3 px-3 py-1.5 rounded-lg bg-[var(--accent)]/15 hover:bg-[var(--accent)]/25 text-[var(--accent)] text-xs font-bold transition-colors"
+                      >
+                        Reset Filter to All
+                      </button>
+                    )}
+                  </div>
+                ) : (
+                  <div className="space-y-4">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-2">
+                      {renderedOverrides.map((o) => {
+                        const gameInfo = games.find((g) => g.gameSlug === o.gameSlug);
+                        const gameDisplayName = gameInfo?.gameName || o.gameSlug;
+                        const itemKey = `${o.gameSlug}_${o.itemSlug}`;
+                        const isItemDisabled = disabledKeys.has(itemKey);
+                        const isTogglingItem = toggling.has(itemKey);
+
+                        return (
+                          <div
+                            key={itemKey}
+                            className="p-2.5 sm:p-3 rounded-xl border border-[var(--border)]/60 bg-[var(--card)] shadow-sm hover:shadow-md transition-all flex flex-col gap-2 relative overflow-hidden"
+                          >
+                            <div className="flex items-start justify-between gap-2">
+                              <div className="flex flex-col min-w-0 pr-2">
+                                <p className="text-[11px] font-bold text-[var(--foreground)] truncate leading-tight" title={o.itemName || o.itemSlug}>
+                                  {o.itemName || o.itemSlug}
+                                </p>
+                                <p className="text-[9px] font-bold text-[var(--accent)] uppercase tracking-wider truncate leading-tight mt-0.5" title={gameDisplayName}>
+                                  {gameDisplayName}
+                                </p>
+                              </div>
+                              
+                              <div className="flex items-center gap-1.5 shrink-0">
+                                {/* OVERRIDE TOGGLE */}
+                                <div className="flex flex-col items-center gap-0.5">
+                                  <button
+                                    onClick={() => toggleOverride(o.itemSlug, o.gameSlug)}
+                                    className={`w-7 h-4 rounded-full flex items-center p-0.5 transition-colors ${o.useOverride ? 'bg-[var(--accent)] shadow-[0_0_8px_rgba(var(--accent-rgb),0.4)]' : 'bg-[var(--foreground)]/10'}`}
+                                  >
+                                    <div className={`w-3 h-3 rounded-full bg-white transition-transform ${o.useOverride ? 'translate-x-3' : 'translate-x-0'}`} />
+                                  </button>
+                                  <span className={`text-[7px] font-black uppercase tracking-widest ${o.useOverride ? 'text-[var(--accent)]' : 'text-[var(--muted)]/40'}`}>Override</span>
+                                </div>
+                                
+                                <div className="w-px h-6 bg-[var(--border)]/60 mx-0.5" />
+                                
+                                {/* OUT OF SERVICE TOGGLE */}
+                                <div className="flex flex-col items-center gap-0.5">
+                                  <button
+                                    onClick={() => toggleItem(o.gameSlug, o.itemSlug)}
+                                    disabled={isTogglingItem}
+                                    className={`w-7 h-4 rounded-full flex items-center p-0.5 transition-colors ${isItemDisabled ? 'bg-red-500 shadow-[0_0_8px_rgba(239,68,68,0.4)]' : 'bg-green-500 shadow-[0_0_8px_rgba(34,197,94,0.4)]'} disabled:opacity-50`}
+                                    title={isItemDisabled ? "Currently Out of Service" : "Currently Active"}
+                                  >
+                                    <div className={`w-3 h-3 rounded-full bg-white flex items-center justify-center transition-transform ${isItemDisabled ? 'translate-x-3' : 'translate-x-0'}`} />
+                                  </button>
+                                  <span className={`text-[7px] font-black uppercase tracking-widest ${isItemDisabled ? 'text-red-500' : 'text-green-500'}`}>
+                                    {isItemDisabled ? 'Disabled' : 'Active'}
+                                  </span>
+                                </div>
+                              </div>
                             </div>
                             
-                            <div className="flex items-center gap-1.5 shrink-0">
-                              {/* OVERRIDE TOGGLE */}
-                              <div className="flex flex-col items-center gap-0.5">
-                                <button
-                                  onClick={() => toggleOverride(overrides.findIndex((x) => x.itemSlug === o.itemSlug))}
-                                  className={`w-7 h-4 rounded-full flex items-center p-0.5 transition-colors ${o.useOverride ? 'bg-[var(--accent)] shadow-[0_0_8px_rgba(var(--accent-rgb),0.4)]' : 'bg-[var(--foreground)]/10'}`}
-                                >
-                                  <div className={`w-3 h-3 rounded-full bg-white transition-transform ${o.useOverride ? 'translate-x-3' : 'translate-x-0'}`} />
-                                </button>
-                                <span className={`text-[7px] font-black uppercase tracking-widest ${o.useOverride ? 'text-[var(--accent)]' : 'text-[var(--muted)]/40'}`}>Override</span>
-                              </div>
-                              
-                              <div className="w-px h-6 bg-[var(--border)]/60 mx-0.5" />
-                              
-                              {/* OUT OF SERVICE TOGGLE */}
-                              <div className="flex flex-col items-center gap-0.5">
-                                <button
-                                  onClick={() => toggleItem(o.gameSlug, o.itemSlug)}
-                                  disabled={toggling.has(`${o.gameSlug}_${o.itemSlug}`)}
-                                  className={`w-7 h-4 rounded-full flex items-center p-0.5 transition-colors ${disabledKeys.has(`${o.gameSlug}_${o.itemSlug}`) ? 'bg-red-500 shadow-[0_0_8px_rgba(239,68,68,0.4)]' : 'bg-green-500 shadow-[0_0_8px_rgba(34,197,94,0.4)]'} disabled:opacity-50`}
-                                  title={disabledKeys.has(`${o.gameSlug}_${o.itemSlug}`) ? "Currently Out of Service" : "Currently Active"}
-                                >
-                                  <div className={`w-3 h-3 rounded-full bg-white flex items-center justify-center transition-transform ${disabledKeys.has(`${o.gameSlug}_${o.itemSlug}`) ? 'translate-x-3' : 'translate-x-0'}`} />
-                                </button>
-                                <span className={`text-[7px] font-black uppercase tracking-widest ${disabledKeys.has(`${o.gameSlug}_${o.itemSlug}`) ? 'text-red-500' : 'text-green-500'}`}>
-                                  {disabledKeys.has(`${o.gameSlug}_${o.itemSlug}`) ? 'Disabled' : 'Active'}
-                                </span>
+                            <div className="flex items-center justify-between gap-3 pt-1.5 border-t border-[var(--border)]/30 mt-auto">
+                              <label className="text-[9px] font-bold text-[var(--muted)]/60 uppercase tracking-widest shrink-0">Selling Price</label>
+                              <div className="relative flex-1 opacity-100 transition-opacity max-w-[120px]" style={{ opacity: o.useOverride ? 1 : 0.4 }}>
+                                <DollarSign size={12} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-[var(--accent)]" />
+                                <input
+                                  type="number"
+                                  value={o.fixedPrice}
+                                  onChange={(e) =>
+                                    updateOverridePrice(o.itemSlug, o.gameSlug, e.target.value)
+                                  }
+                                  className="w-full h-7 pl-7 pr-2 rounded-lg bg-[var(--foreground)]/[0.02] border border-[var(--border)]/60 text-[var(--foreground)] font-bold text-[11px] tabular-nums outline-none focus:border-[var(--accent)] focus:ring-1 focus:ring-[var(--accent)]/20 transition-all font-mono shadow-sm"
+                                  placeholder="0.00"
+                                  disabled={!o.useOverride}
+                                />
                               </div>
                             </div>
                           </div>
-                          
-                          <div className="flex items-center justify-between gap-3 pt-1.5 border-t border-[var(--border)]/30 mt-auto">
-                            <label className="text-[9px] font-bold text-[var(--muted)]/60 uppercase tracking-widest shrink-0">Selling Price</label>
-                            <div className="relative flex-1 opacity-100 transition-opacity max-w-[120px]" style={{ opacity: o.useOverride ? 1 : 0.4 }}>
-                              <DollarSign size={12} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-[var(--accent)]" />
-                              <input
-                                type="number"
-                                value={o.fixedPrice}
-                                onChange={(e) =>
-                                  updateOverridePrice(
-                                    overrides.findIndex((x) => x.itemSlug === o.itemSlug),
-                                    e.target.value
-                                  )
-                                }
-                                className="w-full h-7 pl-7 pr-2 rounded-lg bg-[var(--foreground)]/[0.02] border border-[var(--border)]/60 text-[var(--foreground)] font-bold text-[11px] tabular-nums outline-none focus:border-[var(--accent)] focus:ring-1 focus:ring-[var(--accent)]/20 transition-all font-mono shadow-sm"
-                                placeholder="0.00"
-                                disabled={!o.useOverride}
-                              />
-                            </div>
-                          </div>
-                        </motion.div>
-                      ))
+                        );
+                      })}
+                    </div>
+
+                    {visibleOverrides.length > renderedOverrides.length && (
+                      <div className="flex flex-col sm:flex-row items-center justify-between gap-2 p-3 bg-[var(--card)] rounded-xl border border-[var(--border)]/40 text-xs">
+                        <span className="text-[var(--muted)] font-medium">
+                          Showing {renderedOverrides.length} of {visibleOverrides.length} items across all games
+                        </span>
+                        <div className="flex items-center gap-2">
+                          <button
+                            type="button"
+                            onClick={() => setDisplayLimit((prev) => prev + 60)}
+                            className="px-4 py-1.5 rounded-lg bg-[var(--accent)]/15 hover:bg-[var(--accent)]/25 text-[var(--accent)] font-bold text-xs transition-colors"
+                          >
+                            Load 60 More
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setDisplayLimit(visibleOverrides.length)}
+                            className="px-3 py-1.5 rounded-lg bg-[var(--foreground)]/5 hover:bg-[var(--foreground)]/10 text-[var(--foreground)] font-bold text-xs transition-colors"
+                          >
+                            Show All ({visibleOverrides.length})
+                          </button>
+                        </div>
+                      </div>
                     )}
-                  </AnimatePresence>
-                </div>
+                  </div>
+                )}
               </motion.div>
             )}
           </AnimatePresence>
@@ -530,7 +886,13 @@ export default function PricingTab({
               </div>
               <div className="flex justify-between items-center text-xs font-medium">
                 <span className="text-[var(--muted)]">Total Items</span>
-                <span className="text-[var(--foreground)] font-bold tabular-nums">{pricingMode === 'percent' ? slabs.length : visibleOverrides.length}</span>
+                <span className="text-[var(--foreground)] font-bold tabular-nums">
+                  {pricingMode === 'percent'
+                    ? slabs.length
+                    : (visibleOverrides.length === gameOverrides.length
+                      ? gameOverrides.length
+                      : `${visibleOverrides.length} / ${gameOverrides.length}`)}
+                </span>
               </div>
             </div>
 
