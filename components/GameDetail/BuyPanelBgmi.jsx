@@ -29,14 +29,14 @@ export default function BuyPanelBgmi({
   return (
     <div
       ref={buyPanelRef}
-      className="relative w-full mx-auto"
+      className="sticky bottom-3 sm:static z-30 w-full mx-auto"
     >
-      <div className="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 sm:p-4 shadow-xs">
-        <div className="flex flex-col sm:flex-row items-center justify-between gap-3 sm:gap-4">
+      <div className="bg-[var(--card)]/95 backdrop-blur-md border border-[var(--border)] rounded-2xl p-2.5 sm:p-3.5 shadow-lg shadow-black/10 sm:shadow-xs">
+        <div className="flex items-center justify-between gap-3">
 
-          {/* LEFT: Selected Item Info */}
-          <div className="flex items-center gap-3 w-full sm:w-auto">
-            <div className="relative shrink-0 w-11 h-11 sm:w-12 sm:h-12 rounded-lg overflow-hidden bg-[var(--background)] border border-[var(--border)]">
+          {/* LEFT: Selected Item Info & Pricing */}
+          <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
+            <div className="relative shrink-0 w-10 h-10 sm:w-11 sm:h-11 rounded-lg overflow-hidden bg-[var(--background)] border border-[var(--border)]">
               <Image
                 src={itemImage}
                 alt={activeItem.itemName}
@@ -45,47 +45,47 @@ export default function BuyPanelBgmi({
                 className="object-cover"
               />
               {discount > 0 && (
-                <div className="absolute top-0.5 right-0.5 bg-rose-500 text-white text-[8px] font-semibold px-1 py-0.2 rounded">
+                <div className="absolute top-0.5 right-0.5 bg-rose-500 text-white text-[7px] font-bold px-1 py-0.2 rounded">
                   -{discount}%
                 </div>
               )}
             </div>
 
             <div className="flex flex-col min-w-0">
-              <span className="text-[11px] font-medium text-[var(--muted)]">Selected Package</span>
-              <h3 className="text-sm sm:text-base font-semibold text-[var(--foreground)] tracking-tight line-clamp-1">
-                {activeItem.itemName}
-              </h3>
-            </div>
-          </div>
-
-          {/* RIGHT: Price & CTA Button */}
-          <div className="flex items-center justify-between sm:justify-end gap-4 w-full sm:w-auto pt-3 sm:pt-0 border-t sm:border-t-0 border-[var(--border)]">
-            <div className="flex flex-col items-start sm:items-end">
-              <div className="flex items-baseline gap-1.5">
-                <span className="text-lg sm:text-xl font-bold text-[var(--foreground)] tracking-tight">
+              <div className="flex items-center gap-1.5">
+                <span className="text-[10px] text-[var(--muted)] font-medium hidden xs:inline">Selected:</span>
+                <h3 className="text-xs sm:text-sm font-semibold text-[var(--foreground)] truncate leading-tight">
+                  {activeItem.itemName}
+                </h3>
+              </div>
+              <div className="flex items-baseline gap-1.5 mt-0.5">
+                <span className="text-base sm:text-lg font-bold text-[var(--foreground)] leading-none">
                   {formatPrice(activeItem.sellingPrice)}
                 </span>
                 {activeItem.dummyPrice && (
-                  <span className="text-xs text-[var(--muted)] line-through">
+                  <span className="text-[10px] text-[var(--muted)] line-through">
                     {formatPrice(activeItem.dummyPrice)}
                   </span>
                 )}
               </div>
-              <div className="flex items-center gap-1 text-[var(--muted)]">
-                <FiShield size={10} className="text-emerald-500" />
-                <span className="text-[10px] font-medium">Secure Checkout</span>
-              </div>
+            </div>
+          </div>
+
+          {/* RIGHT: Secure badge (desktop) + CTA Button */}
+          <div className="flex items-center gap-3 shrink-0">
+            <div className="hidden md:flex items-center gap-1 text-[var(--muted)]">
+              <FiShield size={11} className="text-emerald-500" />
+              <span className="text-[10px] font-medium">Secure Checkout</span>
             </div>
 
             <button
               onClick={() => goBuy(activeItem)}
               disabled={redirecting || isUnavailable}
               className={`
-                h-10 px-5 rounded-lg flex items-center justify-center gap-2 text-xs sm:text-sm font-medium transition-opacity
+                h-10 px-4 sm:px-6 rounded-lg flex items-center justify-center gap-1.5 text-xs sm:text-sm font-medium transition-all
                 ${redirecting || isUnavailable
                   ? 'bg-[var(--card)] text-[var(--muted)] border border-[var(--border)] cursor-not-allowed'
-                  : 'bg-[var(--accent)] text-white hover:opacity-90 active:scale-[0.98]'
+                  : 'bg-[var(--accent)] text-white hover:opacity-90 active:scale-[0.98] shadow-xs'
                 }
               `}
             >

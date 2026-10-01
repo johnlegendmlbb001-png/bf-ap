@@ -221,11 +221,11 @@ function BuyFlowContent() {
 
   return (
     <AuthGuard>
-      <section className="min-h-screen px-4 pt-3 pb-12 md:pt-6 md:pb-16 bg-[var(--background)]">
-        <div className="max-w-7xl mx-auto">
+      <section className="min-h-screen px-4 pt-3 pb-12 md:pt-5 md:pb-16 bg-[var(--background)]">
+        <div className="max-w-4xl mx-auto">
 
           {/* ================= HEADER & PROGRESS ================= */}
-          <div className="mb-6 relative">
+          <div className="mb-4 sm:mb-6 relative">
             <div className="max-w-xs mx-auto">
               <div className="flex items-center justify-between relative">
                 {/* Connecting Line */}
@@ -266,7 +266,7 @@ function BuyFlowContent() {
             </div>
           </div>
 
-          <div className="flex flex-col md:flex-row gap-4 md:gap-5 items-start">
+          <div className="flex flex-col md:flex-row gap-3 sm:gap-4 md:gap-5 items-start">
 
             {/* ================= MAIN FORM STEPS ================= */}
             <div className="w-full md:w-2/3 order-2 md:order-1">
@@ -294,7 +294,7 @@ function BuyFlowContent() {
                   step === 1 ? (
                     <div
                       key="step1"
-                      className="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 shadow-xs"
+                      className="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5 sm:p-5 shadow-xs"
                     >
                       <ValidationStep
                         game={gameWithOptions}
@@ -311,7 +311,7 @@ function BuyFlowContent() {
                   ) : (
                     <div
                       key="step2"
-                      className="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 shadow-xs"
+                      className="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5 sm:p-5 shadow-xs"
                     >
                       {(step === 2 || step === 3) && reviewData && (
                         <ReviewAndPaymentStep
@@ -341,12 +341,12 @@ function BuyFlowContent() {
               </AnimatePresence>
             </div>
 
-            {/* ================= ITEM SUMMARY CARD ================= */}
+            {/* ================= COMPACT ITEM SUMMARY CARD ================= */}
             {(item || fallbackName) && (
               <div className="w-full md:w-1/3 order-1 md:order-2">
-                <div className="sticky top-20 bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5 sm:p-4 shadow-xs">
+                <div className="sticky top-20 bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 sm:p-3.5 shadow-2xs">
                   <div className="flex items-center gap-3">
-                    <div className="relative w-12 h-12 sm:w-14 sm:h-14 rounded-lg overflow-hidden border border-[var(--border)] bg-[var(--background)] shrink-0">
+                    <div className="relative w-10 h-10 sm:w-11 sm:h-11 rounded-lg overflow-hidden border border-[var(--border)] bg-[var(--background)] shrink-0">
                       {(item?.itemImageId?.image || fallbackImage) && (
                         <img
                           src={item?.itemImageId?.image || fallbackImage || ""}
@@ -357,21 +357,21 @@ function BuyFlowContent() {
                     </div>
 
                     <div className="flex-1 min-w-0">
-                      <span className="text-[11px] font-medium text-[var(--muted)] block">Selected Item</span>
-                      <h4 className="font-semibold text-xs sm:text-sm text-[var(--foreground)] truncate mb-1">
+                      <span className="text-[10px] font-medium text-[var(--muted)] block">Selected Item</span>
+                      <h4 className="font-semibold text-xs sm:text-sm text-[var(--foreground)] truncate">
                         {item?.itemName || fallbackName}
                       </h4>
+                    </div>
 
-                      <div className="flex items-baseline gap-2">
-                        <span className="text-sm sm:text-base font-bold text-[var(--foreground)] leading-none">
-                          {formatPrice(totalPrice)}
-                        </span>
-                        {discount > 0 && (
-                          <span className="text-xs text-[var(--muted)] line-through">
-                            {formatPrice(price + discount)}
-                          </span>
-                        )}
+                    <div className="text-right shrink-0">
+                      <div className="text-sm sm:text-base font-bold text-[var(--foreground)] leading-none">
+                        {formatPrice(totalPrice)}
                       </div>
+                      {discount > 0 && (
+                        <span className="text-[10px] text-[var(--muted)] line-through block mt-0.5">
+                          {formatPrice(price + discount)}
+                        </span>
+                      )}
                     </div>
                   </div>
                 </div>

@@ -18,19 +18,19 @@ export default function PackageSelector({
   return (
     <div className="w-full">
       {/* ================= HEADER ================= */}
-      <div className="mb-3 flex items-center justify-between gap-3">
-        <div className="flex items-center gap-2">
-          <h2 className="text-sm font-semibold text-[var(--foreground)]">
+      <div className="mb-2 flex items-center justify-between">
+        <div className="flex items-center gap-1.5">
+          <h2 className="text-xs sm:text-sm font-semibold text-[var(--foreground)]">
             Select Package
           </h2>
-          <span className="text-xs font-medium text-[var(--muted)]">
-            ({items.length})
+          <span className="text-[10px] text-[var(--muted)] font-medium">
+            ({items.length} {items.length === 1 ? "pack" : "packs"})
           </span>
         </div>
       </div>
 
       {/* ================= CONTENT ================= */}
-      <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-2 sm:gap-2.5 pb-4">
+      <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-2 sm:gap-2.5 pb-2">
         {items.map((item) => {
           const discount = calculateDiscount(item.sellingPrice, item.dummyPrice);
           const isActive = activeItem?.itemSlug === item.itemSlug;
@@ -47,14 +47,14 @@ export default function PackageSelector({
               }}
               className={`relative group rounded-xl p-2.5 sm:p-3 cursor-pointer border transition-all duration-150 overflow-hidden active:scale-[0.98] flex flex-col justify-between ${
                 isActive
-                  ? "border-[var(--accent)] bg-[var(--accent)]/5 shadow-xs ring-1 ring-[var(--accent)]"
+                  ? "border-[var(--accent)] bg-[var(--accent)]/[0.04] shadow-xs ring-1 ring-[var(--accent)]"
                   : "border-[var(--border)] bg-[var(--card)] hover:border-[var(--muted)]/50"
               }`}
             >
               {/* Top Row: Icon + Name + Selection */}
               <div className="flex items-center gap-2 mb-2">
-                <div className={`relative w-6 h-6 rounded-md overflow-hidden shrink-0 transition-all ${
-                  isActive ? "ring-1 ring-[var(--accent)]" : "bg-[var(--foreground)]/5"
+                <div className={`relative w-7 h-7 rounded-lg overflow-hidden shrink-0 border transition-all ${
+                  isActive ? "border-[var(--accent)]/50 ring-1 ring-[var(--accent)]/30" : "border-[var(--border)] bg-[var(--background)]"
                 }`}>
                   <Image
                     src={item?.itemImageId?.image || item?.image || "/bb-api-logo.png"}
@@ -65,8 +65,8 @@ export default function PackageSelector({
                   />
                 </div>
 
-                <p className={`text-xs font-medium tracking-tight line-clamp-1 flex-1 leading-snug ${
-                  isActive ? "text-[var(--foreground)] font-semibold" : "text-[var(--foreground)]"
+                <p className={`text-xs font-semibold tracking-tight line-clamp-1 flex-1 leading-snug ${
+                  isActive ? "text-[var(--accent)]" : "text-[var(--foreground)]"
                 }`}>
                   {item.itemName}
                 </p>
@@ -88,7 +88,7 @@ export default function PackageSelector({
               )}
 
               {/* Price & Discount Row */}
-              <div className={`pt-2 border-t border-[var(--border)] flex items-baseline justify-between gap-1 ${
+              <div className={`pt-2 border-t border-[var(--border)]/70 flex items-baseline justify-between gap-1 ${
                 item.itemAvailablity === false ? "opacity-30" : ""
               }`}>
                 <div className="flex items-baseline gap-1.5">
@@ -105,7 +105,7 @@ export default function PackageSelector({
                 </div>
 
                 {discount > 0 && (
-                  <span className="px-1.5 py-0.5 rounded bg-[var(--accent)]/10 text-[var(--accent)] text-[9px] font-semibold">
+                  <span className="px-1.5 py-0.5 rounded-full bg-rose-500/10 text-rose-500 text-[9px] font-bold">
                     -{discount}%
                   </span>
                 )}

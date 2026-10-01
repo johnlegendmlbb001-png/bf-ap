@@ -2,14 +2,16 @@
 
 import { useState, useEffect } from "react";
 import {
-    FiUsers,
-    FiCheckCircle,
-    FiLoader,
-    FiGift,
-    FiShare2,
-    FiDownload,
-    FiActivity,
-} from "react-icons/fi";
+    Users,
+    CheckCircle2,
+    Gift,
+    Share2,
+    Check,
+    ChevronLeft,
+    ChevronRight,
+    RotateCw,
+    AlertCircle
+} from "lucide-react";
 import { motion } from "framer-motion";
 import apiClient from "@/utils/apiClient";
 import CopyButton from "@/components/UI/CopyButton";
@@ -29,6 +31,7 @@ export default function ReferralTab({
     const [referralLoading, setReferralLoading] = useState(false);
     const [referralMessage, setReferralMessage] = useState("");
     const [referralSuccess, setReferralSuccess] = useState(false);
+    const [copiedShare, setCopiedShare] = useState(false);
 
     const handleRedeemReferral = async () => {
         if (!referralCodeInput.trim()) return;
@@ -38,20 +41,38 @@ export default function ReferralTab({
 
         try {
             const res = await apiClient.post("/api/wallet/redeem-referral", {
-                referralCode: referralCodeInput,
+                referralCode: referralCodeInput.trim(),
             });
             const data = res.data;
             if (data.success) {
                 setReferralSuccess(true);
-                setReferralMessage(data.message);
+                setReferralMessage(data.message || "Referral redeemed successfully!");
                 setTimeout(() => window.location.reload(), 1500);
             } else {
-                setReferralMessage(data.message);
+                setReferralMessage(data.message || "Redeem failed");
             }
-        } catch (error) {
-            setReferralMessage("Redeem failed.");
+        } catch (error: any) {
+            setReferralMessage(error.response?.data?.message || "Redeem failed. Please try again.");
         } finally {
             setReferralLoading(false);
+        }
+    };
+
+    const handleShare = async () => {
+        const code = userReferral?.userId || "";
+        const shareText = `Join BlueBuff API with my referral code: ${code}`;
+        const shareUrl = typeof window !== 'undefined' ? `${window.location.origin}/register?ref=${code}` : '';
+
+        if (navigator.share) {
+            try {
+                await navigator.share({ title: 'Join BlueBuff', text: shareText, url: shareUrl });
+            } catch {
+                // dismissed
+            }
+        } else {
+            await navigator.clipboard.writeText(`${shareText}\n${shareUrl}`);
+            setCopiedShare(true);
+            setTimeout(() => setCopiedShare(false), 2000);
         }
     };
 
@@ -66,8 +87,8 @@ export default function ReferralTab({
             const res = await apiClient.get(`/api/wallet/referrals?page=${page}&limit=5`);
             const data = res.data;
             if (data.success) {
-                setReferrals(data.data);
-                setTotalPages(data.pagination.totalPages);
+                setReferrals(data.data || []);
+                setTotalPages(data.pagination?.totalPages || 1);
             }
         } catch (error) {
             console.error("Failed to fetch referrals", error);
@@ -81,233 +102,179 @@ export default function ReferralTab({
     }, [page]);
 
     return (
-        <div className="w-full max-w-5xl mx-auto space-y-4">
-            {/* OVERVIEW STATS */}
+        <div className="w-full max-w-4xl mx-auto space-y-4">
+            {/* UNIFIED REFERRAL & REWARDS HUB (Single flat card) */}
             <motion.div
-                initial={{ opacity: 0, y: 10 }}
+                initial={{ opacity: 0, y: 8 }}
                 animate={{ opacity: 1, y: 0 }}
-                className="p-4 sm:p-5 rounded-2xl bg-[var(--card)] border border-[var(--border)] flex items-center justify-between shadow-sm"
+                className="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-4 sm:p-5 space-y-4 shadow-xs"
             >
-                <div className="space-y-0.5">
-                    <p className="text-[10px] font-black uppercase tracking-[0.25em] text-[var(--accent)]">
-                        Total Referrals
-                    </p>
-                    <div className="flex items-baseline gap-2">
-                        <span className="text-2xl sm:text-3xl font-black italic tracking-tighter uppercase text-[var(--foreground)]">
-                            {userReferral?.referralCount || 0}
-                        </span>
-                        <span className="text-[10px] font-bold text-[var(--muted)]/60 uppercase tracking-widest">
-                            Users Joined
-                        </span>
+                {/* Header: Title + Total Referrals Badge */}
+                <div className="flex items-center justify-between gap-2.5 pb-3 border-b border-[var(--border)]">
+                    <h2 className="text-sm sm:text-base font-semibold text-foreground flex items-center gap-2">
+                        <Gift className="text-accent" size={16} />
+                        <span>Refer &amp; Earn</span>
+                    </h2>
+
+                    <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-accent/10 text-accent text-xs font-semibold shrink-0">
+                        <Users size={12} />
+                        <span>{userReferral?.referralCount || 0} Referrals</span>
                     </div>
                 </div>
 
-                <div className="w-9 h-9 rounded-xl bg-[var(--accent)]/10 border border-[var(--accent)]/20 flex items-center justify-center text-[var(--accent)] shrink-0">
-                    <FiActivity size={18} />
-                </div>
-            </motion.div>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                {/* SHARE YOUR CODE CARD */}
-                <motion.div
-                    initial={{ opacity: 0, x: -10 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    transition={{ delay: 0.08 }}
-                    className="p-4 sm:p-5 rounded-2xl bg-[var(--card)] border border-[var(--border)] space-y-3.5 shadow-sm flex flex-col justify-between"
-                >
-                    <div className="space-y-3">
-                        <div className="flex items-center gap-2">
-                            <div className="w-6 h-6 rounded-lg bg-[var(--accent)]/10 text-[var(--accent)] flex items-center justify-center">
-                                <FiShare2 size={12} />
-                            </div>
-                            <span className="text-[10px] font-black uppercase tracking-[0.25em] text-[var(--accent)]">
-                                Your Referral Code
-                            </span>
-                        </div>
-
-                        <div className="w-full p-2.5 sm:p-3 rounded-xl border border-[var(--border)] bg-[var(--background)] flex items-center justify-between gap-2.5">
-                            <code className="text-base sm:text-lg font-mono font-black tracking-widest text-[var(--accent)] truncate px-1">
+                {/* 2-Column Controls: Share Code & Redeem Code */}
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    {/* Column 1: Your Code */}
+                    <div className="space-y-1.5">
+                        <label className="text-[11px] font-medium text-muted-foreground uppercase tracking-wider block">
+                            Your Code
+                        </label>
+                        <div className="flex items-center gap-2 bg-foreground/5 border border-foreground/10 rounded-xl p-1.5 pl-3">
+                            <span className="text-sm font-mono font-semibold tracking-wider text-accent truncate">
                                 {userReferral?.userId || "..."}
-                            </code>
-                            <div className="flex items-center gap-1.5 shrink-0">
+                            </span>
+                            <div className="flex items-center gap-1 ml-auto shrink-0">
                                 <CopyButton 
                                     text={userReferral?.userId || ""} 
                                     label="Copy" 
                                 />
                                 <button
-                                    onClick={() => {
-                                        const shareText = `Join BlueBuff API with my referral code: ${userReferral?.userId}`;
-                                        if (navigator.share) {
-                                            navigator.share({ title: 'Join BlueBuff', text: shareText });
-                                        } else {
-                                            navigator.clipboard.writeText(shareText);
-                                            alert("Copied share link!");
-                                        }
-                                    }}
-                                    className="px-2.5 py-1 rounded-lg bg-[var(--card)] border border-[var(--border)] text-[var(--muted)] hover:text-[var(--foreground)] transition-all flex items-center gap-1 text-[10px] font-black uppercase tracking-wider"
-                                    title="Share"
+                                    onClick={handleShare}
+                                    className="px-2.5 py-1.5 rounded-lg bg-foreground/5 hover:bg-foreground/10 border border-foreground/10 text-foreground transition-all flex items-center gap-1 text-xs font-medium cursor-pointer"
+                                    title="Share link"
                                 >
-                                    <FiShare2 size={12} />
-                                    <span>Share</span>
+                                    {copiedShare ? (
+                                        <>
+                                            <Check size={12} className="text-emerald-500" />
+                                            <span>Copied!</span>
+                                        </>
+                                    ) : (
+                                        <>
+                                            <Share2 size={12} />
+                                            <span>Share</span>
+                                        </>
+                                    )}
                                 </button>
                             </div>
                         </div>
                     </div>
 
-                    <div className="flex items-center gap-3 p-3 rounded-xl bg-[var(--accent)]/5 border border-[var(--accent)]/15">
-                        <div className="p-2 rounded-lg bg-[var(--accent)]/10 text-[var(--accent)] shrink-0">
-                            <FiGift size={15} />
-                        </div>
-                        <div>
-                            <span className="text-[10px] font-black uppercase tracking-wider text-[var(--foreground)] block">Invite Friends &amp; Earn</span>
-                            <span className="text-[9px] font-medium text-[var(--muted)]">Share your code with friends to earn bonus rewards on every topup.</span>
-                        </div>
-                    </div>
-                </motion.div>
-
-                {/* REDEEM CODE CARD */}
-                <motion.div
-                    initial={{ opacity: 0, x: 10 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    transition={{ delay: 0.12 }}
-                    className="p-4 sm:p-5 rounded-2xl bg-[var(--card)] border border-[var(--border)] space-y-3.5 shadow-sm flex flex-col justify-between"
-                >
-                    <div className="space-y-3">
-                        <div className="flex items-center gap-2">
-                            <div className="w-6 h-6 rounded-lg bg-[var(--accent)]/10 text-[var(--accent)] flex items-center justify-center">
-                                <FiDownload size={12} />
-                            </div>
-                            <span className="text-[10px] font-black uppercase tracking-[0.25em] text-[var(--accent)]">
-                                Redeem Friend's Code
-                            </span>
-                        </div>
-
+                    {/* Column 2: Redeem Code */}
+                    <div className="space-y-1.5">
+                        <label className="text-[11px] font-medium text-muted-foreground uppercase tracking-wider block">
+                            Redeem Code
+                        </label>
                         {!userReferral?.referralUsed ? (
-                            <div className="space-y-2.5">
-                                <input
-                                    type="text"
-                                    placeholder="Enter referral code..."
-                                    value={referralCodeInput}
-                                    onChange={(e) => setReferralCodeInput(e.target.value)}
-                                    className="w-full px-3.5 py-2.5 rounded-xl border border-[var(--border)] bg-[var(--background)] text-xs font-mono font-bold tracking-widest text-[var(--foreground)] placeholder:text-[var(--muted)]/50 outline-none focus:border-[var(--accent)] uppercase transition-all"
-                                />
+                            <div className="space-y-1.5">
+                                <div className="flex items-center gap-1.5">
+                                    <input
+                                        type="text"
+                                        placeholder="e.g. TK1001"
+                                        value={referralCodeInput}
+                                        onChange={(e) => setReferralCodeInput(e.target.value)}
+                                        className="flex-1 min-w-0 px-3 py-2 rounded-xl bg-foreground/5 border border-foreground/10 text-xs font-mono font-medium tracking-wide text-foreground placeholder:text-muted-foreground/50 outline-none focus:border-accent uppercase transition-all"
+                                    />
+                                    <button
+                                        onClick={handleRedeemReferral}
+                                        disabled={referralLoading || !referralCodeInput.trim()}
+                                        className="px-3.5 py-2 rounded-xl bg-accent text-accent-foreground text-xs font-semibold hover:opacity-95 transition-all disabled:opacity-40 disabled:cursor-not-allowed shrink-0 cursor-pointer"
+                                    >
+                                        {referralLoading ? (
+                                            <div className="w-3.5 h-3.5 border-2 border-current/20 border-t-current rounded-full animate-spin" />
+                                        ) : (
+                                            "Redeem"
+                                        )}
+                                    </button>
+                                </div>
                                 {referralMessage && (
-                                    <p className={`text-[9px] font-black uppercase tracking-wider px-1 ${referralSuccess ? "text-emerald-500" : "text-rose-500"}`}>
-                                        {referralMessage}
+                                    <p className={`text-xs font-medium px-1 flex items-center gap-1 ${referralSuccess ? "text-emerald-500" : "text-rose-500"}`}>
+                                        {referralSuccess ? <CheckCircle2 size={12} /> : <AlertCircle size={12} />}
+                                        <span>{referralMessage}</span>
                                     </p>
                                 )}
-                                <button
-                                    onClick={handleRedeemReferral}
-                                    disabled={referralLoading || !referralCodeInput.trim()}
-                                    className="w-full py-2.5 rounded-xl font-black uppercase tracking-widest text-xs text-white overflow-hidden transition-all active:scale-[0.99] disabled:opacity-40 disabled:cursor-not-allowed flex items-center justify-center gap-2 shadow-sm"
-                                    style={{
-                                        background: "linear-gradient(135deg, #c084fc 0%, #a855f7 50%, #7c3aed 100%)",
-                                        boxShadow: referralCodeInput.trim() && !referralLoading ? "0 4px 16px rgba(168,85,247,0.25)" : "none"
-                                    }}
-                                >
-                                    {referralLoading ? <FiLoader className="animate-spin text-white" size={14} /> : "Redeem Code Now"}
-                                </button>
                             </div>
                         ) : (
-                            <div className="w-full p-3.5 rounded-xl border border-dashed border-emerald-500/30 bg-emerald-500/10 flex items-center justify-center gap-2 text-emerald-500">
-                                <FiCheckCircle size={16} />
-                                <span className="text-[11px] font-black uppercase tracking-wider">Referral Code Already Redeemed</span>
+                            <div className="flex items-center gap-2 h-[38px] px-3 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-500 text-xs font-medium">
+                                <CheckCircle2 size={14} />
+                                <span>Code already redeemed</span>
                             </div>
                         )}
                     </div>
+                </div>
+            </motion.div>
 
-                    <p className="text-[9px] font-semibold text-[var(--muted)]/70 uppercase tracking-wider flex items-center gap-1">
-                        <span>&#x1F4A1;</span> Referral codes can only be redeemed within 24 hours of joining.
-                    </p>
-                </motion.div>
-            </div>
-
-            {/* MY NETWORK LIST */}
+            {/* NETWORK SECTION */}
             <motion.div
-                initial={{ opacity: 0, y: 10 }}
+                initial={{ opacity: 0, y: 8 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.16 }}
-                className="p-4 sm:p-5 rounded-2xl bg-[var(--card)] border border-[var(--border)] space-y-3.5 shadow-sm"
+                transition={{ delay: 0.1 }}
+                className="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-4 sm:p-5 space-y-3 shadow-xs"
             >
-                <div className="flex items-center justify-between pb-1 border-b border-[var(--border)]/50">
-                    <div className="flex items-center gap-2">
-                        <div className="w-6 h-6 rounded-lg bg-[var(--accent)]/10 text-[var(--accent)] flex items-center justify-center">
-                            <FiUsers size={12} />
-                        </div>
-                        <h3 className="text-xs font-black tracking-wider text-[var(--foreground)] uppercase">
-                            My Referral Network
-                        </h3>
-                    </div>
+                <div className="flex items-center justify-between pb-2 border-b border-[var(--border)]">
+                    <h3 className="text-xs font-semibold text-foreground flex items-center gap-2">
+                        <Users size={14} className="text-accent" />
+                        <span>Referral Network</span>
+                    </h3>
                     <button
                         onClick={fetchReferrals}
-                        className="px-2.5 py-1 rounded-lg bg-[var(--background)] border border-[var(--border)] text-[var(--muted)] hover:text-[var(--foreground)] transition-all flex items-center gap-1 text-[9px] font-black uppercase tracking-wider"
-                        title="Refresh List"
+                        disabled={loadingList}
+                        className="p-1 rounded-lg text-muted-foreground hover:text-foreground hover:bg-foreground/5 transition-colors cursor-pointer"
+                        title="Refresh list"
                     >
-                        <FiLoader size={11} className={loadingList ? "animate-spin text-[var(--accent)]" : ""} />
-                        <span>Refresh</span>
+                        <RotateCw size={12} className={loadingList ? "animate-spin text-accent" : ""} />
                     </button>
                 </div>
 
                 {loadingList && referrals.length === 0 ? (
                     <div className="flex justify-center py-6">
-                        <FiLoader className="animate-spin text-[var(--accent)]" size={18} />
+                        <div className="w-5 h-5 border-2 border-accent border-t-transparent rounded-full animate-spin" />
                     </div>
                 ) : referrals.length === 0 ? (
-                    <div className="text-center py-6 text-[10px] uppercase font-bold tracking-widest text-[var(--muted)]/60 bg-[var(--background)] rounded-xl border border-dashed border-[var(--border)]">
-                        No users have joined using your referral code yet.
+                    <div className="text-center py-6 text-xs text-muted-foreground">
+                        <Users size={18} className="mx-auto mb-1 opacity-30" />
+                        <p className="font-medium text-foreground/80">No referrals yet</p>
                     </div>
                 ) : (
-                    <div className="space-y-2.5">
-                        <div className="rounded-xl border border-[var(--border)] bg-[var(--card)] overflow-hidden">
-                            <table className="w-full text-left border-collapse text-xs">
-                                <thead className="bg-[var(--foreground)]/[0.03] text-[9px] font-black uppercase tracking-[0.15em] text-[var(--muted)] border-b border-[var(--border)]">
-                                    <tr>
-                                        <th className="px-4 py-2.5">User</th>
-                                        <th className="px-4 py-2.5 text-right">Status</th>
-                                    </tr>
-                                </thead>
-                                <tbody className="divide-y divide-[var(--border)] text-[var(--foreground)]">
-                                    {referrals.map((ref) => (
-                                        <tr key={ref._id} className="hover:bg-[var(--foreground)]/[0.02] transition-colors">
-                                            <td className="px-4 py-2.5">
-                                                <div className="flex items-center gap-2.5">
-                                                    <div className="w-7 h-7 rounded-lg bg-[var(--accent)]/15 border border-[var(--accent)]/30 flex items-center justify-center text-xs font-black text-[var(--accent)] shrink-0">
-                                                        {ref.name?.[0]?.toUpperCase() || "U"}
-                                                    </div>
-                                                    <div>
-                                                        <p className="font-bold uppercase text-[11px] leading-none">{ref.name || "Unknown User"}</p>
-                                                        <p className="text-[9px] text-[var(--muted)] font-mono mt-0.5">{ref.userId}</p>
-                                                    </div>
-                                                </div>
-                                            </td>
-                                            <td className="px-4 py-2.5 text-right">
-                                                <span className="inline-flex items-center px-2 py-0.5 rounded text-[9px] font-bold uppercase tracking-wider bg-emerald-500/10 border border-emerald-500/20 text-emerald-500">
-                                                    Active
-                                                </span>
-                                            </td>
-                                        </tr>
-                                    ))}
-                                </tbody>
-                            </table>
+                    <div className="space-y-2">
+                        <div className="divide-y divide-[var(--border)]">
+                            {referrals.map((ref) => (
+                                <div key={ref._id} className="py-2.5 flex items-center justify-between gap-3">
+                                    <div className="flex items-center gap-2.5">
+                                        <div className="w-8 h-8 rounded-xl bg-accent/10 border border-accent/20 flex items-center justify-center text-xs font-semibold text-accent shrink-0">
+                                            {ref.name?.[0]?.toUpperCase() || "U"}
+                                        </div>
+                                        <div>
+                                            <p className="font-medium text-xs text-foreground leading-none">{ref.name || "Unknown User"}</p>
+                                            <p className="text-[10px] text-muted-foreground font-mono mt-0.5">{ref.userId}</p>
+                                        </div>
+                                    </div>
+                                    <span className="inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-medium bg-emerald-500/10 text-emerald-500 border border-emerald-500/20">
+                                        Active
+                                    </span>
+                                </div>
+                            ))}
                         </div>
+
                         {totalPages > 1 && (
-                            <div className="flex justify-center items-center gap-3 pt-1">
+                            <div className="flex justify-center items-center gap-2 pt-2 border-t border-[var(--border)]">
                                 <button
                                     onClick={() => setPage(p => Math.max(1, p - 1))}
                                     disabled={page === 1}
-                                    className="px-2.5 py-1 rounded-lg bg-[var(--background)] border border-[var(--border)] text-[9px] font-black uppercase tracking-wider text-[var(--muted)] hover:text-[var(--foreground)] disabled:opacity-30 transition-all"
+                                    className="p-1.5 rounded-lg bg-foreground/5 hover:bg-foreground/10 border border-foreground/10 text-muted-foreground hover:text-foreground disabled:opacity-30 transition-all"
+                                    title="Previous Page"
                                 >
-                                    Previous
+                                    <ChevronLeft size={13} />
                                 </button>
-                                <span className="text-[9px] font-black text-[var(--muted)]">
+                                <span className="text-xs text-muted-foreground px-1">
                                     Page {page} of {totalPages}
                                 </span>
                                 <button
                                     onClick={() => setPage(p => Math.min(totalPages, p + 1))}
                                     disabled={page === totalPages}
-                                    className="px-2.5 py-1 rounded-lg bg-[var(--background)] border border-[var(--border)] text-[9px] font-black uppercase tracking-wider text-[var(--muted)] hover:text-[var(--foreground)] disabled:opacity-30 transition-all"
+                                    className="p-1.5 rounded-lg bg-foreground/5 hover:bg-foreground/10 border border-foreground/10 text-muted-foreground hover:text-foreground disabled:opacity-30 transition-all"
+                                    title="Next Page"
                                 >
-                                    Next
+                                    <ChevronRight size={13} />
                                 </button>
                             </div>
                         )}

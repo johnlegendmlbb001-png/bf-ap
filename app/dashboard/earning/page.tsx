@@ -1,55 +1,64 @@
 "use client";
 
 import AuthGuard from "../../../components/AuthGuard";
-import { FiUsers, FiGift, FiChevronRight } from "react-icons/fi";
+import { Users, Gift, ChevronRight, Coins } from "lucide-react";
 import Link from "next/link";
 
 const ITEMS = [
-  { label: "Refer & Earn", href: "/dashboard/earning/referral", icon: FiUsers, desc: "Invite & Rewards" },
-  { label: "Redeem Code", href: "/dashboard/earning/redeem", icon: FiGift, desc: "Use vouchers" },
+  {
+    label: "Refer & Earn",
+    href: "/dashboard/earning/referral",
+    icon: Users,
+    desc: "Invite friends & earn rewards on their top-ups"
+  },
+  {
+    label: "Redeem Voucher",
+    href: "/dashboard/earning/redeem",
+    icon: Gift,
+    desc: "Claim gift vouchers & promo code credits"
+  },
 ];
 
 export default function EarningPage() {
   return (
     <AuthGuard>
-      <div className="space-y-12 py-10">
-        <div className="flex flex-col gap-1 px-2">
-          <h3 className="text-xl font-black uppercase italic tracking-tighter text-[var(--foreground)]">
-            Earning Systems
-          </h3>
-          <p className="text-[10px] font-bold text-[var(--muted)] uppercase tracking-widest opacity-40 italic">
-            Reward systems & voucher redemption
-          </p>
+      <div className="max-w-4xl mx-auto space-y-6 py-4 sm:py-6">
+        <div className="flex items-center justify-between pb-3 border-b border-[var(--border)]">
+          <div>
+            <h1 className="text-base sm:text-lg font-semibold text-foreground flex items-center gap-2">
+              <Coins size={18} className="text-accent" />
+              <span>Earning &amp; Rewards</span>
+            </h1>
+            <p className="text-xs text-muted-foreground mt-0.5">
+              Grow your wallet balance through referral rewards and promo vouchers.
+            </p>
+          </div>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           {ITEMS.map((item) => (
             <Link 
               key={item.label} 
               href={item.href}
-              className="group relative p-6 rounded-3xl bg-[var(--card)]/40 border border-white/5 hover:border-[var(--accent)]/30 transition-all duration-300 shadow-xl overflow-hidden"
+              className="group relative p-5 rounded-2xl bg-[var(--card)] border border-[var(--border)] hover:border-accent/40 transition-all duration-200 shadow-xs flex items-center justify-between gap-4"
             >
-              <div className="absolute -top-10 -right-10 w-24 h-24 bg-[var(--accent)]/5 blur-2xl rounded-full group-hover:bg-[var(--accent)]/10 transition-all" />
-              
-              <div className="relative z-10 flex items-start justify-between">
-                <div className="space-y-4">
-                  <div className="w-12 h-12 rounded-2xl bg-[var(--accent)]/5 border border-[var(--accent)]/10 flex items-center justify-center text-[var(--accent)] group-hover:bg-[var(--accent)] group-hover:text-black transition-all">
-                    <item.icon size={22} />
-                  </div>
-                  
-                  <div>
-                    <h4 className="text-sm font-black uppercase tracking-tight text-[var(--foreground)]">
-                      {item.label}
-                    </h4>
-                    <p className="text-[10px] text-[var(--muted)] mt-1 font-bold uppercase tracking-wide opacity-50">
-                      {item.desc}
-                    </p>
-                  </div>
+              <div className="flex items-center gap-3.5">
+                <div className="w-11 h-11 rounded-xl bg-accent/10 border border-accent/20 flex items-center justify-center text-accent group-hover:bg-accent group-hover:text-accent-foreground transition-all shrink-0">
+                  <item.icon size={20} />
                 </div>
                 
-                <div className="w-8 h-8 rounded-full bg-[var(--foreground)]/5 flex items-center justify-center text-[var(--muted)] group-hover:bg-[var(--accent)]/10 group-hover:text-[var(--accent)] transition-all">
-                  <FiChevronRight size={16} className="group-hover:translate-x-0.5 transition-transform" />
+                <div>
+                  <h2 className="text-sm font-semibold text-foreground group-hover:text-accent transition-colors">
+                    {item.label}
+                  </h2>
+                  <p className="text-xs text-muted-foreground mt-0.5 leading-relaxed">
+                    {item.desc}
+                  </p>
                 </div>
+              </div>
+              
+              <div className="w-8 h-8 rounded-xl bg-foreground/5 group-hover:bg-accent/10 flex items-center justify-center text-muted-foreground group-hover:text-accent transition-all shrink-0">
+                <ChevronRight size={15} className="group-hover:translate-x-0.5 transition-transform" />
               </div>
             </Link>
           ))}

@@ -55,9 +55,6 @@ export default function Header() {
   const theme = useTheme();
   const logoSrc = theme === "light" ? HEADER_CONFIG.logo.lightSrc : HEADER_CONFIG.logo.darkSrc;
   const pathname = usePathname();
-  if (pathname?.startsWith("/owner-panal")) {
-    return null;
-  }
 
   const [scrolled, setScrolled] = useState(false);
   const [userMenuOpen, setUserMenuOpen] = useState(false);
@@ -136,6 +133,10 @@ export default function Header() {
       document.body.style.overflow = "auto";
     }
   }, [userMenuOpen]);
+
+  if (pathname?.startsWith("/owner-panal")) {
+    return null;
+  }
 
   return (
     <header

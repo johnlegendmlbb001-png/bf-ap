@@ -14,7 +14,7 @@ import {
     Cell,
     Legend
 } from "recharts";
-import { FiArrowDownLeft, FiArrowUpRight, FiBarChart2, FiTrendingUp } from "react-icons/fi";
+import { ArrowDownLeft, ArrowUpRight, BarChart3, TrendingUp, Flame } from "lucide-react";
 import { formatPrice } from "@/utils/currency";
 import { motion } from "framer-motion";
 
@@ -25,10 +25,10 @@ const CustomTooltip = ({ active, payload, label }) => {
                 <p className="text-[10px] font-black text-[var(--muted)] mb-2 uppercase tracking-widest">{label}</p>
                 <div className="space-y-1 font-mono">
                     <p className="text-xs font-bold text-emerald-500 flex items-center gap-1.5">
-                        <FiArrowDownLeft size={11} /> +{formatPrice(payload[0]?.value || 0)}
+                        <ArrowDownLeft size={11} /> +{formatPrice(payload[0]?.value || 0)}
                     </p>
                     <p className="text-xs font-bold text-rose-500 flex items-center gap-1.5">
-                        <FiArrowUpRight size={11} /> -{formatPrice(payload[1]?.value || 0)}
+                        <ArrowUpRight size={11} /> -{formatPrice(payload[1]?.value || 0)}
                     </p>
                 </div>
             </div>
@@ -49,7 +49,7 @@ export function ActivityLineChart({ chartData, loading }) {
     if (!chartData || chartData.length === 0) {
         return (
             <div className="w-full h-full flex flex-col items-center justify-center text-[var(--muted)]">
-                <FiBarChart2 size={24} className="opacity-30 mb-1" />
+                <BarChart3 size={24} className="opacity-30 mb-1" />
                 <p className="text-xs font-bold uppercase tracking-wider">No Activity Logged</p>
             </div>
         );
@@ -106,7 +106,7 @@ export function SpendPieChart({ spendByGame }) {
         >
             <div className="flex items-center gap-2 mb-2">
                 <div className="w-6 h-6 rounded-md bg-[var(--accent)]/10 text-[var(--accent)] flex items-center justify-center">
-                    <FiTrendingUp size={13} />
+                    <TrendingUp size={13} />
                 </div>
                 <h3 className="text-xs font-black uppercase tracking-wider text-[var(--foreground)]">Spend By Game</h3>
             </div>
@@ -168,7 +168,7 @@ export function HourlyTrafficHeatmap({ hourlyTraffic = [], peakHourInfo = {} }) 
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5">
                 <div className="flex items-center gap-2 min-w-0">
                     <div className="w-6 h-6 rounded-md bg-purple-500/10 text-purple-400 flex items-center justify-center shrink-0">
-                        <FiBarChart2 size={13} />
+                        <BarChart3 size={13} />
                     </div>
                     <div className="min-w-0">
                         <h3 className="text-xs font-bold text-[var(--foreground)] truncate">
@@ -190,7 +190,8 @@ export function HourlyTrafficHeatmap({ hourlyTraffic = [], peakHourInfo = {} }) 
                     )}
                     {hasRush && peakHourInfo?.peakHourLabel && (
                         <div className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-lg bg-rose-500/10 border border-rose-500/30 text-rose-400 text-[10px] font-bold font-mono shrink-0 shadow-xs">
-                            <span>🔥 Peak: {peakHourInfo.peakHourLabel}</span>
+                            <Flame size={12} className="text-rose-400 shrink-0" />
+                            <span>Peak: {peakHourInfo.peakHourLabel}</span>
                         </div>
                     )}
                 </div>

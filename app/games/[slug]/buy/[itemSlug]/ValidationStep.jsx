@@ -1,4 +1,4 @@
-import { FiUser, FiGlobe, FiInfo, FiCheckCircle, FiChevronDown } from "react-icons/fi";
+import { FiUser, FiGlobe, FiInfo, FiArrowRight, FiChevronDown, FiUserCheck } from "react-icons/fi";
 import RecentVerifiedPlayers from "../../../../region/RecentVerifiedPlayers";
 
 export default function ValidationStep({
@@ -20,13 +20,13 @@ export default function ValidationStep({
   return (
     <div className="space-y-4">
       {/* Header */}
-      <div>
-        <h2 className="text-base font-semibold text-[var(--foreground)]">
+      <div className="flex items-center gap-2.5">
+        <div className="w-8 h-8 rounded-lg bg-[var(--accent)]/10 text-[var(--accent)] flex items-center justify-center shrink-0">
+          <FiUserCheck size={16} />
+        </div>
+        <h2 className="text-sm sm:text-base font-semibold text-[var(--foreground)]">
           Account Verification
         </h2>
-        <p className="text-xs text-[var(--muted)] mt-0.5">
-          Enter your {game?.gameName || "game"} account details to proceed.
-        </p>
       </div>
 
       {/* Error State */}
@@ -44,7 +44,7 @@ export default function ValidationStep({
             {fieldOneLabel}
           </label>
           <div className="relative">
-            <div className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--muted)] pointer-events-none">
+            <div className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--accent)]/80 pointer-events-none">
               <FiUser size={15} />
             </div>
             <input
@@ -68,7 +68,7 @@ export default function ValidationStep({
               {fieldTwoLabel}
             </label>
             <div className="relative">
-              <div className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--muted)] pointer-events-none z-10">
+              <div className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--accent)]/80 pointer-events-none z-10">
                 <FiGlobe size={15} />
               </div>
               
@@ -132,7 +132,7 @@ export default function ValidationStep({
           ) : (
             <>
               <span>{buttonText}</span>
-              <FiCheckCircle size={15} />
+              <FiArrowRight size={15} />
             </>
           )}
         </button>

@@ -58,35 +58,35 @@ export default function RecentVerifiedPlayers({
               onClick={() => onSelect(p)}
               className="
                 w-full text-left
-                rounded-xl border border-white/5
-                bg-white/[0.03] hover:border-[var(--accent)]/30
-                transition-all duration-300
-                p-2.5 px-3 group flex items-center justify-between gap-3
+                rounded-xl border border-[var(--border)]
+                bg-[var(--card)]/60 hover:border-[var(--accent)]/40 hover:bg-[var(--card)]
+                transition-all duration-200
+                p-2 sm:p-2.5 px-3 group flex items-center justify-between gap-3
               "
             >
               <div className="flex items-center gap-2.5 min-w-0">
-                <div className="w-7 h-7 rounded-lg bg-black/20 border border-white/5 flex items-center justify-center text-[var(--accent)]/60 group-hover:text-[var(--accent)] group-hover:bg-[var(--accent)]/10 transition-colors">
+                <div className="w-7 h-7 rounded-lg bg-[var(--background)] border border-[var(--border)] flex items-center justify-center text-[var(--accent)] group-hover:bg-[var(--accent)]/10 transition-colors shrink-0">
                   <FiShield size={12} />
                 </div>
                 <div className="min-w-0">
-                  <p className="text-[10px] font-black uppercase tracking-tight italic truncate text-[var(--foreground)] group-hover:text-[var(--accent)] transition-colors leading-none mb-1">
-                    {p.username || "UNKNOWN PLAYER"}
+                  <p className="text-[11px] font-semibold truncate text-[var(--foreground)] group-hover:text-[var(--accent)] transition-colors leading-tight mb-0.5">
+                    {p.username || "Player"}
                   </p>
-                  <div className="flex items-center gap-1.5 text-[8px] font-bold text-[var(--muted)] opacity-40 uppercase tracking-tighter">
+                  <div className="flex items-center gap-1.5 text-[10px] text-[var(--muted)]">
                     <span>{p.playerId}</span>
-                    <span className="opacity-50">/</span>
+                    <span className="opacity-40">/</span>
                     <span>{p.zoneId}</span>
                   </div>
                 </div>
               </div>
 
               <div className="text-right flex-shrink-0">
-                <span className="block text-[8px] font-black text-[var(--accent)] tracking-widest uppercase italic mb-0.5">
+                <span className="block text-[10px] font-semibold text-[var(--accent)] mb-0.5">
                   {formatRegion(p.region)}
                 </span>
                 {p.savedAt && (
-                  <div className="flex items-center justify-end gap-1 text-[7px] font-bold text-[var(--muted)] opacity-30 uppercase">
-                    <FiClock size={7} />
+                  <div className="flex items-center justify-end gap-1 text-[9px] text-[var(--muted)]">
+                    <FiClock size={8} />
                     {timeAgo(p.savedAt)}
                   </div>
                 )}

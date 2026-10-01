@@ -3,16 +3,16 @@
 import { useState, useEffect, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
-    FiPlus, FiTrash2, FiCopy, FiCheck, FiKey, FiLock,
-    FiAlertCircle, FiRefreshCw, FiShield, FiGlobe,
-    FiEdit2, FiSave, FiX, FiBarChart, FiMapPin
-} from "react-icons/fi";
+    KeyRound, Plus, ShieldCheck, Globe, Activity,
+    Settings2, RotateCw, Trash2, Copy, Check, X,
+    AlertCircle, FileCode, Lock, Save, ExternalLink, Info,
+    Sparkles
+} from "lucide-react";
 import Link from "next/link";
 import { useAuthStore } from "../../../../store/useAuthStore";
 import { formatPrice } from "@/utils/currency";
 import apiClient from "@/utils/apiClient";
 import CopyButton from "@/components/UI/CopyButton";
-
 
 interface ApiKey {
     _id: string;
@@ -36,10 +36,21 @@ export default function ApiKeysPage() {
     const [isCreating, setIsCreating] = useState(false);
     const [error, setError] = useState<string | null>(null);
     const [newlyCreatedKey, setNewlyCreatedKey] = useState<string | null>(null);
+    const [toastMsg, setToastMsg] = useState<string | null>(null);
+
+    // Interactive confirmation & info states
+    const [confirmAction, setConfirmAction] = useState<{ id: string; type: 'revoke' | 'regenerate' } | null>(null);
+    const [revealedInfoId, setRevealedInfoId] = useState<string | null>(null);
+    const [copiedKeyId, setCopiedKeyId] = useState<string | null>(null);
+
+    const showToast = (msg: string) => {
+        setToastMsg(msg);
+        setTimeout(() => setToastMsg(null), 3500);
+    };
 
     // Security Edit States
     const [editingId, setEditingId] = useState<string | null>(null);
-    const [editValues, setEditValues] = useState<{ name: string, dailyLimit: number, allowedIpString: string }>({
+    const [editValues, setEditValues] = useState<{ name: string; dailyLimit: number; allowedIpString: string }>({
         name: "",
         dailyLimit: 0,
         allowedIpString: ""
@@ -51,7 +62,7 @@ export default function ApiKeysPage() {
     const [isRequestModalOpen, setIsRequestModalOpen] = useState(false);
     const [requestForm, setRequestForm] = useState({ name: "", number: "", monthlySell: "", games: "" });
     const [isRequesting, setIsRequesting] = useState(false);
-    const [requestMsg, setRequestMsg] = useState<{ type: 'success' | 'error', text: string } | null>(null);
+    const [requestMsg, setRequestMsg] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
 
     const fetchKeys = async () => {
         try {
@@ -88,12 +99,13 @@ export default function ApiKeysPage() {
         setError(null);
 
         try {
-            const res = await apiClient.post("/api/user/keys", { name: newKeyName });
+            const res = await apiClient.post("/api/user/keys", { name: newKeyName.trim() });
             const data = res.data;
             if (data.success) {
                 setKeys([data.key, ...keys]);
                 setNewlyCreatedKey(data.key.rawKey);
                 setNewKeyName("");
+                showToast("New API key created successfully!");
             } else {
                 setError(data.message || "Failed to create key");
             }
@@ -117,6 +129,7 @@ export default function ApiKeysPage() {
             if (data.success) {
                 setKeys(keys.map(k => k._id === id ? data.key : k));
                 setEditingId(null);
+                showToast("Security settings saved.");
             } else {
                 setError(data.message || "Failed to update key");
             }
@@ -128,22 +141,24 @@ export default function ApiKeysPage() {
     };
 
     const handleRevokeKey = async (id: string) => {
-        if (!confirm("Are you sure you want to revoke this API key? This cannot be undone.")) return;
-
         try {
             const res = await apiClient.delete(`/api/user/keys/${id}`);
             const data = res.data;
             if (data.success) {
                 setKeys(keys.filter((k: any) => k._id !== id));
+                showToast("API key revoked permanently.");
+            } else {
+                setError(data.message || "Failed to revoke key");
             }
         } catch (err) {
             console.error("Failed to revoke key", err);
+            setError("Failed to revoke key. Please try again.");
+        } finally {
+            setConfirmAction(null);
         }
     };
 
     const handleRegenerateKey = async (id: string) => {
-        if (!confirm("Regenerating will IMMEDIATELY invalidate your current key. Proceed?")) return;
-
         setError(null);
         try {
             const res = await apiClient.patch(`/api/user/keys/${id}`);
@@ -151,11 +166,14 @@ export default function ApiKeysPage() {
             if (data.success) {
                 setKeys(keys.map(k => k._id === id ? data.key : k));
                 setNewlyCreatedKey(data.key.rawKey);
+                showToast("Key regenerated! Copy the new secret.");
             } else {
                 setError(data.message || "Failed to regenerate key");
             }
         } catch (err) {
             setError("Failed to regenerate key. Please try again.");
+        } finally {
+            setConfirmAction(null);
         }
     };
 
@@ -178,7 +196,7 @@ export default function ApiKeysPage() {
                 email: userDetails.email
             });
             if (res.data.success) {
-                setRequestMsg({ type: 'success', text: "Request submitted successfully! We'll contact you soon." });
+                setRequestMsg({ type: 'success', text: "Request submitted! We'll contact you soon." });
                 setRequestForm({ name: "", number: "", monthlySell: "", games: "" });
                 setTimeout(() => {
                     setIsRequestModalOpen(false);
@@ -195,258 +213,420 @@ export default function ApiKeysPage() {
     };
 
     return (
-        <div className="space-y-6">
-            <div className="flex flex-col md:flex-row md:items-center justify-end gap-4">
-                <div className="w-full md:w-auto">
-                    {keys.length < 2 && (
+        <div className="space-y-4 relative">
+            {/* Interactive Feedback Toast */}
+            <AnimatePresence>
+                {toastMsg && (
+                    <motion.div
+                        initial={{ opacity: 0, y: -20, scale: 0.95 }}
+                        animate={{ opacity: 1, y: 0, scale: 1 }}
+                        exit={{ opacity: 0, y: -20, scale: 0.95 }}
+                        className="fixed top-5 right-5 z-[110] flex items-center gap-2 bg-foreground text-background px-3.5 py-2 rounded-xl shadow-xl text-xs font-medium"
+                    >
+                        <Check size={14} className="text-emerald-500" />
+                        <span>{toastMsg}</span>
+                    </motion.div>
+                )}
+            </AnimatePresence>
+
+            {/* Top Bar: Compact Action Bar */}
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-[var(--card)] p-3 sm:px-4 sm:py-3 rounded-2xl border border-[var(--border)]">
+                <div className="flex items-center gap-2.5">
+                    <div className="w-8 h-8 rounded-xl bg-accent/10 text-accent flex items-center justify-center shrink-0">
+                        <KeyRound size={16} />
+                    </div>
+                    <div>
+                        <div className="flex items-center gap-2">
+                            <h2 className="text-sm font-semibold text-foreground">API Credentials</h2>
+                            <span className="text-[10px] font-medium px-2 py-0.5 rounded-full bg-foreground/5 border border-foreground/10 text-muted-foreground">
+                                {keys.length}/2
+                            </span>
+                        </div>
+                        <p className="text-[11px] text-muted-foreground">Keys for programmatic order placement.</p>
+                    </div>
+                </div>
+
+                <div className="w-full sm:w-auto">
+                    {keys.length < 2 ? (
                         (userDetails.userType === "member" || userDetails.userType === "owner") ? (
-                            <form onSubmit={handleCreateKey} className="flex gap-2 w-full md:w-auto">
+                            <form onSubmit={handleCreateKey} className="flex items-center gap-2 w-full sm:w-auto">
                                 <input
                                     type="text"
-                                    placeholder="Key Label (e.g. My Website)"
+                                    placeholder="Label (e.g. Website)"
                                     value={newKeyName}
                                     onChange={(e) => setNewKeyName(e.target.value)}
-                                    className="px-4 py-2 rounded-xl bg-foreground/5 border border-foreground/10 focus:border-accent outline-none transition-all text-sm flex-1 md:w-64"
+                                    className="px-3 py-1.5 rounded-xl bg-foreground/5 border border-foreground/10 focus:border-accent outline-none transition-all text-xs flex-1 sm:w-44 placeholder:text-muted-foreground/50"
                                     disabled={isCreating}
                                 />
                                 <button
                                     type="submit"
                                     disabled={isCreating || !newKeyName.trim()}
-                                    className="px-4 py-2 rounded-xl bg-accent text-background font-black italic uppercase text-xs flex items-center justify-center gap-1.5 whitespace-nowrap flex-shrink-0 hover:scale-105 transition-all disabled:opacity-50"
+                                    className="px-3 py-1.5 rounded-xl bg-accent text-accent-foreground font-medium text-xs flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 shadow-sm hover:opacity-90 transition-all disabled:opacity-50"
                                 >
-                                    {isCreating ? <div className="w-4 h-4 border-2 border-black/20 border-t-black rounded-full animate-spin" /> : <FiPlus />}
-                                    Create Key
+                                    {isCreating ? <div className="w-3.5 h-3.5 border-2 border-current/20 border-t-current rounded-full animate-spin" /> : <Plus size={14} />}
+                                    New Key
                                 </button>
                             </form>
                         ) : (
                             <button
                                 onClick={() => setIsRequestModalOpen(true)}
-                                className="flex items-center gap-2 px-4 py-2 rounded-xl bg-amber-500/10 border border-amber-500/20 text-amber-500 text-[10px] font-black uppercase italic hover:bg-amber-500/20 transition-all"
+                                className="w-full sm:w-auto flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-500/10 border border-amber-500/20 text-amber-500 text-xs font-medium hover:bg-amber-500/20 transition-all"
                             >
-                                <FiLock /> Request API Access
+                                <Lock size={13} /> Request API Access
                             </button>
                         )
+                    ) : (
+                        <span className="text-[11px] text-muted-foreground/80 px-2.5 py-1 rounded-lg bg-foreground/5 border border-foreground/10 inline-block">
+                            Quota full (2/2 keys)
+                        </span>
                     )}
                 </div>
             </div>
 
+            {/* Error Message */}
             {error && (
                 <motion.div
-                    initial={{ opacity: 0, y: -10 }}
+                    initial={{ opacity: 0, y: -6 }}
                     animate={{ opacity: 1, y: 0 }}
-                    className="p-4 rounded-2xl bg-red-500/10 border border-red-500/20 flex items-center gap-3 text-red-500 text-sm font-bold"
+                    className="p-3 rounded-xl bg-red-500/10 border border-red-500/20 flex items-center justify-between gap-2 text-red-500 text-xs font-medium"
                 >
-                    <FiAlertCircle />
-                    {error}
+                    <div className="flex items-center gap-2">
+                        <AlertCircle size={14} className="shrink-0" />
+                        <span>{error}</span>
+                    </div>
+                    <button onClick={() => setError(null)} className="text-red-500/70 hover:text-red-500">
+                        <X size={14} />
+                    </button>
                 </motion.div>
             )}
 
+            {/* Newly Created Secret Banner */}
             {newlyCreatedKey && (
                 <motion.div
-                    initial={{ opacity: 0, scale: 0.95 }}
+                    initial={{ opacity: 0, scale: 0.98 }}
                     animate={{ opacity: 1, scale: 1 }}
-                    className="p-5 rounded-2xl bg-accent/10 border border-accent/30 space-y-3 shadow-[0_0_30px_rgba(0,229,255,0.1)]"
+                    className="p-3.5 rounded-2xl bg-accent/10 border border-accent/30 space-y-2 shadow-sm"
                 >
                     <div className="flex items-center justify-between">
-                        <div>
-                            <h3 className="text-accent font-black italic uppercase text-sm">Secret Key Generated</h3>
-                            <p className="text-muted text-[10px] font-bold uppercase tracking-widest">Copy this key safely. You cannot view it again.</p>
+                        <div className="flex items-center gap-2">
+                            <Sparkles size={14} className="text-accent" />
+                            <h3 className="text-accent font-semibold text-xs">Secret API Key Generated</h3>
+                            <span className="text-[10px] text-muted-foreground hidden sm:inline">• Save now, never displayed again</span>
                         </div>
                         <button
                             onClick={() => setNewlyCreatedKey(null)}
-                            className="text-muted hover:text-foreground transition-colors"
+                            className="text-muted-foreground hover:text-foreground p-0.5 rounded transition-colors"
                         >
-                            ✕
+                            <X size={14} />
                         </button>
                     </div>
-                    <div className="flex items-center gap-2 p-4 rounded-xl bg-foreground/5 border border-foreground/10 font-mono text-sm leading-none">
-                        <span className="flex-1 truncate text-[var(--accent)]">{newlyCreatedKey}</span>
+                    <div className="flex items-center gap-2 p-2 rounded-xl bg-background/80 border border-foreground/10 font-mono text-xs">
+                        <span className="flex-1 truncate text-accent font-medium select-all">{newlyCreatedKey}</span>
                         <CopyButton
                             text={newlyCreatedKey}
                             variant="icon"
-                            iconSize={15}
-                            className="bg-[var(--accent)]/15 text-[var(--accent)] hover:bg-[var(--accent)]/25 p-2 rounded-lg"
+                            iconSize={13}
+                            className="bg-accent/15 text-accent hover:bg-accent/25 p-1.5 rounded-lg shrink-0 transition-colors"
                         />
                     </div>
                 </motion.div>
             )}
 
-            <div className="grid gap-3">
+            {/* Keys List */}
+            <div className="grid gap-2.5">
                 {loading ? (
                     <ApiKeysSkeleton />
                 ) : keys.length === 0 ? (
-                    <div className="p-10 text-center rounded-2xl border border-dashed border-foreground/10 opacity-40">
-                        <FiKey className="mx-auto mb-3" size={28} />
-                        <p className="text-sm font-bold uppercase tracking-widest">No API keys active</p>
+                    <div className="p-8 text-center rounded-2xl border border-dashed border-[var(--border)] bg-[var(--card)]/40">
+                        <KeyRound className="mx-auto mb-2 text-muted-foreground/40" size={24} />
+                        <p className="text-xs font-semibold text-muted-foreground">No active API keys</p>
+                        <p className="text-[11px] text-muted-foreground/60 mt-0.5">Generate a key above to start integrating.</p>
                     </div>
                 ) : (
                     <AnimatePresence>
-                        {keys.map((key: ApiKey) => (
-                            <motion.div
-                                key={key._id}
-                                layout
-                                initial={{ opacity: 0, x: -20 }}
-                                animate={{ opacity: 1, x: 0 }}
-                                className="group rounded-2xl border border-[var(--border)] hover:border-[var(--accent)]/30 transition-all bg-[var(--card)]"
-                            >
-                                <div className="p-4">
-                                    <div className="flex flex-col md:flex-row gap-3">
-                                        {/* Main Info */}
-                                        <div className="flex-1 space-y-2.5">
-                                            <div className="flex items-center justify-between">
-                                                <div className="flex items-center gap-2.5">
-                                                    <div className="p-1.5 rounded-xl bg-[var(--accent)]/10 text-[var(--accent)]">
-                                                        <FiShield size={16} />
-                                                    </div>
-                                                    <div>
-                                                        <h3 className="font-black italic uppercase text-sm leading-none mb-1">{key.name}</h3>
-                                                        <div className="flex items-center gap-2">
-                                                            <span className="text-[10px] bg-foreground/10 px-2 py-0.5 rounded font-mono text-foreground/60">TK_****{key.lastFour}</span>
-                                                            <button
-                                                                onClick={() => alert("For security, full API keys are only shown once during creation. If you've lost your key, please use the 'Regenerate' option to get a new one.")}
-                                                                className="text-[8px] font-black uppercase text-[var(--accent)] hover:underline"
-                                                            >
-                                                                Show Full Key?
-                                                            </button>
-                                                            {key.allowedIps?.length > 0 && (
-                                                                <span className="text-[8px] bg-[var(--accent)] text-black font-black uppercase px-1.5 rounded-sm">IP Locked</span>
-                                                            )}
-                                                        </div>
-                                                    </div>
-                                                </div>
+                        {keys.map((key: ApiKey) => {
+                            const used = key.usedToday || 0;
+                            const limit = key.dailyLimit || 1000;
+                            const budgetPct = Math.min(Math.round((used / limit) * 100), 100);
 
-                                                <button
-                                                    onClick={() => editingId === key._id ? setEditingId(null) : startEditing(key)}
-                                                    className={`p-1.5 rounded-xl transition-all ${editingId === key._id ? 'bg-foreground/10 text-foreground' : 'bg-[var(--accent)]/10 text-[var(--accent)] hover:bg-[var(--accent)]/20'}`}
-                                                >
-                                                    {editingId === key._id ? <FiX size={14} /> : <FiEdit2 size={14} />}
-                                                </button>
+                            return (
+                                <motion.div
+                                    key={key._id}
+                                    layout
+                                    initial={{ opacity: 0, y: 8 }}
+                                    animate={{ opacity: 1, y: 0 }}
+                                    className="group rounded-2xl border border-[var(--border)] hover:border-accent/30 transition-all bg-[var(--card)] p-3.5 space-y-2.5 shadow-sm"
+                                >
+                                    {/* Top Line: Key Name + Status Pill + Compact Action Icons */}
+                                    <div className="flex items-center justify-between gap-2">
+                                        <div className="flex items-center gap-2 min-w-0">
+                                            <h3 className="font-semibold text-sm text-foreground truncate">{key.name}</h3>
+                                            {key.allowedIps?.length > 0 ? (
+                                                <span className="text-[10px] font-medium bg-emerald-500/10 text-emerald-500 border border-emerald-500/20 px-1.5 py-0.5 rounded-md flex items-center gap-1 shrink-0">
+                                                    <ShieldCheck size={11} /> IP Locked
+                                                </span>
+                                            ) : (
+                                                <span className="text-[10px] font-medium bg-foreground/5 text-muted-foreground/80 px-1.5 py-0.5 rounded-md shrink-0">
+                                                    All IPs
+                                                </span>
+                                            )}
+                                        </div>
+
+                                        {/* Top-Right Icon Controls */}
+                                        <div className="flex items-center gap-1 shrink-0">
+                                            <button
+                                                onClick={() => editingId === key._id ? setEditingId(null) : startEditing(key)}
+                                                className={`p-1.5 rounded-lg text-xs transition-colors ${
+                                                    editingId === key._id
+                                                        ? 'bg-foreground/15 text-foreground'
+                                                        : 'text-muted-foreground hover:text-foreground hover:bg-foreground/5'
+                                                }`}
+                                                title="Edit limits and allowed IPs"
+                                            >
+                                                {editingId === key._id ? <X size={14} /> : <Settings2 size={14} />}
+                                            </button>
+                                            <button
+                                                onClick={() => setConfirmAction({ id: key._id, type: 'regenerate' })}
+                                                className="p-1.5 rounded-lg text-xs text-amber-500/80 hover:text-amber-500 hover:bg-amber-500/10 transition-colors"
+                                                title="Regenerate key"
+                                            >
+                                                <RotateCw size={14} />
+                                            </button>
+                                            <button
+                                                onClick={() => setConfirmAction({ id: key._id, type: 'revoke' })}
+                                                className="p-1.5 rounded-lg text-xs text-red-500/80 hover:text-red-500 hover:bg-red-500/10 transition-colors"
+                                                title="Revoke key"
+                                            >
+                                                <Trash2 size={14} />
+                                            </button>
+                                        </div>
+                                    </div>
+
+                                    {/* Middle Unified Stats Strip */}
+                                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 p-2.5 rounded-xl bg-foreground/5 text-xs">
+                                        {/* Left: Masked Key Identifier with instant copy + Last IP */}
+                                        <div className="flex items-center gap-2 flex-wrap">
+                                            <button
+                                                onClick={() => {
+                                                    navigator.clipboard.writeText(`TK_${key.lastFour}`);
+                                                    setCopiedKeyId(key._id);
+                                                    setTimeout(() => setCopiedKeyId(null), 2000);
+                                                }}
+                                                className="font-mono text-[11px] bg-background/80 hover:bg-background border border-foreground/10 px-2 py-0.5 rounded-lg text-foreground/90 font-medium flex items-center gap-1.5 transition-colors"
+                                                title="Click to copy key identifier"
+                                            >
+                                                <span>TK_••••{key.lastFour}</span>
+                                                {copiedKeyId === key._id ? (
+                                                    <Check size={11} className="text-emerald-500" />
+                                                ) : (
+                                                    <Copy size={10} className="text-muted-foreground/60" />
+                                                )}
+                                            </button>
+
+                                            <button
+                                                onClick={() => setRevealedInfoId(revealedInfoId === key._id ? null : key._id)}
+                                                className="text-[10px] text-muted-foreground hover:text-accent transition-colors flex items-center gap-0.5"
+                                                title="Why is the full key masked?"
+                                            >
+                                                <Info size={11} />
+                                                <span>{revealedInfoId === key._id ? "Hide" : "Why hidden?"}</span>
+                                            </button>
+
+                                            <span className="text-muted-foreground/30 hidden sm:inline">•</span>
+
+                                            <span className="text-[11px] text-muted-foreground flex items-center gap-1 font-mono">
+                                                <Globe size={11} className="text-muted-foreground/60" />
+                                                {key.lastUsedIp || "Never used"}
+                                            </span>
+                                        </div>
+
+                                        {/* Right: Daily Budget Progress */}
+                                        <div className="flex items-center gap-2 shrink-0">
+                                            <div className="flex items-center gap-1 text-[11px]">
+                                                <Activity size={11} className="text-accent" />
+                                                <span className="font-medium text-foreground">{formatPrice(used)}</span>
+                                                <span className="text-muted-foreground/60">/ {formatPrice(limit)}</span>
                                             </div>
+                                            <div className="w-16 h-1.5 bg-foreground/10 rounded-full overflow-hidden shrink-0">
+                                                <div
+                                                    style={{ width: `${budgetPct}%` }}
+                                                    className={`h-full rounded-full transition-all ${
+                                                        budgetPct > 80 ? 'bg-red-500' : 'bg-accent'
+                                                    }`}
+                                                />
+                                            </div>
+                                            <span className={`text-[10px] font-semibold ${budgetPct > 80 ? 'text-red-500' : 'text-muted-foreground'}`}>
+                                                {budgetPct}%
+                                            </span>
+                                        </div>
+                                    </div>
 
-                                            {/* Usage Progress */}
-                                            <div className="space-y-1 pt-1">
-                                                <div className="flex justify-between text-[10px] font-black uppercase italic">
-                                                    <span className="text-foreground/60 flex items-center gap-1"><FiBarChart size={10} /> Daily Budget</span>
-                                                    <span className="text-[var(--accent)]">{formatPrice(key.usedToday || 0)} / {formatPrice(key.dailyLimit || 1000)}</span>
+                                    {/* Inline Security Notice Popover */}
+                                    <AnimatePresence>
+                                        {revealedInfoId === key._id && (
+                                            <motion.div
+                                                initial={{ opacity: 0, height: 0 }}
+                                                animate={{ opacity: 1, height: 'auto' }}
+                                                exit={{ opacity: 0, height: 0 }}
+                                                className="p-2.5 rounded-xl bg-accent/5 border border-accent/20 text-xs text-muted-foreground space-y-1 overflow-hidden"
+                                            >
+                                                <div className="flex items-center justify-between font-semibold text-accent text-xs">
+                                                    <span className="flex items-center gap-1.5"><Lock size={12} /> Cryptographic Security Notice</span>
+                                                    <button onClick={() => setRevealedInfoId(null)} className="text-muted-foreground hover:text-foreground">
+                                                        <X size={12} />
+                                                    </button>
                                                 </div>
-                                                <div className="h-1 w-full bg-foreground/10 rounded-full overflow-hidden">
-                                                    <motion.div
-                                                        initial={{ width: 0 }}
-                                                        animate={{ width: `${Math.min(((key.usedToday || 0) / (key.dailyLimit || 1000)) * 100, 100)}%` }}
-                                                        className={`h-full rounded-full ${(key.usedToday || 0) > (key.dailyLimit || 1000) * 0.8 ? 'bg-red-500' : 'bg-[var(--accent)]'}`}
+                                                <p className="text-[11px] leading-relaxed">
+                                                    Raw API keys are displayed only once upon generation and are strictly hashed on our servers. If you lost your secret, use <strong>Regenerate</strong> above to issue a replacement.
+                                                </p>
+                                            </motion.div>
+                                        )}
+                                    </AnimatePresence>
+
+                                    {/* Inline Settings Drawer */}
+                                    {editingId === key._id && (
+                                        <motion.div
+                                            initial={{ opacity: 0, height: 0 }}
+                                            animate={{ opacity: 1, height: 'auto' }}
+                                            exit={{ opacity: 0, height: 0 }}
+                                            className="p-3 rounded-xl bg-foreground/5 border border-foreground/10 space-y-2.5 overflow-hidden"
+                                        >
+                                            <div className="grid sm:grid-cols-2 gap-2">
+                                                <div className="space-y-1">
+                                                    <label className="text-[10px] font-medium uppercase tracking-wide text-muted-foreground">Daily Limit (₹ / $)</label>
+                                                    <input
+                                                        type="number" min={1} max={100000}
+                                                        value={editValues.dailyLimit}
+                                                        onChange={(e) => setEditValues({ ...editValues, dailyLimit: Math.min(parseInt(e.target.value) || 1, 100000) })}
+                                                        className="w-full bg-[var(--background)] border border-[var(--border)] rounded-xl px-2.5 py-1.5 text-xs outline-none focus:border-accent transition-all"
+                                                    />
+                                                </div>
+                                                <div className="space-y-1">
+                                                    <div className="flex items-center justify-between">
+                                                        <label className="text-[10px] font-medium uppercase tracking-wide text-muted-foreground">Allowed IPs</label>
+                                                        {key.lastUsedIp && !editValues.allowedIpString.includes(key.lastUsedIp) && (
+                                                            <button
+                                                                type="button"
+                                                                onClick={() => {
+                                                                    const trimmed = editValues.allowedIpString.trim();
+                                                                    const updated = trimmed ? `${trimmed}, ${key.lastUsedIp}` : key.lastUsedIp!;
+                                                                    setEditValues({ ...editValues, allowedIpString: updated });
+                                                                }}
+                                                                className="text-[10px] text-accent hover:underline flex items-center gap-0.5 font-mono"
+                                                            >
+                                                                + Add {key.lastUsedIp}
+                                                            </button>
+                                                        )}
+                                                    </div>
+                                                    <input
+                                                        type="text" placeholder="e.g. 192.168.1.1 (blank for all)"
+                                                        value={editValues.allowedIpString}
+                                                        onChange={(e) => setEditValues({ ...editValues, allowedIpString: e.target.value })}
+                                                        className="w-full bg-[var(--background)] border border-[var(--border)] rounded-xl px-2.5 py-1.5 text-xs outline-none focus:border-accent transition-all font-mono"
                                                     />
                                                 </div>
                                             </div>
-
-                                            <div className="p-2 px-3 rounded-xl bg-foreground/5 border border-foreground/5 flex items-center justify-between">
-                                                <p className="text-[9px] font-bold uppercase text-foreground/50 flex items-center gap-1.5"><FiGlobe size={11} /> Last IP</p>
-                                                <p className="text-xs font-mono font-bold text-foreground/80">{key.lastUsedIp || "Never used"}</p>
+                                            <div className="flex gap-2 justify-end pt-1">
+                                                <button
+                                                    onClick={() => setEditingId(null)}
+                                                    className="px-3 py-1 rounded-xl border border-foreground/10 hover:bg-foreground/5 text-muted-foreground text-xs transition-colors"
+                                                >
+                                                    Cancel
+                                                </button>
+                                                <button
+                                                    onClick={() => handleUpdateKey(key._id)}
+                                                    disabled={isUpdating}
+                                                    className="px-3.5 py-1 rounded-xl bg-accent text-accent-foreground text-xs font-medium flex items-center gap-1.5 hover:opacity-90 transition-all disabled:opacity-50"
+                                                >
+                                                    {isUpdating ? "Saving..." : <><Save size={13} /> Save</>}
+                                                </button>
                                             </div>
-                                        </div>
+                                        </motion.div>
+                                    )}
 
-                                        {/* Actions or Edit Form */}
-                                        <div className="w-full md:w-52 border-t md:border-t-0 md:border-l border-[var(--border)] pt-3 md:pt-0 md:pl-3 flex flex-col justify-between">
-                                            {editingId === key._id ? (
-                                                <div className="space-y-2">
-                                                    <div className="space-y-1">
-                                                        <label className="text-[9px] font-black uppercase text-foreground/60 ml-1">Daily Limit ($)</label>
-                                                        <input
-                                                            type="number" min={1} max={1000}
-                                                            value={editValues.dailyLimit}
-                                                            onChange={(e) => setEditValues({ ...editValues, dailyLimit: Math.min(parseInt(e.target.value) || 1, 1000) })}
-                                                            className="w-full bg-[var(--background)] border border-[var(--border)] rounded-xl px-3 py-1.5 text-xs outline-none focus:border-[var(--accent)] transition-all"
-                                                        />
-                                                    </div>
-                                                    <div className="space-y-1">
-                                                        <label className="text-[9px] font-black uppercase text-foreground/60 ml-1">Allowed IPs (comma separated)</label>
-                                                        <input
-                                                            type="text" placeholder="Leave empty for all"
-                                                            value={editValues.allowedIpString}
-                                                            onChange={(e) => setEditValues({ ...editValues, allowedIpString: e.target.value })}
-                                                            className="w-full bg-[var(--background)] border border-[var(--border)] rounded-xl px-3 py-1.5 text-xs outline-none focus:border-[var(--accent)] transition-all font-mono"
-                                                        />
-                                                    </div>
-                                                    <button
-                                                        onClick={() => handleUpdateKey(key._id)}
-                                                        disabled={isUpdating}
-                                                        className="w-full bg-[var(--accent)] text-white font-black uppercase italic text-[10px] py-2 rounded-xl flex items-center justify-center gap-2"
-                                                    >
-                                                        {isUpdating ? "..." : <><FiSave size={12} /> Save</>}
-                                                    </button>
-                                                </div>
-                                            ) : (
-                                                <div className="space-y-2">
-                                                    <button
-                                                        onClick={() => handleRegenerateKey(key._id)}
-                                                        className="w-full p-2 rounded-xl bg-amber-500/10 text-amber-500 hover:bg-amber-500/20 transition-all flex items-center justify-center gap-2 text-xs font-black uppercase italic"
-                                                    >
-                                                        <FiRefreshCw size={13} /> Regenerate
-                                                    </button>
-                                                    <button
-                                                        onClick={() => handleRevokeKey(key._id)}
-                                                        className="w-full p-2 rounded-xl bg-red-500/10 text-red-500 hover:bg-red-500/20 transition-all flex items-center justify-center gap-2 text-xs font-black uppercase italic"
-                                                    >
-                                                        <FiTrash2 size={13} /> Revoke Key
-                                                    </button>
-                                                    <div className="text-[8px] text-foreground/40 text-center font-bold uppercase tracking-widest leading-relaxed">
-                                                        Use with caution. Revoking or Regenerating is irreversible.
-                                                    </div>
-                                                </div>
-                                            )}
-                                        </div>
-                                    </div>
-                                </div>
-                            </motion.div>
-                        ))}
+                                    {/* Inline Interactive Confirmation Drawer */}
+                                    {confirmAction?.id === key._id && (
+                                        <motion.div
+                                            initial={{ opacity: 0, height: 0 }}
+                                            animate={{ opacity: 1, height: 'auto' }}
+                                            exit={{ opacity: 0, height: 0 }}
+                                            className={`p-2.5 rounded-xl border flex flex-col sm:flex-row sm:items-center justify-between gap-2 overflow-hidden ${
+                                                confirmAction.type === 'revoke'
+                                                    ? 'bg-red-500/10 border-red-500/25 text-red-500'
+                                                    : 'bg-amber-500/10 border-amber-500/25 text-amber-500'
+                                            }`}
+                                        >
+                                            <div className="flex items-center gap-2 text-xs">
+                                                <AlertCircle size={14} className="shrink-0" />
+                                                <span>
+                                                    {confirmAction.type === 'revoke'
+                                                        ? 'Revoke key permanently? Active integrations will immediately fail.'
+                                                        : 'Regenerate key? Your current key will be invalidated instantly.'}
+                                                </span>
+                                            </div>
+                                            <div className="flex items-center gap-2 shrink-0">
+                                                <button
+                                                    type="button"
+                                                    onClick={() => setConfirmAction(null)}
+                                                    className="px-2.5 py-1 text-xs rounded-lg border border-foreground/15 hover:bg-foreground/5 text-foreground transition-colors"
+                                                >
+                                                    Cancel
+                                                </button>
+                                                <button
+                                                    type="button"
+                                                    onClick={() => confirmAction.type === 'revoke' ? handleRevokeKey(key._id) : handleRegenerateKey(key._id)}
+                                                    className={`px-3 py-1 text-xs rounded-lg font-medium transition-colors ${
+                                                        confirmAction.type === 'revoke'
+                                                            ? 'bg-red-500 hover:bg-red-600 text-white'
+                                                            : 'bg-amber-500 hover:bg-amber-400 text-black'
+                                                    }`}
+                                                >
+                                                    {confirmAction.type === 'revoke' ? 'Confirm Revoke' : 'Confirm Regenerate'}
+                                                </button>
+                                            </div>
+                                        </motion.div>
+                                    )}
+                                </motion.div>
+                            );
+                        })}
                     </AnimatePresence>
                 )}
             </div>
 
-            <div className="grid md:grid-cols-2 gap-3">
-                <div className="p-4 rounded-2xl bg-amber-500/5 border border-amber-500/10 space-y-1.5 flex flex-col justify-between">
-                    <div>
-                        <h4 className="text-amber-500 text-xs font-black uppercase tracking-widest flex items-center gap-2 mb-2">
-                            <FiAlertCircle size={13} /> Security is Active
-                        </h4>
-                        <p className="text-[var(--muted)] text-[10px] leading-relaxed font-bold opacity-60">
-                            1. <b>Lock by IP (Optional):</b> Only allow certain computers to use your key.<br />
-                            2. <b>Daily Limits:</b> Stop spending if it goes over your limit.
-                        </p>
-                    </div>
+            {/* Bottom Helper Micro-Cards */}
+            <div className="grid sm:grid-cols-2 gap-2.5 pt-1">
+                {/* Security Card */}
+                <div className="p-3.5 rounded-2xl bg-amber-500/5 border border-amber-500/15 space-y-1.5">
+                    <h4 className="text-amber-500 text-xs font-semibold flex items-center gap-1.5">
+                        <ShieldCheck size={14} /> Security Guard Active
+                    </h4>
+                    <p className="text-[11px] text-muted-foreground leading-relaxed">
+                        • <strong>IP Whitelisting:</strong> Limit calls strictly to your servers.<br />
+                        • <strong>Budget Guard:</strong> Halts processing once daily limit is reached.
+                    </p>
                 </div>
 
-                <div className="p-4 rounded-2xl bg-[var(--accent)]/5 border border-[var(--accent)]/10 space-y-3">
-                    <h4 className="text-[var(--accent)] text-xs font-black uppercase tracking-widest flex items-center gap-2">
-                        <FiKey size={13} /> Developer Files
+                {/* Developer Resources Card */}
+                <div className="p-3.5 rounded-2xl bg-[var(--card)] border border-[var(--border)] space-y-2">
+                    <h4 className="text-foreground text-xs font-semibold flex items-center gap-1.5">
+                        <FileCode size={14} className="text-accent" /> Developer Resources
                     </h4>
-
-                    {/* API URL */}
-                    <div className="space-y-1">
-                        <p className="text-[10px] font-bold text-foreground/50 uppercase">API URL</p>
+                    <div className="flex items-center gap-2 text-xs">
                         <button
                             onClick={() => setIsRequestModalOpen(true)}
-                            className="w-full text-left text-[10px] bg-foreground/10 hover:bg-foreground/20 px-3 py-2 rounded-xl block truncate text-[var(--accent)] font-mono transition-colors"
+                            className="flex-1 px-2.5 py-1.5 rounded-xl bg-foreground/5 hover:bg-foreground/10 text-muted-foreground hover:text-foreground text-[11px] font-medium transition-colors flex items-center justify-between"
                         >
-                            Request Production API Access
+                            <span>Production API</span>
+                            <Lock size={11} className="text-amber-500" />
                         </button>
-                    </div>
-
-                    {/* SEPARATE DOCUMENTATION */}
-                    <div className="space-y-1 pt-1.5 border-t border-[var(--border)]/30">
-                        <p className="text-[10px] font-bold text-foreground/50 uppercase">Documentation</p>
                         <a
                             href="/api-docs.html"
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="w-full flex items-center justify-between px-3 py-2 rounded-xl bg-foreground/10 hover:bg-foreground/20 text-[10px] font-black uppercase italic text-[var(--accent)] transition-all group"
+                            className="flex-1 px-2.5 py-1.5 rounded-xl bg-foreground/5 hover:bg-foreground/10 text-accent text-[11px] font-medium transition-colors flex items-center justify-between"
                         >
-                            <span className="flex items-center gap-2">
-                                <span>📄</span>
-                                <span>API Documentation</span>
-                            </span>
-                            <span className="text-[9px] font-bold bg-[var(--accent)]/10 text-[var(--accent)] px-2 py-0.5 rounded-md border border-[var(--accent)]/20">
-                                v1.0 Specs ↗
-                            </span>
+                            <span>Docs (v1.0)</span>
+                            <ExternalLink size={11} />
                         </a>
                     </div>
                 </div>
@@ -467,59 +647,59 @@ export default function ApiKeysPage() {
                             animate={{ scale: 1, opacity: 1 }}
                             exit={{ scale: 0.95, opacity: 0 }}
                             onClick={(e) => e.stopPropagation()}
-                            className="bg-card border border-border rounded-2xl w-full max-w-md overflow-hidden relative shadow-2xl"
+                            className="bg-[var(--card)] border border-[var(--border)] rounded-2xl w-full max-w-md overflow-hidden relative shadow-2xl"
                         >
-                            <div className="p-5 border-b border-border flex items-center justify-between">
-                                <h2 className="font-black uppercase italic text-foreground flex items-center gap-2">
-                                    <FiLock className="text-amber-500" /> Request API Access
+                            <div className="p-4 border-b border-[var(--border)] flex items-center justify-between">
+                                <h2 className="font-semibold text-sm text-foreground flex items-center gap-2">
+                                    <Lock className="text-amber-500" size={15} /> Request API Access
                                 </h2>
-                                <button onClick={() => setIsRequestModalOpen(false)} className="text-muted hover:text-foreground">
-                                    <FiX size={20} />
+                                <button onClick={() => setIsRequestModalOpen(false)} className="text-muted-foreground hover:text-foreground p-1 rounded-lg">
+                                    <X size={15} />
                                 </button>
                             </div>
 
-                            <form onSubmit={handleRequestAccess} className="p-5 space-y-4">
+                            <form onSubmit={handleRequestAccess} className="p-4 space-y-3">
                                 {requestMsg && (
-                                    <div className={`p-3 rounded-xl text-xs font-bold border ${requestMsg.type === 'success' ? 'bg-green-500/10 border-green-500/20 text-green-500' : 'bg-red-500/10 border-red-500/20 text-red-500'}`}>
+                                    <div className={`p-2.5 rounded-xl text-xs font-medium border ${requestMsg.type === 'success' ? 'bg-green-500/10 border-green-500/20 text-green-500' : 'bg-red-500/10 border-red-500/20 text-red-500'}`}>
                                         {requestMsg.text}
                                     </div>
                                 )}
                                 <div className="space-y-1">
-                                    <label className="text-[10px] font-bold uppercase tracking-wider text-muted">Full Name</label>
+                                    <label className="text-[10px] font-medium uppercase tracking-wider text-muted-foreground">Full Name</label>
                                     <input 
                                         type="text" required
                                         value={requestForm.name} onChange={e => setRequestForm({...requestForm, name: e.target.value})}
-                                        className="w-full bg-background border border-border rounded-xl px-4 py-2 text-sm focus:border-accent outline-none" 
+                                        className="w-full bg-[var(--background)] border border-[var(--border)] rounded-xl px-3 py-1.5 text-xs focus:border-accent outline-none" 
                                     />
                                 </div>
                                 <div className="space-y-1">
-                                    <label className="text-[10px] font-bold uppercase tracking-wider text-muted">Phone Number</label>
+                                    <label className="text-[10px] font-medium uppercase tracking-wider text-muted-foreground">Phone Number</label>
                                     <input 
                                         type="text" required
                                         value={requestForm.number} onChange={e => setRequestForm({...requestForm, number: e.target.value})}
-                                        className="w-full bg-background border border-border rounded-xl px-4 py-2 text-sm focus:border-accent outline-none" 
+                                        className="w-full bg-[var(--background)] border border-[var(--border)] rounded-xl px-3 py-1.5 text-xs focus:border-accent outline-none" 
                                     />
                                 </div>
                                 <div className="space-y-1">
-                                    <label className="text-[10px] font-bold uppercase tracking-wider text-muted">Est. Monthly Sell (in ₹)</label>
+                                    <label className="text-[10px] font-medium uppercase tracking-wider text-muted-foreground">Est. Monthly Sell (in ₹)</label>
                                     <input 
                                         type="text" required placeholder="e.g. 50,000"
                                         value={requestForm.monthlySell} onChange={e => setRequestForm({...requestForm, monthlySell: e.target.value})}
-                                        className="w-full bg-background border border-border rounded-xl px-4 py-2 text-sm focus:border-accent outline-none" 
+                                        className="w-full bg-[var(--background)] border border-[var(--border)] rounded-xl px-3 py-1.5 text-xs focus:border-accent outline-none" 
                                     />
                                 </div>
                                 <div className="space-y-1">
-                                    <label className="text-[10px] font-bold uppercase tracking-wider text-muted">Games You Want to Sell</label>
+                                    <label className="text-[10px] font-medium uppercase tracking-wider text-muted-foreground">Games You Want to Sell</label>
                                     <input 
                                         type="text" required placeholder="e.g. Free Fire, BGMI"
                                         value={requestForm.games} onChange={e => setRequestForm({...requestForm, games: e.target.value})}
-                                        className="w-full bg-background border border-border rounded-xl px-4 py-2 text-sm focus:border-accent outline-none" 
+                                        className="w-full bg-[var(--background)] border border-[var(--border)] rounded-xl px-3 py-1.5 text-xs focus:border-accent outline-none" 
                                     />
                                 </div>
 
                                 <button 
                                     type="submit" disabled={isRequesting}
-                                    className="w-full py-3 rounded-xl bg-amber-500 text-black font-black uppercase italic tracking-widest text-xs hover:bg-amber-400 transition-colors disabled:opacity-50"
+                                    className="w-full py-2.5 rounded-xl bg-amber-500 text-black font-semibold text-xs hover:bg-amber-400 transition-colors disabled:opacity-50 mt-1"
                                 >
                                     {isRequesting ? 'Submitting...' : 'Submit Request'}
                                 </button>
@@ -535,48 +715,22 @@ export default function ApiKeysPage() {
 
 function ApiKeysSkeleton() {
     return (
-        <div className="grid gap-4">
+        <div className="grid gap-2.5">
             {[1, 2].map((i) => (
-                <div key={i} className="p-0.5 rounded-2xl bg-gradient-to-br from-foreground/5 to-transparent border border-foreground/5 animate-pulse">
-                    <div className="p-4 rounded-xl bg-card/80">
-                        <div className="flex flex-col md:flex-row gap-4">
-                            {/* Main Info */}
-                            <div className="flex-1 space-y-3">
-                                <div className="flex items-center gap-3">
-                                    <div className="w-10 h-10 rounded-xl bg-foreground/10"></div>
-                                    <div className="space-y-2">
-                                        <div className="h-4 w-32 bg-foreground/10 rounded"></div>
-                                        <div className="h-3 w-24 bg-foreground/10 rounded"></div>
-                                    </div>
-                                </div>
-                                <div className="flex items-center gap-4 border-t border-foreground/5 pt-3">
-                                    <div className="space-y-1">
-                                        <div className="h-2 w-16 bg-foreground/10 rounded"></div>
-                                        <div className="h-3 w-20 bg-foreground/10 rounded"></div>
-                                    </div>
-                                    <div className="space-y-1 border-l border-foreground/5 pl-4">
-                                        <div className="h-2 w-16 bg-foreground/10 rounded"></div>
-                                        <div className="h-3 w-20 bg-foreground/10 rounded"></div>
-                                    </div>
-                                </div>
-                            </div>
-
-                            {/* Actions / Limits */}
-                            <div className="w-full md:w-64 space-y-3 border-t md:border-t-0 md:border-l border-foreground/5 pt-3 md:pt-0 md:pl-4">
-                                <div className="space-y-2">
-                                    <div className="flex justify-between">
-                                        <div className="h-2 w-20 bg-foreground/10 rounded"></div>
-                                        <div className="h-2 w-10 bg-foreground/10 rounded"></div>
-                                    </div>
-                                    <div className="h-2 w-full bg-foreground/10 rounded-full"></div>
-                                </div>
-                                <div className="flex gap-2 pt-2">
-                                    <div className="h-8 flex-1 bg-foreground/10 rounded-lg"></div>
-                                    <div className="h-8 flex-1 bg-foreground/10 rounded-lg"></div>
-                                </div>
-                            </div>
+                <div key={i} className="p-3.5 rounded-2xl border border-[var(--border)] bg-[var(--card)] animate-pulse space-y-2.5">
+                    <div className="flex items-center justify-between">
+                        <div className="flex items-center gap-2">
+                            <div className="h-4 w-28 bg-foreground/10 rounded" />
+                            <div className="h-3 w-16 bg-foreground/10 rounded-md" />
+                        </div>
+                        <div className="flex gap-1">
+                            <div className="w-6 h-6 rounded-lg bg-foreground/10" />
+                            <div className="w-6 h-6 rounded-lg bg-foreground/10" />
+                            <div className="w-6 h-6 rounded-lg bg-foreground/10" />
                         </div>
                     </div>
+
+                    <div className="h-8 bg-foreground/5 rounded-xl" />
                 </div>
             ))}
         </div>

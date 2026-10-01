@@ -188,7 +188,7 @@ function GameDetailContent() {
   /* ================= RENDER ================= */
   return (
     <section className="min-h-screen bg-[var(--background)] text-[var(--foreground)] px-4 sm:px-6 md:px-8 pb-16 pt-3">
-      <div className="max-w-7xl mx-auto w-full space-y-3.5">
+      <div className="max-w-5xl mx-auto w-full space-y-3">
         <GameSwitcher />
 
         {/* ================= HEADER ================= */}

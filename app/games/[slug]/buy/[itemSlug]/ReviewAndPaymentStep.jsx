@@ -111,21 +111,21 @@ export default function ReviewAndPaymentStep({
       {step === 2 && (
         <div className="space-y-4">
           {/* USER & ACCOUNT DETAILS */}
-          <div className="p-3 sm:p-3.5 rounded-xl border border-[var(--border)] bg-[var(--background)]">
-            <div className="flex items-center justify-between mb-2">
+          <div className="pb-3.5 border-b border-[var(--border)]">
+            <div className="flex items-center justify-between mb-2.5">
               <div className="flex items-center gap-1.5">
                 <FiShield className="text-[var(--accent)]" size={14} />
                 <span className="text-xs font-semibold text-[var(--foreground)]">Game Account</span>
               </div>
               <button
                 onClick={() => setStep(1)}
-                className="text-[11px] font-medium text-[var(--accent)] hover:underline"
+                className="text-[11px] font-medium text-[var(--accent)] hover:underline cursor-pointer"
               >
                 Change
               </button>
             </div>
 
-            <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 pt-1 border-t border-[var(--border)]">
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
               <div>
                 <span className="text-[10px] text-[var(--muted)] block">{(isManual && !slug?.includes('bgmi')) ? "Order Note" : "Username"}</span>
                 <span className="text-xs font-semibold text-[var(--foreground)] truncate block">{reviewData.userName || "Player"}</span>
@@ -144,7 +144,7 @@ export default function ReviewAndPaymentStep({
           </div>
 
           {/* PAYMENT METHODS */}
-          <div className="space-y-2">
+          <div className="space-y-2 pb-3.5 border-b border-[var(--border)]">
             <div className="flex items-center justify-between">
               <span className="text-xs font-semibold text-[var(--foreground)]">Payment Method</span>
               <span className="text-[11px] text-[var(--muted)]">Select method</span>
@@ -156,14 +156,14 @@ export default function ReviewAndPaymentStep({
                 onClick={() => {
                   if (walletBalance >= totalPrice) setPaymentMethod("wallet");
                 }}
-                className={`p-3 rounded-xl border transition-all cursor-pointer flex items-center justify-between ${
+                className={`p-2.5 sm:p-3 rounded-lg border transition-all cursor-pointer flex items-center justify-between ${
                   paymentMethod === "wallet"
-                    ? "border-[var(--accent)] bg-[var(--accent)]/5 shadow-xs ring-1 ring-[var(--accent)]"
-                    : "border-[var(--border)] bg-[var(--card)] hover:border-[var(--muted)]/50"
+                    ? "border-[var(--accent)] bg-[var(--accent)]/[0.04] shadow-xs ring-1 ring-[var(--accent)]"
+                    : "border-[var(--border)] bg-[var(--background)] hover:border-[var(--muted)]/50"
                 } ${walletBalance < totalPrice ? "opacity-50 cursor-not-allowed" : ""}`}
               >
                 <div className="flex items-center gap-3">
-                  <div className={`w-8 h-8 rounded-lg flex items-center justify-center ${
+                  <div className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${
                     paymentMethod === "wallet"
                       ? "bg-[var(--accent)] text-white"
                       : "bg-[var(--accent)]/10 text-[var(--accent)]"
@@ -186,7 +186,7 @@ export default function ReviewAndPaymentStep({
                 </div>
 
                 {paymentMethod === "wallet" && (
-                  <div className="w-5 h-5 rounded-full bg-[var(--accent)] text-white flex items-center justify-center">
+                  <div className="w-5 h-5 rounded-full bg-[var(--accent)] text-white flex items-center justify-center shrink-0">
                     <FiCheck size={12} />
                   </div>
                 )}
@@ -197,14 +197,14 @@ export default function ReviewAndPaymentStep({
                 onClick={() => {
                   if (isUpiAllowed) setPaymentMethod("upi");
                 }}
-                className={`p-3 rounded-xl border transition-all flex items-center justify-between ${
+                className={`p-2.5 sm:p-3 rounded-lg border transition-all flex items-center justify-between ${
                   paymentMethod === "upi"
-                    ? "border-[var(--accent)] bg-[var(--accent)]/5 shadow-xs ring-1 ring-[var(--accent)]"
-                    : "border-[var(--border)] bg-[var(--card)] hover:border-[var(--muted)]/50"
+                    ? "border-[var(--accent)] bg-[var(--accent)]/[0.04] shadow-xs ring-1 ring-[var(--accent)]"
+                    : "border-[var(--border)] bg-[var(--background)] hover:border-[var(--muted)]/50"
                 } ${!isUpiAllowed ? "opacity-40 cursor-not-allowed" : "cursor-pointer"}`}
               >
                 <div className="flex items-center gap-3">
-                  <div className={`w-8 h-8 rounded-lg flex items-center justify-center ${
+                  <div className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${
                     paymentMethod === "upi"
                       ? "bg-blue-600 text-white"
                       : "bg-blue-600/10 text-blue-500"
@@ -223,7 +223,7 @@ export default function ReviewAndPaymentStep({
                 </div>
 
                 {paymentMethod === "upi" && (
-                  <div className="w-5 h-5 rounded-full bg-[var(--accent)] text-white flex items-center justify-center">
+                  <div className="w-5 h-5 rounded-full bg-[var(--accent)] text-white flex items-center justify-center shrink-0">
                     <FiCheck size={12} />
                   </div>
                 )}
@@ -232,8 +232,8 @@ export default function ReviewAndPaymentStep({
           </div>
 
           {/* SUMMARY & ACTION */}
-          <div className="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5 sm:p-4">
-            <div className="space-y-1.5 mb-3.5">
+          <div className="pt-1 space-y-3.5">
+            <div className="space-y-1.5">
               <div className="flex justify-between text-xs">
                 <span className="text-[var(--muted)] font-normal">Subtotal</span>
                 <span className="font-medium text-[var(--foreground)]">{paymentMethod === "upi" ? `₹${price}` : formatPrice(price)}</span>
@@ -244,8 +244,7 @@ export default function ReviewAndPaymentStep({
                   <span className="font-medium text-emerald-500">- {paymentMethod === "upi" ? `₹${discount}` : formatPrice(discount)}</span>
                 </div>
               )}
-              <div className="h-px bg-[var(--border)] my-1.5" />
-              <div className="flex justify-between items-center">
+              <div className="flex justify-between items-center pt-2 border-t border-[var(--border)]">
                 <span className="font-semibold text-xs sm:text-sm text-[var(--foreground)]">Total Amount</span>
                 <span className="font-bold text-base sm:text-lg text-[var(--accent)]">{paymentMethod === "upi" ? `₹${totalPrice}` : formatPrice(totalPrice)}</span>
               </div>
@@ -254,7 +253,7 @@ export default function ReviewAndPaymentStep({
             <button
               onClick={handleProceed}
               disabled={isRedirecting || !paymentMethod || (paymentMethod === "wallet" && walletBalance < totalPrice)}
-              className="w-full h-10 rounded-lg bg-[var(--accent)] text-white text-xs sm:text-sm font-medium hover:opacity-90 active:scale-[0.99] transition-opacity disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+              className="w-full h-10 rounded-lg bg-[var(--accent)] text-white text-xs sm:text-sm font-medium hover:opacity-90 active:scale-[0.99] transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 shadow-xs"
             >
               {isRedirecting ? (
                 <span className="flex items-center gap-2">

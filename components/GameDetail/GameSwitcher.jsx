@@ -74,16 +74,19 @@ export default function GameSwitcher() {
     };
 
     if (loading) return (
-        <div className="w-full flex gap-3 overflow-hidden mb-4">
-            {[1, 2, 3, 4, 5, 6].map(i => (
-                <div key={i} className="flex-shrink-0 w-12 h-12 md:w-14 md:h-14 rounded-xl bg-[var(--card)] border border-[var(--border)] animate-pulse" />
+        <div className="w-full flex gap-2 overflow-hidden mb-3">
+            {[1, 2, 3, 4, 5, 6, 7].map(i => (
+                <div key={i} className="flex-shrink-0 flex flex-col items-center gap-1 w-[58px] sm:w-[62px]">
+                    <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-lg bg-[var(--card)] border border-[var(--border)] animate-pulse" />
+                    <div className="w-9 h-2 rounded bg-[var(--card)] animate-pulse" />
+                </div>
             ))}
         </div>
     );
 
     return (
-        <div className="w-full mb-3 relative z-20">
-            <div className="flex items-center gap-2 mb-2 px-0.5">
+        <div className="w-full mb-2.5 relative z-20">
+            <div className="flex items-center gap-2 mb-1 px-0.5">
                 <span className="text-[11px] font-medium text-[var(--muted)]">
                     Other Games
                 </span>
@@ -91,7 +94,7 @@ export default function GameSwitcher() {
 
             <div
                 ref={scrollContainerRef}
-                className="flex gap-2.5 overflow-x-auto pb-1 -mx-4 px-4 scrollbar-hide snap-x no-scrollbar"
+                className="flex gap-2 overflow-x-auto pb-1 -mx-4 px-4 scrollbar-hide snap-x no-scrollbar"
                 style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
             >
                 {games.map((game, idx) => (
@@ -109,17 +112,25 @@ export default function GameSwitcher() {
     );
 }
 
+function formatSwitcherName(name) {
+    if (!name) return "";
+    return name
+        .replace(/Mobile Legends:\s*Bang\s*Bang/gi, "MLBB")
+        .replace(/Mobile Legends/gi, "MLBB");
+}
+
 function SwitcherItem({ game, idx, isActive, handleSwitch }) {
     const [imgError, setImgError] = useState(false);
+    const displayName = formatSwitcherName(game.gameName);
 
     return (
         <div
-            className="flex-shrink-0 flex flex-col items-center gap-1 snap-center w-[54px] md:w-[60px]"
+            className="flex-shrink-0 flex flex-col items-center gap-1 snap-start w-[56px] sm:w-[62px]"
         >
             <button
                 onClick={() => handleSwitch(game)}
                 className={`
-                    relative w-11 h-11 md:w-12 md:h-12 rounded-xl transition-all duration-200 overflow-hidden border
+                    relative w-10 h-10 sm:w-11 sm:h-11 rounded-lg transition-all duration-150 overflow-hidden border
                     ${isActive
                         ? "border-[var(--accent)] ring-1 ring-[var(--accent)] shadow-xs"
                         : "border-[var(--border)] bg-[var(--card)] opacity-70 hover:opacity-100 hover:border-[var(--muted)]/50"
@@ -128,7 +139,7 @@ function SwitcherItem({ game, idx, isActive, handleSwitch }) {
             >
                 <div className="relative w-full h-full flex items-center justify-center">
                     {(!game.gameImageId?.image || imgError) ? (
-                        <div className="w-full h-full flex items-center justify-center bg-[var(--accent)]/10 text-[var(--accent)] font-semibold text-sm">
+                        <div className="w-full h-full flex items-center justify-center bg-[var(--accent)]/10 text-[var(--accent)] font-semibold text-xs">
                             {game.gameName?.charAt(0)}
                         </div>
                     ) : (
@@ -144,12 +155,19 @@ function SwitcherItem({ game, idx, isActive, handleSwitch }) {
                 </div>
             </button>
 
-            {/* Game Name Label */}
-            <p className={`
-                text-[9px] font-medium text-center line-clamp-1 break-words w-full transition-colors
-                ${isActive ? 'text-[var(--accent)] font-semibold' : 'text-[var(--muted)]'}
-            `}>
-                {game.gameName}
+            {/* Game Name Label (strictly contained, no vertical overflow) */}
+            <p
+                className={`
+                    text-[8.5px] sm:text-[9px] leading-[1.2] font-medium text-center line-clamp-2 w-full h-[22px] max-h-[22px] overflow-hidden break-words transition-colors
+                    ${isActive ? 'text-[var(--accent)] font-semibold' : 'text-[var(--muted)]'}
+                `}
+                style={{
+                    display: '-webkit-box',
+                    WebkitLineClamp: 2,
+                    WebkitBoxOrient: 'vertical',
+                }}
+            >
+                {displayName}
             </p>
         </div>
     );
