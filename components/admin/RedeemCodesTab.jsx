@@ -7,6 +7,7 @@ import { formatPrice, getUsdRate } from "@/utils/currency";
 import { formatDate } from "@/utils/dateTime";
 import apiClient from "@/utils/apiClient";
 import CopyButton from "@/components/UI/CopyButton";
+import AdminPagination from "@/components/admin/common/AdminPagination";
 
 const INPUT = "w-full px-3 py-2 rounded-lg bg-[var(--background)] border border-[var(--border)] text-xs text-[var(--foreground)] focus:outline-none focus:border-[var(--accent)]";
 
@@ -257,21 +258,12 @@ export default function RedeemCodesTab() {
             </div>
 
             {/* ── PAGINATION ── */}
-            {pagination.pages > 1 && (
-                <div className="flex items-center justify-between pt-2 border-t border-[var(--border)]">
-                    <span className="text-xs text-[var(--muted)]">Page {pagination.currentPage} of {pagination.pages}</span>
-                    <div className="flex gap-2">
-                        <button onClick={() => setPage(p => Math.max(1, p-1))} disabled={page===1||loading}
-                            className="px-3 py-1.5 rounded-lg border border-[var(--border)] text-xs text-[var(--muted)] hover:text-[var(--foreground)] disabled:opacity-30 transition-colors">
-                            Previous
-                        </button>
-                        <button onClick={() => setPage(p => Math.min(pagination.pages, p+1))} disabled={page===pagination.pages||loading}
-                            className="px-3 py-1.5 rounded-lg border border-[var(--border)] text-xs text-[var(--muted)] hover:text-[var(--foreground)] disabled:opacity-30 transition-colors">
-                            Next
-                        </button>
-                    </div>
-                </div>
-            )}
+            <AdminPagination
+                page={page}
+                totalPages={pagination.pages}
+                total={pagination.total}
+                onPageChange={setPage}
+            />
         </div>
     );
 }

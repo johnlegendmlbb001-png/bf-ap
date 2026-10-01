@@ -2,10 +2,12 @@
 
 import { useState, useEffect } from "react";
 import {
-  Send, Users, Search, Mail, Loader2, Trash2, Globe,
+  Send, Users, Mail, Loader2, Trash2, Globe,
   Tag, Plus, X, UserPlus, RefreshCcw
 } from "lucide-react";
 import apiClient from "@/utils/apiClient";
+import AdminPagination from "@/components/admin/common/AdminPagination";
+import AdminSearchInput from "@/components/admin/common/AdminSearchInput";
 
 const TAG_COLORS = {
   premium: "bg-amber-500/10 text-amber-600",
@@ -30,6 +32,7 @@ export default function PromotionalTab() {
   const [imageUrl,      setImageUrl]      = useState("");
   const [sending,       setSending]       = useState(false);
   const [search,        setSearch]        = useState("");
+  const [debouncedSearch, setDebouncedSearch] = useState("");
   const [selectedRole,  setSelectedRole]  = useState("all");
   const [stats,         setStats]         = useState({ todayEmails: 0, totalEmails: 0 });
   const [recentLogs,    setRecentLogs]    = useState([]);
@@ -47,7 +50,7 @@ export default function PromotionalTab() {
     try {
       setLoading(true);
       const res = await apiClient.get(
-        `/api/admin/users/data?page=${page}&limit=50&role=${selectedRole === "all" ? "" : selectedRole}&tag=${selectedTag || ""}`
+        `/api/admin/users/data?page=${page}&limit=50&role=${selectedRole === "all" ? "" : selectedRole}&tag=${selectedTag || ""}&search=${encodeURIComponent(debouncedSearch)}`
       );
       if (res.data.success) {
         setUsers(res.data.data.filter(u => u.email));
@@ -65,7 +68,7 @@ export default function PromotionalTab() {
     } catch {}
   };
 
-  useEffect(() => { fetchUsers(); }, [page, selectedRole, selectedTag]);
+  useEffect(() => { fetchUsers(); }, [page, selectedRole, selectedTag, debouncedSearch]);
   useEffect(() => { fetchStats(); }, []);
 
   const allDisplayUsers = [
@@ -227,26 +230,24 @@ export default function PromotionalTab() {
           </div>
 
           {/* Search */}
-          <div className="relative">
-            <Search size={13} className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--muted)]" />
-            <input
-              type="text"
-              placeholder="Search by name or email…"
-              value={search}
-              onChange={e => setSearch(e.target.value)}
-              className="w-full pl-9 pr-3 py-2 rounded-lg bg-[var(--background)] border border-[var(--border)] text-xs text-[var(--foreground)] focus:outline-none focus:border-[var(--accent)]"
-            />
-          </div>
+          <AdminSearchInput
+            value={search}
+            onChange={(val) => {
+              setSearch(val);
+              setPage(1);
+            }}
+            onDebounce={setDebouncedSearch}
+            placeholder="Search by name or email…"
+            maxWidth="w-full"
+          />
 
           {/* Pagination info */}
-          <div className="flex items-center justify-between text-[10px] text-[var(--muted)]">
-            <span>{users.length} of {totalRecords} contacts</span>
-            <div className="flex items-center gap-2">
-              <button onClick={() => setPage(p => Math.max(1, p-1))} disabled={page===1} className="px-2 py-1 rounded border border-[var(--border)] disabled:opacity-30 hover:border-[var(--accent)]/30 transition-colors">‹</button>
-              <span>{page}/{totalPages}</span>
-              <button onClick={() => setPage(p => Math.min(totalPages, p+1))} disabled={page===totalPages} className="px-2 py-1 rounded border border-[var(--border)] disabled:opacity-30 hover:border-[var(--accent)]/30 transition-colors">›</button>
-            </div>
-          </div>
+          <AdminPagination
+            page={page}
+            totalPages={totalPages}
+            total={totalRecords}
+            onPageChange={setPage}
+          />
 
           {/* User list */}
           <div className="h-[420px] overflow-y-auto rounded-xl border border-[var(--border)] bg-[var(--card)] divide-y divide-[var(--border)]">

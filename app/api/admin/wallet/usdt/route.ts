@@ -4,6 +4,7 @@ import UsdtDeposit from "@/models/UsdtDeposit";
 import WalletTransaction from "@/models/WalletTransaction";
 import User from "@/models/User";
 import jwt from "jsonwebtoken";
+import { escapeRegex } from "@/utils/regex";
 
 export async function POST(req: Request) {
     try {
@@ -137,6 +138,7 @@ export async function GET(req: Request) {
         const url = new URL(req.url);
         const status = url.searchParams.get("status") || "submitted";
         const page = parseInt(url.searchParams.get("page") || "1");
+        const search = url.searchParams.get("search")?.trim();
         const limit = 20;
 
         // Auto-expire
@@ -145,8 +147,18 @@ export async function GET(req: Request) {
             { $set: { status: "expired" } }
         );
 
-        const total = await UsdtDeposit.countDocuments({ status });
-        const deposits = await UsdtDeposit.find({ status })
+        const query: any = { status };
+        if (search) {
+            const safeSearch = escapeRegex(search);
+            query.$or = [
+                { depositId: { $regex: safeSearch, $options: "i" } },
+                { userId: { $regex: safeSearch, $options: "i" } },
+                { txHash: { $regex: safeSearch, $options: "i" } },
+            ];
+        }
+
+        const total = await UsdtDeposit.countDocuments(query);
+        const deposits = await UsdtDeposit.find(query)
             .sort({ createdAt: -1 })
             .skip((page - 1) * limit)
             .limit(limit)

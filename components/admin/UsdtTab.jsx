@@ -6,6 +6,8 @@ import { Loader2, ArrowUpRight, ArrowDownRight, CheckCircle2, XCircle, RefreshCc
 import { formatPrice } from "@/utils/currency";
 import { motion, AnimatePresence } from "framer-motion";
 import apiClient from "@/utils/apiClient";
+import AdminPagination from "@/components/admin/common/AdminPagination";
+import AdminSearchInput from "@/components/admin/common/AdminSearchInput";
 
 export default function UsdtTab() {
   const [deposits, setDeposits] = useState([]);
@@ -13,16 +15,20 @@ export default function UsdtTab() {
   const [status, setStatus] = useState("submitted");
   const [page, setPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
+  const [total, setTotal] = useState(0);
+  const [search, setSearch] = useState("");
+  const [debouncedSearch, setDebouncedSearch] = useState("");
   const [actionLoading, setActionLoading] = useState(null); // ID of deposit being processed
 
   const fetchDeposits = async () => {
     try {
       setLoading(true);
-      const res = await apiClient.get(`/api/admin/wallet/usdt?status=${status}&page=${page}`);
+      const res = await apiClient.get(`/api/admin/wallet/usdt?status=${status}&page=${page}&search=${encodeURIComponent(debouncedSearch)}`);
       const data = res.data;
       if (data.success) {
         setDeposits(data.deposits || []);
         setTotalPages(data.pagination?.totalPages || 1);
+        setTotal(data.pagination?.total || 0);
       }
     } catch (err) {
       console.error("Failed to fetch USDT deposits", err);
@@ -33,7 +39,7 @@ export default function UsdtTab() {
 
   useEffect(() => {
     fetchDeposits();
-  }, [status, page]);
+  }, [status, page, debouncedSearch]);
 
   const handleAction = async (depositId, action) => {
     if (!confirm(`Are you sure you want to ${action} this deposit?`)) return;
@@ -64,6 +70,7 @@ export default function UsdtTab() {
              <Wallet size={16} strokeWidth={2.5} />
            </div>
            Crypto Deposits
+           <span className="text-xs font-mono text-[var(--muted)] font-normal">({total})</span>
         </h2>
         
         <div className="flex flex-wrap gap-1.5 p-1 rounded-2xl bg-[var(--card)] border border-[var(--border)]/40 w-full sm:w-auto shadow-sm">
@@ -87,6 +94,16 @@ export default function UsdtTab() {
             </button>
           ))}
         </div>
+      </div>
+
+      <div className="flex items-center justify-between gap-3">
+        <AdminSearchInput
+          value={search}
+          onChange={(val) => { setSearch(val); setPage(1); }}
+          onDebounce={setDebouncedSearch}
+          placeholder="Search by Deposit ID, User ID, TxHash..."
+          maxWidth="max-w-md"
+        />
       </div>
 
       {loading ? (
@@ -252,26 +269,13 @@ export default function UsdtTab() {
         </>
       )}
 
-      {/* Pagination */}
-      {totalPages > 1 && (
-        <div className="flex justify-center gap-4 pt-4 border-t border-[var(--border)]/10">
-          <button 
-            disabled={page === 1}
-            onClick={() => setPage(p => p - 1)}
-            className="px-4 py-2 rounded-xl bg-[var(--card)] border border-[var(--border)] text-xs font-bold disabled:opacity-30"
-          >
-            Previous
-          </button>
-          <span className="flex items-center text-xs font-black text-[var(--muted)]">PAGE {page} OF {totalPages}</span>
-          <button 
-            disabled={page === totalPages}
-            onClick={() => setPage(p => p + 1)}
-            className="px-4 py-2 rounded-xl bg-[var(--card)] border border-[var(--border)] text-xs font-bold disabled:opacity-30"
-          >
-            Next
-          </button>
-        </div>
-      )}
+      {/* ================= COMPACT PAGINATION ================= */}
+      <AdminPagination
+        page={page}
+        totalPages={totalPages}
+        total={total}
+        onPageChange={setPage}
+      />
     </div>
   );
 }

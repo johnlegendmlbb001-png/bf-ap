@@ -3,6 +3,7 @@
 import { useState, useEffect } from "react";
 import { FiShieldOff, FiTrash2, FiPlus } from "react-icons/fi";
 import apiClient from "@/utils/apiClient";
+import { formatDate } from "@/utils/dateTime";
 
 const TYPE_COLORS = {
   ip:     "bg-orange-500/10 text-orange-500",
@@ -167,7 +168,7 @@ export default function BlocklistTab() {
                     </td>
                     <td className="px-4 py-2.5 font-medium text-[var(--foreground)]">{entry.value}</td>
                     <td className="px-4 py-2.5 text-[var(--muted)]">{entry.reason || "—"}</td>
-                    <td className="px-4 py-2.5 text-[var(--muted)]">{new Date(entry.createdAt).toLocaleDateString("en-IN")}</td>
+                    <td className="px-4 py-2.5 text-[var(--muted)]">{formatDate(entry.createdAt)}</td>
                     <td className="px-4 py-2.5 text-right">
                       <button
                         onClick={() => handleDelete(entry._id)}

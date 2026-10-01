@@ -19,6 +19,9 @@ import {
   Inbox
 } from "lucide-react";
 import apiClient from "@/utils/apiClient";
+import AdminPagination from "@/components/admin/common/AdminPagination";
+import AdminSearchInput from "@/components/admin/common/AdminSearchInput";
+import { formatDate, formatTime, formatDateTime } from "@/utils/dateTime";
 
 export default function SupportQueriesTab() {
   const [queries, setQueries] = useState([]);
@@ -29,6 +32,7 @@ export default function SupportQueriesTab() {
   const [page, setPage] = useState(1);
   const [limit] = useState(20);
   const [search, setSearch] = useState("");
+  const [debouncedSearch, setDebouncedSearch] = useState("");
 
   const [pagination, setPagination] = useState({
     total: 0,
@@ -48,7 +52,7 @@ export default function SupportQueriesTab() {
 
   useEffect(() => {
     fetchQueriesList();
-  }, [page, limit, search]);
+  }, [page, limit, debouncedSearch]);
 
   /* ================= FETCH QUERIES STATS ================= */
   const fetchQueriesStats = async () => {
@@ -70,7 +74,7 @@ export default function SupportQueriesTab() {
       setLoading(true);
 
       const res = await apiClient.get(
-        `/api/admin/support-queries/data?page=${page}&limit=${limit}&search=${search}`
+        `/api/admin/support-queries/data?page=${page}&limit=${limit}&search=${encodeURIComponent(debouncedSearch)}`
       );
 
       const data = res.data;
@@ -150,20 +154,15 @@ export default function SupportQueriesTab() {
 
 
       {/* ================= SEARCH & FILTER ================= */}
-      <div className="flex flex-col gap-3">
-        <div className="relative">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--accent)]" size={14} strokeWidth={2.5} />
-          <input
-            value={search}
-            onChange={(e) => {
-              setPage(1);
-              setSearch(e.target.value);
-            }}
-            placeholder="Search queries..."
-            className="w-full h-9 pl-9 pr-4 rounded-full border border-[var(--border)]/60 bg-[var(--card)] shadow-sm text-[var(--foreground)] text-[11px] font-bold outline-none focus:ring-1 focus:ring-[var(--accent)]/50 focus:border-[var(--accent)] transition-all placeholder:text-[var(--muted)]/40 placeholder:font-medium"
-          />
-        </div>
-      </div>
+      <AdminSearchInput
+        value={search}
+        onChange={(val) => {
+          setSearch(val);
+          setPage(1);
+        }}
+        onDebounce={setDebouncedSearch}
+        placeholder="Search queries..."
+      />
 
       {/* ================= CONTENT ================= */}
       <div className="relative">
@@ -209,7 +208,7 @@ export default function SupportQueriesTab() {
                           {meta.label}
                         </span>
                         <span className="text-[8px] font-bold text-[var(--muted)]/50 truncate tracking-widest uppercase leading-none">
-                          {new Date(q.createdAt).toLocaleDateString()}
+                          {formatDate(q.createdAt)} {formatTime(q.createdAt)}
                         </span>
                       </div>
 
@@ -237,29 +236,12 @@ export default function SupportQueriesTab() {
               )}
 
               {/* ================= PAGINATION ================= */}
-              {pagination.totalPages > 1 && (
-                <div className="flex items-center justify-between pt-6">
-                  <p className="text-[10px] font-bold text-[var(--muted)]/40 uppercase">
-                    Page {pagination.page} / {pagination.totalPages}
-                  </p>
-                  <div className="flex gap-2">
-                    <button
-                      onClick={() => setPage((p) => Math.max(1, p - 1))}
-                      disabled={page === 1}
-                      className="px-4 py-2 rounded-xl border border-[var(--border)] text-[10px] font-bold uppercase text-[var(--muted)] hover:text-[var(--foreground)] disabled:opacity-20 transition-all"
-                    >
-                      Prev
-                    </button>
-                    <button
-                      onClick={() => setPage((p) => Math.min(pagination.totalPages, p + 1))}
-                      disabled={page === pagination.totalPages}
-                      className="px-4 py-2 rounded-xl border border-[var(--border)] text-[10px] font-bold uppercase text-[var(--muted)] hover:text-[var(--foreground)] disabled:opacity-20 transition-all"
-                    >
-                      Next
-                    </button>
-                  </div>
-                </div>
-              )}
+              <AdminPagination
+                page={pagination.page}
+                totalPages={pagination.totalPages}
+                total={pagination.total}
+                onPageChange={setPage}
+              />
             </motion.div>
           )}
         </AnimatePresence>
@@ -299,7 +281,7 @@ export default function SupportQueriesTab() {
                   <DetailBlock label="Phone" value={activeQuery.phone || "N/A"} icon={<Phone size={12} />} />
                   <DetailBlock label="Order ID" value={activeQuery.orderId || "N/A"} icon={<MessageSquare size={12} />} />
                   <DetailBlock label="Type" value={activeQuery.type} emphasize icon={<MessageSquare size={12} />} />
-                  <DetailBlock label="Date" value={new Date(activeQuery.createdAt).toLocaleString()} icon={<Clock size={12} />} />
+                  <DetailBlock label="Date" value={formatDateTime(activeQuery.createdAt)} icon={<Clock size={12} />} />
                 </div>
 
                 <div className="space-y-2 p-4 rounded-xl bg-[var(--foreground)]/[0.03] border border-[var(--border)]">
