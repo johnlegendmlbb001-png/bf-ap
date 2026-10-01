@@ -22,8 +22,11 @@ import {
     Loader2
 } from "lucide-react";
 import { formatPrice, getUsdRate } from "@/utils/currency";
+import { formatDate, formatTime } from "@/utils/dateTime";
 import apiClient from "@/utils/apiClient";
 import CopyButton from "@/components/UI/CopyButton";
+import AdminPagination from "@/components/admin/common/AdminPagination";
+import AdminSearchInput from "@/components/admin/common/AdminSearchInput";
 
 export default function StatsTab() {
     // Top summary stats state
@@ -537,29 +540,14 @@ export default function StatsTab() {
                     {/* Compact Search & Filter Pills */}
                     <div className="flex flex-col sm:flex-row gap-1.5 sm:items-center justify-between">
                         {/* Search Bar */}
-                        <div className="relative flex-1 max-w-sm">
-                            <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 text-[var(--muted)]" size={12} />
-                            <input
-                                value={historySearch}
-                                onChange={(e) => {
-                                    setHistorySearch(e.target.value);
-                                    setHistoryPage(1);
-                                }}
-                                placeholder="Search by Gmail, Txn ID..."
-                                className="w-full pl-7 pr-7 py-1.5 rounded-lg bg-[var(--card)] border border-[var(--border)] text-xs text-[var(--foreground)] placeholder:text-[var(--muted)]/60 focus:outline-none focus:border-[var(--accent)]"
-                            />
-                            {historySearch && (
-                                <button
-                                    onClick={() => {
-                                        setHistorySearch("");
-                                        setHistoryPage(1);
-                                    }}
-                                    className="absolute right-2 top-1/2 -translate-y-1/2 text-[var(--muted)] hover:text-[var(--foreground)] p-0.5"
-                                >
-                                    <X size={11} />
-                                </button>
-                            )}
-                        </div>
+                        <AdminSearchInput
+                            value={historySearch}
+                            onChange={(val) => {
+                                setHistorySearch(val);
+                                setHistoryPage(1);
+                            }}
+                            placeholder="Search by Gmail, Txn ID..."
+                        />
 
                         {/* Quick filter pills */}
                         <div className="flex items-center gap-1.5 flex-wrap">
@@ -769,16 +757,9 @@ export default function StatsTab() {
 
                                                 {/* DATE */}
                                                 <td className="px-3 py-2 text-right text-[10px] text-[var(--muted)] font-mono whitespace-nowrap">
-                                                    {new Date(txn.createdAt).toLocaleDateString("en-IN", {
-                                                        day: "2-digit",
-                                                        month: "short"
-                                                    })}{" "}
+                                                    {formatDate(txn.createdAt)}{" "}
                                                     <span className="opacity-75">
-                                                        {new Date(txn.createdAt).toLocaleTimeString("en-IN", {
-                                                            hour: "2-digit",
-                                                            minute: "2-digit",
-                                                            hour12: true
-                                                        })}
+                                                        {formatTime(txn.createdAt)}
                                                     </span>
                                                 </td>
 
@@ -904,15 +885,7 @@ export default function StatsTab() {
                                             <div className="flex items-center gap-1 text-[var(--muted)] font-mono">
                                                 <Clock size={9} className="shrink-0" />
                                                 <span>
-                                                    {new Date(txn.createdAt).toLocaleDateString("en-IN", {
-                                                        day: "2-digit",
-                                                        month: "short"
-                                                    })}{" "}
-                                                    {new Date(txn.createdAt).toLocaleTimeString("en-IN", {
-                                                        hour: "2-digit",
-                                                        minute: "2-digit",
-                                                        hour12: true
-                                                    })}
+                                                    {formatDate(txn.createdAt)} {formatTime(txn.createdAt)}
                                                 </span>
                                             </div>
 
@@ -965,30 +938,12 @@ export default function StatsTab() {
                     </div>
 
                     {/* COMPACT HISTORY PAGINATION */}
-                    {historyTotalPages > 1 && (
-                        <div className="flex items-center justify-between pt-1.5 border-t border-[var(--border)]">
-                            <span className="text-[11px] text-[var(--muted)]">
-                                Page <strong className="text-[var(--foreground)]">{historyPage}</strong> of{" "}
-                                <strong className="text-[var(--foreground)]">{historyTotalPages}</strong>
-                            </span>
-                            <div className="flex gap-1.5">
-                                <button
-                                    disabled={historyPage === 1}
-                                    onClick={() => setHistoryPage((p) => Math.max(1, p - 1))}
-                                    className="px-2.5 py-1 rounded-lg border border-[var(--border)] text-[11px] text-[var(--muted)] hover:text-[var(--foreground)] disabled:opacity-30 transition-colors"
-                                >
-                                    Prev
-                                </button>
-                                <button
-                                    disabled={historyPage === historyTotalPages}
-                                    onClick={() => setHistoryPage((p) => Math.min(historyTotalPages, p + 1))}
-                                    className="px-2.5 py-1 rounded-lg border border-[var(--border)] text-[11px] text-[var(--muted)] hover:text-[var(--foreground)] disabled:opacity-30 transition-colors"
-                                >
-                                    Next
-                                </button>
-                            </div>
-                        </div>
-                    )}
+                    <AdminPagination
+                        page={historyPage}
+                        totalPages={historyTotalPages}
+                        total={historyTotal}
+                        onPageChange={setHistoryPage}
+                    />
                 </div>
             )}
 
@@ -997,29 +952,14 @@ export default function StatsTab() {
                 <div className="space-y-2">
                     {/* Compact Wallets Search */}
                     <div className="flex gap-2 items-center justify-between">
-                        <div className="relative flex-1 max-w-sm">
-                            <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 text-[var(--muted)]" size={12} />
-                            <input
-                                value={walletSearch}
-                                onChange={(e) => {
-                                    setWalletSearch(e.target.value);
-                                    setWalletPage(1);
-                                }}
-                                placeholder="Search by name, Gmail, ID..."
-                                className="w-full pl-7 pr-7 py-1.5 rounded-lg bg-[var(--card)] border border-[var(--border)] text-xs text-[var(--foreground)] focus:outline-none focus:border-[var(--accent)]"
-                            />
-                            {walletSearch && (
-                                <button
-                                    onClick={() => {
-                                        setWalletSearch("");
-                                        setWalletPage(1);
-                                    }}
-                                    className="absolute right-2 top-1/2 -translate-y-1/2 text-[var(--muted)] hover:text-[var(--foreground)] p-0.5"
-                                >
-                                    <X size={11} />
-                                </button>
-                            )}
-                        </div>
+                        <AdminSearchInput
+                            value={walletSearch}
+                            onChange={(val) => {
+                                setWalletSearch(val);
+                                setWalletPage(1);
+                            }}
+                            placeholder="Search by name, Gmail, ID..."
+                        />
                     </div>
 
                     {/* COMPACT WALLETS DESKTOP TABLE */}
@@ -1206,30 +1146,12 @@ export default function StatsTab() {
                     </div>
 
                     {/* COMPACT WALLETS PAGINATION */}
-                    {walletTotalPages > 1 && (
-                        <div className="flex items-center justify-between pt-1.5 border-t border-[var(--border)]">
-                            <span className="text-[11px] text-[var(--muted)]">
-                                Page <strong className="text-[var(--foreground)]">{walletPage}</strong> of{" "}
-                                <strong className="text-[var(--foreground)]">{walletTotalPages}</strong>
-                            </span>
-                            <div className="flex gap-1.5">
-                                <button
-                                    disabled={walletPage === 1}
-                                    onClick={() => setWalletPage((p) => Math.max(1, p - 1))}
-                                    className="px-2.5 py-1 rounded-lg border border-[var(--border)] text-[11px] text-[var(--muted)] hover:text-[var(--foreground)] disabled:opacity-30 transition-colors"
-                                >
-                                    Prev
-                                </button>
-                                <button
-                                    disabled={walletPage === walletTotalPages}
-                                    onClick={() => setWalletPage((p) => Math.min(walletTotalPages, p + 1))}
-                                    className="px-2.5 py-1 rounded-lg border border-[var(--border)] text-[11px] text-[var(--muted)] hover:text-[var(--foreground)] disabled:opacity-30 transition-colors"
-                                >
-                                    Next
-                                </button>
-                            </div>
-                        </div>
-                    )}
+                    <AdminPagination
+                        page={walletPage}
+                        totalPages={walletTotalPages}
+                        total={walletTotal}
+                        onPageChange={setWalletPage}
+                    />
                 </div>
             )}
 

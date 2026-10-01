@@ -19,8 +19,11 @@ import {
   User
 } from "lucide-react";
 import { formatPrice } from "@/utils/currency";
+import { formatDate, formatTime, formatDateTime } from "@/utils/dateTime";
 import apiClient from "@/utils/apiClient";
 import CopyButton from "@/components/UI/CopyButton";
+import AdminPagination from "@/components/admin/common/AdminPagination";
+import AdminSearchInput from "@/components/admin/common/AdminSearchInput";
 
 export default function OrdersTab() {
   const [orders, setOrders] = useState([]);
@@ -220,29 +223,14 @@ export default function OrdersTab() {
       {/* ================= CONTROLS & QUICK FILTERS ================= */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pt-0.5">
         {/* Search bar */}
-        <div className="relative flex-1 max-w-sm">
-          <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 text-[var(--muted)]" size={12} />
-          <input
-            value={search}
-            onChange={(e) => {
-              setPage(1);
-              setSearch(e.target.value);
-            }}
-            placeholder="Search Order ID, Gmail, Player ID..."
-            className="w-full pl-7 pr-7 py-1.5 rounded-lg bg-[var(--card)] border border-[var(--border)] text-xs text-[var(--foreground)] focus:outline-none focus:border-[var(--accent)] placeholder:text-[var(--muted)]/60 transition-all"
-          />
-          {search && (
-            <button
-              onClick={() => {
-                setSearch("");
-                setPage(1);
-              }}
-              className="absolute right-2 top-1/2 -translate-y-1/2 text-[var(--muted)] hover:text-[var(--foreground)] p-0.5"
-            >
-              <X size={11} />
-            </button>
-          )}
-        </div>
+        <AdminSearchInput
+          value={search}
+          onChange={(val) => {
+            setPage(1);
+            setSearch(val);
+          }}
+          placeholder="Search Order ID, Gmail, Player ID..."
+        />
 
         {/* 1-Click Quick Status Filters + Advanced Filter button */}
         <div className="flex items-center gap-1.5 flex-wrap">
@@ -377,12 +365,8 @@ export default function OrdersTab() {
 
                     {/* TIME */}
                     <td className="px-3 py-2 whitespace-nowrap">
-                      <p className="text-[11px] font-mono text-[var(--foreground)]">
-                        {new Date(o.createdAt).toLocaleDateString("en-IN", { day: "2-digit", month: "short" })}
-                      </p>
-                      <p className="text-[9px] text-[var(--muted)] font-mono">
-                        {new Date(o.createdAt).toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit", hour12: true })}
-                      </p>
+                      <p className="text-[11px] font-mono text-[var(--foreground)]">{formatDate(o.createdAt)}</p>
+                      <p className="text-[9px] text-[var(--muted)] font-mono">{formatTime(o.createdAt)}</p>
                     </td>
 
                     {/* USER (GMAIL) + PLAYER ID */}
@@ -548,8 +532,7 @@ export default function OrdersTab() {
                   <div className="flex items-center gap-1 text-[9px] text-[var(--muted)] font-mono">
                     <Clock size={9} className="shrink-0" />
                     <span>
-                      {new Date(o.createdAt).toLocaleDateString("en-IN", { day: "2-digit", month: "short" })}{" "}
-                      {new Date(o.createdAt).toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit", hour12: true })}
+                      {formatDate(o.createdAt)} {formatTime(o.createdAt)}
                     </span>
                   </div>
                   <StatusDropdown
@@ -571,30 +554,12 @@ export default function OrdersTab() {
           )}
 
           {/* ================= COMPACT PAGINATION ================= */}
-          {pagination.totalPages > 1 && (
-            <div className="flex items-center justify-between pt-2 border-t border-[var(--border)]">
-              <p className="text-[11px] text-[var(--muted)]">
-                Page <strong className="text-[var(--foreground)]">{pagination.page}</strong> of{" "}
-                <strong className="text-[var(--foreground)]">{pagination.totalPages}</strong>
-              </p>
-              <div className="flex gap-1.5">
-                <button
-                  onClick={() => setPage((p) => Math.max(1, p - 1))}
-                  disabled={page === 1}
-                  className="px-2.5 py-1 rounded-lg border border-[var(--border)] text-[11px] text-[var(--muted)] hover:text-[var(--foreground)] disabled:opacity-30 transition-colors"
-                >
-                  Previous
-                </button>
-                <button
-                  onClick={() => setPage((p) => Math.min(pagination.totalPages, p + 1))}
-                  disabled={page === pagination.totalPages}
-                  className="px-2.5 py-1 rounded-lg border border-[var(--border)] text-[11px] text-[var(--muted)] hover:text-[var(--foreground)] disabled:opacity-30 transition-colors"
-                >
-                  Next
-                </button>
-              </div>
-            </div>
-          )}
+          <AdminPagination
+            page={pagination.page}
+            totalPages={pagination.totalPages}
+            total={pagination.total}
+            onPageChange={setPage}
+          />
         </>
       )}
 
@@ -647,7 +612,7 @@ export default function OrdersTab() {
                   ["Delivery Status", selectedOrder.topupStatus],
                   ["Email", selectedOrder.email || "GUEST"],
                   ["Phone", selectedOrder.phone || "N/A"],
-                  ["Date & Time", new Date(selectedOrder.createdAt).toLocaleString("en-IN")],
+                  ["Date & Time", formatDateTime(selectedOrder.createdAt)],
                 ].map(([label, val]) => (
                   <div key={label} className="flex justify-between items-baseline gap-2 pb-1.5 border-b border-[var(--border)]/60 text-xs">
                     <span className="text-[10px] text-[var(--muted)] shrink-0">{label}</span>

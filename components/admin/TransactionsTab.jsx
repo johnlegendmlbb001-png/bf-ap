@@ -13,8 +13,11 @@ import {
   Clock
 } from "lucide-react";
 import { formatPrice } from "@/utils/currency";
+import { formatDate, formatTime, formatDateTime } from "@/utils/dateTime";
 import apiClient from "@/utils/apiClient";
 import CopyButton from "@/components/UI/CopyButton";
+import AdminPagination from "@/components/admin/common/AdminPagination";
+import AdminSearchInput from "@/components/admin/common/AdminSearchInput";
 
 export default function TransactionsTab() {
   const [transactions, setTransactions] = useState([]);
@@ -102,29 +105,14 @@ export default function TransactionsTab() {
       </div>
 
       {/* ================= SEARCH ================= */}
-      <div className="relative max-w-sm">
-        <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 text-[var(--muted)]" size={12} />
-        <input
-          value={search}
-          onChange={(e) => {
-            setPage(1);
-            setSearch(e.target.value);
-          }}
-          placeholder="Search Order ID, Email, Method..."
-          className="w-full pl-7 pr-7 py-1.5 rounded-lg bg-[var(--card)] border border-[var(--border)] text-xs text-[var(--foreground)] focus:outline-none focus:border-[var(--accent)] placeholder:text-[var(--muted)]/60 transition-all"
-        />
-        {search && (
-          <button
-            onClick={() => {
-              setSearch("");
-              setPage(1);
-            }}
-            className="absolute right-2 top-1/2 -translate-y-1/2 text-[var(--muted)] hover:text-[var(--foreground)] p-0.5"
-          >
-            <X size={11} />
-          </button>
-        )}
-      </div>
+      <AdminSearchInput
+        value={search}
+        onChange={(val) => {
+          setPage(1);
+          setSearch(val);
+        }}
+        placeholder="Search Order ID, Email, Method..."
+      />
 
       {/* ================= CONTENT ================= */}
       {loading ? (
@@ -160,10 +148,10 @@ export default function TransactionsTab() {
                       {/* TIME */}
                       <td className="px-3 py-2 whitespace-nowrap">
                         <p className="text-[11px] font-mono text-[var(--foreground)]">
-                          {new Date(t.createdAt).toLocaleDateString("en-IN", { day: "2-digit", month: "short" })}
+                          {formatDate(t.createdAt)}
                         </p>
                         <p className="text-[9px] text-[var(--muted)] font-mono">
-                          {new Date(t.createdAt).toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit", hour12: true })}
+                          {formatTime(t.createdAt)}
                         </p>
                       </td>
 
@@ -314,8 +302,7 @@ export default function TransactionsTab() {
                     <div className="flex items-center gap-1 font-mono">
                       <Clock size={9} className="shrink-0" />
                       <span>
-                        {new Date(t.createdAt).toLocaleDateString("en-IN", { day: "2-digit", month: "short" })}{" "}
-                        {new Date(t.createdAt).toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit", hour12: true })}
+                        {formatDate(t.createdAt)} {formatTime(t.createdAt)}
                       </span>
                     </div>
                     <span className="text-[var(--accent)] font-semibold text-[9px]">Details &rarr;</span>
@@ -333,30 +320,12 @@ export default function TransactionsTab() {
           )}
 
           {/* ================= COMPACT PAGINATION ================= */}
-          {pagination.totalPages > 1 && (
-            <div className="flex items-center justify-between pt-2 border-t border-[var(--border)]">
-              <p className="text-[11px] text-[var(--muted)]">
-                Page <strong className="text-[var(--foreground)]">{pagination.page}</strong> of{" "}
-                <strong className="text-[var(--foreground)]">{pagination.totalPages}</strong>
-              </p>
-              <div className="flex gap-1.5">
-                <button
-                  onClick={() => setPage((p) => Math.max(1, p - 1))}
-                  disabled={page === 1}
-                  className="px-2.5 py-1 rounded-lg border border-[var(--border)] text-[11px] text-[var(--muted)] hover:text-[var(--foreground)] disabled:opacity-30 transition-colors"
-                >
-                  Previous
-                </button>
-                <button
-                  onClick={() => setPage((p) => Math.min(pagination.totalPages, p + 1))}
-                  disabled={page === pagination.totalPages}
-                  className="px-2.5 py-1 rounded-lg border border-[var(--border)] text-[11px] text-[var(--muted)] hover:text-[var(--foreground)] disabled:opacity-30 transition-colors"
-                >
-                  Next
-                </button>
-              </div>
-            </div>
-          )}
+          <AdminPagination
+            page={pagination.page}
+            totalPages={pagination.totalPages}
+            total={pagination.total}
+            onPageChange={setPage}
+          />
         </>
       )}
 
@@ -407,7 +376,7 @@ export default function TransactionsTab() {
                   ["Delivery Status", selectedTx.topupStatus],
                   ["Email", selectedTx.email || "GUEST"],
                   ["Phone", selectedTx.phone || "N/A"],
-                  ["Date & Time", new Date(selectedTx.createdAt).toLocaleString("en-IN")],
+                  ["Date & Time", formatDateTime(selectedTx.createdAt)],
                 ].map(([label, val]) => (
                   <div key={label} className="flex justify-between items-baseline gap-2 pb-1.5 border-b border-[var(--border)]/60 text-xs">
                     <span className="text-[10px] text-[var(--muted)] shrink-0">{label}</span>

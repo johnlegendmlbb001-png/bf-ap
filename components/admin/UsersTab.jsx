@@ -8,6 +8,9 @@ import {
 } from "lucide-react";
 import apiClient from "@/utils/apiClient";
 import CopyButton from "@/components/UI/CopyButton";
+import AdminPagination from "@/components/admin/common/AdminPagination";
+import AdminSearchInput from "@/components/admin/common/AdminSearchInput";
+import { formatDate, formatTime, formatDateTime } from "@/utils/dateTime";
 
 const ALLOWED_TAGS = ["premium", "rare", "new", "loyal", "vip", "special"];
 
@@ -24,9 +27,6 @@ const ROLE_STYLES = {
   member: "bg-amber-500/10 text-amber-500",
   user:   "bg-[var(--foreground)]/5 text-[var(--muted)]",
 };
-
-const fmtDate = (d, opts) => d ? new Date(d).toLocaleDateString("en-IN", opts || { day: "2-digit", month: "short", year: "numeric" }) : "—";
-const fmtTime = (d) => d ? new Date(d).toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit", hour12: true }) : "";
 
 export default function UsersTab() {
   const [users,         setUsers]         = useState([]);
@@ -132,15 +132,15 @@ export default function UsersTab() {
 
       {/* ── SEARCH + FILTER ── */}
       <div className="flex gap-2">
-        <div className="relative flex-1">
-          <Search size={13} className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--muted)]" />
-          <input
-            value={search}
-            onChange={e => { setPage(1); setSearch(e.target.value); }}
-            placeholder="Search by name, email…"
-            className="w-full pl-9 pr-3 py-2 rounded-lg bg-[var(--card)] border border-[var(--border)] text-xs text-[var(--foreground)] focus:outline-none focus:border-[var(--accent)]"
-          />
-        </div>
+        <AdminSearchInput
+          value={search}
+          onChange={(val) => {
+            setPage(1);
+            setSearch(val);
+          }}
+          placeholder="Search by name, email…"
+          maxWidth="max-w-none"
+        />
         <button
           onClick={() => setShowFilters(true)}
           className={`px-3 py-2 rounded-lg border text-xs flex items-center gap-1.5 transition-colors ${
@@ -207,12 +207,12 @@ export default function UsersTab() {
                       </span>
                     </td>
                     <td className="px-4 py-3">
-                      <p className="text-[var(--foreground)]">{fmtDate(u.createdAt, { day: "2-digit", month: "short" })}</p>
-                      <p className="text-[10px] text-[var(--muted)]">{fmtTime(u.createdAt)}</p>
+                      <p className="text-[var(--foreground)]">{formatDate(u.createdAt)}</p>
+                      <p className="text-[10px] text-[var(--muted)]">{formatTime(u.createdAt)}</p>
                     </td>
                     <td className="px-4 py-3">
-                      <p className="text-[var(--foreground)]">{u.lastLogin ? fmtDate(u.lastLogin, { day: "2-digit", month: "short" }) : "Never"}</p>
-                      <p className="text-[10px] text-[var(--muted)]">{fmtTime(u.lastLogin)}</p>
+                      <p className="text-[var(--foreground)]">{u.lastLogin ? formatDate(u.lastLogin) : "Never"}</p>
+                      <p className="text-[10px] text-[var(--muted)]">{formatTime(u.lastLogin)}</p>
                       {u.lastLoginIp && <p className="text-[9px] text-[var(--muted)]/50 font-mono">{u.lastLoginIp.split(",")[0]}</p>}
                     </td>
                     <td className="px-4 py-3 text-right" onClick={e => e.stopPropagation()}>
@@ -266,29 +266,20 @@ export default function UsersTab() {
 
                 <div className="flex items-center justify-between pt-2 border-t border-[var(--border)]/40 text-[10px] text-[var(--muted)] flex-wrap gap-2">
                   <span className="font-medium text-[var(--foreground)]">{u.totalOrders || 0} orders</span>
-                  <span>Joined {fmtDate(u.createdAt, { day: "2-digit", month: "short" })}</span>
-                  <span>Active {u.lastLogin ? fmtDate(u.lastLogin, { day: "2-digit", month: "short" }) : "Never"}</span>
+                  <span>Joined {formatDate(u.createdAt)}</span>
+                  <span>Active {u.lastLogin ? formatDate(u.lastLogin) : "Never"}</span>
                 </div>
               </div>
             ))}
           </div>
 
           {/* Pagination */}
-          {pagination.totalPages > 1 && (
-            <div className="flex items-center justify-between pt-3 border-t border-[var(--border)]">
-              <span className="text-xs text-[var(--muted)]">Page {pagination.page} of {pagination.totalPages}</span>
-              <div className="flex gap-2">
-                <button onClick={() => setPage(p => Math.max(1, p-1))} disabled={page===1}
-                  className="px-3 py-1.5 rounded-lg border border-[var(--border)] text-xs text-[var(--muted)] hover:text-[var(--foreground)] disabled:opacity-30 transition-colors">
-                  Previous
-                </button>
-                <button onClick={() => setPage(p => Math.min(pagination.totalPages, p+1))} disabled={page===pagination.totalPages}
-                  className="px-3 py-1.5 rounded-lg border border-[var(--border)] text-xs text-[var(--muted)] hover:text-[var(--foreground)] disabled:opacity-30 transition-colors">
-                  Next
-                </button>
-              </div>
-            </div>
-          )}
+          <AdminPagination
+            page={pagination.page}
+            totalPages={pagination.totalPages}
+            total={pagination.total}
+            onPageChange={setPage}
+          />
         </>
       )}
 
@@ -350,8 +341,8 @@ export default function UsersTab() {
                   ["Email",       selectedUser.email],
                   ["Phone",       selectedUser.phone || "Not provided"],
                   ["Orders",      selectedUser.totalOrders || 0],
-                  ["Joined",      fmtDate(selectedUser.createdAt, { dateStyle: "long" })],
-                  ["Last Active", selectedUser.lastLogin ? `${fmtDate(selectedUser.lastLogin, { dateStyle: "long" })} ${fmtTime(selectedUser.lastLogin)}` : "Never"],
+                  ["Joined",      formatDate(selectedUser.createdAt, true)],
+                  ["Last Active", selectedUser.lastLogin ? formatDateTime(selectedUser.lastLogin) : "Never"],
                   ["Last IP",     selectedUser.lastLoginIp || "Not recorded"],
                 ].map(([label, val]) => (
                   <div key={label} className="flex flex-col pb-2 border-b border-[var(--border)]">
