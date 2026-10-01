@@ -4,11 +4,12 @@ import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import Link from "next/link";
 import { FiUsers, FiCopy, FiCheck, FiArrowRight, FiUserPlus } from "react-icons/fi";
+import { useClipboard } from "@/hooks/useClipboard";
 
 export default function HomeReferralStats() {
     const [user, setUser] = useState<any>(null);
     const [loading, setLoading] = useState(true);
-    const [copied, setCopied] = useState(false);
+    const { copied, copy } = useClipboard();
 
     useEffect(() => {
         const fetchUser = async () => {
@@ -38,9 +39,7 @@ export default function HomeReferralStats() {
 
     const copyToClipboard = () => {
         if (user?.userId) {
-            navigator.clipboard.writeText(user.userId);
-            setCopied(true);
-            setTimeout(() => setCopied(false), 2000);
+            copy(user.userId);
         }
     };
 

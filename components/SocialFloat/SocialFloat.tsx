@@ -5,6 +5,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useUIStore } from "@/store/useUIStore";
+import { useClipboard } from "@/hooks/useClipboard";
 
 import {
   FaXTwitter,
@@ -50,6 +51,7 @@ export default function SocialFloat() {
 
   /* ---------- STATE ---------- */
   const { isSocialMenuOpen: isOpen, setSocialMenuOpen, toggleSocialMenu } = useUIStore();
+  const { copy: copyUrl } = useClipboard();
 
   const [isVisible, setIsVisible] = useState(true);
 
@@ -113,7 +115,7 @@ export default function SocialFloat() {
         });
       } catch { }
     } else {
-      await navigator.clipboard.writeText(window.location.href);
+      copyUrl(window.location.href);
     }
   };
 

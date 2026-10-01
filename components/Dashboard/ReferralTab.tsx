@@ -15,6 +15,7 @@ import {
 import { motion } from "framer-motion";
 import apiClient from "@/utils/apiClient";
 import CopyButton from "@/components/UI/CopyButton";
+import { useClipboard } from "@/hooks/useClipboard";
 
 interface ReferralTabProps {
     userReferral?: {
@@ -31,7 +32,7 @@ export default function ReferralTab({
     const [referralLoading, setReferralLoading] = useState(false);
     const [referralMessage, setReferralMessage] = useState("");
     const [referralSuccess, setReferralSuccess] = useState(false);
-    const [copiedShare, setCopiedShare] = useState(false);
+    const { copied: copiedShare, copy: copyShare } = useClipboard();
 
     const handleRedeemReferral = async () => {
         if (!referralCodeInput.trim()) return;
@@ -70,9 +71,7 @@ export default function ReferralTab({
                 // dismissed
             }
         } else {
-            await navigator.clipboard.writeText(`${shareText}\n${shareUrl}`);
-            setCopiedShare(true);
-            setTimeout(() => setCopiedShare(false), 2000);
+            copyShare(`${shareText}\n${shareUrl}`);
         }
     };
 

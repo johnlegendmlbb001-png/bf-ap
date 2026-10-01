@@ -18,6 +18,7 @@ import {
 } from "lucide-react";
 import apiClient from "@/utils/apiClient";
 import { useAuthStore } from "@/store/useAuthStore";
+import { useClipboard } from "@/hooks/useClipboard";
 
 interface UserDetails {
   name: string;
@@ -32,7 +33,7 @@ interface AccountTabProps {
 }
 
 export default function AccountTab({ userDetails }: AccountTabProps) {
-  const [copiedId, setCopiedId] = useState(false);
+  const { copied: copiedId, copy: copyId } = useClipboard();
 
   // Phone editing state
   const [isEditingPhone, setIsEditingPhone] = useState(false);
@@ -45,9 +46,7 @@ export default function AccountTab({ userDetails }: AccountTabProps) {
 
   const handleCopyId = () => {
     if (!userDetails.userId) return;
-    navigator.clipboard.writeText(userDetails.userId);
-    setCopiedId(true);
-    setTimeout(() => setCopiedId(false), 2000);
+    copyId(userDetails.userId);
   };
 
   const handleSavePhone = async (e?: React.FormEvent) => {

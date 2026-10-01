@@ -12,6 +12,7 @@ import {
   FiArrowRight,
 } from "react-icons/fi";
 import Link from "next/link";
+import { useClipboard } from "@/hooks/useClipboard";
 
 type Lang = "curl" | "node" | "python" | "php";
 
@@ -128,14 +129,12 @@ export default function APIDemoConsole() {
   const [lang, setLang] = useState<Lang>("curl");
   const [isRunning, setIsRunning] = useState(false);
   const [showResponse, setShowResponse] = useState(true);
-  const [copied, setCopied] = useState(false);
+  const { copied, copy } = useClipboard();
 
   const currentCode = selectedEndpoint.snippets[lang];
 
   const handleCopy = () => {
-    navigator.clipboard.writeText(currentCode);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
+    copy(currentCode);
   };
 
   const handleTestCall = () => {

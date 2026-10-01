@@ -1,10 +1,12 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { FiGift, FiPlus, FiCopy, FiCheck, FiClock, FiUser, FiTrash2 } from "react-icons/fi";
+import { FiGift, FiPlus, FiClock, FiUser, FiTrash2 } from "react-icons/fi";
 import { Loader2 } from "lucide-react";
-import { formatPrice } from "@/utils/currency";
+import { formatPrice, getUsdRate } from "@/utils/currency";
+import { formatDate } from "@/utils/dateTime";
 import apiClient from "@/utils/apiClient";
+import CopyButton from "@/components/UI/CopyButton";
 
 const INPUT = "w-full px-3 py-2 rounded-lg bg-[var(--background)] border border-[var(--border)] text-xs text-[var(--foreground)] focus:outline-none focus:border-[var(--accent)]";
 
@@ -16,7 +18,6 @@ export default function RedeemCodesTab() {
     const [maxUses,     setMaxUses]     = useState("");
     const [generating,  setGenerating]  = useState(false);
     const [codes,       setCodes]       = useState([]);
-    const [copiedCode,  setCopiedCode]  = useState(null);
     const [loading,     setLoading]     = useState(true);
     const [page,        setPage]        = useState(1);
     const [pagination,  setPagination]  = useState({ total: 0, pages: 1 });
@@ -40,7 +41,7 @@ export default function RedeemCodesTab() {
         e.preventDefault();
         setGenerating(true);
         try {
-            const rate = Number(process.env.NEXT_PUBLIC_USD_RATE) || 98;
+            const rate = getUsdRate();
             const res = await apiClient.post("/api/admin/redeem-codes", {
                 amount: Math.round(Number(amount) * rate),
                 quantity: isSeries ? 1 : Number(quantity),
@@ -64,12 +65,6 @@ export default function RedeemCodesTab() {
             if (res.data.success) fetchCodes();
             else alert(res.data.message);
         } catch { alert("Failed"); }
-    };
-
-    const copy = (code) => {
-        navigator.clipboard.writeText(code);
-        setCopiedCode(code);
-        setTimeout(() => setCopiedCode(null), 2000);
     };
 
     return (
@@ -176,9 +171,7 @@ export default function RedeemCodesTab() {
                                     <td className="px-4 py-2.5">
                                         <div className="flex items-center gap-1.5">
                                             <span className="font-mono font-semibold text-[var(--accent)] tracking-tight">{code.code}</span>
-                                            <button onClick={() => copy(code.code)} className="opacity-0 group-hover:opacity-60 hover:!opacity-100 text-[var(--muted)] transition-all">
-                                                {copiedCode === code.code ? <FiCheck size={11} /> : <FiCopy size={11} />}
-                                            </button>
+                                            <CopyButton text={code.code} variant="icon" iconSize={11} title="Copy code" />
                                         </div>
                                     </td>
                                     <td className="px-4 py-2.5">
@@ -208,7 +201,7 @@ export default function RedeemCodesTab() {
                                         ) : code.status === "used" && code.usedBy ? (
                                             <div>
                                                 <p className="font-medium text-[var(--foreground)] truncate max-w-[100px]">{code.usedBy.name}</p>
-                                                <p className="text-[10px] text-[var(--muted)]">{new Date(code.usedAt).toLocaleDateString("en-IN")}</p>
+                                                <p className="text-[10px] text-[var(--muted)]">{formatDate(code.usedAt, true)}</p>
                                             </div>
                                         ) : (
                                             <span className="text-[var(--muted)]">—</span>
@@ -232,11 +225,9 @@ export default function RedeemCodesTab() {
                     {codes.map(code => (
                         <div key={code._id} className="p-3.5 rounded-xl bg-[var(--card)] border border-[var(--border)] space-y-2.5">
                             <div className="flex items-start justify-between">
-                                <div className="flex items-center gap-2">
+                                <div className="flex items-center gap-1.5">
                                     <span className="font-mono font-semibold text-[var(--accent)]">{code.code}</span>
-                                    <button onClick={() => copy(code.code)} className="text-[var(--muted)]">
-                                        {copiedCode === code.code ? <FiCheck size={12} /> : <FiCopy size={12} />}
-                                    </button>
+                                    <CopyButton text={code.code} variant="icon" iconSize={11} title="Copy code" />
                                 </div>
                                 <span className="font-medium text-[var(--foreground)]">{formatPrice(code.value)}</span>
                             </div>
@@ -257,7 +248,7 @@ export default function RedeemCodesTab() {
                             </div>
                             {!code.isSeries && code.status === "used" && code.usedBy && (
                                 <p className="text-[10px] text-[var(--muted)] pt-1 border-t border-[var(--border)]">
-                                    Used by <span className="font-medium text-[var(--foreground)]">{code.usedBy.name}</span> · {new Date(code.usedAt).toLocaleDateString("en-IN")}
+                                    Used by <span className="font-medium text-[var(--foreground)]">{code.usedBy.name}</span> · {formatDate(code.usedAt, true)}
                                 </p>
                             )}
                         </div>

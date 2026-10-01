@@ -13,6 +13,7 @@ import { useAuthStore } from "../../../../store/useAuthStore";
 import { formatPrice } from "@/utils/currency";
 import apiClient from "@/utils/apiClient";
 import CopyButton from "@/components/UI/CopyButton";
+import { useClipboard } from "@/hooks/useClipboard";
 
 interface ApiKey {
     _id: string;
@@ -42,6 +43,7 @@ export default function ApiKeysPage() {
     const [confirmAction, setConfirmAction] = useState<{ id: string; type: 'revoke' | 'regenerate' } | null>(null);
     const [revealedInfoId, setRevealedInfoId] = useState<string | null>(null);
     const [copiedKeyId, setCopiedKeyId] = useState<string | null>(null);
+    const { copy: copyText } = useClipboard();
 
     const showToast = (msg: string) => {
         setToastMsg(msg);
@@ -408,7 +410,7 @@ export default function ApiKeysPage() {
                                         <div className="flex items-center gap-2 flex-wrap">
                                             <button
                                                 onClick={() => {
-                                                    navigator.clipboard.writeText(`TK_${key.lastFour}`);
+                                                    copyText(`TK_${key.lastFour}`);
                                                     setCopiedKeyId(key._id);
                                                     setTimeout(() => setCopiedKeyId(null), 2000);
                                                 }}
