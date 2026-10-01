@@ -5,6 +5,7 @@ import User from "@/models/User";
 import jwt from "jsonwebtoken";
 import mongoose from "mongoose";
 import UsdtDeposit from "@/models/UsdtDeposit";
+import { escapeRegex } from "@/utils/regex";
 
 export async function GET(req) {
     try {
@@ -78,10 +79,11 @@ export async function GET(req) {
         }
 
         if (search) {
+            const safeSearch = escapeRegex(search);
             txnQuery.$and.push({
                 $or: [
-                    { transactionId: { $regex: search, $options: "i" } },
-                    { description: { $regex: search, $options: "i" } }
+                    { transactionId: { $regex: safeSearch, $options: "i" } },
+                    { description: { $regex: safeSearch, $options: "i" } }
                 ]
             });
         }

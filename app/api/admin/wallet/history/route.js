@@ -2,6 +2,7 @@ import { connectDB } from "@/lib/mongodb";
 import WalletTransaction from "@/models/WalletTransaction";
 import User from "@/models/User";
 import jwt from "jsonwebtoken";
+import { escapeRegex } from "@/utils/regex";
 
 export async function GET(req) {
     try {
@@ -32,14 +33,15 @@ export async function GET(req) {
         let filter = {};
 
         if (search) {
-            const matchingUsers = await User.find({ email: { $regex: search, $options: "i" } }, "_id").lean();
+            const safeSearch = escapeRegex(search);
+            const matchingUsers = await User.find({ email: { $regex: safeSearch, $options: "i" } }, "_id").lean();
             const matchingUserIds = matchingUsers.map(u => u._id);
 
             filter.$or = [
-                { transactionId: { $regex: search, $options: "i" } },
-                { userId: { $regex: search, $options: "i" } },
-                { description: { $regex: search, $options: "i" } },
-                { referenceId: { $regex: search, $options: "i" } },
+                { transactionId: { $regex: safeSearch, $options: "i" } },
+                { userId: { $regex: safeSearch, $options: "i" } },
+                { description: { $regex: safeSearch, $options: "i" } },
+                { referenceId: { $regex: safeSearch, $options: "i" } },
             ];
 
             if (matchingUserIds.length > 0) {

@@ -1,6 +1,7 @@
 import { connectDB } from "@/lib/mongodb";
 import User from "@/models/User";
 import jwt from "jsonwebtoken";
+import { escapeRegex } from "@/utils/regex";
 
 export async function GET(req) {
     try {
@@ -49,12 +50,13 @@ export async function GET(req) {
 
         // 🔍 Text search
         if (search) {
+            const safeSearch = escapeRegex(search);
             filter.$or = [
-                { name: { $regex: search, $options: "i" } },
-                { email: { $regex: search, $options: "i" } },
-                { phone: { $regex: search, $options: "i" } },
-                { userId: { $regex: search, $options: "i" } },
-                { lastLoginIp: { $regex: search, $options: "i" } },
+                { name: { $regex: safeSearch, $options: "i" } },
+                { email: { $regex: safeSearch, $options: "i" } },
+                { phone: { $regex: safeSearch, $options: "i" } },
+                { userId: { $regex: safeSearch, $options: "i" } },
+                { lastLoginIp: { $regex: safeSearch, $options: "i" } },
             ];
         }
 

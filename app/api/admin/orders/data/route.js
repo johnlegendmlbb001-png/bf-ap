@@ -1,6 +1,7 @@
 import { connectDB } from "@/lib/mongodb";
 import Order from "@/models/Order";
 import jwt from "jsonwebtoken";
+import { escapeRegex } from "@/utils/regex";
 
 function verifyOwner(req) {
     const auth = req.headers.get("authorization");
@@ -36,13 +37,14 @@ export async function GET(req) {
         let filter = {};
 
         if (search) {
+            const safeSearch = escapeRegex(search);
             filter.$or = [
-                { orderId: { $regex: search, $options: "i" } },
-                { gameSlug: { $regex: search, $options: "i" } },
-                { itemName: { $regex: search, $options: "i" } },
-                { playerId: { $regex: search, $options: "i" } },
-                { email: { $regex: search, $options: "i" } },
-                { paymentMethod: { $regex: search, $options: "i" } },
+                { orderId: { $regex: safeSearch, $options: "i" } },
+                { gameSlug: { $regex: safeSearch, $options: "i" } },
+                { itemName: { $regex: safeSearch, $options: "i" } },
+                { playerId: { $regex: safeSearch, $options: "i" } },
+                { email: { $regex: safeSearch, $options: "i" } },
+                { paymentMethod: { $regex: safeSearch, $options: "i" } },
             ];
         }
 

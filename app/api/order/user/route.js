@@ -2,6 +2,7 @@ import { connectDB } from "@/lib/mongodb";
 import Order from "@/models/Order";
 import User from "@/models/User";
 import jwt from "jsonwebtoken";
+import { escapeRegex } from "@/utils/regex";
 
 export async function POST(req) {
   try {
@@ -62,7 +63,7 @@ export async function POST(req) {
     }
 
     if (paymentMethod && paymentMethod !== "all") {
-      finalFilter.$and.push({ paymentMethod: { $regex: new RegExp(`^${paymentMethod}$`, "i") } });
+      finalFilter.$and.push({ paymentMethod: { $regex: new RegExp(`^${escapeRegex(paymentMethod)}$`, "i") } });
     }
 
     if (dateRange && dateRange !== "all") {
@@ -80,13 +81,14 @@ export async function POST(req) {
     }
 
     if (search) {
+      const safeSearch = escapeRegex(search);
       finalFilter.$and.push({
         $or: [
-          { orderId: { $regex: search, $options: "i" } },
-          { gameSlug: { $regex: search, $options: "i" } },
-          { itemName: { $regex: search, $options: "i" } },
-          { playerId: { $regex: search, $options: "i" } },
-          { status: { $regex: search, $options: "i" } },
+          { orderId: { $regex: safeSearch, $options: "i" } },
+          { gameSlug: { $regex: safeSearch, $options: "i" } },
+          { itemName: { $regex: safeSearch, $options: "i" } },
+          { playerId: { $regex: safeSearch, $options: "i" } },
+          { status: { $regex: safeSearch, $options: "i" } },
         ],
       });
     }

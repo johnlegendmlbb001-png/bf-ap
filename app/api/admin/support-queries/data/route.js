@@ -1,6 +1,7 @@
 import { connectDB } from "@/lib/mongodb";
 import SupportQuery from "@/models/SupportQuery";
 import jwt from "jsonwebtoken";
+import { escapeRegex } from "@/utils/regex";
 
 /* ================= AUTH (ADMIN ONLY) ================= */
 function verifyAdmin(req) {
@@ -35,11 +36,12 @@ export async function GET(req) {
 
         // -------- SEARCH (optional) --------
         if (search) {
+            const safeSearch = escapeRegex(search);
             query.$or = [
-                { email: { $regex: search, $options: "i" } },
-                { phone: { $regex: search, $options: "i" } },
-                { message: { $regex: search, $options: "i" } },
-                { type: { $regex: search, $options: "i" } },
+                { email: { $regex: safeSearch, $options: "i" } },
+                { phone: { $regex: safeSearch, $options: "i" } },
+                { message: { $regex: safeSearch, $options: "i" } },
+                { type: { $regex: safeSearch, $options: "i" } },
             ];
         }
 

@@ -1,6 +1,7 @@
 import { connectDB } from "@/lib/mongodb";
 import User from "@/models/User";
 import jwt from "jsonwebtoken";
+import { escapeRegex } from "@/utils/regex";
 
 export async function GET(req) {
     try {
@@ -28,10 +29,11 @@ export async function GET(req) {
         const query = { wallet: { $gt: 0 } };
 
         if (search) {
+            const safeSearch = escapeRegex(search);
             query.$or = [
-                { name: { $regex: search, $options: "i" } },
-                { email: { $regex: search, $options: "i" } },
-                { userId: { $regex: search, $options: "i" } }
+                { name: { $regex: safeSearch, $options: "i" } },
+                { email: { $regex: safeSearch, $options: "i" } },
+                { userId: { $regex: safeSearch, $options: "i" } }
             ];
         }
 
