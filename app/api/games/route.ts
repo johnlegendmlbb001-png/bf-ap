@@ -167,7 +167,8 @@ export async function GET() {
       "asphalt9877",
       // "mobile-legends-exclusive952", // Exclusive MLBB
       "bgmi226",
-      "mobile-legends-philippines888"
+      "mobile-legends-philippines888",
+      "value-pass-ml838",
 
     ];
 
