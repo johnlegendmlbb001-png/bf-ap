@@ -191,8 +191,13 @@ export default function UsersTab() {
                         </div>
                       </div>
                     </td>
-                    <td className="px-4 py-3">
-                      <p className="text-[var(--foreground)] font-medium">{u.email}</p>
+                    <td className="px-4 py-3" onClick={e => e.stopPropagation()}>
+                      <div className="flex items-center gap-1.5">
+                        <p className="text-[var(--foreground)] font-medium">{u.email}</p>
+                        {u.email && (
+                          <CopyButton text={u.email} variant="icon" iconSize={11} className="p-1 text-[var(--muted)] hover:text-[var(--accent)]" title="Copy Gmail" />
+                        )}
+                      </div>
                       <p className="text-[10px] text-[var(--muted)]">{u.phone || "No phone"}</p>
                     </td>
                     <td className="px-4 py-3 font-medium text-[var(--foreground)]">{u.totalOrders || 0}</td>
@@ -236,10 +241,12 @@ export default function UsersTab() {
                     <div className="min-w-0 flex-1">
                       <p className="text-xs font-semibold text-[var(--foreground)] truncate">{u.name}</p>
                       <div className="flex items-center gap-1 text-[10px] font-mono text-[var(--muted)]" onClick={e => e.stopPropagation()}>
-                        <span>ID: {u.userId}</span>
-                        <CopyButton text={u.userId} variant="icon" iconSize={10} className="p-0.5 text-[var(--muted)] hover:text-[var(--accent)]" title="Copy User ID" />
+                        <span className="truncate">{u.email}</span>
+                        {u.email && (
+                          <CopyButton text={u.email} variant="icon" iconSize={10} className="p-0.5 text-[var(--muted)] hover:text-[var(--accent)]" title="Copy Gmail" />
+                        )}
                       </div>
-                      <p className="text-[10px] text-[var(--muted)] truncate mt-0.5">{u.email}</p>
+                      <p className="text-[10px] text-[var(--muted)] font-mono truncate mt-0.5">ID: {u.userId}</p>
                       {u.phone && <p className="text-[10px] text-[var(--muted)] truncate">{u.phone}</p>}
                       {u.tags && u.tags.length > 0 && (
                         <div className="flex gap-1 mt-1 flex-wrap">

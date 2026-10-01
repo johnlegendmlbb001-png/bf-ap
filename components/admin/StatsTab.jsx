@@ -1,254 +1,413 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useCallback } from "react";
 import {
-    FiUser,
-    FiRefreshCw,
-    FiPlus,
-    FiMinus,
-    FiMail,
-    FiDollarSign,
-    FiSearch,
-    FiFilter,
-    FiCheckCircle,
-    FiXCircle,
-    FiChevronDown,
-    FiClock,
-    FiArrowDownLeft,
-    FiArrowUpRight
-} from "react-icons/fi";
-import { Loader2 } from "lucide-react";
-import { formatPrice } from "@/utils/currency";
+    Wallet,
+    DollarSign,
+    Users,
+    ArrowDownLeft,
+    ArrowUpRight,
+    Search,
+    RefreshCcw,
+    X,
+    CheckCircle2,
+    XCircle,
+    Clock,
+    Plus,
+    Minus,
+    Mail,
+    FileText,
+    ChevronDown,
+    AlertCircle,
+    Loader2
+} from "lucide-react";
+import { formatPrice, getUsdRate } from "@/utils/currency";
 import apiClient from "@/utils/apiClient";
 import CopyButton from "@/components/UI/CopyButton";
 
 export default function StatsTab() {
-    const [loading, setLoading] = useState(true);
-    const [data, setData] = useState({
+    // Top summary stats state
+    const [statsLoading, setStatsLoading] = useState(true);
+    const [stats, setStats] = useState({
         totalBalance: 0,
         activeWallets: 0,
-        wallets: [],
-        pagination: { total: 0, page: 1, limit: 10, totalPages: 1 }
+        deposits: { day: 0, week: 0, month: 0 },
+        usage: { day: 0, week: 0, month: 0 }
     });
 
-    // Wallet List State
-    const [walletPage, setWalletPage] = useState(1);
-    const [walletSearch, setWalletSearch] = useState("");
-    const [walletLoading, setWalletLoading] = useState(false);
+    // Active sub-tab
+    const [activeTab, setActiveTab] = useState("history"); // "history" | "wallets"
 
-    // Manage Wallet State
+    // Manual Adjust (Top Accordion)
+    const [isManageOpen, setIsManageOpen] = useState(false);
     const [manageEmail, setManageEmail] = useState("");
     const [manageAmount, setManageAmount] = useState("");
     const [manageDesc, setManageDesc] = useState("");
     const [updating, setUpdating] = useState(false);
-    const [isManageOpen, setIsManageOpen] = useState(false);
 
-    // History State
+    // History state
     const [history, setHistory] = useState([]);
     const [historyLoading, setHistoryLoading] = useState(false);
     const [historyPage, setHistoryPage] = useState(1);
     const [historySearch, setHistorySearch] = useState("");
-    const [historyType, setHistoryType] = useState("");
-    const [historyStatus, setHistoryStatus] = useState("");
+    const [debouncedHistorySearch, setDebouncedHistorySearch] = useState("");
+    const [historyType, setHistoryType] = useState(""); // "" | "credit" | "debit"
+    const [historyStatus, setHistoryStatus] = useState(""); // "" | "success" | "pending" | "failed"
     const [historyTotalPages, setHistoryTotalPages] = useState(1);
-    const [showHistoryFilters, setShowHistoryFilters] = useState(false);
-    const hasActiveHistoryFilters = Boolean(historyType || historyStatus);
+    const [historyTotal, setHistoryTotal] = useState(0);
 
-    // Tab State
-    const [activeTab, setActiveTab] = useState("history"); // history | wallets
+    // Wallets list state
+    const [wallets, setWallets] = useState([]);
+    const [walletLoading, setWalletLoading] = useState(false);
+    const [walletPage, setWalletPage] = useState(1);
+    const [walletSearch, setWalletSearch] = useState("");
+    const [debouncedWalletSearch, setDebouncedWalletSearch] = useState("");
+    const [walletTotalPages, setWalletTotalPages] = useState(1);
+    const [walletTotal, setWalletTotal] = useState(0);
 
-    // Modal State
+    // Quick Adjust Modal state
     const [selectedUserForWallet, setSelectedUserForWallet] = useState(null);
     const [quickAmount, setQuickAmount] = useState("");
     const [quickDesc, setQuickDesc] = useState("");
+    const [quickUpdating, setQuickUpdating] = useState(false);
 
-    /* ================= FETCH STATS ================= */
-    const fetchStats = async () => {
-        try {
-            setLoading(true);
-            const res = await apiClient.get(`/api/admin/stats`);
-            const json = res.data;
-            if (json.success) {
-                setData(prev => ({
-                    ...prev,
-                    totalBalance: json.data.totalBalance,
-                    activeWallets: json.data.activeWallets
-                }));
-            }
-        } catch (err) {
-            console.error("Failed to fetch statistics", err);
-        } finally {
-            setLoading(false);
-        }
+    // Feedback notification state
+    const [feedback, setFeedback] = useState(null);
+
+    const showFeedback = (text, type = "success") => {
+        setFeedback({ text, type });
+        setTimeout(() => setFeedback(null), 3500);
     };
 
-    /* ================= FETCH WALLET LIST ================= */
-    const fetchWallets = async () => {
+    // Debounce search inputs
+    useEffect(() => {
+        const handler = setTimeout(() => {
+            setDebouncedHistorySearch(historySearch);
+        }, 300);
+        return () => clearTimeout(handler);
+    }, [historySearch]);
+
+    useEffect(() => {
+        const handler = setTimeout(() => {
+            setDebouncedWalletSearch(walletSearch);
+        }, 300);
+        return () => clearTimeout(handler);
+    }, [walletSearch]);
+
+    /* ================= FETCH STATS ================= */
+    const fetchStats = useCallback(async () => {
+        try {
+            setStatsLoading(true);
+            const res = await apiClient.get("/api/admin/stats");
+            const json = res.data;
+            if (json.success && json.data) {
+                setStats({
+                    totalBalance: json.data.totalBalance || 0,
+                    activeWallets: json.data.activeWallets || 0,
+                    deposits: json.data.deposits || { day: 0, week: 0, month: 0 },
+                    usage: json.data.usage || { day: 0, week: 0, month: 0 }
+                });
+            }
+        } catch (err) {
+            console.error("Failed to fetch wallet stats", err);
+        } finally {
+            setStatsLoading(false);
+        }
+    }, []);
+
+    /* ================= FETCH WALLETS ================= */
+    const fetchWallets = useCallback(async () => {
         try {
             setWalletLoading(true);
             const params = new URLSearchParams({
-                page: walletPage,
-                limit: 10,
-                search: walletSearch
+                page: String(walletPage),
+                limit: "10",
+                search: debouncedWalletSearch
             });
-
-            const res = await apiClient.get(`/api/admin/stats/data?${params}`);
+            const res = await apiClient.get(`/api/admin/stats/data?${params.toString()}`);
             const json = res.data;
             if (json.success) {
-                setData(prev => ({
-                    ...prev,
-                    wallets: json.data || [],
-                    pagination: json.pagination || { total: 0, page: 1, limit: 10, totalPages: 1 }
-                }));
+                setWallets(json.data || []);
+                setWalletTotalPages(json.pagination?.totalPages || 1);
+                setWalletTotal(json.pagination?.total || 0);
             }
         } catch (err) {
-            console.error("Failed to fetch wallet list", err);
+            console.error("Failed to fetch wallets", err);
+            setWallets([]);
         } finally {
             setWalletLoading(false);
         }
-    };
+    }, [walletPage, debouncedWalletSearch]);
 
     /* ================= FETCH HISTORY ================= */
-    const fetchHistory = async () => {
+    const fetchHistory = useCallback(async () => {
         try {
             setHistoryLoading(true);
             const params = new URLSearchParams({
-                page: historyPage,
-                limit: 10,
-                search: historySearch,
-                type: historyType,
-                status: historyStatus
+                page: String(historyPage),
+                limit: "10",
+                search: debouncedHistorySearch,
+                ...(historyType ? { type: historyType } : {}),
+                ...(historyStatus ? { status: historyStatus } : {})
             });
-
-            const res = await apiClient.get(`/api/admin/wallet/history?${params}`);
+            const res = await apiClient.get(`/api/admin/wallet/history?${params.toString()}`);
             const json = res.data;
             if (json.success) {
                 setHistory(json.data || []);
                 setHistoryTotalPages(json.pagination?.totalPages || 1);
+                setHistoryTotal(json.pagination?.total || 0);
             }
         } catch (err) {
-            console.error("Failed to fetch history", err);
+            console.error("Failed to fetch wallet history", err);
+            setHistory([]);
         } finally {
             setHistoryLoading(false);
         }
-    };
+    }, [historyPage, debouncedHistorySearch, historyType, historyStatus]);
 
-    /* ================= MANAGE WALLET ================= */
-    const handleManageWallet = async (action, overrideEmail = null, overrideAmount = null, overrideDesc = null) => {
-        const finalEmail = overrideEmail || manageEmail;
-        const finalAmount = overrideAmount || manageAmount;
-        const finalDesc = overrideDesc !== null ? overrideDesc : manageDesc;
-
-        if (!finalEmail || !finalAmount || Number(finalAmount) <= 0) {
-            alert("Please enter a valid email and amount");
-            return;
-        }
-
-        try {
-            setUpdating(true);
-            const rate = Number(process.env.NEXT_PUBLIC_USD_RATE) || 98;
-
-            const res = await apiClient.post("/api/admin/wallet/manage", {
-                email: finalEmail,
-                amount: Math.round(Number(finalAmount) * rate),
-                action,
-                description: finalDesc
-            });
-
-            const json = res.data;
-
-            if (res.status !== 200 && res.status !== 201) {
-                alert(json.message || "Failed to update wallet");
-            } else {
-                setManageEmail("");
-                setManageAmount("");
-                setManageDesc("");
-                setQuickAmount("");
-                setQuickDesc("");
-                setSelectedUserForWallet(null);
-                fetchStats();
-                fetchWallets();
-                fetchHistory();
-            }
-        } catch (err) {
-            console.error("Wallet update error", err);
-            alert("Something went wrong");
-        } finally {
-            setUpdating(false);
-        }
-    };
-
-    /* ================= UPDATE STATUS ================= */
-    const handleStatusUpdate = async (id, newStatus) => {
-        if (!confirm(`Are you sure you want to mark this transaction as ${newStatus}?`)) return;
-
-        try {
-            const res = await apiClient.post("/api/admin/wallet/update-status", { id, status: newStatus });
-            const json = res.data;
-
-            if (json.success) {
-                alert(json.message);
-                fetchHistory();
-                fetchStats();
-                fetchWallets();
-            } else {
-                alert(json.message || "Failed to update status");
-            }
-        } catch (err) {
-            console.error("Status update error", err);
-            alert("Failed to update status");
-        }
-    };
-
+    // Initial and reactive effects
     useEffect(() => {
         fetchStats();
-    }, []);
+    }, [fetchStats]);
 
     useEffect(() => {
         if (activeTab === "history") {
             fetchHistory();
         }
-    }, [historyPage, historySearch, historyType, historyStatus, activeTab]);
+    }, [activeTab, fetchHistory]);
 
     useEffect(() => {
         if (activeTab === "wallets") {
             fetchWallets();
         }
-    }, [walletPage, walletSearch, activeTab]);
+    }, [activeTab, fetchWallets]);
+
+    /* ================= MANAGE WALLET (ADD / DEDUCT) ================= */
+    const handleManageWallet = async (action, overrideEmail = null, overrideAmount = null, overrideDesc = null) => {
+        const finalEmail = (overrideEmail || manageEmail || "").trim();
+        const finalAmount = overrideAmount || manageAmount;
+        const finalDesc = overrideDesc !== null ? overrideDesc : manageDesc;
+
+        if (!finalEmail) {
+            showFeedback("Please enter a user Gmail address", "error");
+            return;
+        }
+
+        const num = Number(finalAmount);
+        if (!num || num <= 0) {
+            showFeedback("Please enter a valid amount greater than 0", "error");
+            return;
+        }
+
+        const isQuickModal = Boolean(overrideEmail);
+        if (isQuickModal) setQuickUpdating(true);
+        else setUpdating(true);
+
+        try {
+            const rate = getUsdRate();
+            const res = await apiClient.post("/api/admin/wallet/manage", {
+                email: finalEmail.toLowerCase(),
+                amount: Math.round(num * rate),
+                action,
+                description: finalDesc || `Manual ${action === "add" ? "credit" : "debit"} by admin`
+            });
+
+            const json = res.data;
+            if (res.status === 200 || res.status === 201 || json.success) {
+                showFeedback(
+                    `Successfully ${action === "add" ? "added $" : "deducted $"}${num.toFixed(2)} ${action === "add" ? "to" : "from"} ${finalEmail}`
+                );
+
+                if (isQuickModal) {
+                    setSelectedUserForWallet(null);
+                    setQuickAmount("");
+                    setQuickDesc("");
+                } else {
+                    setManageEmail("");
+                    setManageAmount("");
+                    setManageDesc("");
+                }
+
+                fetchStats();
+                if (activeTab === "history") fetchHistory();
+                else fetchWallets();
+            } else {
+                showFeedback(json.message || "Failed to update wallet", "error");
+            }
+        } catch (err) {
+            console.error("Wallet update error", err);
+            const msg = err.response?.data?.message || "Failed to update wallet balance";
+            showFeedback(msg, "error");
+        } finally {
+            if (isQuickModal) setQuickUpdating(false);
+            else setUpdating(false);
+        }
+    };
+
+    /* ================= UPDATE TRANSACTION STATUS ================= */
+    const handleStatusUpdate = async (id, newStatus) => {
+        if (!confirm(`Mark this transaction as ${newStatus.toUpperCase()}?`)) return;
+
+        try {
+            const res = await apiClient.post("/api/admin/wallet/update-status", { id, status: newStatus });
+            const json = res.data;
+            if (json.success) {
+                showFeedback(`Transaction status changed to ${newStatus}`);
+                fetchHistory();
+                fetchStats();
+            } else {
+                showFeedback(json.message || "Status update failed", "error");
+            }
+        } catch (err) {
+            console.error("Status update error", err);
+            showFeedback("Failed to update transaction status", "error");
+        }
+    };
+
+    const hasActiveFilters = Boolean(historyType || historyStatus);
 
     return (
-        <div className="space-y-4 pb-8">
-            {/* ================= HEADER ================= */}
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2 border-b border-[var(--border)]">
-                <div>
-                    <h2 className="text-base font-bold text-[var(--foreground)]">
-                        Wallet Management
-                    </h2>
-                    <p className="text-xs text-[var(--muted)]">
-                        Manage user balances &amp; view transaction history
-                    </p>
+        <div className="space-y-2.5 pb-6 max-w-7xl mx-auto">
+            {/* ================= TOAST NOTIFICATION ================= */}
+            {feedback && (
+                <div
+                    className={`fixed top-3 right-3 z-50 flex items-center gap-1.5 px-3 py-1.5 rounded-lg shadow-md border text-xs font-semibold backdrop-blur-md transition-all animate-in fade-in slide-in-from-top-2 ${
+                        feedback.type === "error"
+                            ? "bg-rose-500/15 border-rose-500/30 text-rose-400"
+                            : "bg-emerald-500/15 border-emerald-500/30 text-emerald-400"
+                    }`}
+                >
+                    {feedback.type === "error" ? <AlertCircle size={13} /> : <CheckCircle2 size={13} />}
+                    <span>{feedback.text}</span>
+                </div>
+            )}
+
+            {/* ================= COMPACT TOP KPI SUMMARY CARDS ================= */}
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-2.5">
+                {/* Total Balance */}
+                <div className="p-2.5 sm:p-3 rounded-xl border border-[var(--border)] bg-[var(--card)] shadow-xs flex items-center justify-between gap-2">
+                    <div className="min-w-0">
+                        <span className="text-[10px] font-medium text-[var(--muted)] block truncate">Total Wallet Funds</span>
+                        <span className="text-sm sm:text-base font-bold font-mono text-[var(--foreground)] tracking-tight block mt-0.5">
+                            {statsLoading ? "..." : formatPrice(stats.totalBalance)}
+                        </span>
+                    </div>
+                    <div className="p-1.5 rounded-lg bg-[var(--accent)]/10 text-[var(--accent)] shrink-0">
+                        <Wallet size={13} />
+                    </div>
                 </div>
 
-                <div className="flex items-center gap-2 shrink-0">
-                    {/* TABS */}
-                    <div className="flex bg-[var(--background)] p-1 rounded-lg border border-[var(--border)]">
-                        <button
-                            onClick={() => setActiveTab("history")}
-                            className={`px-3 py-1 text-xs font-medium rounded-md transition-colors ${
-                                activeTab === "history" ? "bg-[var(--accent)] text-white" : "text-[var(--muted)] hover:text-[var(--foreground)]"
-                            }`}
-                        >
-                            History
-                        </button>
-                        <button
-                            onClick={() => setActiveTab("wallets")}
-                            className={`px-3 py-1 text-xs font-medium rounded-md transition-colors ${
-                                activeTab === "wallets" ? "bg-[var(--accent)] text-white" : "text-[var(--muted)] hover:text-[var(--foreground)]"
-                            }`}
-                        >
-                            Wallets
-                        </button>
+                {/* Active Wallets */}
+                <div className="p-2.5 sm:p-3 rounded-xl border border-[var(--border)] bg-[var(--card)] shadow-xs flex items-center justify-between gap-2">
+                    <div className="min-w-0">
+                        <span className="text-[10px] font-medium text-[var(--muted)] block truncate">Active Wallets</span>
+                        <span className="text-sm sm:text-base font-bold font-mono text-[var(--foreground)] tracking-tight block mt-0.5">
+                            {statsLoading ? "..." : stats.activeWallets.toLocaleString()}
+                        </span>
                     </div>
+                    <div className="p-1.5 rounded-lg bg-indigo-500/10 text-indigo-400 shrink-0">
+                        <Users size={13} />
+                    </div>
+                </div>
+
+                {/* Today's Inflow (Deposits) */}
+                <div className="p-2.5 sm:p-3 rounded-xl border border-[var(--border)] bg-[var(--card)] shadow-xs flex items-center justify-between gap-2">
+                    <div className="min-w-0">
+                        <span className="text-[10px] font-medium text-[var(--muted)] block truncate">Today's Inflow</span>
+                        <span className="text-sm sm:text-base font-bold font-mono text-emerald-500 tracking-tight block mt-0.5">
+                            {statsLoading ? "..." : `+${formatPrice(stats.deposits?.day || 0)}`}
+                        </span>
+                    </div>
+                    <div className="p-1.5 rounded-lg bg-emerald-500/10 text-emerald-500 shrink-0">
+                        <ArrowDownLeft size={13} />
+                    </div>
+                </div>
+
+                {/* Today's Outflow (Usage) */}
+                <div className="p-2.5 sm:p-3 rounded-xl border border-[var(--border)] bg-[var(--card)] shadow-xs flex items-center justify-between gap-2">
+                    <div className="min-w-0">
+                        <span className="text-[10px] font-medium text-[var(--muted)] block truncate">Today's Outflow</span>
+                        <span className="text-sm sm:text-base font-bold font-mono text-rose-500 tracking-tight block mt-0.5">
+                            {statsLoading ? "..." : `-${formatPrice(stats.usage?.day || 0)}`}
+                        </span>
+                    </div>
+                    <div className="p-1.5 rounded-lg bg-rose-500/10 text-rose-500 shrink-0">
+                        <ArrowUpRight size={13} />
+                    </div>
+                </div>
+            </div>
+
+            {/* ================= CONTROLS & TAB NAVIGATION ================= */}
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                {/* Segmented Tab Buttons */}
+                <div className="flex items-center bg-[var(--card)] p-0.5 rounded-lg border border-[var(--border)] w-fit shadow-xs">
+                    <button
+                        onClick={() => {
+                            setActiveTab("history");
+                            setHistoryPage(1);
+                        }}
+                        className={`flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[11px] font-semibold transition-all ${
+                            activeTab === "history"
+                                ? "bg-[var(--accent)] text-white shadow-xs"
+                                : "text-[var(--muted)] hover:text-[var(--foreground)]"
+                        }`}
+                    >
+                        <Clock size={12} />
+                        <span>History</span>
+                        {historyTotal > 0 && (
+                            <span
+                                className={`text-[9px] px-1 py-0.1 rounded-full font-mono ${
+                                    activeTab === "history"
+                                        ? "bg-white/20 text-white"
+                                        : "bg-[var(--foreground)]/5 text-[var(--muted)]"
+                                }`}
+                            >
+                                {historyTotal}
+                            </span>
+                        )}
+                    </button>
+                    <button
+                        onClick={() => {
+                            setActiveTab("wallets");
+                            setWalletPage(1);
+                        }}
+                        className={`flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[11px] font-semibold transition-all ${
+                            activeTab === "wallets"
+                                ? "bg-[var(--accent)] text-white shadow-xs"
+                                : "text-[var(--muted)] hover:text-[var(--foreground)]"
+                        }`}
+                    >
+                        <Wallet size={12} />
+                        <span>Wallets</span>
+                        {walletTotal > 0 && (
+                            <span
+                                className={`text-[9px] px-1 py-0.1 rounded-full font-mono ${
+                                    activeTab === "wallets"
+                                        ? "bg-white/20 text-white"
+                                        : "bg-[var(--foreground)]/5 text-[var(--muted)]"
+                                }`}
+                            >
+                                {walletTotal}
+                            </span>
+                        )}
+                    </button>
+                </div>
+
+                {/* Right Action buttons */}
+                <div className="flex items-center gap-1.5 shrink-0">
+                    <button
+                        onClick={() => setIsManageOpen(!isManageOpen)}
+                        className={`flex items-center gap-1 px-2.5 py-1 rounded-lg border text-[11px] font-semibold transition-all ${
+                            isManageOpen
+                                ? "bg-[var(--accent)]/15 border-[var(--accent)]/40 text-[var(--accent)]"
+                                : "bg-[var(--card)] border-[var(--border)] text-[var(--foreground)] hover:border-[var(--accent)]/40 hover:bg-[var(--foreground)]/5"
+                        }`}
+                        title="Add or deduct user balance"
+                    >
+                        <DollarSign size={12} />
+                        <span>Manual Adjust</span>
+                        <ChevronDown size={11} className={`transition-transform duration-200 ${isManageOpen ? "rotate-180" : ""}`} />
+                    </button>
 
                     <button
                         onClick={() => {
@@ -256,353 +415,574 @@ export default function StatsTab() {
                             if (activeTab === "history") fetchHistory();
                             else fetchWallets();
                         }}
-                        disabled={loading || (activeTab === "history" ? historyLoading : walletLoading)}
-                        className="p-1.5 rounded-lg border border-[var(--border)] text-[var(--muted)] hover:text-[var(--foreground)] transition-colors disabled:opacity-50"
-                        title="Refresh Data"
+                        disabled={statsLoading || (activeTab === "history" ? historyLoading : walletLoading)}
+                        className="p-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--muted)] hover:text-[var(--foreground)] hover:bg-[var(--foreground)]/5 transition-all disabled:opacity-50"
+                        title="Refresh data"
                     >
-                        <FiRefreshCw size={13} className={loading || (activeTab === "history" ? historyLoading : walletLoading) ? "animate-spin" : ""} />
+                        <RefreshCcw
+                            size={12}
+                            className={statsLoading || (activeTab === "history" ? historyLoading : walletLoading) ? "animate-spin" : ""}
+                        />
                     </button>
                 </div>
             </div>
 
-            {/* ================= MANUAL ADJUST ACCORDION ================= */}
-            <div className="bg-[var(--card)] border border-[var(--border)] rounded-xl overflow-hidden">
-                <button
-                    onClick={() => setIsManageOpen(!isManageOpen)}
-                    className="w-full flex items-center justify-between p-3.5 text-left text-xs font-semibold text-[var(--foreground)] hover:bg-[var(--foreground)]/[0.01] transition-colors"
-                >
-                    <div className="flex items-center gap-2">
-                        <span className="w-1.5 h-1.5 rounded-full bg-[var(--accent)]" />
-                        <span>Add or Remove Money Manually</span>
+            {/* ================= COMPACT MANUAL ADJUST ACCORDION ================= */}
+            {isManageOpen && (
+                <div className="p-3 sm:p-3.5 rounded-xl border border-[var(--accent)]/30 bg-gradient-to-b from-[var(--card)] to-[var(--background)] shadow-xs space-y-2.5 transition-all animate-in fade-in-50 duration-150">
+                    <div className="flex items-center justify-between pb-1.5 border-b border-[var(--border)]/60">
+                        <div className="flex items-center gap-1.5">
+                            <span className="w-1.5 h-1.5 rounded-full bg-[var(--accent)]" />
+                            <h3 className="text-[11px] font-bold uppercase tracking-wider text-[var(--foreground)]">
+                                Manual Credit / Debit
+                            </h3>
+                        </div>
+                        <span className="text-[9px] text-[var(--muted)]">Adjust balance directly using user's Gmail</span>
                     </div>
-                    <FiChevronDown size={14} className={`text-[var(--muted)] transition-transform ${isManageOpen ? "rotate-180" : ""}`} />
-                </button>
 
-                {isManageOpen && (
-                    <div className="p-3.5 pt-0 border-t border-[var(--border)]/60">
-                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 items-end gap-2.5 pt-3">
-                            <div className="flex flex-col gap-1">
-                                <label className="text-[10px] text-[var(--muted)]">User Email</label>
-                                <div className="relative">
-                                    <FiMail className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--muted)]" size={12} />
-                                    <input
-                                        type="email"
-                                        value={manageEmail}
-                                        onChange={(e) => setManageEmail(e.target.value)}
-                                        placeholder="user@example.com"
-                                        className="w-full pl-8 pr-3 py-1.5 rounded-lg bg-[var(--background)] border border-[var(--border)] text-xs text-[var(--foreground)] focus:outline-none focus:border-[var(--accent)]"
-                                    />
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2 items-end">
+                        {/* Gmail input */}
+                        <div className="space-y-0.5">
+                            <label className="text-[9px] font-semibold uppercase tracking-wider text-[var(--muted)]">
+                                User Gmail
+                            </label>
+                            <div className="relative">
+                                <Mail className="absolute left-2.5 top-1/2 -translate-y-1/2 text-[var(--muted)]" size={12} />
+                                <input
+                                    type="email"
+                                    value={manageEmail}
+                                    onChange={(e) => setManageEmail(e.target.value)}
+                                    placeholder="user@gmail.com"
+                                    className="w-full pl-7 pr-2.5 py-1.5 rounded-lg bg-[var(--background)] border border-[var(--border)] text-xs text-[var(--foreground)] focus:outline-none focus:border-[var(--accent)] font-mono"
+                                />
+                            </div>
+                        </div>
+
+                        {/* Amount USD input */}
+                        <div className="space-y-0.5">
+                            <div className="flex justify-between items-center">
+                                <label className="text-[9px] font-semibold uppercase tracking-wider text-[var(--muted)]">
+                                    Amount ($ USD)
+                                </label>
+                                <div className="flex gap-0.5">
+                                    {[5, 10, 25, 50].map((val) => (
+                                        <button
+                                            key={val}
+                                            type="button"
+                                            onClick={() => setManageAmount(String(val))}
+                                            className="text-[8px] px-1 py-0.1 rounded border border-[var(--border)] text-[var(--muted)] hover:text-[var(--accent)] transition-colors font-mono"
+                                        >
+                                            ${val}
+                                        </button>
+                                    ))}
                                 </div>
                             </div>
-
-                            <div className="flex flex-col gap-1">
-                                <label className="text-[10px] text-[var(--muted)]">Amount ($)</label>
-                                <div className="relative">
-                                    <FiDollarSign className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--muted)]" size={12} />
-                                    <input
-                                        type="number"
-                                        value={manageAmount}
-                                        onChange={(e) => setManageAmount(e.target.value)}
-                                        placeholder="0.00"
-                                        min="0"
-                                        className="w-full pl-8 pr-3 py-1.5 rounded-lg bg-[var(--background)] border border-[var(--border)] text-xs text-[var(--foreground)] focus:outline-none focus:border-[var(--accent)]"
-                                    />
-                                </div>
+                            <div className="relative">
+                                <DollarSign className="absolute left-2.5 top-1/2 -translate-y-1/2 text-[var(--muted)]" size={12} />
+                                <input
+                                    type="number"
+                                    step="any"
+                                    min="0"
+                                    value={manageAmount}
+                                    onChange={(e) => setManageAmount(e.target.value)}
+                                    placeholder="0.00"
+                                    className="w-full pl-7 pr-2.5 py-1.5 rounded-lg bg-[var(--background)] border border-[var(--border)] text-xs font-mono font-semibold text-[var(--foreground)] focus:outline-none focus:border-[var(--accent)]"
+                                />
                             </div>
+                        </div>
 
-                            <div className="flex flex-col gap-1">
-                                <label className="text-[10px] text-[var(--muted)]">Description (optional)</label>
+                        {/* Note / Description */}
+                        <div className="space-y-0.5">
+                            <label className="text-[9px] font-semibold uppercase tracking-wider text-[var(--muted)]">
+                                Note (Optional)
+                            </label>
+                            <div className="relative">
+                                <FileText className="absolute left-2.5 top-1/2 -translate-y-1/2 text-[var(--muted)]" size={12} />
                                 <input
                                     type="text"
                                     value={manageDesc}
                                     onChange={(e) => setManageDesc(e.target.value)}
-                                    placeholder="Bonus, Refund..."
-                                    className="w-full px-3 py-1.5 rounded-lg bg-[var(--background)] border border-[var(--border)] text-xs text-[var(--foreground)] focus:outline-none focus:border-[var(--accent)]"
+                                    placeholder="Bonus, refund..."
+                                    className="w-full pl-7 pr-2.5 py-1.5 rounded-lg bg-[var(--background)] border border-[var(--border)] text-xs text-[var(--foreground)] focus:outline-none focus:border-[var(--accent)]"
                                 />
                             </div>
+                        </div>
 
-                            <div className="flex gap-2">
-                                <button
-                                    onClick={() => handleManageWallet("add")}
-                                    disabled={updating}
-                                    className="flex-1 py-1.5 rounded-lg bg-emerald-500/10 text-emerald-500 border border-emerald-500/20 text-xs font-medium flex items-center justify-center gap-1 hover:bg-emerald-500/20 transition-colors disabled:opacity-50"
-                                >
-                                    <FiPlus size={12} /> Add
-                                </button>
-                                <button
-                                    onClick={() => handleManageWallet("remove")}
-                                    disabled={updating}
-                                    className="flex-1 py-1.5 rounded-lg bg-rose-500/10 text-rose-500 border border-rose-500/20 text-xs font-medium flex items-center justify-center gap-1 hover:bg-rose-500/20 transition-colors disabled:opacity-50"
-                                >
-                                    <FiMinus size={12} /> Deduct
-                                </button>
-                            </div>
+                        {/* Dual Actions: Add or Deduct */}
+                        <div className="flex gap-1.5">
+                            <button
+                                onClick={() => handleManageWallet("add")}
+                                disabled={updating || !manageEmail || !manageAmount}
+                                className="flex-1 py-1.5 px-2.5 rounded-lg bg-emerald-500/10 border border-emerald-500/25 text-emerald-500 hover:bg-emerald-500 hover:text-white text-xs font-bold flex items-center justify-center gap-1 transition-all disabled:opacity-40"
+                            >
+                                {updating ? <Loader2 size={12} className="animate-spin" /> : <Plus size={12} />}
+                                <span>+ Add</span>
+                            </button>
+                            <button
+                                onClick={() => handleManageWallet("remove")}
+                                disabled={updating || !manageEmail || !manageAmount}
+                                className="flex-1 py-1.5 px-2.5 rounded-lg bg-rose-500/10 border border-rose-500/25 text-rose-500 hover:bg-rose-500 hover:text-white text-xs font-bold flex items-center justify-center gap-1 transition-all disabled:opacity-40"
+                            >
+                                {updating ? <Loader2 size={12} className="animate-spin" /> : <Minus size={12} />}
+                                <span>- Deduct</span>
+                            </button>
                         </div>
                     </div>
-                )}
-            </div>
+                </div>
+            )}
 
-            {/* ================= TAB 1: HISTORY ================= */}
+            {/* ================= TAB 1: TRANSACTION HISTORY ================= */}
             {activeTab === "history" && (
-                <div className="space-y-3">
-                    <div className="flex gap-2 items-center">
-                        <div className="relative flex-1">
-                            <FiSearch className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--muted)]" size={13} />
+                <div className="space-y-2">
+                    {/* Compact Search & Filter Pills */}
+                    <div className="flex flex-col sm:flex-row gap-1.5 sm:items-center justify-between">
+                        {/* Search Bar */}
+                        <div className="relative flex-1 max-w-sm">
+                            <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 text-[var(--muted)]" size={12} />
                             <input
                                 value={historySearch}
-                                onChange={(e) => { setHistorySearch(e.target.value); setHistoryPage(1); }}
-                                placeholder="Search transactions..."
-                                className="w-full pl-9 pr-3 py-2 rounded-lg bg-[var(--card)] border border-[var(--border)] text-xs text-[var(--foreground)] focus:outline-none focus:border-[var(--accent)] placeholder:text-[var(--muted)]/50"
+                                onChange={(e) => {
+                                    setHistorySearch(e.target.value);
+                                    setHistoryPage(1);
+                                }}
+                                placeholder="Search by Gmail, Txn ID..."
+                                className="w-full pl-7 pr-7 py-1.5 rounded-lg bg-[var(--card)] border border-[var(--border)] text-xs text-[var(--foreground)] placeholder:text-[var(--muted)]/60 focus:outline-none focus:border-[var(--accent)]"
                             />
+                            {historySearch && (
+                                <button
+                                    onClick={() => {
+                                        setHistorySearch("");
+                                        setHistoryPage(1);
+                                    }}
+                                    className="absolute right-2 top-1/2 -translate-y-1/2 text-[var(--muted)] hover:text-[var(--foreground)] p-0.5"
+                                >
+                                    <X size={11} />
+                                </button>
+                            )}
                         </div>
-                        
-                        <div className="flex gap-1.5 shrink-0">
-                            <button
-                                onClick={() => setShowHistoryFilters(true)}
-                                className={`px-3 py-2 rounded-lg border text-xs flex items-center gap-1.5 transition-colors ${
-                                    hasActiveHistoryFilters
-                                        ? "bg-[var(--accent)] text-white border-[var(--accent)] font-semibold shadow-sm"
-                                        : "bg-[var(--card)] border-[var(--border)] text-[var(--muted)] hover:text-[var(--foreground)]"
-                                }`}
-                                title="Filters"
-                            >
-                                <FiFilter size={12} /> Filter
-                                {hasActiveHistoryFilters && (
-                                    <span className="w-1.5 h-1.5 rounded-full bg-white ml-0.5" />
-                                )}
-                            </button>
 
-                            {hasActiveHistoryFilters && (
+                        {/* Quick filter pills */}
+                        <div className="flex items-center gap-1.5 flex-wrap">
+                            {/* Type filter pills */}
+                            <div className="flex p-0.5 rounded-md border border-[var(--border)] bg-[var(--card)] text-[10px]">
+                                {[
+                                    { id: "", label: "All" },
+                                    { id: "credit", label: "+ Added" },
+                                    { id: "debit", label: "- Spent" }
+                                ].map((t) => (
+                                    <button
+                                        key={t.id}
+                                        onClick={() => {
+                                            setHistoryType(t.id);
+                                            setHistoryPage(1);
+                                        }}
+                                        className={`px-2 py-0.5 rounded font-medium transition-all ${
+                                            historyType === t.id
+                                                ? "bg-[var(--foreground)] text-[var(--background)] font-bold shadow-xs"
+                                                : "text-[var(--muted)] hover:text-[var(--foreground)]"
+                                        }`}
+                                    >
+                                        {t.label}
+                                    </button>
+                                ))}
+                            </div>
+
+                            {/* Status filter pills */}
+                            <div className="flex p-0.5 rounded-md border border-[var(--border)] bg-[var(--card)] text-[10px]">
+                                {[
+                                    { id: "", label: "All" },
+                                    { id: "success", label: "Success" },
+                                    { id: "pending", label: "Pending" },
+                                    { id: "failed", label: "Failed" }
+                                ].map((s) => (
+                                    <button
+                                        key={s.id}
+                                        onClick={() => {
+                                            setHistoryStatus(s.id);
+                                            setHistoryPage(1);
+                                        }}
+                                        className={`px-2 py-0.5 rounded font-medium transition-all ${
+                                            historyStatus === s.id
+                                                ? "bg-[var(--accent)] text-white font-bold shadow-xs"
+                                                : "text-[var(--muted)] hover:text-[var(--foreground)]"
+                                        }`}
+                                    >
+                                        {s.label}
+                                    </button>
+                                ))}
+                            </div>
+
+                            {hasActiveFilters && (
                                 <button
                                     onClick={() => {
                                         setHistoryType("");
                                         setHistoryStatus("");
                                         setHistoryPage(1);
                                     }}
-                                    className="px-3 py-2 rounded-lg border border-rose-500/20 text-rose-500 hover:bg-rose-500/10 text-xs transition-colors"
+                                    className="p-1 text-xs text-rose-500 hover:bg-rose-500/10 rounded transition-colors"
+                                    title="Reset filters"
                                 >
-                                    Clear
+                                    <X size={12} />
                                 </button>
                             )}
                         </div>
                     </div>
 
-                    {/* TABLE */}
-                    <div className="hidden md:block rounded-xl border border-[var(--border)] bg-[var(--card)] overflow-hidden">
+                    {/* COMPACT HISTORY DESKTOP TABLE */}
+                    <div className="hidden md:block rounded-xl border border-[var(--border)] bg-[var(--card)] overflow-hidden shadow-xs">
                         <table className="w-full text-left text-xs">
-                            <thead className="bg-[var(--background)] border-b border-[var(--border)] text-[var(--muted)]">
+                            <thead className="bg-[var(--background)]/80 border-b border-[var(--border)] text-[9px] uppercase font-bold tracking-wider text-[var(--muted)]">
                                 <tr>
-                                    <th className="px-4 py-3 font-medium">Transaction ID</th>
-                                    <th className="px-4 py-3 font-medium">User</th>
-                                    <th className="px-4 py-3 font-medium">Type</th>
-                                    <th className="px-4 py-3 font-medium">Amount</th>
-                                    <th className="px-4 py-3 font-medium">Status</th>
-                                    <th className="px-4 py-3 font-medium text-right">Actions</th>
-                                    <th className="px-4 py-3 font-medium text-right">Date</th>
+                                    <th className="px-3 py-2">User (Gmail)</th>
+                                    <th className="px-3 py-2">Transaction</th>
+                                    <th className="px-3 py-2">Type</th>
+                                    <th className="px-3 py-2 font-mono">Amount</th>
+                                    <th className="px-3 py-2">Status</th>
+                                    <th className="px-3 py-2 text-right">Date</th>
+                                    <th className="px-3 py-2 text-right">Actions</th>
                                 </tr>
                             </thead>
                             <tbody className="divide-y divide-[var(--border)]">
                                 {historyLoading ? (
                                     <tr>
-                                        <td colSpan="7" className="px-4 py-12 text-center text-[var(--muted)]">
-                                            <Loader2 className="animate-spin mx-auto mb-2" size={18} />
-                                            Loading history...
+                                        <td colSpan="7" className="px-3 py-10 text-center text-[var(--muted)]">
+                                            <Loader2 className="animate-spin mx-auto mb-1 text-[var(--accent)]" size={16} />
+                                            <span className="text-[11px]">Loading transactions...</span>
                                         </td>
                                     </tr>
                                 ) : history.length === 0 ? (
                                     <tr>
-                                        <td colSpan="7" className="px-4 py-12 text-center text-[var(--muted)]">
-                                            No transactions found.
+                                        <td colSpan="7" className="px-3 py-10 text-center text-[var(--muted)]">
+                                            <div className="max-w-xs mx-auto space-y-0.5">
+                                                <Clock size={18} className="mx-auto text-[var(--muted)]/50 mb-1" />
+                                                <p className="font-semibold text-xs text-[var(--foreground)]">No transactions found</p>
+                                                <p className="text-[10px] text-[var(--muted)]">
+                                                    {historySearch || hasActiveFilters
+                                                        ? "Try clearing filters or search query."
+                                                        : "No wallet activity recorded yet."}
+                                                </p>
+                                            </div>
                                         </td>
                                     </tr>
                                 ) : (
-                                    history.map((txn) => (
-                                        <tr key={txn._id} className="hover:bg-[var(--foreground)]/[0.01] transition-colors">
-                                            <td className="px-4 py-3">
-                                                <span className="font-mono text-[10px] text-[var(--muted)] block">{txn.transactionId}</span>
-                                                <span className="text-[10px] text-[var(--muted)]/70 block mt-0.5">{txn.description}</span>
-                                            </td>
-                                            <td className="px-4 py-3">
-                                                <span className="font-medium text-[var(--foreground)] block">{txn.userId}</span>
-                                                {txn.email && <span className="text-[10px] text-[var(--muted)] block">{txn.email}</span>}
-                                            </td>
-                                            <td className="px-4 py-3">
-                                                <span className={`inline-flex px-1.5 py-0.5 rounded text-[9px] font-semibold uppercase ${
-                                                    txn.type === "credit" ? "bg-emerald-500/10 text-emerald-500" : "bg-rose-500/10 text-rose-500"
-                                                }`}>
-                                                    {txn.type}
-                                                </span>
-                                            </td>
-                                            <td className="px-4 py-3">
-                                                <span className={`font-mono font-semibold ${txn.type === "credit" ? "text-emerald-500" : "text-rose-500"}`}>
-                                                    {txn.type === "credit" ? "+" : "-"}{formatPrice(txn.amount)}
-                                                </span>
-                                            </td>
-                                            <td className="px-4 py-3">
-                                                <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-medium ${
-                                                    txn.status === "success" ? "bg-emerald-500/10 text-emerald-500" : txn.status === "failed" ? "bg-rose-500/10 text-rose-500" : "bg-amber-500/10 text-amber-500"
-                                                }`}>
-                                                    <span className={`w-1.5 h-1.5 rounded-full ${
-                                                        txn.status === "success" ? "bg-emerald-500" : txn.status === "failed" ? "bg-rose-500" : "bg-amber-500"
-                                                    }`} />
-                                                    {txn.status || "success"}
-                                                </span>
-                                            </td>
-                                            <td className="px-4 py-3 text-right">
-                                                <div className="flex items-center justify-end gap-1.5">
-                                                    {txn.status !== "success" && (
-                                                        <button
-                                                            onClick={() => handleStatusUpdate(txn._id, "success")}
-                                                            className="p-1 rounded text-emerald-500 hover:bg-emerald-500/10 transition-colors"
-                                                            title="Mark Success"
+                                    history.map((txn) => {
+                                        const userEmail = txn.email || txn.userId || "Unknown";
+                                        return (
+                                            <tr key={txn._id} className="hover:bg-[var(--foreground)]/[0.015] transition-colors">
+                                                {/* USER GMAIL + COPY BUTTON */}
+                                                <td className="px-3 py-2 max-w-[210px]">
+                                                    <div className="flex items-center gap-1">
+                                                        <span
+                                                            className="font-medium text-[var(--foreground)] truncate font-mono text-[11px]"
+                                                            title={userEmail}
                                                         >
-                                                            <FiCheckCircle size={13} />
-                                                        </button>
+                                                            {userEmail}
+                                                        </span>
+                                                        {txn.email && (
+                                                            <CopyButton
+                                                                text={txn.email}
+                                                                variant="icon"
+                                                                iconSize={10}
+                                                                className="p-0.5 text-[var(--muted)] hover:text-[var(--accent)]"
+                                                                title="Copy Gmail"
+                                                                copiedLabel="Copied!"
+                                                            />
+                                                        )}
+                                                    </div>
+                                                    {txn.userId && txn.userId !== txn.email && (
+                                                        <span className="text-[9px] text-[var(--muted)] font-mono block truncate">
+                                                            ID: {txn.userId}
+                                                        </span>
                                                     )}
-                                                    {txn.status !== "failed" && (
-                                                        <button
-                                                            onClick={() => handleStatusUpdate(txn._id, "failed")}
-                                                            className="p-1 rounded text-rose-500 hover:bg-rose-500/10 transition-colors"
-                                                            title="Mark Failed"
-                                                        >
-                                                            <FiXCircle size={13} />
-                                                        </button>
+                                                </td>
+
+                                                {/* TRANSACTION DETAILS */}
+                                                <td className="px-3 py-2 max-w-[240px]">
+                                                    <div className="flex items-center gap-1 text-[10px] font-mono text-[var(--muted)]">
+                                                        <span className="truncate" title={txn.transactionId}>
+                                                            {txn.transactionId}
+                                                        </span>
+                                                        <CopyButton
+                                                            text={txn.transactionId}
+                                                            variant="icon"
+                                                            iconSize={9}
+                                                            className="p-0.5 text-[var(--muted)] hover:text-[var(--foreground)]"
+                                                            title="Copy Txn ID"
+                                                        />
+                                                    </div>
+                                                    {txn.description && (
+                                                        <span className="text-[10px] text-[var(--foreground)]/75 block truncate" title={txn.description}>
+                                                            {txn.description}
+                                                        </span>
                                                     )}
-                                                </div>
-                                            </td>
-                                            <td className="px-4 py-3 text-right text-[10px] text-[var(--muted)] font-mono">
-                                                {new Date(txn.createdAt).toLocaleString("en-IN")}
-                                            </td>
-                                        </tr>
-                                    ))
+                                                </td>
+
+                                                {/* TYPE BADGE */}
+                                                <td className="px-3 py-2">
+                                                    <span
+                                                        className={`inline-flex items-center gap-0.5 px-1.5 py-0.2 rounded text-[9px] font-bold uppercase tracking-wider ${
+                                                            txn.type === "credit"
+                                                                ? "bg-emerald-500/10 text-emerald-500 border border-emerald-500/20"
+                                                                : "bg-rose-500/10 text-rose-500 border border-rose-500/20"
+                                                        }`}
+                                                    >
+                                                        {txn.type === "credit" ? <ArrowDownLeft size={9} /> : <ArrowUpRight size={9} />}
+                                                        <span>{txn.type === "credit" ? "Added" : "Spent"}</span>
+                                                    </span>
+                                                </td>
+
+                                                {/* AMOUNT */}
+                                                <td className="px-3 py-2">
+                                                    <span
+                                                        className={`font-mono font-bold text-xs ${
+                                                            txn.type === "credit" ? "text-emerald-500" : "text-rose-500"
+                                                        }`}
+                                                    >
+                                                        {txn.type === "credit" ? "+" : "-"}
+                                                        {formatPrice(txn.amount)}
+                                                    </span>
+                                                </td>
+
+                                                {/* STATUS */}
+                                                <td className="px-3 py-2">
+                                                    <span
+                                                        className={`inline-flex items-center gap-1 px-1.5 py-0.2 rounded-full text-[9px] font-semibold capitalize ${
+                                                            txn.status === "success"
+                                                                ? "bg-emerald-500/10 text-emerald-500"
+                                                                : txn.status === "failed"
+                                                                ? "bg-rose-500/10 text-rose-500"
+                                                                : "bg-amber-500/10 text-amber-500"
+                                                        }`}
+                                                    >
+                                                        <span
+                                                            className={`w-1.5 h-1.5 rounded-full ${
+                                                                txn.status === "success"
+                                                                    ? "bg-emerald-500"
+                                                                    : txn.status === "failed"
+                                                                    ? "bg-rose-500"
+                                                                    : "bg-amber-500 animate-pulse"
+                                                            }`}
+                                                        />
+                                                        {txn.status || "success"}
+                                                    </span>
+                                                </td>
+
+                                                {/* DATE */}
+                                                <td className="px-3 py-2 text-right text-[10px] text-[var(--muted)] font-mono whitespace-nowrap">
+                                                    {new Date(txn.createdAt).toLocaleDateString("en-IN", {
+                                                        day: "2-digit",
+                                                        month: "short"
+                                                    })}{" "}
+                                                    <span className="opacity-75">
+                                                        {new Date(txn.createdAt).toLocaleTimeString("en-IN", {
+                                                            hour: "2-digit",
+                                                            minute: "2-digit",
+                                                            hour12: true
+                                                        })}
+                                                    </span>
+                                                </td>
+
+                                                {/* ACTIONS */}
+                                                <td className="px-3 py-2 text-right">
+                                                    <div className="flex items-center justify-end gap-1">
+                                                        {txn.status !== "success" && (
+                                                            <button
+                                                                onClick={() => handleStatusUpdate(txn._id, "success")}
+                                                                className="p-1 rounded text-emerald-500 hover:bg-emerald-500/15 transition-all"
+                                                                title="Mark Success"
+                                                            >
+                                                                <CheckCircle2 size={12} />
+                                                            </button>
+                                                        )}
+                                                        {txn.status !== "failed" && (
+                                                            <button
+                                                                onClick={() => handleStatusUpdate(txn._id, "failed")}
+                                                                className="p-1 rounded text-rose-500 hover:bg-rose-500/15 transition-all"
+                                                                title="Mark Failed"
+                                                            >
+                                                                <XCircle size={12} />
+                                                            </button>
+                                                        )}
+                                                    </div>
+                                                </td>
+                                            </tr>
+                                        );
+                                    })
                                 )}
                             </tbody>
                         </table>
                     </div>
 
-                    {/* MOBILE CARDS */}
-                    <div className="md:hidden space-y-2.5">
+                    {/* COMPACT HISTORY MOBILE CARDS */}
+                    <div className="md:hidden space-y-2">
                         {historyLoading ? (
-                            <div className="p-8 text-center text-[var(--muted)] border border-[var(--border)] rounded-xl bg-[var(--card)]">
-                                <Loader2 className="animate-spin mx-auto mb-2 text-[var(--accent)]" size={18} />
-                                Loading history...
+                            <div className="p-6 text-center text-[var(--muted)] border border-[var(--border)] rounded-xl bg-[var(--card)]">
+                                <Loader2 className="animate-spin mx-auto mb-1 text-[var(--accent)]" size={16} />
+                                <span className="text-xs">Loading history...</span>
                             </div>
                         ) : history.length === 0 ? (
-                            <div className="p-8 text-center text-[var(--muted)] border border-[var(--border)] rounded-xl bg-[var(--card)] text-xs">
+                            <div className="p-6 text-center text-[var(--muted)] border border-[var(--border)] rounded-xl bg-[var(--card)] text-xs">
                                 No transactions found.
                             </div>
                         ) : (
-                            history.map((txn) => (
-                                <div key={txn._id} className="p-3.5 rounded-xl border border-[var(--border)] bg-[var(--card)] space-y-2.5 shadow-sm">
-                                    {/* Top Row: User details & Amount */}
-                                    <div className="flex justify-between items-start gap-2">
-                                        <div className="min-w-0 flex-1">
-                                            <div className="flex items-center gap-1.5 flex-wrap">
-                                                <span className="text-xs font-semibold text-[var(--foreground)] truncate">
-                                                    {txn.userId || txn.email || "Unknown User"}
-                                                </span>
-                                                {txn.userId && (
-                                                    <CopyButton text={txn.userId} variant="icon" iconSize={10} className="p-0.5 text-[var(--muted)] hover:text-[var(--accent)]" title="Copy User ID" />
+                            history.map((txn) => {
+                                const userEmail = txn.email || txn.userId || "Unknown";
+                                return (
+                                    <div
+                                        key={txn._id}
+                                        className="p-2.5 rounded-xl border border-[var(--border)] bg-[var(--card)] shadow-xs space-y-1.5"
+                                    >
+                                        {/* Top Row: User Gmail + Amount */}
+                                        <div className="flex justify-between items-start gap-1.5">
+                                            <div className="min-w-0 flex-1">
+                                                <div className="flex items-center gap-1">
+                                                    <span className="text-xs font-bold text-[var(--foreground)] truncate font-mono">
+                                                        {userEmail}
+                                                    </span>
+                                                    {txn.email && (
+                                                        <CopyButton
+                                                            text={txn.email}
+                                                            variant="icon"
+                                                            iconSize={10}
+                                                            className="p-0.5 text-[var(--muted)] hover:text-[var(--accent)]"
+                                                            title="Copy Gmail"
+                                                            copiedLabel="Copied!"
+                                                        />
+                                                    )}
+                                                </div>
+                                                {txn.userId && txn.userId !== txn.email && (
+                                                    <p className="text-[9px] text-[var(--muted)] font-mono truncate">
+                                                        ID: {txn.userId}
+                                                    </p>
                                                 )}
                                             </div>
-                                            {txn.email && txn.userId && (
-                                                <p className="text-[10px] text-[var(--muted)] truncate mt-0.5">{txn.email}</p>
-                                            )}
-                                        </div>
-                                        <div className="text-right shrink-0">
-                                            <span className={`text-xs font-bold font-mono block ${txn.type === "credit" ? "text-emerald-500" : "text-rose-500"}`}>
-                                                {txn.type === "credit" ? "+" : "-"}{formatPrice(txn.amount)}
-                                            </span>
-                                            <span className={`inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-[8px] font-bold uppercase tracking-wider mt-0.5 ${
-                                                txn.type === "credit" ? "bg-emerald-500/10 text-emerald-500 border border-emerald-500/20" : "bg-rose-500/10 text-rose-500 border border-rose-500/20"
-                                            }`}>
-                                                {txn.type === "credit" ? <FiArrowDownLeft size={9} /> : <FiArrowUpRight size={9} />}
-                                                {txn.type === "credit" ? "Added" : "Spent"}
-                                            </span>
-                                        </div>
-                                    </div>
 
-                                    {/* Middle: Txn ID & Description */}
-                                    <div className="bg-[var(--background)]/70 rounded-lg p-2 border border-[var(--border)]/40 space-y-1">
-                                        <div className="flex items-center justify-between gap-1 text-[10px] font-mono">
-                                            <span className="text-[var(--muted)] truncate" title={txn.transactionId}>
-                                                {txn.transactionId}
-                                            </span>
-                                            <CopyButton text={txn.transactionId} variant="icon" iconSize={10} className="p-0.5 text-[var(--muted)]" title="Copy Txn ID" />
-                                        </div>
-                                        {txn.description && (
-                                            <p className="text-[11px] text-[var(--foreground)] font-medium leading-tight break-words">
-                                                {txn.description}
-                                            </p>
-                                        )}
-                                    </div>
-
-                                    {/* Bottom: Date/Time, Status & Actions */}
-                                    <div className="flex items-center justify-between gap-2 pt-1 border-t border-[var(--border)]/40 text-[10px]">
-                                        <div className="flex items-center gap-1 text-[var(--muted)] font-mono">
-                                            <FiClock size={10} className="shrink-0" />
-                                            <span>
-                                                {new Date(txn.createdAt).toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "2-digit" })}{" "}
-                                                {new Date(txn.createdAt).toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit", hour12: true })}
-                                            </span>
-                                        </div>
-
-                                        <div className="flex items-center gap-1.5 shrink-0">
-                                            <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded text-[9px] font-semibold uppercase ${
-                                                txn.status === "success"
-                                                    ? "bg-emerald-500/10 text-emerald-500 border border-emerald-500/20"
-                                                    : txn.status === "failed"
-                                                    ? "bg-rose-500/10 text-rose-500 border border-rose-500/20"
-                                                    : "bg-amber-500/10 text-amber-500 border border-amber-500/20"
-                                            }`}>
-                                                <span className={`w-1.5 h-1.5 rounded-full ${
-                                                    txn.status === "success" ? "bg-emerald-500" : txn.status === "failed" ? "bg-rose-500" : "bg-amber-500 animate-pulse"
-                                                }`} />
-                                                {txn.status || "success"}
-                                            </span>
-
-                                            {/* Action buttons on mobile */}
-                                            {txn.status !== "success" && (
-                                                <button
-                                                    onClick={() => handleStatusUpdate(txn._id, "success")}
-                                                    className="p-1 rounded bg-emerald-500/10 text-emerald-500 border border-emerald-500/20 hover:bg-emerald-500/20 transition-colors"
-                                                    title="Mark Success"
+                                            <div className="text-right shrink-0">
+                                                <span
+                                                    className={`text-xs font-bold font-mono block ${
+                                                        txn.type === "credit" ? "text-emerald-500" : "text-rose-500"
+                                                    }`}
                                                 >
-                                                    <FiCheckCircle size={12} />
-                                                </button>
-                                            )}
-                                            {txn.status !== "failed" && (
-                                                <button
-                                                    onClick={() => handleStatusUpdate(txn._id, "failed")}
-                                                    className="p-1 rounded bg-rose-500/10 text-rose-500 border border-rose-500/20 hover:bg-rose-500/20 transition-colors"
-                                                    title="Mark Failed"
+                                                    {txn.type === "credit" ? "+" : "-"}
+                                                    {formatPrice(txn.amount)}
+                                                </span>
+                                                <span
+                                                    className={`inline-flex items-center gap-0.5 px-1 py-0.1 rounded text-[8px] font-bold uppercase tracking-wider ${
+                                                        txn.type === "credit"
+                                                            ? "bg-emerald-500/10 text-emerald-500"
+                                                            : "bg-rose-500/10 text-rose-500"
+                                                    }`}
                                                 >
-                                                    <FiXCircle size={12} />
-                                                </button>
+                                                    {txn.type === "credit" ? "Added" : "Spent"}
+                                                </span>
+                                            </div>
+                                        </div>
+
+                                        {/* Middle: Txn ID & Description */}
+                                        <div className="bg-[var(--background)] rounded-lg p-1.5 border border-[var(--border)]/50 space-y-0.5 text-[10px]">
+                                            <div className="flex items-center justify-between gap-1 font-mono">
+                                                <span className="text-[var(--muted)] truncate" title={txn.transactionId}>
+                                                    {txn.transactionId}
+                                                </span>
+                                                <CopyButton
+                                                    text={txn.transactionId}
+                                                    variant="icon"
+                                                    iconSize={9}
+                                                    className="p-0.5 text-[var(--muted)]"
+                                                    title="Copy Txn ID"
+                                                />
+                                            </div>
+                                            {txn.description && (
+                                                <p className="text-[10px] text-[var(--foreground)]/80 leading-tight truncate">
+                                                    {txn.description}
+                                                </p>
                                             )}
                                         </div>
+
+                                        {/* Bottom: Date/Time, Status & Actions */}
+                                        <div className="flex items-center justify-between gap-2 pt-0.5 text-[9px]">
+                                            <div className="flex items-center gap-1 text-[var(--muted)] font-mono">
+                                                <Clock size={9} className="shrink-0" />
+                                                <span>
+                                                    {new Date(txn.createdAt).toLocaleDateString("en-IN", {
+                                                        day: "2-digit",
+                                                        month: "short"
+                                                    })}{" "}
+                                                    {new Date(txn.createdAt).toLocaleTimeString("en-IN", {
+                                                        hour: "2-digit",
+                                                        minute: "2-digit",
+                                                        hour12: true
+                                                    })}
+                                                </span>
+                                            </div>
+
+                                            <div className="flex items-center gap-1 shrink-0">
+                                                <span
+                                                    className={`inline-flex items-center gap-1 px-1.5 py-0.1 rounded-full font-bold capitalize ${
+                                                        txn.status === "success"
+                                                            ? "bg-emerald-500/10 text-emerald-500"
+                                                            : txn.status === "failed"
+                                                            ? "bg-rose-500/10 text-rose-500"
+                                                            : "bg-amber-500/10 text-amber-500"
+                                                    }`}
+                                                >
+                                                    <span
+                                                        className={`w-1 h-1 rounded-full ${
+                                                            txn.status === "success"
+                                                                ? "bg-emerald-500"
+                                                                : txn.status === "failed"
+                                                                ? "bg-rose-500"
+                                                                : "bg-amber-500 animate-pulse"
+                                                        }`}
+                                                    />
+                                                    {txn.status || "success"}
+                                                </span>
+
+                                                {txn.status !== "success" && (
+                                                    <button
+                                                        onClick={() => handleStatusUpdate(txn._id, "success")}
+                                                        className="p-0.5 rounded text-emerald-500 hover:bg-emerald-500/20"
+                                                        title="Mark Success"
+                                                    >
+                                                        <CheckCircle2 size={11} />
+                                                    </button>
+                                                )}
+                                                {txn.status !== "failed" && (
+                                                    <button
+                                                        onClick={() => handleStatusUpdate(txn._id, "failed")}
+                                                        className="p-0.5 rounded text-rose-500 hover:bg-rose-500/20"
+                                                        title="Mark Failed"
+                                                    >
+                                                        <XCircle size={11} />
+                                                    </button>
+                                                )}
+                                            </div>
+                                        </div>
                                     </div>
-                                </div>
-                            ))
+                                );
+                            })
                         )}
                     </div>
 
-                    {/* PAGINATION */}
+                    {/* COMPACT HISTORY PAGINATION */}
                     {historyTotalPages > 1 && (
-                        <div className="flex items-center justify-between pt-2 border-t border-[var(--border)]">
-                            <span className="text-xs text-[var(--muted)]">Page {historyPage} of {historyTotalPages}</span>
-                            <div className="flex gap-2">
+                        <div className="flex items-center justify-between pt-1.5 border-t border-[var(--border)]">
+                            <span className="text-[11px] text-[var(--muted)]">
+                                Page <strong className="text-[var(--foreground)]">{historyPage}</strong> of{" "}
+                                <strong className="text-[var(--foreground)]">{historyTotalPages}</strong>
+                            </span>
+                            <div className="flex gap-1.5">
                                 <button
                                     disabled={historyPage === 1}
-                                    onClick={() => setHistoryPage(p => Math.max(1, p - 1))}
-                                    className="px-3 py-1.5 rounded-lg border border-[var(--border)] text-xs text-[var(--muted)] hover:text-[var(--foreground)] disabled:opacity-30 transition-colors"
+                                    onClick={() => setHistoryPage((p) => Math.max(1, p - 1))}
+                                    className="px-2.5 py-1 rounded-lg border border-[var(--border)] text-[11px] text-[var(--muted)] hover:text-[var(--foreground)] disabled:opacity-30 transition-colors"
                                 >
                                     Prev
                                 </button>
                                 <button
                                     disabled={historyPage === historyTotalPages}
-                                    onClick={() => setHistoryPage(p => Math.min(historyTotalPages, p + 1))}
-                                    className="px-3 py-1.5 rounded-lg border border-[var(--border)] text-xs text-[var(--muted)] hover:text-[var(--foreground)] disabled:opacity-30 transition-colors"
+                                    onClick={() => setHistoryPage((p) => Math.min(historyTotalPages, p + 1))}
+                                    className="px-2.5 py-1 rounded-lg border border-[var(--border)] text-[11px] text-[var(--muted)] hover:text-[var(--foreground)] disabled:opacity-30 transition-colors"
                                 >
                                     Next
                                 </button>
@@ -612,114 +992,198 @@ export default function StatsTab() {
                 </div>
             )}
 
-            {/* ================= TAB 2: WALLETS ================= */}
+            {/* ================= TAB 2: USER WALLETS ================= */}
             {activeTab === "wallets" && (
-                <div className="space-y-3">
+                <div className="space-y-2">
+                    {/* Compact Wallets Search */}
                     <div className="flex gap-2 items-center justify-between">
-                        <div className="relative flex-1">
-                            <FiSearch className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--muted)]" size={13} />
+                        <div className="relative flex-1 max-w-sm">
+                            <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 text-[var(--muted)]" size={12} />
                             <input
                                 value={walletSearch}
-                                onChange={(e) => { setWalletSearch(e.target.value); setWalletPage(1); }}
-                                placeholder="Search users by name or email..."
-                                className="w-full pl-9 pr-3 py-2 rounded-lg bg-[var(--card)] border border-[var(--border)] text-xs text-[var(--foreground)] focus:outline-none focus:border-[var(--accent)]"
+                                onChange={(e) => {
+                                    setWalletSearch(e.target.value);
+                                    setWalletPage(1);
+                                }}
+                                placeholder="Search by name, Gmail, ID..."
+                                className="w-full pl-7 pr-7 py-1.5 rounded-lg bg-[var(--card)] border border-[var(--border)] text-xs text-[var(--foreground)] focus:outline-none focus:border-[var(--accent)]"
                             />
+                            {walletSearch && (
+                                <button
+                                    onClick={() => {
+                                        setWalletSearch("");
+                                        setWalletPage(1);
+                                    }}
+                                    className="absolute right-2 top-1/2 -translate-y-1/2 text-[var(--muted)] hover:text-[var(--foreground)] p-0.5"
+                                >
+                                    <X size={11} />
+                                </button>
+                            )}
                         </div>
                     </div>
 
-                    {/* WALLETS TABLE (DESKTOP) */}
-                    <div className="hidden md:block rounded-xl border border-[var(--border)] bg-[var(--card)] overflow-hidden">
+                    {/* COMPACT WALLETS DESKTOP TABLE */}
+                    <div className="hidden md:block rounded-xl border border-[var(--border)] bg-[var(--card)] overflow-hidden shadow-xs">
                         <div className="overflow-x-auto">
-                        <table className="w-full text-left text-xs min-w-[380px]">
-                            <thead className="bg-[var(--background)] border-b border-[var(--border)] text-[var(--muted)]">
-                                <tr>
-                                    <th className="px-4 py-3 font-medium w-12 text-center">#</th>
-                                    <th className="px-4 py-3 font-medium">User</th>
-                                    <th className="px-4 py-3 font-medium">Email / ID</th>
-                                    <th className="px-4 py-3 font-medium text-right">Balance</th>
-                                </tr>
-                            </thead>
-                            <tbody className="divide-y divide-[var(--border)]">
-                                {walletLoading ? (
-                                    <tr><td colSpan="4" className="px-4 py-12 text-center text-[var(--muted)]"><Loader2 className="animate-spin mx-auto mb-2" size={18} />Loading wallets...</td></tr>
-                                ) : (!data.wallets || !data.wallets.length) ? (
-                                    <tr><td colSpan="4" className="px-4 py-12 text-center text-[var(--muted)]">No users found.</td></tr>
-                                ) : (
-                                    data.wallets.map((user, idx) => (
-                                        <tr key={user._id} className="hover:bg-[var(--foreground)]/[0.01] transition-colors">
-                                            <td className="px-4 py-3 text-center text-[var(--muted)] font-mono">
-                                                {(data.pagination.page - 1) * data.pagination.limit + idx + 1}
+                            <table className="w-full text-left text-xs min-w-[460px]">
+                                <thead className="bg-[var(--background)]/80 border-b border-[var(--border)] text-[9px] uppercase font-bold tracking-wider text-[var(--muted)]">
+                                    <tr>
+                                        <th className="px-3 py-2 w-10 text-center">#</th>
+                                        <th className="px-3 py-2">User</th>
+                                        <th className="px-3 py-2">Gmail</th>
+                                        <th className="px-3 py-2 text-right">Balance</th>
+                                        <th className="px-3 py-2 text-right">Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody className="divide-y divide-[var(--border)]">
+                                    {walletLoading ? (
+                                        <tr>
+                                            <td colSpan="5" className="px-3 py-10 text-center text-[var(--muted)]">
+                                                <Loader2 className="animate-spin mx-auto mb-1 text-[var(--accent)]" size={16} />
+                                                <span className="text-[11px]">Loading wallets...</span>
                                             </td>
-                                            <td className="px-4 py-3">
-                                                <div className="flex items-center gap-2">
-                                                    <span className="font-medium text-[var(--foreground)]">{user.name || "Unknown"}</span>
-                                                    {user.userType === "owner" && (
-                                                        <span className="px-1.5 py-0.5 rounded text-[9px] bg-rose-500/10 text-rose-500 font-semibold">OWNER</span>
-                                                    )}
+                                        </tr>
+                                    ) : !wallets.length ? (
+                                        <tr>
+                                            <td colSpan="5" className="px-3 py-10 text-center text-[var(--muted)]">
+                                                <div className="max-w-xs mx-auto space-y-0.5">
+                                                    <Wallet size={18} className="mx-auto text-[var(--muted)]/50 mb-1" />
+                                                    <p className="font-semibold text-xs text-[var(--foreground)]">No wallets found</p>
+                                                    <p className="text-[10px] text-[var(--muted)]">
+                                                        {walletSearch ? "No users match your search." : "No users currently have wallet balance."}
+                                                    </p>
                                                 </div>
                                             </td>
-                                            <td className="px-4 py-3">
-                                                <p className="text-[var(--foreground)]">{user.email || "No Email"}</p>
-                                                <p className="text-[10px] text-[var(--muted)] font-mono">{user.userId}</p>
-                                            </td>
-                                            <td className="px-4 py-3 text-right">
-                                                <div className="flex items-center justify-end gap-2">
-                                                    <span className="font-mono font-semibold text-[var(--foreground)]">{formatPrice(user.wallet)}</span>
+                                        </tr>
+                                    ) : (
+                                        wallets.map((user, idx) => (
+                                            <tr key={user._id} className="hover:bg-[var(--foreground)]/[0.015] transition-colors">
+                                                {/* Index */}
+                                                <td className="px-3 py-2 text-center text-[var(--muted)] font-mono text-[10px]">
+                                                    {(walletPage - 1) * 10 + idx + 1}
+                                                </td>
+
+                                                {/* User Name */}
+                                                <td className="px-3 py-2">
+                                                    <div className="flex items-center gap-1.5">
+                                                        <span className="font-medium text-[var(--foreground)]">
+                                                            {user.name || "Unknown"}
+                                                        </span>
+                                                        {user.userType === "owner" && (
+                                                            <span className="px-1 py-0.1 rounded text-[8px] bg-rose-500/10 text-rose-500 font-bold border border-rose-500/20">
+                                                                OWNER
+                                                            </span>
+                                                        )}
+                                                    </div>
+                                                </td>
+
+                                                {/* GMAIL + COPY BUTTON */}
+                                                <td className="px-3 py-2">
+                                                    <div className="flex items-center gap-1">
+                                                        <span className="text-[var(--foreground)] font-mono text-[11px]">
+                                                            {user.email || "No Email"}
+                                                        </span>
+                                                        {user.email && (
+                                                            <CopyButton
+                                                                text={user.email}
+                                                                variant="icon"
+                                                                iconSize={10}
+                                                                className="p-0.5 text-[var(--muted)] hover:text-[var(--accent)]"
+                                                                title="Copy Gmail"
+                                                                copiedLabel="Copied!"
+                                                            />
+                                                        )}
+                                                    </div>
+                                                    <span className="text-[9px] text-[var(--muted)] font-mono block">
+                                                        ID: {user.userId}
+                                                    </span>
+                                                </td>
+
+                                                {/* Balance */}
+                                                <td className="px-3 py-2 text-right">
+                                                    <span className="font-mono font-bold text-xs text-[var(--foreground)]">
+                                                        {formatPrice(user.wallet)}
+                                                    </span>
+                                                </td>
+
+                                                {/* Action */}
+                                                <td className="px-3 py-2 text-right">
                                                     <button
                                                         onClick={() => {
                                                             setSelectedUserForWallet(user);
                                                             setQuickAmount("");
+                                                            setQuickDesc("");
                                                         }}
-                                                        className="p-1 rounded-md border border-[var(--border)] text-[var(--muted)] hover:text-[var(--accent)] hover:border-[var(--accent)]/30 transition-colors"
-                                                        title="Adjust Balance"
+                                                        className="px-2 py-0.5 rounded-md border border-[var(--border)] bg-[var(--background)] hover:border-[var(--accent)]/40 hover:text-[var(--accent)] text-[11px] font-semibold inline-flex items-center gap-0.5 transition-all"
+                                                        title="Quick balance adjust"
                                                     >
-                                                        <FiDollarSign size={13} />
+                                                        <DollarSign size={11} />
+                                                        <span>Adjust</span>
                                                     </button>
-                                                </div>
-                                            </td>
-                                        </tr>
-                                    ))
-                                )}
-                            </tbody>
-                        </table>
+                                                </td>
+                                            </tr>
+                                        ))
+                                    )}
+                                </tbody>
+                            </table>
                         </div>
                     </div>
 
-                    {/* WALLETS MOBILE CARDS */}
-                    <div className="md:hidden space-y-2.5">
+                    {/* COMPACT WALLETS MOBILE CARDS */}
+                    <div className="md:hidden space-y-2">
                         {walletLoading ? (
-                            <div className="p-8 text-center text-[var(--muted)] border border-[var(--border)] rounded-xl bg-[var(--card)]">
-                                <Loader2 className="animate-spin mx-auto mb-2 text-[var(--accent)]" size={18} />
-                                Loading wallets...
+                            <div className="p-6 text-center text-[var(--muted)] border border-[var(--border)] rounded-xl bg-[var(--card)]">
+                                <Loader2 className="animate-spin mx-auto mb-1 text-[var(--accent)]" size={16} />
+                                <span className="text-xs">Loading wallets...</span>
                             </div>
-                        ) : (!data.wallets || !data.wallets.length) ? (
-                            <div className="p-8 text-center text-[var(--muted)] border border-[var(--border)] rounded-xl bg-[var(--card)] text-xs">
+                        ) : !wallets.length ? (
+                            <div className="p-6 text-center text-[var(--muted)] border border-[var(--border)] rounded-xl bg-[var(--card)] text-xs">
                                 No users found.
                             </div>
                         ) : (
-                            data.wallets.map((user, idx) => (
-                                <div key={user._id} className="p-3.5 rounded-xl border border-[var(--border)] bg-[var(--card)] space-y-2.5 shadow-sm">
-                                    <div className="flex justify-between items-start gap-2">
+                            wallets.map((user) => (
+                                <div
+                                    key={user._id}
+                                    className="p-2.5 rounded-xl border border-[var(--border)] bg-[var(--card)] shadow-xs space-y-1.5"
+                                >
+                                    <div className="flex justify-between items-start gap-1.5">
                                         <div className="min-w-0 flex-1">
-                                            <div className="flex items-center gap-1.5 flex-wrap">
-                                                <span className="text-xs font-semibold text-[var(--foreground)] truncate">
-                                                    {user.name || "Unknown User"}
+                                            {/* Name + Badge */}
+                                            <div className="flex items-center gap-1 flex-wrap">
+                                                <span className="text-xs font-bold text-[var(--foreground)] truncate">
+                                                    {user.name || "Unknown"}
                                                 </span>
                                                 {user.userType === "owner" && (
-                                                    <span className="px-1.5 py-0.5 rounded text-[8px] bg-rose-500/10 text-rose-500 font-bold border border-rose-500/20">
+                                                    <span className="px-1 py-0.1 rounded text-[8px] bg-rose-500/10 text-rose-500 font-bold border border-rose-500/20">
                                                         OWNER
                                                     </span>
                                                 )}
                                             </div>
-                                            <p className="text-[11px] text-[var(--foreground)]/80 truncate mt-0.5">{user.email || "No Email"}</p>
-                                            <div className="flex items-center gap-1 text-[10px] font-mono text-[var(--muted)] mt-1">
-                                                <span>ID: {user.userId}</span>
-                                                {user.userId && (
-                                                    <CopyButton text={user.userId} variant="icon" iconSize={10} className="p-0.5 text-[var(--muted)]" title="Copy User ID" />
+
+                                            {/* Gmail with Copy Button */}
+                                            <div className="flex items-center gap-1 mt-0.5">
+                                                <span className="text-[11px] text-[var(--foreground)]/90 font-mono truncate">
+                                                    {user.email || "No Email"}
+                                                </span>
+                                                {user.email && (
+                                                    <CopyButton
+                                                        text={user.email}
+                                                        variant="icon"
+                                                        iconSize={10}
+                                                        className="p-0.5 text-[var(--muted)] hover:text-[var(--accent)]"
+                                                        title="Copy Gmail"
+                                                        copiedLabel="Copied!"
+                                                    />
                                                 )}
                                             </div>
+
+                                            {/* User ID without copy button */}
+                                            <p className="text-[9px] text-[var(--muted)] font-mono">
+                                                ID: {user.userId}
+                                            </p>
                                         </div>
 
+                                        {/* Balance + Adjust Button */}
                                         <div className="text-right shrink-0">
                                             <span className="text-xs font-bold font-mono text-[var(--foreground)] block">
                                                 {formatPrice(user.wallet)}
@@ -728,11 +1192,11 @@ export default function StatsTab() {
                                                 onClick={() => {
                                                     setSelectedUserForWallet(user);
                                                     setQuickAmount("");
+                                                    setQuickDesc("");
                                                 }}
-                                                className="mt-1.5 px-2.5 py-1 rounded-lg border border-[var(--accent)]/30 bg-[var(--accent)]/10 text-[var(--accent)] hover:bg-[var(--accent)] hover:text-white text-[10px] font-semibold flex items-center gap-1 transition-all"
-                                                title="Adjust Balance"
+                                                className="mt-1 px-2 py-0.5 rounded-md border border-[var(--accent)]/30 bg-[var(--accent)]/10 text-[var(--accent)] hover:bg-[var(--accent)] hover:text-white text-[9px] font-bold flex items-center gap-0.5 transition-all"
                                             >
-                                                <FiDollarSign size={10} /> Adjust
+                                                <DollarSign size={9} /> Adjust
                                             </button>
                                         </div>
                                     </div>
@@ -741,22 +1205,25 @@ export default function StatsTab() {
                         )}
                     </div>
 
-                    {/* PAGINATION */}
-                    {data.pagination?.totalPages > 1 && (
-                        <div className="flex items-center justify-between pt-2 border-t border-[var(--border)]">
-                            <span className="text-xs text-[var(--muted)]">Page {data.pagination.page} of {data.pagination.totalPages}</span>
-                            <div className="flex gap-2">
+                    {/* COMPACT WALLETS PAGINATION */}
+                    {walletTotalPages > 1 && (
+                        <div className="flex items-center justify-between pt-1.5 border-t border-[var(--border)]">
+                            <span className="text-[11px] text-[var(--muted)]">
+                                Page <strong className="text-[var(--foreground)]">{walletPage}</strong> of{" "}
+                                <strong className="text-[var(--foreground)]">{walletTotalPages}</strong>
+                            </span>
+                            <div className="flex gap-1.5">
                                 <button
-                                    disabled={data.pagination.page === 1}
-                                    onClick={() => setWalletPage(p => Math.max(1, p - 1))}
-                                    className="px-3 py-1.5 rounded-lg border border-[var(--border)] text-xs text-[var(--muted)] hover:text-[var(--foreground)] disabled:opacity-30 transition-colors"
+                                    disabled={walletPage === 1}
+                                    onClick={() => setWalletPage((p) => Math.max(1, p - 1))}
+                                    className="px-2.5 py-1 rounded-lg border border-[var(--border)] text-[11px] text-[var(--muted)] hover:text-[var(--foreground)] disabled:opacity-30 transition-colors"
                                 >
                                     Prev
                                 </button>
                                 <button
-                                    disabled={data.pagination.page === data.pagination.totalPages}
-                                    onClick={() => setWalletPage(p => Math.min(data.pagination.totalPages, p + 1))}
-                                    className="px-3 py-1.5 rounded-lg border border-[var(--border)] text-xs text-[var(--muted)] hover:text-[var(--foreground)] disabled:opacity-30 transition-colors"
+                                    disabled={walletPage === walletTotalPages}
+                                    onClick={() => setWalletPage((p) => Math.min(walletTotalPages, p + 1))}
+                                    className="px-2.5 py-1 rounded-lg border border-[var(--border)] text-[11px] text-[var(--muted)] hover:text-[var(--foreground)] disabled:opacity-30 transition-colors"
                                 >
                                     Next
                                 </button>
@@ -766,158 +1233,132 @@ export default function StatsTab() {
                 </div>
             )}
 
-            {/* ================= QUICK ADJUST MODAL ================= */}
+            {/* ================= COMPACT QUICK ADJUST MODAL ================= */}
             {selectedUserForWallet && (
-                <div className="fixed inset-0 z-[1500] flex items-center justify-center p-4">
-                    <div className="fixed inset-0 bg-black/50 backdrop-blur-sm" onClick={() => setSelectedUserForWallet(null)} />
-                    <div className="relative w-full max-w-sm bg-[var(--card)] border border-[var(--border)] rounded-xl shadow-2xl p-5 space-y-4">
-                        <div className="flex justify-between items-center pb-2 border-b border-[var(--border)]">
-                            <div>
-                                <h3 className="text-sm font-semibold text-[var(--foreground)]">Quick Adjust</h3>
-                                <p className="text-xs text-[var(--muted)]">{selectedUserForWallet.email}</p>
+                <div className="fixed inset-0 z-[1500] flex items-center justify-center p-3">
+                    <div
+                        className="fixed inset-0 bg-black/60 backdrop-blur-sm transition-opacity"
+                        onClick={() => !quickUpdating && setSelectedUserForWallet(null)}
+                    />
+                    <div className="relative w-full max-w-xs sm:max-w-sm bg-[var(--card)] border border-[var(--border)] rounded-xl shadow-2xl p-4 space-y-3 animate-in zoom-in-95 duration-150">
+                        {/* Modal Header */}
+                        <div className="flex justify-between items-start pb-2 border-b border-[var(--border)]">
+                            <div className="min-w-0 flex-1">
+                                <h3 className="text-xs font-bold text-[var(--foreground)] truncate">Quick Adjust Balance</h3>
+                                <div className="flex items-center gap-1 mt-0.5">
+                                    <span className="text-[11px] font-mono text-[var(--muted)] truncate max-w-[180px]">
+                                        {selectedUserForWallet.email}
+                                    </span>
+                                    {selectedUserForWallet.email && (
+                                        <CopyButton
+                                            text={selectedUserForWallet.email}
+                                            variant="icon"
+                                            iconSize={10}
+                                            className="p-0.5 text-[var(--muted)] hover:text-[var(--accent)]"
+                                            title="Copy Gmail"
+                                            copiedLabel="Copied!"
+                                        />
+                                    )}
+                                </div>
                             </div>
-                            <button onClick={() => setSelectedUserForWallet(null)} className="p-1 rounded text-[var(--muted)] hover:text-[var(--foreground)]">
-                                <FiXCircle size={16} />
+                            <button
+                                onClick={() => !quickUpdating && setSelectedUserForWallet(null)}
+                                className="p-1 rounded-md text-[var(--muted)] hover:text-[var(--foreground)] transition-colors"
+                            >
+                                <X size={14} />
                             </button>
                         </div>
 
-                        <div className="flex justify-between items-center text-xs p-2.5 rounded-lg bg-[var(--background)] border border-[var(--border)]">
-                            <span className="text-[var(--muted)]">Current Balance:</span>
-                            <span className="font-semibold text-[var(--foreground)] font-mono">{formatPrice(selectedUserForWallet.wallet)}</span>
+                        {/* Current Balance Row */}
+                        <div className="flex justify-between items-center text-xs p-2 rounded-lg bg-[var(--background)] border border-[var(--border)]">
+                            <span className="text-[11px] text-[var(--muted)] font-medium">Current Balance:</span>
+                            <span className="font-bold text-xs text-[var(--foreground)] font-mono">
+                                {formatPrice(selectedUserForWallet.wallet)}
+                            </span>
                         </div>
 
-                        <div className="space-y-3">
+                        {/* Amount & Presets */}
+                        <div className="space-y-2">
                             <div>
-                                <label className="text-[10px] text-[var(--muted)] block mb-1">Amount ($)</label>
-                                <input
-                                    autoFocus
-                                    type="number"
-                                    value={quickAmount}
-                                    onChange={(e) => setQuickAmount(e.target.value)}
-                                    placeholder="Enter amount..."
-                                    className="w-full px-3 py-2 rounded-lg bg-[var(--background)] border border-[var(--border)] text-sm text-[var(--foreground)] focus:outline-none focus:border-[var(--accent)] font-mono"
-                                />
+                                <div className="flex justify-between items-center mb-0.5">
+                                    <label className="text-[9px] font-semibold uppercase tracking-wider text-[var(--muted)]">
+                                        Amount ($ USD)
+                                    </label>
+                                    <div className="flex gap-1">
+                                        {[5, 10, 25, 50].map((val) => (
+                                            <button
+                                                key={val}
+                                                type="button"
+                                                onClick={() => setQuickAmount(String(val))}
+                                                className="text-[8px] px-1 py-0.1 rounded border border-[var(--border)] text-[var(--muted)] hover:text-[var(--accent)] transition-colors font-mono"
+                                            >
+                                                ${val}
+                                            </button>
+                                        ))}
+                                    </div>
+                                </div>
+                                <div className="relative">
+                                    <DollarSign className="absolute left-2.5 top-1/2 -translate-y-1/2 text-[var(--muted)]" size={12} />
+                                    <input
+                                        autoFocus
+                                        type="number"
+                                        step="any"
+                                        min="0"
+                                        value={quickAmount}
+                                        onChange={(e) => setQuickAmount(e.target.value)}
+                                        placeholder="0.00"
+                                        className="w-full pl-7 pr-2.5 py-1.5 rounded-lg bg-[var(--background)] border border-[var(--border)] text-xs font-mono font-bold text-[var(--foreground)] focus:outline-none focus:border-[var(--accent)]"
+                                    />
+                                </div>
                             </div>
 
+                            {/* Reason Input */}
                             <div>
-                                <label className="text-[10px] text-[var(--muted)] block mb-1">Reason (Optional)</label>
+                                <label className="text-[9px] font-semibold uppercase tracking-wider text-[var(--muted)] block mb-0.5">
+                                    Reason (Optional)
+                                </label>
                                 <input
                                     type="text"
                                     value={quickDesc}
                                     onChange={(e) => setQuickDesc(e.target.value)}
                                     placeholder="e.g. Manual topup adjustment"
-                                    className="w-full px-3 py-2 rounded-lg bg-[var(--background)] border border-[var(--border)] text-xs text-[var(--foreground)] focus:outline-none focus:border-[var(--accent)]"
+                                    className="w-full px-2.5 py-1.5 rounded-lg bg-[var(--background)] border border-[var(--border)] text-xs text-[var(--foreground)] focus:outline-none focus:border-[var(--accent)]"
                                 />
                             </div>
 
-                            <div className="flex gap-2 pt-2">
+                            {/* Dual Buttons: Deduct & Add */}
+                            <div className="flex gap-2 pt-1">
                                 <button
-                                    onClick={() => handleManageWallet("remove", selectedUserForWallet.email, quickAmount, quickDesc)}
-                                    disabled={updating || !quickAmount}
-                                    className="flex-1 py-2 rounded-lg bg-rose-500/10 text-rose-500 hover:bg-rose-500 hover:text-white border border-rose-500/20 text-xs font-medium flex items-center justify-center gap-1 transition-colors disabled:opacity-40"
+                                    onClick={() =>
+                                        handleManageWallet(
+                                            "remove",
+                                            selectedUserForWallet.email,
+                                            quickAmount,
+                                            quickDesc
+                                        )
+                                    }
+                                    disabled={quickUpdating || !quickAmount}
+                                    className="flex-1 py-1.5 rounded-lg bg-rose-500/10 text-rose-500 hover:bg-rose-500 hover:text-white border border-rose-500/25 text-xs font-bold flex items-center justify-center gap-1 transition-all disabled:opacity-40"
                                 >
-                                    <FiMinus size={13} /> Deduct
+                                    {quickUpdating ? <Loader2 size={12} className="animate-spin" /> : <Minus size={12} />}
+                                    <span>Deduct</span>
                                 </button>
                                 <button
-                                    onClick={() => handleManageWallet("add", selectedUserForWallet.email, quickAmount, quickDesc)}
-                                    disabled={updating || !quickAmount}
-                                    className="flex-1 py-2 rounded-lg bg-emerald-500/10 text-emerald-500 hover:bg-emerald-500 hover:text-white border border-emerald-500/20 text-xs font-medium flex items-center justify-center gap-1 transition-colors disabled:opacity-40"
+                                    onClick={() =>
+                                        handleManageWallet(
+                                            "add",
+                                            selectedUserForWallet.email,
+                                            quickAmount,
+                                            quickDesc
+                                        )
+                                    }
+                                    disabled={quickUpdating || !quickAmount}
+                                    className="flex-1 py-1.5 rounded-lg bg-emerald-500/10 text-emerald-500 hover:bg-emerald-500 hover:text-white border border-emerald-500/25 text-xs font-bold flex items-center justify-center gap-1 transition-all disabled:opacity-40"
                                 >
-                                    <FiPlus size={13} /> Add
+                                    {quickUpdating ? <Loader2 size={12} className="animate-spin" /> : <Plus size={12} />}
+                                    <span>Add Funds</span>
                                 </button>
                             </div>
-                        </div>
-                    </div>
-                </div>
-            )}
-
-            {/* ================= HISTORY FILTER DRAWER ================= */}
-            {showHistoryFilters && (
-                <div className="fixed inset-0 z-[1200] flex justify-end">
-                    <div className="absolute inset-0 bg-black/50 backdrop-blur-sm" onClick={() => setShowHistoryFilters(false)} />
-                    <div className="relative w-full max-w-xs bg-[var(--card)] border-l border-[var(--border)] shadow-2xl p-5 space-y-5 flex flex-col justify-between">
-                        <div className="space-y-4">
-                            <div className="flex items-center justify-between pb-2 border-b border-[var(--border)]">
-                                <span className="text-sm font-semibold text-[var(--foreground)]">Filter Transactions</span>
-                                <button onClick={() => setShowHistoryFilters(false)} className="p-1.5 rounded-lg hover:bg-[var(--foreground)]/5 text-[var(--muted)]">
-                                    <FiXCircle size={15} />
-                                </button>
-                            </div>
-
-                            {/* Action / Type Filter */}
-                            <div>
-                                <p className="text-[10px] text-[var(--muted)] font-semibold uppercase tracking-wider mb-2">Action / Type</p>
-                                <div className="grid grid-cols-3 gap-1.5">
-                                    {[
-                                        { val: "", label: "All" },
-                                        { val: "credit", label: "Added (+)" },
-                                        { val: "debit", label: "Spent (-)" },
-                                    ].map((opt) => (
-                                        <button
-                                            key={opt.val}
-                                            onClick={() => {
-                                                setHistoryType(opt.val);
-                                                setHistoryPage(1);
-                                            }}
-                                            className={`py-2 px-1 rounded-lg text-xs font-medium text-center transition-all ${
-                                                historyType === opt.val
-                                                    ? "bg-[var(--accent)] text-white font-semibold"
-                                                    : "border border-[var(--border)] text-[var(--muted)] hover:text-[var(--foreground)] bg-[var(--background)]"
-                                            }`}
-                                        >
-                                            {opt.label}
-                                        </button>
-                                    ))}
-                                </div>
-                            </div>
-
-                            {/* Status Filter */}
-                            <div>
-                                <p className="text-[10px] text-[var(--muted)] font-semibold uppercase tracking-wider mb-2">Status</p>
-                                <div className="grid grid-cols-2 gap-1.5">
-                                    {[
-                                        { val: "", label: "All Status" },
-                                        { val: "success", label: "Success" },
-                                        { val: "failed", label: "Failed" },
-                                        { val: "pending", label: "Pending" },
-                                    ].map((opt) => (
-                                        <button
-                                            key={opt.val}
-                                            onClick={() => {
-                                                setHistoryStatus(opt.val);
-                                                setHistoryPage(1);
-                                            }}
-                                            className={`py-2 px-2 rounded-lg text-xs font-medium text-center capitalize transition-all ${
-                                                historyStatus === opt.val
-                                                    ? "bg-[var(--accent)] text-white font-semibold"
-                                                    : "border border-[var(--border)] text-[var(--muted)] hover:text-[var(--foreground)] bg-[var(--background)]"
-                                            }`}
-                                        >
-                                            {opt.label}
-                                        </button>
-                                    ))}
-                                </div>
-                            </div>
-                        </div>
-
-                        {/* Drawer Actions */}
-                        <div className="flex gap-2 pt-4 border-t border-[var(--border)]">
-                            <button
-                                onClick={() => {
-                                    setHistoryType("");
-                                    setHistoryStatus("");
-                                    setHistoryPage(1);
-                                }}
-                                className="flex-1 py-2 rounded-lg border border-[var(--border)] text-xs font-medium text-[var(--muted)] hover:text-[var(--foreground)] transition-colors"
-                            >
-                                Reset
-                            </button>
-                            <button
-                                onClick={() => setShowHistoryFilters(false)}
-                                className="flex-1 py-2 rounded-lg bg-[var(--accent)] text-white text-xs font-semibold hover:brightness-110 transition-colors"
-                            >
-                                Apply
-                            </button>
                         </div>
                     </div>
                 </div>

@@ -307,12 +307,10 @@ export default function AdminPanelPage() {
           <div className="flex items-center gap-2 sm:gap-3">
             {/* Provider balances */}
             <div className="hidden sm:flex items-center gap-1.5 flex-wrap">
-              <BalancePill label="1Game"    value={fmtBalance(providerBalances.oneGame)}  color="blue" />
-              <BalancePill label="Smile"    value={fmtBalance(providerBalances.smileOne, "")} color="purple" />
-              <BalancePill label="Topzy"    value={fmtBalance(providerBalances.topzy, "₹")} color="emerald" />
+              <BalancePill label="1Game" value={fmtBalance(providerBalances.oneGame)} color="blue" />
+              <BalancePill label="Smile One" value="Connected" color="purple" isStatus={true} />
+              <BalancePill label="Topzy" value={fmtBalance(providerBalances.topzy, "₹")} color="emerald" />
             </div>
-
-            <ThemeToggle />
 
             <Link
               href="/"
@@ -378,7 +376,7 @@ export default function AdminPanelPage() {
                     </p>
                     <div className="grid grid-cols-1 gap-1.5">
                       <BalancePill label="1Game" value={fmtBalance(providerBalances.oneGame)} color="blue" />
-                      <BalancePill label="Smile" value={fmtBalance(providerBalances.smileOne, "")} color="purple" />
+                      <BalancePill label="Smile One" value="Connected" color="purple" isStatus={true} />
                       <BalancePill label="Topzy" value={fmtBalance(providerBalances.topzy, "₹")} color="emerald" />
                     </div>
                   </div>
@@ -429,16 +427,19 @@ export default function AdminPanelPage() {
   );
 }
 
-function BalancePill({ label, value, color }) {
+function BalancePill({ label, value, color, isStatus }) {
   const colors = {
     blue:    "bg-blue-500/10 border-blue-500/20 text-blue-400",
     purple:  "bg-purple-500/10 border-purple-500/20 text-purple-400",
     emerald: "bg-emerald-500/10 border-emerald-500/20 text-emerald-400",
   };
   return (
-    <div className={`flex items-center gap-1.5 px-2 py-1 rounded-lg border text-[10px] font-medium ${colors[color]}`}>
-      <span className="hidden sm:inline opacity-70">{label}</span>
-      <span className="font-mono font-semibold text-[var(--foreground)]">{value}</span>
+    <div className={`flex items-center justify-between sm:justify-start gap-2 px-2.5 py-1 rounded-lg border text-[11px] sm:text-[10px] font-medium ${colors[color] || colors.blue}`}>
+      <span className="opacity-80 font-medium">{label}</span>
+      <span className="font-mono font-semibold text-[var(--foreground)] flex items-center gap-1">
+        {isStatus && <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />}
+        {value}
+      </span>
     </div>
   );
 }
