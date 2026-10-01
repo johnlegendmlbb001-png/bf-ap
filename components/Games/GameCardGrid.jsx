@@ -32,14 +32,14 @@ export default function GameCardGrid({ game, isOutOfStock, index = 0 }) {
 
   return (
     <div className="h-full">
-      <Link href={disabled ? "#" : `/games/${game.gameSlug}`} className="block outline-none group">
+      <Link href={disabled ? "#" : `/games/${game.gameSlug}`} className="block outline-none group active:scale-95 transition-transform duration-150">
         {/* Full-width Square Image Tile */}
         <div className="relative w-full aspect-square rounded-xl overflow-hidden bg-[var(--card)] border border-[var(--border)] group-hover:border-[var(--muted)]/50 transition-colors">
           
           {/* Tag / Badge */}
           {tag && (
-            <div className="absolute top-1.5 left-1.5 z-20">
-              <span className={`px-1.5 py-0.5 rounded text-[9px] font-medium tracking-tight shadow-xs backdrop-blur-xs ${tag.badge}`}>
+            <div className="absolute top-1 left-1 sm:top-1.5 sm:left-1.5 z-20">
+              <span className={`px-1.5 py-0.5 rounded text-[8.5px] sm:text-[9px] font-medium tracking-tight shadow-none ${tag.badge}`}>
                 {tag.text}
               </span>
             </div>
@@ -50,7 +50,7 @@ export default function GameCardGrid({ game, isOutOfStock, index = 0 }) {
               src={game.gameImageId.image}
               alt={game.gameName}
               fill
-              sizes="(max-width: 768px) 33vw, (max-width: 1200px) 20vw, 15vw"
+              sizes="(max-width: 640px) 33vw, (max-width: 1024px) 25vw, 16vw"
               className={`object-cover group-hover:scale-105 transition-transform duration-300 ${disabled ? "grayscale opacity-70" : ""}`}
               onError={() => setImgError(true)}
             />
@@ -65,7 +65,7 @@ export default function GameCardGrid({ game, isOutOfStock, index = 0 }) {
           {/* Out of Stock Overlay */}
           {disabled && (
             <div className="absolute inset-0 flex items-center justify-center bg-black/60 backdrop-blur-xs z-30">
-              <span className="px-2 py-0.5 rounded border border-white/20 bg-black/80 text-white text-[9px] font-medium tracking-wide shadow-xs">
+              <span className="px-1.5 py-0.5 rounded border border-white/20 bg-black/80 text-white text-[8.5px] sm:text-[9px] font-medium tracking-wide">
                 Sold Out
               </span>
             </div>
@@ -73,9 +73,9 @@ export default function GameCardGrid({ game, isOutOfStock, index = 0 }) {
         </div>
 
         {/* Bottom Title Container */}
-        <div className="pt-1.5 px-0.5">
+        <div className="pt-1 sm:pt-1.5 px-0.5">
           <h3
-            className={`text-xs font-medium leading-snug line-clamp-2 transition-colors ${
+            className={`text-[11px] sm:text-xs font-medium leading-tight line-clamp-1 sm:line-clamp-2 transition-colors ${
               disabled ? "text-[var(--muted)]" : "text-[var(--foreground)] group-hover:text-[var(--accent)]"
             }`}
             title={game.gameName}

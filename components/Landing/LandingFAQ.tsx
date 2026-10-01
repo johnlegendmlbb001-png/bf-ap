@@ -14,33 +14,33 @@ interface FAQItem {
 const FAQS: FAQItem[] = [
   {
     category: "Getting Started",
-    q: "How do I get my free API key?",
-    a: "Sign up for a free BlueBuff account, open your dashboard, and click 'API Keys'. You can copy your key immediately with zero setup fees or monthly charges.",
+    q: "How do I get an API key?",
+    a: "Sign up free, open your dashboard, and generate an API key in 10 seconds. No KYC approval wait, ₹0 setup fees, and zero recurring charges.",
   },
   {
     category: "Orders & Speed",
-    q: "How fast are game top-ups sent?",
-    a: "Orders are delivered automatically in about 1.2 seconds. As soon as you place an order, diamonds or game items go straight to the player's game account.",
+    q: "What is the average delivery speed?",
+    a: "Under 1.2 seconds. Orders dispatch automatically through direct game server gateways the instant payment clears.",
   },
   {
     category: "Orders & Speed",
-    q: "Which games can I top up?",
-    a: "We support over 50+ popular games including Mobile Legends (all servers), Free Fire, PUBG Mobile, Honor of Kings, Genshin Impact, and many more.",
+    q: "Which games and regions are supported?",
+    a: "50+ titles across all server regions: Mobile Legends (Global/Indo/All Regions), Free Fire, PUBG Mobile, Genshin Impact, Honor of Kings, and more.",
   },
   {
     category: "Getting Started",
-    q: "How does the Player ID Check work?",
-    a: "Before placing an order, our system checks the player's User ID and Zone ID and returns their real in-game nickname so you never top up the wrong account.",
+    q: "How does Player ID verification work?",
+    a: "Call /api/service/validate with the User ID and Zone ID. The API returns the in-game nickname and region in 320ms before charging your wallet.",
   },
   {
     category: "Wallet & Payments",
-    q: "How do I add money to my wallet?",
-    a: "You can add money instantly using UPI (QR code scan or bank transfer) and USDT (crypto). Your wallet balance updates automatically in seconds, and bigger deposits get extra discounts up to 5%.",
+    q: "How do automated wallet deposits work?",
+    a: "Fund instantly via UPI Dynamic QR or USDT (TRC-20). Deposits auto-credit in under 10 seconds. Higher volumes unlock up to 5% extra margin discounts.",
   },
   {
     category: "Getting Started",
-    q: "Can I connect this to my website, Discord bot, or WhatsApp bot?",
-    a: "Yes! Our API works with any website, app, Discord bot, or WhatsApp bot in any coding language (Node.js, Python, PHP, etc.). It only takes a few lines of code.",
+    q: "Can I use this for Discord or WhatsApp bots?",
+    a: "Yes. Our standard JSON REST API integrates into Discord.js, Python, Baileys, Shopify, WooCommerce, or any custom backend in under 10 lines of code.",
   },
 ];
 

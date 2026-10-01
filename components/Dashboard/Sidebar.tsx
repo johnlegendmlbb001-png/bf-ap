@@ -108,12 +108,13 @@ export default function Sidebar({ isOpen, setIsOpen }: SidebarProps) {
     return (
         <>
             {/* MOBILE HAMBURGER BUTTON */}
-            <div className="md:hidden fixed bottom-6 right-6 z-50">
+            <div className="md:hidden fixed bottom-5 right-5 z-50">
                 <button 
                     onClick={toggleSidebar}
-                    className="w-14 h-14 rounded-full bg-[var(--accent)] text-black flex items-center justify-center shadow-[0_0_20px_rgba(var(--accent-rgb),0.4)] transition-transform hover:scale-105 active:scale-95"
+                    className="w-11 h-11 rounded-full bg-[var(--accent)] text-white flex items-center justify-center shadow-lg transition-transform hover:scale-105 active:scale-90"
+                    title={isOpen ? "Close Menu" : "Open Menu"}
                 >
-                    {isOpen ? <FiX size={24} /> : <FiMenu size={24} />}
+                    {isOpen ? <FiX size={18} /> : <FiMenu size={18} />}
                 </button>
             </div>
 

@@ -4,6 +4,7 @@ import { motion } from "framer-motion";
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
+import { useTheme } from "@/hooks/useTheme";
 import { QRCodeCanvas } from "qrcode.react";
 import {
   FiInstagram,
@@ -54,6 +55,8 @@ const SOCIALS = [
 ];
 
 export default function Footer() {
+  const theme = useTheme();
+  const logoSrc = theme === "light" ? "/bb-api-logo-light.png" : "/bb-api-logo.png";
   const pathname = usePathname();
   if (pathname?.startsWith("/owner-panal")) {
     return null;
@@ -75,7 +78,8 @@ export default function Footer() {
             <div className="block space-y-2.5">
               <Link href="/" className="group inline-flex items-center gap-2.5">
                 <Image
-                  src="/bb-api-logo.png"
+                  key={logoSrc}
+                  src={logoSrc}
                   alt="BlueBuff API Logo"
                   width={34}
                   height={34}

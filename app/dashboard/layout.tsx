@@ -57,18 +57,18 @@ export default function DashboardLayout({
                 <Sidebar isOpen={sidebarOpen} setIsOpen={setSidebarOpen} />
                 <div className="flex-1 min-w-0 px-4 sm:px-6 py-4">
                     <div className="max-w-6xl mx-auto relative z-10 pb-28 md:pb-12">
-                        {/* TACTICAL HEADER */}
+                        {/* MODERN DASHBOARD HEADER */}
                         <motion.div
-                            initial={{ opacity: 0, y: 20 }}
+                            initial={{ opacity: 0, y: 15 }}
                             animate={{ opacity: 1, y: 0 }}
-                            className="mb-6 flex flex-col md:flex-row md:items-end justify-between gap-6"
+                            className="mb-5 flex flex-col md:flex-row md:items-end justify-between gap-3"
                         >
-                            <div className="space-y-1">
-                                <h1 className="text-2xl md:text-3xl font-black uppercase italic tracking-tighter leading-none">
-                                    MY <span className="text-[var(--accent)]">{tabCards.find(t => t.key === activeTab)?.value || "DASHBOARD"}</span>
+                            <div className="space-y-0.5">
+                                <h1 className="text-xl sm:text-2xl md:text-3xl font-bold tracking-tight text-[var(--foreground)]">
+                                    My <span className="text-[var(--accent)]">{tabCards.find(t => t.key === activeTab)?.value || "Dashboard"}</span>
                                 </h1>
-                                <p className="text-[var(--muted)] text-[10px] sm:text-xs font-bold uppercase tracking-wider opacity-60">
-                                    {userDetails.name || "Guest"}
+                                <p className="text-[var(--muted)] text-xs font-medium">
+                                    {userDetails.name ? `Account: ${userDetails.name}` : "Manage your orders and account activity"}
                                 </p>
                             </div>
                         </motion.div>

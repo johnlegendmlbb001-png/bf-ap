@@ -20,14 +20,31 @@ export default function OrdersTab() {
   const [search, setSearch] = useState("");
   const [debouncedSearch, setDebouncedSearch] = useState("");
   const [status, setStatus] = useState("all");
+  const [paymentMethod, setPaymentMethod] = useState("all");
+  const [dateRange, setDateRange] = useState("all");
+  const [sortBy, setSortBy] = useState("newest");
   const [showFilters, setShowFilters] = useState(false);
-  const hasActiveFilters = status !== "all";
   const [page, setPage] = useState(1);
   const [limit] = useState(10);
   const [totalCount, setTotalCount] = useState(0);
   const [loading, setLoading] = useState(true);
 
+  const activeFiltersCount =
+    (status !== "all" ? 1 : 0) +
+    (paymentMethod !== "all" ? 1 : 0) +
+    (dateRange !== "all" ? 1 : 0) +
+    (sortBy !== "newest" ? 1 : 0);
+  const hasActiveFilters = activeFiltersCount > 0;
+
   const totalPages = Math.ceil(totalCount / limit);
+
+  const resetFilters = () => {
+    setStatus("all");
+    setPaymentMethod("all");
+    setDateRange("all");
+    setSortBy("newest");
+    setShowFilters(false);
+  };
 
   /* ================= LOAD ORDERS ================= */
   useEffect(() => {
@@ -40,7 +57,15 @@ export default function OrdersTab() {
   /* ================= LOAD ORDERS ================= */
   useEffect(() => {
     setLoading(true);
-    apiClient.post("/api/order/user", { page, limit, search: debouncedSearch, status })
+    apiClient.post("/api/order/user", {
+      page,
+      limit,
+      search: debouncedSearch,
+      status,
+      paymentMethod,
+      dateRange,
+      sortBy,
+    })
       .then((res) => {
         const data = res.data;
         if (!data.success) return;
@@ -52,12 +77,12 @@ export default function OrdersTab() {
         console.error("Failed to load orders", err);
       })
       .finally(() => setLoading(false));
-  }, [page, debouncedSearch, limit, status]);
+  }, [page, debouncedSearch, limit, status, paymentMethod, dateRange, sortBy]);
 
   /* ================= RESET PAGE ON SEARCH/FILTER ================= */
   useEffect(() => {
     setPage(1);
-  }, [debouncedSearch, status]);
+  }, [debouncedSearch, status, paymentMethod, dateRange, sortBy]);
 
   /* ================= PAGE RANGE ================= */
   const getPageNumbers = () => {
@@ -72,110 +97,267 @@ export default function OrdersTab() {
 
   return (
     <div className="space-y-4">
-      {/* MINIMAL STATS & SEARCH */}
-      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 border-b border-[var(--border)]/50 pb-3 mb-2">
-        <div className="flex items-center gap-2 flex-1 w-full sm:w-auto">
+      {/* SEARCH AND QUICK FILTER CONTROLS */}
+      <div className="space-y-2.5 border-b border-[var(--border)]/60 pb-3 mb-2">
+        <div className="flex items-center gap-2">
           <div className="relative flex-1 group">
-            <FiSearch className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--muted)]/50 group-focus-within:text-[var(--accent)] transition-all duration-300" size={13} />
+            <FiSearch className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--muted)]/60 group-focus-within:text-[var(--accent)] transition-colors" size={13} />
             <input
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search orders..."
-              className="w-full pl-10 pr-4 py-2 rounded-xl bg-[var(--card)] border border-[var(--border)] focus:border-[var(--accent)] text-xs font-semibold outline-none transition-all placeholder:text-[var(--muted)]/40 text-[var(--foreground)]"
+              placeholder="Search orders, games, player ID..."
+              className="w-full pl-9 pr-3 py-2 rounded-xl bg-[var(--card)] border border-[var(--border)] focus:border-[var(--accent)] text-xs font-medium outline-none transition-all placeholder:text-[var(--muted)]/50 text-[var(--foreground)]"
             />
-          </div>
-          
-          <div className="flex gap-1.5 shrink-0">
-            <button
-              onClick={() => setShowFilters(true)}
-              className={`px-3 py-2 rounded-xl border text-xs font-semibold flex items-center gap-1.5 transition-all ${
-                hasActiveFilters
-                  ? "bg-[var(--accent)] text-white border-[var(--accent)] shadow-sm"
-                  : "bg-[var(--card)] border-[var(--border)] text-[var(--muted)] hover:text-[var(--foreground)]"
-              }`}
-              title="Filters"
-            >
-              <FiFilter size={12} />
-              <span>Filter</span>
-              {hasActiveFilters && (
-                <span className="w-1.5 h-1.5 rounded-full bg-white ml-0.5" />
-              )}
-            </button>
-
-            {hasActiveFilters && (
+            {search && (
               <button
-                onClick={() => setStatus("all")}
-                className="px-3 py-2 rounded-xl border border-rose-500/20 text-rose-500 hover:bg-rose-500/10 text-xs font-semibold transition-colors"
+                onClick={() => setSearch("")}
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[var(--muted)] hover:text-[var(--foreground)] text-xs font-bold"
               >
-                Clear
+                ✕
               </button>
             )}
           </div>
+
+          <div className="flex items-center gap-1.5 shrink-0">
+            <button
+              onClick={() => setShowFilters(true)}
+              className={`w-9 h-9 rounded-xl border flex items-center justify-center transition-all relative ${
+                hasActiveFilters
+                  ? "bg-[var(--accent)] text-white border-[var(--accent)] shadow-xs"
+                  : "bg-[var(--card)] border-[var(--border)] text-[var(--muted)] hover:text-[var(--foreground)] hover:border-[var(--accent)]/40"
+              }`}
+              title="Filter Orders"
+              aria-label="Filter Orders"
+            >
+              <FiFilter size={14} />
+              {hasActiveFilters && (
+                <span className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-[var(--accent)] text-white text-[9px] font-bold font-mono flex items-center justify-center ring-2 ring-[var(--background)] shadow-xs">
+                  {activeFiltersCount}
+                </span>
+              )}
+            </button>
+          </div>
         </div>
 
-        <div className="flex items-center gap-2 self-end sm:self-auto px-3 py-1.5 rounded-xl bg-[var(--card)] border border-[var(--border)] shrink-0">
-          <span className="text-[9px] font-black uppercase tracking-wider text-[var(--muted)]">Total Orders:</span>
-          <span className="text-xs font-mono font-black text-[var(--foreground)]">{loading ? "..." : totalCount}</span>
+        {/* QUICK STATUS PILLS (Horizontal Scroll on Mobile) */}
+        <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5 px-0.5 text-xs">
+          {[
+            { val: "all", label: "All", count: totalCount },
+            { val: "success", label: "Success" },
+            { val: "pending", label: "Pending" },
+            { val: "processing", label: "Processing" },
+            { val: "failed", label: "Failed" },
+          ].map((pill) => {
+            const active = status === pill.val;
+            return (
+              <button
+                key={pill.val}
+                onClick={() => setStatus(pill.val)}
+                className={`px-3 py-1.5 rounded-lg text-[11px] font-medium whitespace-nowrap transition-all shrink-0 flex items-center gap-1.5 ${
+                  active
+                    ? "bg-[var(--accent)] text-white font-semibold shadow-xs"
+                    : "bg-[var(--card)]/60 hover:bg-[var(--card)] border border-[var(--border)] text-[var(--muted)] hover:text-[var(--foreground)]"
+                }`}
+              >
+                <span>{pill.label}</span>
+                {pill.count !== undefined && (
+                  <span className={`text-[9.5px] px-1.5 py-0.2 rounded-full font-mono font-semibold ${
+                    active ? "bg-white/20 text-white" : "bg-[var(--foreground)]/10 text-[var(--muted)]"
+                  }`}>
+                    {loading ? "..." : pill.count}
+                  </span>
+                )}
+              </button>
+            );
+          })}
+
+          {hasActiveFilters && (
+            <button
+              onClick={resetFilters}
+              className="px-2 py-1 text-[10.5px] font-semibold text-rose-500 hover:text-rose-600 transition-colors shrink-0"
+            >
+              Reset All
+            </button>
+          )}
         </div>
       </div>
 
-      {/* FILTER DRAWER */}
-      {showFilters && (
-        <div className="fixed inset-0 z-[1200] flex justify-end">
-          <div className="absolute inset-0 bg-black/50 backdrop-blur-sm" onClick={() => setShowFilters(false)} />
-          <div className="relative w-full max-w-xs bg-[var(--card)] border-l border-[var(--border)] shadow-2xl p-5 space-y-5 flex flex-col justify-between">
-            <div className="space-y-4">
-              <div className="flex items-center justify-between pb-2 border-b border-[var(--border)]">
-                <span className="text-sm font-semibold text-[var(--foreground)]">Filter Orders</span>
-                <button onClick={() => setShowFilters(false)} className="p-1.5 rounded-lg hover:bg-[var(--foreground)]/5 text-[var(--muted)]">
-                  <FiXCircle size={15} />
+      {/* FILTER BOTTOM SHEET */}
+      <AnimatePresence>
+        {showFilters && (
+          <div className="fixed inset-0 z-[1200] flex flex-col justify-end">
+            {/* Backdrop */}
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              className="fixed inset-0 bg-black/60 backdrop-blur-sm"
+              onClick={() => setShowFilters(false)}
+            />
+
+            {/* Bottom Sheet Container */}
+            <motion.div
+              initial={{ y: "100%" }}
+              animate={{ y: 0 }}
+              exit={{ y: "100%" }}
+              transition={{ type: "spring", damping: 28, stiffness: 320 }}
+              className="relative z-10 w-full max-w-lg mx-auto bg-[var(--card)] border-t border-x border-[var(--border)] rounded-t-[1.75rem] shadow-2xl flex flex-col max-h-[85vh] overflow-hidden"
+            >
+              {/* Drag Pill Handle */}
+              <div className="pt-2.5 pb-1 flex justify-center cursor-pointer select-none" onClick={() => setShowFilters(false)}>
+                <div className="w-10 h-1 rounded-full bg-[var(--muted)]/30 hover:bg-[var(--muted)]/50 transition-colors" />
+              </div>
+
+              {/* Sheet Header */}
+              <div className="px-5 py-2.5 flex items-center justify-between border-b border-[var(--border)]/70">
+                <div className="flex items-center gap-2">
+                  <span className="text-sm font-bold text-[var(--foreground)]">Filter Orders</span>
+                  {hasActiveFilters && (
+                    <span className="text-[9.5px] font-bold px-2 py-0.5 rounded-full bg-[var(--accent)]/15 text-[var(--accent)] border border-[var(--accent)]/30">
+                      {activeFiltersCount} active
+                    </span>
+                  )}
+                </div>
+                <button
+                  onClick={() => setShowFilters(false)}
+                  className="p-1 rounded-lg hover:bg-[var(--foreground)]/5 text-[var(--muted)] hover:text-[var(--foreground)] transition-colors"
+                >
+                  <FiXCircle size={17} />
                 </button>
               </div>
 
-              <div>
-                <p className="text-[10px] text-[var(--muted)] font-semibold uppercase tracking-wider mb-2">Status</p>
-                <div className="grid grid-cols-2 gap-1.5">
-                  {[
-                    { val: "all", label: "All Statuses" },
-                    { val: "success", label: "Success" },
-                    { val: "pending", label: "Pending" },
-                    { val: "processing", label: "Processing" },
-                    { val: "failed", label: "Failed" },
-                    { val: "cancelled", label: "Cancelled" },
-                  ].map((opt) => (
-                    <button
-                      key={opt.val}
-                      onClick={() => setStatus(opt.val)}
-                      className={`py-2 px-2 rounded-xl text-xs font-medium text-center capitalize transition-all ${
-                        status === opt.val
-                          ? "bg-[var(--accent)] text-white font-semibold shadow-sm"
-                          : "border border-[var(--border)] text-[var(--muted)] hover:text-[var(--foreground)] bg-[var(--background)]"
-                      }`}
-                    >
-                      {opt.label}
-                    </button>
-                  ))}
+              {/* Sheet Content Body */}
+              <div className="p-4 space-y-3.5 overflow-y-auto no-scrollbar flex-1">
+                {/* 1. STATUS FILTER */}
+                <div className="space-y-1.5">
+                  <p className="text-[10px] text-[var(--muted)] font-bold uppercase tracking-wider px-0.5">
+                    Order Status
+                  </p>
+                  <div className="grid grid-cols-3 gap-1.5">
+                    {[
+                      { val: "all", label: "All Statuses" },
+                      { val: "success", label: "Success" },
+                      { val: "pending", label: "Pending" },
+                      { val: "processing", label: "Processing" },
+                      { val: "failed", label: "Failed" },
+                      { val: "cancelled", label: "Cancelled" },
+                    ].map((opt) => (
+                      <button
+                        key={opt.val}
+                        onClick={() => setStatus(opt.val)}
+                        className={`py-1.5 px-2 rounded-xl text-xs font-medium text-center capitalize transition-all ${
+                          status === opt.val
+                            ? "bg-[var(--accent)] text-white font-semibold shadow-xs"
+                            : "border border-[var(--border)] text-[var(--muted)] hover:text-[var(--foreground)] bg-[var(--background)] hover:border-[var(--accent)]/40"
+                        }`}
+                      >
+                        {opt.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                {/* 2. TIMEFRAME */}
+                <div className="space-y-1.5">
+                  <p className="text-[10px] text-[var(--muted)] font-bold uppercase tracking-wider px-0.5">
+                    Timeframe
+                  </p>
+                  <div className="grid grid-cols-4 gap-1.5">
+                    {[
+                      { val: "all", label: "All Time" },
+                      { val: "today", label: "Today" },
+                      { val: "7d", label: "7 Days" },
+                      { val: "30d", label: "30 Days" },
+                    ].map((opt) => (
+                      <button
+                        key={opt.val}
+                        onClick={() => setDateRange(opt.val)}
+                        className={`py-1.5 px-1.5 rounded-xl text-xs font-medium text-center transition-all ${
+                          dateRange === opt.val
+                            ? "bg-[var(--accent)] text-white font-semibold shadow-xs"
+                            : "border border-[var(--border)] text-[var(--muted)] hover:text-[var(--foreground)] bg-[var(--background)] hover:border-[var(--accent)]/40"
+                        }`}
+                      >
+                        {opt.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                {/* 3. PAYMENT METHOD */}
+                <div className="space-y-1.5">
+                  <p className="text-[10px] text-[var(--muted)] font-bold uppercase tracking-wider px-0.5">
+                    Payment Method
+                  </p>
+                  <div className="grid grid-cols-4 gap-1.5">
+                    {[
+                      { val: "all", label: "All" },
+                      { val: "upi", label: "UPI" },
+                      { val: "wallet", label: "Wallet" },
+                      { val: "gateway", label: "Card/Gate" },
+                    ].map((opt) => (
+                      <button
+                        key={opt.val}
+                        onClick={() => setPaymentMethod(opt.val)}
+                        className={`py-1.5 px-1.5 rounded-xl text-xs font-medium text-center transition-all ${
+                          paymentMethod === opt.val
+                            ? "bg-[var(--accent)] text-white font-semibold shadow-xs"
+                            : "border border-[var(--border)] text-[var(--muted)] hover:text-[var(--foreground)] bg-[var(--background)] hover:border-[var(--accent)]/40"
+                        }`}
+                      >
+                        {opt.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                {/* 4. SORT BY */}
+                <div className="space-y-1.5">
+                  <p className="text-[10px] text-[var(--muted)] font-bold uppercase tracking-wider px-0.5">
+                    Sort Order
+                  </p>
+                  <div className="grid grid-cols-2 gap-1.5">
+                    {[
+                      { val: "newest", label: "Newest First" },
+                      { val: "oldest", label: "Oldest First" },
+                      { val: "price_desc", label: "Price: High → Low" },
+                      { val: "price_asc", label: "Price: Low → High" },
+                    ].map((opt) => (
+                      <button
+                        key={opt.val}
+                        onClick={() => setSortBy(opt.val)}
+                        className={`py-1.5 px-2 rounded-xl text-xs font-medium text-center transition-all ${
+                          sortBy === opt.val
+                            ? "bg-[var(--accent)] text-white font-semibold shadow-xs"
+                            : "border border-[var(--border)] text-[var(--muted)] hover:text-[var(--foreground)] bg-[var(--background)] hover:border-[var(--accent)]/40"
+                        }`}
+                      >
+                        {opt.label}
+                      </button>
+                    ))}
+                  </div>
                 </div>
               </div>
-            </div>
 
-            <div className="flex gap-2 pt-4 border-t border-[var(--border)]">
-              <button
-                onClick={() => setStatus("all")}
-                className="flex-1 py-2 rounded-xl border border-[var(--border)] text-xs font-medium text-[var(--muted)] hover:text-[var(--foreground)] transition-colors"
-              >
-                Reset
-              </button>
-              <button
-                onClick={() => setShowFilters(false)}
-                className="flex-1 py-2 rounded-xl bg-[var(--accent)] text-white text-xs font-semibold hover:brightness-110 transition-colors"
-              >
-                Apply
-              </button>
-            </div>
+              {/* Sheet Action Footer */}
+              <div className="p-4 border-t border-[var(--border)]/70 flex gap-2 shrink-0 bg-[var(--card)]">
+                <button
+                  onClick={resetFilters}
+                  className="flex-1 py-2.5 rounded-xl border border-[var(--border)] text-xs font-semibold text-[var(--muted)] hover:text-[var(--foreground)] hover:bg-[var(--background)] transition-all"
+                >
+                  Reset All
+                </button>
+                <button
+                  onClick={() => setShowFilters(false)}
+                  className="flex-1 py-2.5 rounded-xl bg-[var(--accent)] text-white text-xs font-semibold hover:brightness-110 active:scale-95 transition-all shadow-sm"
+                >
+                  Apply Filters {hasActiveFilters && `(${activeFiltersCount})`}
+                </button>
+              </div>
+            </motion.div>
           </div>
-        </div>
-      )}
+        )}
+      </AnimatePresence>
 
       {/* ORDERS LIST */}
       <div className="min-h-[400px] relative">

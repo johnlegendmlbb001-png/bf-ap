@@ -15,6 +15,7 @@ import AuthGuard from "@/components/AuthGuard";
 import dynamic from "next/dynamic";
 import { useAuthStore } from "@/store/useAuthStore";
 import ThemeToggle from "@/components/ThemeToggle/ThemeToggle";
+import { useTheme } from "@/hooks/useTheme";
 import { getUsdRate, roundToCents } from "@/utils/currency";
 
 const LoadingFallback = () => (
@@ -87,6 +88,8 @@ function getTabLabel(id) {
 const SESSION_KEY = "ownerPanelTab";
 
 export default function AdminPanelPage() {
+  const theme = useTheme();
+  const logoSrc = theme === "light" ? "/bb-api-logo-light.png" : "/bb-api-logo.png";
   const router = useRouter();
   const searchParams = useSearchParams();
   const { userDetails, token } = useAuthStore();
@@ -277,7 +280,8 @@ export default function AdminPanelPage() {
 
             <Link href="/" className="flex items-center gap-2 hover:opacity-85 transition-opacity shrink-0">
               <Image
-                src="/bb-api-logo.png"
+                key={logoSrc}
+                src={logoSrc}
                 alt="BlueBuff API"
                 width={110}
                 height={32}
@@ -342,7 +346,8 @@ export default function AdminPanelPage() {
                 <div className="flex items-center justify-between px-4 py-3 border-b border-[var(--border)] bg-[var(--card)]">
                   <Link href="/" onClick={() => setMobileOpen(false)} className="flex items-center gap-2">
                     <Image
-                      src="/bb-api-logo.png"
+                      key={logoSrc}
+                      src={logoSrc}
                       alt="BlueBuff API"
                       width={100}
                       height={28}

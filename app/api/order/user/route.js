@@ -46,6 +46,9 @@ export async function POST(req) {
     const limit = Math.max(1, Number(body.limit) || 10);
     const search = body.search?.trim();
     const status = body.status?.trim();
+    const paymentMethod = body.paymentMethod?.trim();
+    const dateRange = body.dateRange?.trim();
+    const sortBy = body.sortBy?.trim() || "newest";
 
     const skip = (page - 1) * limit;
 
@@ -58,22 +61,46 @@ export async function POST(req) {
       finalFilter.$and.push({ status: status });
     }
 
+    if (paymentMethod && paymentMethod !== "all") {
+      finalFilter.$and.push({ paymentMethod: { $regex: new RegExp(`^${paymentMethod}$`, "i") } });
+    }
+
+    if (dateRange && dateRange !== "all") {
+      const now = new Date();
+      if (dateRange === "today") {
+        const startOfDay = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+        finalFilter.$and.push({ createdAt: { $gte: startOfDay } });
+      } else if (dateRange === "7d") {
+        const sevenDaysAgo = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
+        finalFilter.$and.push({ createdAt: { $gte: sevenDaysAgo } });
+      } else if (dateRange === "30d") {
+        const thirtyDaysAgo = new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000);
+        finalFilter.$and.push({ createdAt: { $gte: thirtyDaysAgo } });
+      }
+    }
+
     if (search) {
       finalFilter.$and.push({
         $or: [
           { orderId: { $regex: search, $options: "i" } },
           { gameSlug: { $regex: search, $options: "i" } },
           { itemName: { $regex: search, $options: "i" } },
+          { playerId: { $regex: search, $options: "i" } },
           { status: { $regex: search, $options: "i" } },
         ],
       });
     }
 
+    let sortOption = { createdAt: -1 };
+    if (sortBy === "oldest") sortOption = { createdAt: 1 };
+    else if (sortBy === "price_desc") sortOption = { price: -1 };
+    else if (sortBy === "price_asc") sortOption = { price: 1 };
+
     /* ================= FETCH ORDERS (PARALLEL) ================= */
     const [orders, totalCount] = await Promise.all([
       Order.find(finalFilter)
         .select("-externalResponse -gatewayResponse")
-        .sort({ createdAt: -1 })
+        .sort(sortOption)
         .skip(skip)
         .limit(limit)
         .lean(),

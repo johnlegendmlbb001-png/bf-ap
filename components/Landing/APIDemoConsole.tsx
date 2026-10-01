@@ -9,6 +9,7 @@ import {
   FiShield,
   FiKey,
   FiZap,
+  FiArrowRight,
 } from "react-icons/fi";
 import Link from "next/link";
 
@@ -52,8 +53,7 @@ echo curl_exec($ch);`,
   "success": true,
   "status": "COMPLETED",
   "orderId": "BB-ORD-984210",
-  "delivery": "INSTANT",
-  "newBalance": 25340.50
+  "delivery": "INSTANT (1.18s)"
 }`,
   },
   {
@@ -148,26 +148,26 @@ export default function APIDemoConsole() {
   };
 
   return (
-    <div className="w-full max-w-full min-w-0 flex flex-col gap-1.5 relative">
+    <div className="w-full max-w-full min-w-0 flex flex-col gap-1 relative">
       {/* Compact IDE Container */}
-      <div className="w-full max-w-full min-w-0 rounded-xl sm:rounded-2xl bg-[#090b10] border border-white/10 overflow-hidden font-mono text-xs">
+      <div className="w-full max-w-full min-w-0 rounded-xl sm:rounded-2xl bg-[#0b0f19] border border-slate-800 overflow-hidden font-mono text-xs">
         {/* Terminal Header */}
-        <div className="flex items-center justify-between px-3 py-2 bg-white/[0.03] border-b border-white/[0.08] min-w-0">
+        <div className="flex items-center justify-between px-3 py-2 bg-white/[0.02] border-b border-slate-800 min-w-0">
           <div className="flex items-center gap-2 min-w-0">
             <div className="flex gap-1.5 shrink-0">
-              <div className="w-2.5 h-2.5 rounded-full bg-rose-500/80" />
-              <div className="w-2.5 h-2.5 rounded-full bg-amber-500/80" />
-              <div className="w-2.5 h-2.5 rounded-full bg-emerald-500/80" />
+              <div className="w-2.5 h-2.5 rounded-full bg-slate-700/80" />
+              <div className="w-2.5 h-2.5 rounded-full bg-slate-700/80" />
+              <div className="w-2.5 h-2.5 rounded-full bg-slate-700/80" />
             </div>
-            <span className="ml-1 text-[11px] font-sans font-medium text-neutral-300 flex items-center gap-1 truncate">
-              <FiTerminal size={12} className="text-cyan-400 shrink-0" />
+            <span className="ml-1 text-[11px] font-sans font-medium text-slate-300 flex items-center gap-1.5 truncate">
+              <FiTerminal size={11} className="text-slate-400 shrink-0" />
               api.bluebuff.in
             </span>
           </div>
 
           <div className="flex items-center gap-1.5 shrink-0">
-            <span className="text-[10px] font-sans font-medium text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded-full border border-emerald-500/20 flex items-center gap-1">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+            <span className="text-[9.5px] font-sans font-medium text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded-full border border-emerald-500/20 flex items-center gap-1.5">
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
               200 OK • {selectedEndpoint.latency}
             </span>
           </div>
@@ -175,24 +175,24 @@ export default function APIDemoConsole() {
 
         {/* Endpoint Selector Tabs */}
         <div
-          className="flex border-b border-white/[0.08] bg-black/40 overflow-x-auto no-scrollbar max-w-full"
+          className="flex border-b border-slate-800 bg-black/30 overflow-x-auto no-scrollbar max-w-full"
           style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}
         >
           {ENDPOINTS.map((ep) => (
             <button
               key={ep.id}
               onClick={() => setSelectedEndpoint(ep)}
-              className={`flex items-center gap-1.5 px-3 py-1.5 text-left border-r border-white/[0.06] transition-all text-[11px] font-sans shrink-0 ${
+              className={`flex items-center gap-1.5 px-3 py-1.5 text-left border-r border-slate-800/80 transition-all text-[11px] font-sans shrink-0 ${
                 selectedEndpoint.id === ep.id
-                  ? "bg-white/[0.06] text-white font-semibold border-b-2 border-b-cyan-400"
-                  : "text-neutral-400 hover:text-neutral-200 hover:bg-white/[0.02]"
+                  ? "bg-white/[0.06] text-white font-medium border-b-2 border-b-[var(--accent)]"
+                  : "text-slate-400 hover:text-slate-200 hover:bg-white/[0.02]"
               }`}
             >
               <span
-                className={`px-1 py-0.5 rounded text-[9px] font-bold ${
+                className={`px-1 py-0.2 rounded text-[9.5px] font-mono font-bold ${
                   ep.method === "POST"
-                    ? "bg-emerald-500/20 text-emerald-400"
-                    : "bg-blue-500/20 text-blue-400"
+                    ? "bg-emerald-500/15 text-emerald-400"
+                    : "bg-blue-500/15 text-blue-400"
                 }`}
               >
                 {ep.method}
@@ -203,16 +203,16 @@ export default function APIDemoConsole() {
         </div>
 
         {/* Language Tabs & Actions Bar */}
-        <div className="flex items-center justify-between px-3 py-1.5 bg-white/[0.02] border-b border-white/[0.06] text-[11px] font-sans">
+        <div className="flex items-center justify-between px-3 py-1.5 bg-white/[0.015] border-b border-slate-800 text-xs font-sans">
           <div className="flex items-center gap-1">
             {LANGUAGES.map((l) => (
               <button
                 key={l.id}
                 onClick={() => setLang(l.id)}
-                className={`px-2 py-0.5 rounded transition-all font-medium ${
+                className={`px-2 py-0.5 rounded transition-all text-[10.5px] font-medium ${
                   lang === l.id
-                    ? "bg-cyan-500/20 text-cyan-300 font-semibold border border-cyan-500/30"
-                    : "text-neutral-400 hover:text-white hover:bg-white/[0.04]"
+                    ? "bg-white/10 text-white font-semibold"
+                    : "text-slate-400 hover:text-white hover:bg-white/[0.04]"
                 }`}
               >
                 {l.label}
@@ -223,7 +223,7 @@ export default function APIDemoConsole() {
           <div className="flex items-center gap-1.5">
             <button
               onClick={handleCopy}
-              className="flex items-center gap-1 px-2 py-0.5 rounded bg-white/[0.04] border border-white/10 text-neutral-300 hover:text-white hover:bg-white/[0.08] transition-all text-[10px] font-sans active:scale-95"
+              className="flex items-center gap-1 px-2 py-0.5 rounded bg-white/[0.04] border border-white/10 text-slate-300 hover:text-white hover:bg-white/[0.08] transition-all text-[10.5px] font-sans active:scale-95"
             >
               {copied ? (
                 <FiCheck className="text-emerald-400" size={11} />
@@ -235,41 +235,41 @@ export default function APIDemoConsole() {
             <button
               onClick={handleTestCall}
               disabled={isRunning}
-              className="flex items-center gap-1 px-2.5 py-0.5 rounded bg-emerald-500 text-black font-semibold hover:bg-emerald-400 active:scale-95 transition-all text-[10px] disabled:opacity-50"
+              className="flex items-center gap-1 px-2.5 py-0.5 rounded bg-[var(--accent)] text-white font-medium hover:opacity-90 active:scale-95 transition-all text-[10.5px] disabled:opacity-50"
             >
               <FiPlay size={9} fill="currentColor" />
-              <span>{isRunning ? "Running..." : "Test Request"}</span>
+              <span>{isRunning ? "Sending..." : "Test Request"}</span>
             </button>
           </div>
         </div>
 
         {/* Code Snippet Body */}
-        <div className="p-3 bg-[#06070a] relative w-full max-w-full min-w-0 overflow-hidden">
+        <div className="p-2.5 sm:p-3 bg-[#070a12] relative w-full max-w-full min-w-0 overflow-hidden">
           <div
             className="w-full max-w-full min-w-0 overflow-x-auto no-scrollbar"
             style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}
           >
-            <pre className="text-neutral-200 font-mono text-[11px] leading-snug max-w-full">
+            <pre className="text-slate-200 font-mono text-[10.5px] sm:text-[11px] leading-snug max-w-full">
               <code>{currentCode}</code>
             </pre>
           </div>
 
-          {/* Compact Response Payload Box */}
-          <div className="mt-2.5 pt-2 border-t border-white/[0.08] min-w-0">
-            <div className="flex items-center justify-between text-[9px] font-sans font-medium uppercase tracking-wider text-neutral-400 mb-1">
+          {/* Response Payload Box */}
+          <div className="mt-2 pt-2 border-t border-slate-800/80 min-w-0">
+            <div className="flex items-center justify-between text-[9px] font-sans font-medium uppercase tracking-wider text-slate-400 mb-1">
               <span className="flex items-center gap-1 text-emerald-400">
-                <FiZap size={10} /> Live Response
+                <FiZap size={10} /> Response
               </span>
-              <span className="text-neutral-500">application/json</span>
+              <span className="text-slate-500 font-mono">application/json</span>
             </div>
             <div
-              className="p-2 rounded-lg bg-black/80 border border-emerald-500/30 text-emerald-300 font-mono text-[10.5px] leading-tight overflow-x-auto no-scrollbar max-w-full min-w-0"
+              className="p-2 sm:p-2.5 rounded-lg bg-black/60 border border-slate-800/80 text-emerald-300 font-mono text-[10.5px] leading-tight overflow-x-auto no-scrollbar max-w-full min-w-0"
               style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}
             >
               {isRunning ? (
-                <div className="text-neutral-400 py-0.5 flex items-center gap-1.5 text-[10px]">
+                <div className="text-slate-400 py-0.5 flex items-center gap-1.5 text-[10.5px]">
                   <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping" />
-                  <span>Executing request on cluster [in-mumbai-01]...</span>
+                  <span>Processing request on live cluster...</span>
                 </div>
               ) : showResponse ? (
                 <pre className="max-w-full leading-tight">
@@ -281,15 +281,16 @@ export default function APIDemoConsole() {
         </div>
 
         {/* Bottom Bar */}
-        <div className="px-3 py-1.5 bg-white/[0.02] border-t border-white/[0.08] flex items-center justify-between text-[10px] font-sans text-neutral-400">
+        <div className="px-3 py-1.5 bg-white/[0.02] border-t border-slate-800 flex items-center justify-between text-[10.5px] font-sans text-slate-400">
           <span className="flex items-center gap-1 text-emerald-400 font-medium">
             <FiShield size={11} /> 99.99% SLA Uptime
           </span>
           <Link
             href="/dashboard/digital-gametopup/api-keys"
-            className="text-cyan-400 hover:text-cyan-300 font-semibold flex items-center gap-0.5 transition-colors"
+            className="text-slate-300 hover:text-white font-medium flex items-center gap-1 transition-colors"
           >
-            <FiKey size={11} /> Get Free API Keys →
+            <span>Get Free API Key</span>
+            <FiArrowRight size={11} />
           </Link>
         </div>
       </div>

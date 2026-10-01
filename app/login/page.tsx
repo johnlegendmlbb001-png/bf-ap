@@ -14,9 +14,12 @@ import {
 import { useSearchParams } from "next/navigation";
 
 import { Suspense, useRef } from "react";
+import { useTheme } from "@/hooks/useTheme";
 
 
 function AuthContent() {
+  const theme = useTheme();
+  const logoSrc = theme === "light" ? "/bb-api-logo-light.png" : "/bb-api-logo.png";
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
@@ -25,6 +28,22 @@ function AuthContent() {
   const [otp, setOtp] = useState(["", "", "", "", "", ""]);
   const [showOtpField, setShowOtpField] = useState(false);
   const otpInputs = useRef<(HTMLInputElement | null)[]>([]);
+  const formRef = useRef<HTMLDivElement>(null);
+  const [googleWidth, setGoogleWidth] = useState<number>(340);
+
+  useEffect(() => {
+    const updateWidth = () => {
+      if (formRef.current) {
+        const w = Math.round(formRef.current.clientWidth);
+        if (w >= 200 && w <= 400) {
+          setGoogleWidth(w);
+        }
+      }
+    };
+    updateWidth();
+    window.addEventListener("resize", updateWidth);
+    return () => window.removeEventListener("resize", updateWidth);
+  }, []);
 
   const handleOtpChange = (index: number, value: string) => {
     if (value.length > 1) {
@@ -162,13 +181,8 @@ function AuthContent() {
   };
 
   return (
-    <section className="relative min-h-screen flex items-center justify-center pt-8 sm:pt-20 lg:pt-0 px-4 overflow-hidden bg-[var(--background)]">
-      {/* AMBIENT BACKGROUND */}
-      <div className="absolute inset-0 pointer-events-none overflow-hidden">
-        <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full h-full bg-[radial-gradient(circle_at_50%_0%,rgba(var(--accent-rgb),0.08),transparent_70%)] lg:bg-[radial-gradient(circle_at_25%_50%,rgba(var(--accent-rgb),0.08),transparent_50%)]" />
-      </div>
-
-      <div className="w-full max-w-4xl lg:max-w-5xl mx-auto flex flex-col lg:flex-row items-center justify-center lg:gap-14 xl:gap-20 relative z-10">
+    <section className="relative min-h-[calc(100dvh-4rem)] flex items-center justify-center pt-1 pb-6 sm:py-8 lg:py-0 px-4 overflow-hidden bg-[var(--background)]">
+      <div className="w-full max-w-4xl lg:max-w-5xl mx-auto flex flex-col lg:flex-row items-center justify-center lg:gap-14 xl:gap-20 relative z-10 -mt-10 sm:-mt-6 lg:mt-0">
         {/* LEFT SIDE DESKTOP LOGO */}
         <div className="hidden lg:flex flex-1 flex-col items-center justify-center relative z-10 lg:-translate-x-14 xl:-translate-x-20">
           <motion.div
@@ -192,13 +206,14 @@ function AuthContent() {
               style={{ width: "18rem", height: "18rem" }}
             />
             {/* Logo container */}
-            <div className="bg-[var(--background)] p-7 rounded-full border border-[var(--border)] shadow-2xl relative z-10 flex items-center justify-center">
+            <div className="bg-[var(--background)] p-7 rounded-full border border-[var(--border)] relative z-10 flex items-center justify-center">
               <Image
-                src="/bb-api-logo.png"
+                key={logoSrc}
+                src={logoSrc}
                 alt="Logo"
                 width={195}
                 height={195}
-                className="drop-shadow-lg w-48 sm:w-52 h-auto"
+                className="w-48 sm:w-52 h-auto object-contain"
                 priority
               />
             </div>
@@ -212,7 +227,7 @@ function AuthContent() {
           transition={{ duration: 0.8, ease: "easeOut", delay: 0.2 }}
           className="relative z-10 w-full max-w-[340px] flex flex-col items-center"
         >
-          <div className="w-full relative">
+          <div ref={formRef} className="w-full relative">
             <motion.div
               variants={containerVariants}
               initial="hidden"
@@ -225,19 +240,20 @@ function AuthContent() {
                   variants={itemVariants}
                   className="relative mb-3 lg:hidden"
                 >
-                  <div className="bg-[var(--background)] p-2.5 rounded-full border border-[var(--border)] shadow-xl flex items-center justify-center">
+                  <div className="bg-[var(--background)] p-2.5 rounded-full border border-[var(--border)] flex items-center justify-center">
                     <Image
-                      src="/bb-api-logo.png"
+                      key={logoSrc}
+                      src={logoSrc}
                       alt="Logo"
                       width={80}
                       height={80}
-                      className="w-16 h-auto"
+                      className="w-16 h-auto object-contain"
                     />
                   </div>
                 </motion.div>
 
                 <motion.div variants={itemVariants} className="space-y-0.5">
-                  <h1 className="text-4xl font-black tracking-tighter text-transparent bg-clip-text bg-gradient-to-b from-[var(--foreground)] to-[var(--foreground)]/60 drop-shadow-sm">
+                  <h1 className="text-4xl font-black tracking-tighter text-transparent bg-clip-text bg-gradient-to-b from-[var(--foreground)] to-[var(--foreground)]/60">
                     {showOtpField ? "Check Email" : "Login"}
                   </h1>
                   <p className="text-[11px] font-medium text-[var(--muted)]/80 tracking-wide uppercase">
@@ -263,7 +279,7 @@ function AuthContent() {
                   <motion.div
                     initial={{ opacity: 0, scale: 0.9 }}
                     animate={{ opacity: 1, scale: 1 }}
-                    className="mb-6 p-4 rounded-xl bg-emerald-500 text-white flex items-center justify-center gap-2 text-center shadow-[0_0_30px_rgba(16,185,129,0.3)]"
+                    className="mb-6 p-4 rounded-xl bg-emerald-500 text-white flex items-center justify-center gap-2 text-center"
                   >
                     <FiCheckCircle size={20} />
                     <span className="text-sm font-black uppercase tracking-widest">LOGIN SUCCESS</span>
@@ -305,7 +321,7 @@ function AuthContent() {
                           onChange={(e) => setEmail(e.target.value)}
                           required
                           disabled={showOtpField}
-                          className={`w-full bg-[var(--foreground)]/[0.03] border border-[var(--border)] rounded-2xl pl-12 pr-5 py-3.5 text-sm font-bold focus:outline-none focus:ring-4 focus:ring-[var(--accent)]/10 focus:border-[var(--accent)] transition-all placeholder:text-[var(--muted)]/50 ${showOtpField ? "opacity-50" : ""}`}
+                          className={`w-full h-11 bg-[var(--foreground)]/[0.03] border border-[var(--border)] rounded-2xl pl-12 pr-5 text-sm font-bold focus:outline-none focus:ring-4 focus:ring-[var(--accent)]/10 focus:border-[var(--accent)] transition-all placeholder:text-[var(--muted)]/50 ${showOtpField ? "opacity-50" : ""}`}
                         />
                         {showOtpField && (
                           <button
@@ -345,7 +361,7 @@ function AuthContent() {
                                     onKeyDown={(e) => handleKeyDown(idx, e)}
                                     required
                                     autoFocus={idx === 0}
-                                    className="w-full aspect-square text-center bg-[var(--foreground)]/[0.03] border border-[var(--border)] rounded-xl text-xl font-black focus:outline-none focus:border-[var(--accent)] focus:ring-4 focus:ring-[var(--accent)]/10 transition-all shadow-sm"
+                                    className="w-full aspect-square text-center bg-[var(--foreground)]/[0.03] border border-[var(--border)] rounded-xl text-xl font-black focus:outline-none focus:border-[var(--accent)] focus:ring-4 focus:ring-[var(--accent)]/10 transition-all"
                                   />
                                 </motion.div>
                               ))}
@@ -362,7 +378,7 @@ function AuthContent() {
                     <button
                       type="submit"
                       disabled={loading}
-                      className="w-full relative overflow-hidden group/btn bg-[var(--accent)] text-white font-black uppercase tracking-widest py-3 rounded-2xl hover:brightness-110 active:scale-[0.98] transition-all disabled:opacity-50 flex items-center justify-center gap-2.5 shadow-[0_10px_20px_-5px_rgba(var(--accent-rgb),0.3)]"
+                      className="w-full h-11 relative overflow-hidden group/btn bg-[var(--accent)] text-white font-black uppercase tracking-widest rounded-2xl hover:brightness-110 active:scale-[0.98] transition-all disabled:opacity-50 flex items-center justify-center gap-2.5"
                     >
                       <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent -translate-x-full group-hover/btn:animate-[shimmer_2s_infinite]" />
                       {loading ? (
@@ -385,14 +401,15 @@ function AuthContent() {
 
                   {/* GOOGLE SECTION (Always Available) */}
                   <motion.div variants={itemVariants} className={`relative flex justify-center w-full ${loading ? "opacity-50 pointer-events-none" : ""}`}>
-                    <div className="w-full flex justify-center rounded-full overflow-hidden [&>div]:!w-full [&_iframe]:!w-full">
+                    <div className="w-full h-11 flex justify-center items-center rounded-2xl overflow-hidden [&>div]:!w-full [&>div]:!h-full [&_iframe]:!w-full [&_iframe]:!h-full">
                       <GoogleLogin
+                        key={googleWidth}
                         onSuccess={(res) => res.credential && handleGoogleLogin(res.credential)}
                         onError={() => setError("Connection Failed")}
                         theme="filled_black"
                         size="large"
-                        shape="pill"
-                        width="340"
+                        shape="rectangular"
+                        width={googleWidth ? String(googleWidth) : "340"}
                         text="signin_with"
                       />
                     </div>
