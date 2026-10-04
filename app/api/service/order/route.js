@@ -26,7 +26,7 @@ export async function POST(req) {
         }
 
         // 🛡️ API Spend Limit Calculation (Non-blocking)
-        const keyDocRaw = await ApiKey.findById(auth.key.id);
+        const keyDocRaw = await ApiKey.findById(auth.key.id).lean();
         const keyDoc = await ensureDailyReset(keyDocRaw);
         const usedToday = keyDoc?.usedToday || 0;
         const dailyLimit = keyDoc?.dailyLimit || 0;
@@ -125,7 +125,7 @@ export async function POST(req) {
         }
 
         await connectDB();
-        const user = await User.findById(auth.user.id);
+        const user = await User.findById(auth.user.id).lean();
 
         const priceData = await calculateItemPrice(gameSlug, itemSlug, user.userType);
         if (!priceData) {
