@@ -19,8 +19,19 @@ import { useTheme } from "@/hooks/useTheme";
 import { getUsdRate, roundToCents } from "@/utils/currency";
 
 const LoadingFallback = () => (
-  <div className="p-12 flex justify-center items-center text-sm text-[var(--muted)] animate-pulse">
-    Loading...
+  <div className="space-y-4 max-w-4xl p-2 animate-pulse">
+    <div className="flex items-center justify-between pb-2 border-b border-[var(--border)]">
+      <div className="space-y-2">
+        <div className="h-5 w-44 bg-[var(--card)] rounded-md" />
+        <div className="h-3 w-64 bg-[var(--card)]/60 rounded-md" />
+      </div>
+      <div className="h-8 w-24 bg-[var(--card)] rounded-lg" />
+    </div>
+    <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+      {[1, 2, 3].map((i) => (
+        <div key={i} className="h-28 rounded-xl bg-[var(--card)] border border-[var(--border)]" />
+      ))}
+    </div>
   </div>
 );
 

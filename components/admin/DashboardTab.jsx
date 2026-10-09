@@ -4,10 +4,8 @@ import { useEffect, useState, useCallback } from "react";
 import {
     Loader2,
     RefreshCcw,
-    DollarSign,
     Users,
     Package,
-    TrendingUp,
     Wallet,
     MessageSquare,
     Key,
@@ -30,6 +28,8 @@ const TIMEFRAMES = [
     { value: 1, label: "1D" },
     { value: 7, label: "7D" },
     { value: 30, label: "30D" },
+    { value: 90, label: "90D" },
+    { value: "all", label: "ALL" },
 ];
 
 export default function DashboardTab() {
@@ -37,6 +37,8 @@ export default function DashboardTab() {
     const [refreshing, setRefreshing] = useState(false);
     const [timeframe, setTimeframe] = useState(1);
     const [lastUpdated, setLastUpdated] = useState(null);
+
+    const timeframeLabel = timeframe === "all" ? "All Time" : `${timeframe}d`;
     
     const [data, setData] = useState({
         walletTotalUsers: 0,
@@ -101,27 +103,6 @@ export default function DashboardTab() {
         fetchDashboardData();
     }, [fetchDashboardData]);
 
-    const MetricCard = ({ title, value, subValue, icon: Icon }) => (
-        <div className="px-2.5 py-2 rounded-lg bg-[var(--card)] border border-[var(--border)] flex flex-col justify-between hover:border-[var(--accent)]/30 transition-colors shadow-xs">
-            <div className="flex items-center justify-between gap-1 min-w-0">
-                <span className="text-[10px] font-medium text-[var(--muted)] truncate flex items-center gap-1.5 min-w-0">
-                    <Icon size={11} className="text-[var(--accent)] shrink-0 opacity-80" />
-                    <span className="truncate">{title}</span>
-                </span>
-                {subValue && (
-                    <span className="text-[9px] text-[var(--muted)] font-mono shrink-0">
-                        {subValue}
-                    </span>
-                )}
-            </div>
-            <div className="mt-1.5">
-                <p className="text-xs sm:text-sm font-bold text-[var(--foreground)] font-mono truncate leading-none">
-                    {typeof value === "number" ? formatPrice(value) : value}
-                </p>
-            </div>
-        </div>
-    );
-
     return (
         <div className="space-y-4 pb-8 max-w-full overflow-x-hidden">
             {/* HEADER */}
@@ -173,169 +154,172 @@ export default function DashboardTab() {
                 </div>
             ) : (
                 <>
-                    {/* KPIS (METRICS IN DIRECT COMPACT FORM) */}
-                    <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 2xl:grid-cols-7 gap-1.5 sm:gap-2">
-                        {/* COMBINED: TOTAL GMV & SUCCESS RATE */}
-                        <div 
-                            className="px-2.5 py-2 rounded-lg bg-[var(--card)] border border-[var(--border)] flex flex-col justify-between hover:border-[var(--accent)]/30 transition-colors shadow-xs min-w-0"
-                            title={`Total GMV: ${formatPrice(data.overallRevenue || 0)} (${data.overallOrders || 0} TX) | Success Rate: ${data.successRate ?? 100}% (${data.failedOrders || 0} failed)`}
-                        >
-                            <div className="flex items-center justify-between gap-1 min-w-0">
-                                <span className="text-[10px] font-medium text-[var(--muted)] truncate flex items-center gap-1.5 min-w-0">
-                                    <Package size={11} className="text-[var(--accent)] shrink-0 opacity-80" />
-                                    <span className="truncate">Total GMV ({timeframe}d)</span>
+                    {/* REORGANIZED HIGH-DENSITY COMMAND CARDS (3 DOMAIN GROUPS) */}
+                    <div className="grid grid-cols-1 lg:grid-cols-3 gap-3">
+                        {/* 1. REVENUE & ORDER PERFORMANCE */}
+                        <div className="p-3.5 sm:p-4 rounded-xl bg-[var(--card)] border border-[var(--border)] flex flex-col justify-between shadow-xs hover:border-[var(--accent)]/30 transition-colors">
+                            <div className="flex items-center justify-between pb-2.5 border-b border-[var(--border)]/70">
+                                <span className="text-[11px] font-bold text-[var(--foreground)] uppercase tracking-wider flex items-center gap-1.5">
+                                    <Package size={13} className="text-[var(--accent)]" /> Revenue & Orders ({timeframeLabel})
                                 </span>
-                                <span className="text-[9px] text-[var(--muted)] font-mono shrink-0">
-                                    {(data.overallOrders || 0)} TX
+                                <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-[var(--accent)]/10 text-[var(--accent)] font-semibold">
+                                    {data.overallOrders || 0} Total TX
                                 </span>
                             </div>
-                            <div className="flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-0.5 sm:gap-1.5 mt-1.5">
-                                <p className="text-xs sm:text-sm font-bold text-[var(--foreground)] font-mono truncate leading-none">
-                                    {formatPrice(data.overallRevenue || 0)}
-                                </p>
-                                <div className="flex items-center gap-1 shrink-0 flex-wrap">
-                                    <span className="text-[10px] font-bold text-emerald-500 dark:text-emerald-400 font-mono flex items-center gap-0.5">
-                                        <CheckCircle2 size={10} className="text-emerald-500 dark:text-emerald-400 shrink-0" />
-                                        {data.successRate ?? 100}%
-                                    </span>
-                                    <span className={`text-[9px] font-mono ${
-                                        (data.failedOrders || 0) > 0 ? "text-rose-500 dark:text-rose-400 font-medium" : "text-[var(--muted)]"
-                                    }`}>
-                                        ({data.failedOrders || 0} fail)
-                                    </span>
-                                </div>
-                            </div>
-                        </div>
 
-                        {/* COMBINED: SUCCESS SALES & REFUNDED */}
-                        <div 
-                            className="px-2.5 py-2 rounded-lg bg-[var(--card)] border border-[var(--border)] flex flex-col justify-between hover:border-[var(--accent)]/30 transition-colors shadow-xs min-w-0"
-                            title={`Successful Sales: ${formatPrice(data.totalRevenue || 0)} (${data.totalOrders || 0} TX) | Refunded: ${formatPrice(data.refundRevenue || 0)} (${data.refundOrders || 0} TX)`}
-                        >
-                            <div className="flex items-center justify-between gap-1 min-w-0">
-                                <span className="text-[10px] font-medium text-[var(--muted)] truncate flex items-center gap-1.5 min-w-0">
-                                    <TrendingUp size={11} className="text-[var(--accent)] shrink-0 opacity-80" />
-                                    <span className="truncate">Success Sales ({timeframe}d)</span>
-                                </span>
-                                <span className="text-[9px] text-[var(--muted)] font-mono shrink-0">
-                                    {data.totalOrders || 0} TX
-                                </span>
-                            </div>
-                            <div className="flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-0.5 sm:gap-1.5 mt-1.5">
-                                <p className="text-xs sm:text-sm font-bold text-[var(--foreground)] font-mono truncate leading-none">
-                                    {formatPrice(data.totalRevenue || 0)}
-                                </p>
-                                <div className="flex items-center gap-1 shrink-0">
-                                    {(data.refundRevenue || 0) > 0 ? (
-                                        <span className="text-[10px] font-semibold text-rose-500 dark:text-rose-400 font-mono flex items-center gap-0.5" title="Total Refunded">
-                                            <RefreshCcw size={9} className="shrink-0" />
-                                            -{formatPrice(data.refundRevenue || 0)}
+                            <div className="grid grid-cols-2 gap-3 py-3">
+                                <div>
+                                    <span className="text-[10px] text-[var(--muted)] block">Total GMV</span>
+                                    <span className="text-base sm:text-lg font-bold font-mono text-[var(--foreground)]">
+                                        {formatPrice(data.overallRevenue || 0)}
+                                    </span>
+                                    <div className="flex items-center gap-1 mt-0.5">
+                                        <span className="text-[10px] font-bold text-emerald-500 font-mono flex items-center gap-0.5">
+                                            <CheckCircle2 size={10} /> {data.successRate ?? 100}%
                                         </span>
-                                    ) : (
-                                        <span className="text-[9px] text-[var(--muted)] font-mono flex items-center gap-0.5">
-                                            <RefreshCcw size={9} className="shrink-0 opacity-60" />
-                                            0 ref
+                                        <span className="text-[9px] text-[var(--muted)] font-mono">
+                                            ({data.failedOrders || 0} fail)
                                         </span>
-                                    )}
+                                    </div>
+                                </div>
+
+                                <div>
+                                    <span className="text-[10px] text-[var(--muted)] block">Success Sales</span>
+                                    <span className="text-base sm:text-lg font-bold font-mono text-emerald-400">
+                                        {formatPrice(data.totalRevenue || 0)}
+                                    </span>
+                                    <span className="text-[10px] text-[var(--muted)] font-mono block mt-0.5">
+                                        {data.totalOrders || 0} fulfilled
+                                    </span>
                                 </div>
                             </div>
-                        </div>
 
-                        {/* COMBINED: AVG ORDER VALUE (AOV) & PEAK RUSH HOUR */}
-                        <div 
-                            className="px-2.5 py-2 rounded-lg bg-[var(--card)] border border-[var(--border)] flex flex-col justify-between hover:border-[var(--accent)]/30 transition-colors shadow-xs min-w-0"
-                            title={`Avg Order Value (AOV): ${formatPrice(data.aov || 0)} | Peak Rush Hour: ${data.peakHour?.label || "None"} (${data.peakHour?.orders || 0} orders)`}
-                        >
-                            <div className="flex items-center justify-between gap-1 min-w-0">
-                                <span className="text-[10px] font-medium text-[var(--muted)] truncate flex items-center gap-1.5 min-w-0">
-                                    <Activity size={11} className="text-[var(--accent)] shrink-0 opacity-80" />
-                                    <span className="truncate">Avg Order (AOV)</span>
-                                </span>
-                                <span className="text-[9px] text-[var(--muted)] font-mono shrink-0">
-                                    {data.peakHour?.orders ? `${data.peakHour.orders} Peak` : "Per Order"}
-                                </span>
-                            </div>
-                            <div className="flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-0.5 sm:gap-1.5 mt-1.5">
-                                <p className="text-xs sm:text-sm font-bold text-[var(--foreground)] font-mono truncate leading-none">
-                                    {formatPrice(data.aov || 0)}
-                                </p>
-                                <div className="flex items-center gap-1 shrink-0">
-                                    <span className="text-[10px] font-semibold text-amber-500 dark:text-amber-400 font-mono flex items-center gap-0.5" title="Peak Rush Hour">
-                                        <Clock size={10} className="shrink-0" />
-                                        {data.peakHour?.label ? data.peakHour.label.split("(")[0].trim() : "No Peak"}
+                            <div className="grid grid-cols-2 gap-2 pt-2.5 border-t border-[var(--border)]/70 text-[11px]">
+                                <div className="flex items-center justify-between px-2.5 py-1.5 rounded-lg bg-[var(--background)] border border-[var(--border)]">
+                                    <span className="text-[10px] text-[var(--muted)] flex items-center gap-1">
+                                        <Activity size={10} className="text-[var(--accent)]" /> Avg Order
+                                    </span>
+                                    <span className="font-mono font-bold text-[var(--foreground)]">
+                                        {formatPrice(data.aov || 0)}
+                                    </span>
+                                </div>
+                                <div className="flex items-center justify-between px-2.5 py-1.5 rounded-lg bg-[var(--background)] border border-[var(--border)]">
+                                    <span className="text-[10px] text-[var(--muted)] flex items-center gap-1">
+                                        <Clock size={10} className="text-amber-500" /> Peak Hour
+                                    </span>
+                                    <span className="font-mono font-bold text-amber-500 truncate">
+                                        {data.peakHour?.label ? data.peakHour.label.split("(")[0].trim() : "None"}
                                     </span>
                                 </div>
                             </div>
                         </div>
 
-                        <MetricCard 
-                            title="1Game Balance" 
-                            value={providerBalances.oneGame !== null
-                                ? (typeof providerBalances.oneGame === 'number' ? `$${providerBalances.oneGame.toFixed(2)}` : String(providerBalances.oneGame))
-                                : (apiBalance !== null ? (typeof apiBalance === 'number' ? `$${apiBalance.toFixed(2)}` : String(apiBalance)) : "—")} 
-                            subValue="USD"
-                            icon={DollarSign} 
-                        />
-                        <MetricCard 
-                            title="User Wallets" 
-                            value={data.walletTotalUsers} 
-                            subValue={(data.activeWalletsCount?.toString() || "0") + " Active"}
-                            icon={Wallet} 
-                        />
-                        <MetricCard 
-                            title="Smile One" 
-                            value={providerBalances.smileOne !== null ? "Connected" : "—"} 
-                            subValue={providerBalances.smileOne !== null ? "✓ Active" : "Not Connected"}
-                            icon={DollarSign} 
-                        />
-                        <MetricCard 
-                            title="Topzy Balance" 
-                            value={providerBalances.topzy !== null
-                                ? (typeof providerBalances.topzy === 'number' ? `₹${providerBalances.topzy.toFixed(2)}` : String(providerBalances.topzy))
-                                : "—"} 
-                            subValue="INR"
-                            icon={DollarSign} 
-                        />
-
-                        {/* COMBINED: USERS & ACTIVE USERS */}
-                        <div 
-                            className="px-2.5 py-2 rounded-lg bg-[var(--card)] border border-[var(--border)] flex flex-col justify-between hover:border-[var(--accent)]/30 transition-colors shadow-xs min-w-0"
-                            title={`Total Users: ${data.totalUsers || 0} | Active (Logged In): ${data.activeUsers || 0} | New: ${data.newUsers || 0}`}
-                        >
-                            <div className="flex items-center justify-between gap-1 min-w-0">
-                                <span className="text-[10px] font-medium text-[var(--muted)] truncate flex items-center gap-1.5 min-w-0">
-                                    <Users size={11} className="text-[var(--accent)] shrink-0 opacity-80" />
-                                    <span className="truncate">Users ({timeframe}d)</span>
+                        {/* 2. PROVIDER & LIQUIDITY VAULT */}
+                        <div className="p-3.5 sm:p-4 rounded-xl bg-[var(--card)] border border-[var(--border)] flex flex-col justify-between shadow-xs hover:border-[var(--accent)]/30 transition-colors">
+                            <div className="flex items-center justify-between pb-2.5 border-b border-[var(--border)]/70">
+                                <span className="text-[11px] font-bold text-[var(--foreground)] uppercase tracking-wider flex items-center gap-1.5">
+                                    <Wallet size={13} className="text-[var(--accent)]" /> Liquidity & Providers
                                 </span>
-                                <span className="text-[9px] text-[var(--muted)] font-mono shrink-0">
-                                    {data.newUsers || 0} New
+                                <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 font-semibold flex items-center gap-1">
+                                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" /> Live Vault
                                 </span>
                             </div>
-                            <div className="flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-0.5 sm:gap-1.5 mt-1.5">
-                                <p className="text-xs sm:text-sm font-bold text-[var(--foreground)] font-mono truncate leading-none">
-                                    {data.totalUsers?.toString() || "0"}
-                                </p>
-                                <div className="flex items-center gap-1 shrink-0">
-                                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse inline-block" />
-                                    <span className="text-[10px] font-semibold text-emerald-500 dark:text-emerald-400 font-mono">
-                                        {data.activeUsers?.toString() || "0"} Active
+
+                            <div className="grid grid-cols-2 gap-3 py-3">
+                                <div>
+                                    <span className="text-[10px] text-[var(--muted)] block">User Wallets Total</span>
+                                    <span className="text-base sm:text-lg font-bold font-mono text-[var(--foreground)]">
+                                        {typeof data.walletTotalUsers === "number" ? formatPrice(data.walletTotalUsers) : (data.walletTotalUsers || "₹0.00")}
+                                    </span>
+                                    <span className="text-[10px] text-[var(--muted)] font-mono block mt-0.5">
+                                        {data.activeWalletsCount || 0} active wallets
+                                    </span>
+                                </div>
+
+                                <div>
+                                    <span className="text-[10px] text-[var(--muted)] block">1Game Balance</span>
+                                    <span className="text-base sm:text-lg font-bold font-mono text-cyan-400">
+                                        {providerBalances.oneGame !== null
+                                            ? (typeof providerBalances.oneGame === 'number' ? `$${providerBalances.oneGame.toFixed(2)}` : String(providerBalances.oneGame))
+                                            : (apiBalance !== null ? (typeof apiBalance === 'number' ? `$${apiBalance.toFixed(2)}` : String(apiBalance)) : "—")}
+                                    </span>
+                                    <span className="text-[10px] text-[var(--muted)] font-mono block mt-0.5">
+                                        USD API Vault
+                                    </span>
+                                </div>
+                            </div>
+
+                            <div className="grid grid-cols-2 gap-2 pt-2.5 border-t border-[var(--border)]/70 text-[11px]">
+                                <div className="flex items-center justify-between px-2.5 py-1.5 rounded-lg bg-[var(--background)] border border-[var(--border)]">
+                                    <span className="text-[10px] text-[var(--muted)]">Topzy Balance</span>
+                                    <span className="font-mono font-bold text-[var(--foreground)]">
+                                        {providerBalances.topzy !== null
+                                            ? (typeof providerBalances.topzy === 'number' ? `₹${providerBalances.topzy.toFixed(2)}` : String(providerBalances.topzy))
+                                            : "—"}
+                                    </span>
+                                </div>
+                                <div className="flex items-center justify-between px-2.5 py-1.5 rounded-lg bg-[var(--background)] border border-[var(--border)]">
+                                    <span className="text-[10px] text-[var(--muted)]">Smile One</span>
+                                    <span className={`text-[10px] font-mono font-semibold ${providerBalances.smileOne !== null ? "text-emerald-400" : "text-[var(--muted)]"}`}>
+                                        {providerBalances.smileOne !== null ? "✓ Connected" : "Not Linked"}
                                     </span>
                                 </div>
                             </div>
                         </div>
 
-                        <MetricCard 
-                            title="Support Queries" 
-                            value={`${data.pendingQueries || 0} Open`} 
-                            subValue={(data.totalQueries || 0) + " Total"}
-                            icon={MessageSquare} 
-                        />
-                        <MetricCard 
-                            title="API Key Users" 
-                            value={data.apiUsers?.toString() || "0"} 
-                            subValue="Developers"
-                            icon={Key} 
-                        />
+                        {/* 3. PLATFORM OPERATIONS & USERS */}
+                        <div className="p-3.5 sm:p-4 rounded-xl bg-[var(--card)] border border-[var(--border)] flex flex-col justify-between shadow-xs hover:border-[var(--accent)]/30 transition-colors">
+                            <div className="flex items-center justify-between pb-2.5 border-b border-[var(--border)]/70">
+                                <span className="text-[11px] font-bold text-[var(--foreground)] uppercase tracking-wider flex items-center gap-1.5">
+                                    <Users size={13} className="text-[var(--accent)]" /> Users & Operations
+                                </span>
+                                <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-purple-500/10 text-purple-400 font-semibold">
+                                    Platform
+                                </span>
+                            </div>
+
+                            <div className="grid grid-cols-2 gap-3 py-3">
+                                <div>
+                                    <span className="text-[10px] text-[var(--muted)] block">Registered Users</span>
+                                    <span className="text-base sm:text-lg font-bold font-mono text-[var(--foreground)]">
+                                        {data.totalUsers?.toString() || "0"}
+                                    </span>
+                                    <span className="text-[10px] text-[var(--accent)] font-mono block mt-0.5">
+                                        +{data.newUsers || 0} new ({timeframeLabel})
+                                    </span>
+                                </div>
+
+                                <div>
+                                    <span className="text-[10px] text-[var(--muted)] block">Active Logged-in</span>
+                                    <span className="text-base sm:text-lg font-bold font-mono text-emerald-400 flex items-center gap-1.5">
+                                        <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+                                        {data.activeUsers?.toString() || "0"}
+                                    </span>
+                                    <span className="text-[10px] text-[var(--muted)] font-mono block mt-0.5">
+                                        Live sessions
+                                    </span>
+                                </div>
+                            </div>
+
+                            <div className="grid grid-cols-2 gap-2 pt-2.5 border-t border-[var(--border)]/70 text-[11px]">
+                                <div className="flex items-center justify-between px-2.5 py-1.5 rounded-lg bg-[var(--background)] border border-[var(--border)]">
+                                    <span className="text-[10px] text-[var(--muted)] flex items-center gap-1">
+                                        <Key size={10} className="text-[var(--accent)]" /> Developers
+                                    </span>
+                                    <span className="font-mono font-bold text-[var(--foreground)]">
+                                        {data.apiUsers || 0} Keys
+                                    </span>
+                                </div>
+                                <div className="flex items-center justify-between px-2.5 py-1.5 rounded-lg bg-[var(--background)] border border-[var(--border)]">
+                                    <span className="text-[10px] text-[var(--muted)] flex items-center gap-1">
+                                        <MessageSquare size={10} className="text-[var(--accent)]" /> Queries
+                                    </span>
+                                    <span className={`font-mono font-bold ${(data.pendingQueries || 0) > 0 ? "text-amber-400" : "text-emerald-400"}`}>
+                                        {data.pendingQueries || 0} Open
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
                     </div>
 
                     {/* 24-HOUR PEAK TRAFFIC HEATMAP */}
@@ -354,7 +338,7 @@ export default function DashboardTab() {
                                 <div className="w-5 h-5 rounded-md bg-[var(--accent)]/10 text-[var(--accent)] flex items-center justify-center shrink-0">
                                     <Gamepad2 size={12} />
                                 </div>
-                                <h3 className="text-xs font-semibold text-[var(--foreground)] truncate">Top Games / Revenue ({timeframe}d)</h3>
+                                <h3 className="text-xs font-semibold text-[var(--foreground)] truncate">Top Games / Revenue ({timeframeLabel})</h3>
                             </div>
                             <div className="space-y-2">
                                 {(!data.topGames || data.topGames.length === 0) ? (
@@ -362,7 +346,7 @@ export default function DashboardTab() {
                                 ) : (
                                     data.topGames.map((g, i) => (
                                         <div key={g.gameSlug} className="flex items-center justify-between p-2 rounded-lg bg-[var(--background)] border border-[var(--border)] gap-2">
-                                            <div className="flex items-center gap-2 min-w-0">
+                                             <div className="flex items-center gap-2 min-w-0">
                                                 <span className="text-[10px] font-mono text-[var(--muted)] w-4 text-center shrink-0">#{i + 1}</span>
                                                 <div className="min-w-0">
                                                     <p className="text-xs font-medium text-[var(--foreground)] truncate uppercase">{g.gameSlug}</p>
@@ -384,7 +368,7 @@ export default function DashboardTab() {
                                 <div className="w-5 h-5 rounded-md bg-[var(--accent)]/10 text-[var(--accent)] flex items-center justify-center shrink-0">
                                     <CreditCard size={12} />
                                 </div>
-                                <h3 className="text-xs font-semibold text-[var(--foreground)] truncate">Payment Methods ({timeframe}d)</h3>
+                                <h3 className="text-xs font-semibold text-[var(--foreground)] truncate">Payment Methods ({timeframeLabel})</h3>
                             </div>
                             <div className="space-y-2">
                                 {(!data.paymentMethods || data.paymentMethods.length === 0) ? (

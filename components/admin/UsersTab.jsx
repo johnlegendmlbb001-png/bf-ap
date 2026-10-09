@@ -2,9 +2,8 @@
 
 import { useEffect, useState, useRef } from "react";
 import {
-  Search, RefreshCcw, User, Shield, ShieldAlert, ShieldCheck,
-  Mail, Activity, Filter, X, ChevronDown, Loader2, Users,
-  Tag, Plus, Crown
+  RefreshCcw, User, ShieldAlert,
+  Activity, X, ChevronDown, Crown, ChevronRight
 } from "lucide-react";
 import apiClient from "@/utils/apiClient";
 import CopyButton from "@/components/UI/CopyButton";
@@ -131,32 +130,66 @@ export default function UsersTab() {
       </div>
 
       {/* ── SEARCH + FILTER ── */}
-      <div className="flex gap-2">
-        <AdminSearchInput
-          value={search}
-          onChange={(val) => {
-            setPage(1);
-            setSearch(val);
-          }}
-          placeholder="Search by name, email…"
-          maxWidth="max-w-none"
-        />
-        <button
-          onClick={() => setShowFilters(true)}
-          className={`px-3 py-2 rounded-lg border text-xs flex items-center gap-1.5 transition-colors ${
-            filters.userType || filters.from || filters.to
-              ? "bg-[var(--accent)] text-white border-[var(--accent)]"
-              : "bg-[var(--card)] border-[var(--border)] text-[var(--muted)] hover:text-[var(--foreground)]"
-          }`}
-        >
-          <Filter size={12} /> Filter
-        </button>
-      </div>
+      <AdminSearchInput
+        value={search}
+        onChange={(val) => {
+          setPage(1);
+          setSearch(val);
+        }}
+        placeholder="Search by name, email…"
+        maxWidth="max-w-none"
+        onFilter={() => setShowFilters(true)}
+        hasActiveFilter={Boolean(filters.userType || filters.from || filters.to)}
+        filterTitle="Filter users"
+      />
 
-      {/* ── TABLE ── */}
+      {/* ── TABLE & LIST ── */}
       {loading ? (
-        <div className="py-20 flex items-center justify-center">
-          <Loader2 size={22} className="animate-spin text-[var(--accent)]" />
+        <div className="space-y-2.5 animate-pulse">
+          {/* Desktop skeleton */}
+          <div className="hidden lg:block rounded-xl overflow-hidden border border-[var(--border)] bg-[var(--card)]">
+            <div className="h-10 bg-[var(--background)] border-b border-[var(--border)]" />
+            {[1, 2, 3, 4, 5, 6].map((i) => (
+              <div key={i} className="px-4 py-3 flex items-center justify-between border-b border-[var(--border)]/40 gap-4">
+                <div className="flex items-center gap-2.5">
+                  <div className="w-8 h-8 rounded-lg bg-[var(--background)]" />
+                  <div className="space-y-1">
+                    <div className="h-3 w-28 bg-[var(--background)] rounded" />
+                    <div className="h-2 w-16 bg-[var(--background)] rounded" />
+                  </div>
+                </div>
+                <div className="h-3 w-36 bg-[var(--background)] rounded" />
+                <div className="h-3 w-8 bg-[var(--background)] rounded" />
+                <div className="h-5 w-16 bg-[var(--background)] rounded-full" />
+                <div className="h-3 w-20 bg-[var(--background)] rounded" />
+                <div className="h-3 w-20 bg-[var(--background)] rounded" />
+                <div className="h-7 w-24 bg-[var(--background)] rounded-lg" />
+              </div>
+            ))}
+          </div>
+
+          {/* Mobile skeleton */}
+          <div className="lg:hidden space-y-2">
+            {[1, 2, 3, 4].map((i) => (
+              <div key={i} className="p-3.5 rounded-xl border border-[var(--border)] bg-[var(--card)] space-y-2.5">
+                <div className="flex items-start justify-between gap-2">
+                  <div className="flex items-center gap-2.5">
+                    <div className="w-8 h-8 rounded-lg bg-[var(--background)]" />
+                    <div className="space-y-1">
+                      <div className="h-3 w-28 bg-[var(--background)] rounded" />
+                      <div className="h-2.5 w-40 bg-[var(--background)] rounded" />
+                    </div>
+                  </div>
+                  <div className="h-6 w-16 bg-[var(--background)] rounded-lg" />
+                </div>
+                <div className="flex justify-between pt-2 border-t border-[var(--border)]/40">
+                  <div className="h-2.5 w-16 bg-[var(--background)] rounded" />
+                  <div className="h-2.5 w-20 bg-[var(--background)] rounded" />
+                  <div className="h-2.5 w-20 bg-[var(--background)] rounded" />
+                </div>
+              </div>
+            ))}
+          </div>
         </div>
       ) : (
         <>
@@ -234,28 +267,34 @@ export default function UsersTab() {
           {/* Mobile */}
           <div className="lg:hidden space-y-2.5">
             {users.map(u => (
-              <div key={u._id} onClick={() => setSelectedUser(u)} className="p-3.5 rounded-xl bg-[var(--card)] border border-[var(--border)] cursor-pointer hover:border-[var(--accent)]/30 transition-all shadow-sm space-y-2.5">
+              <div key={u._id} className="p-3.5 rounded-xl bg-[var(--card)] border border-[var(--border)] shadow-sm space-y-2.5">
+                {/* Header: Avatar, Name, Email, Role */}
                 <div className="flex items-start justify-between gap-2">
                   <div className="flex items-center gap-2.5 min-w-0 flex-1">
                     <Avatar user={u} />
                     <div className="min-w-0 flex-1">
-                      <p className="text-xs font-semibold text-[var(--foreground)] truncate">{u.name}</p>
-                      <div className="flex items-center gap-1 text-[10px] font-mono text-[var(--muted)]" onClick={e => e.stopPropagation()}>
+                      <div className="flex items-center gap-1.5 flex-wrap">
+                        <p className="text-xs font-semibold text-[var(--foreground)] truncate">{u.name}</p>
+                        {u.tags && u.tags.length > 0 && (
+                          <div className="flex gap-1 flex-wrap">
+                            {u.tags.map(tag => (
+                              <span key={tag} className={`px-1.5 py-0.2 rounded text-[9px] font-medium ${tagColor(tag)}`}>#{tag}</span>
+                            ))}
+                          </div>
+                        )}
+                      </div>
+                      <div className="flex items-center gap-1 text-[10px] font-mono text-[var(--muted)]">
                         <span className="truncate">{u.email}</span>
                         {u.email && (
                           <CopyButton text={u.email} variant="icon" iconSize={10} className="p-0.5 text-[var(--muted)] hover:text-[var(--accent)]" title="Copy Gmail" />
                         )}
                       </div>
-                      <p className="text-[10px] text-[var(--muted)] font-mono truncate mt-0.5">ID: {u.userId}</p>
-                      {u.phone && <p className="text-[10px] text-[var(--muted)] truncate">{u.phone}</p>}
-                      {u.tags && u.tags.length > 0 && (
-                        <div className="flex gap-1 mt-1 flex-wrap">
-                          {u.tags.map(tag => <span key={tag} className={`px-1.5 py-0.5 rounded text-[9px] font-medium ${tagColor(tag)}`}>#{tag}</span>)}
-                        </div>
-                      )}
+                      <p className="text-[10px] text-[var(--muted)] font-mono truncate">ID: {u.userId}</p>
                     </div>
                   </div>
-                  <div onClick={e => e.stopPropagation()} className="shrink-0">
+
+                  {/* Role picker */}
+                  <div className="shrink-0">
                     <RoleDropdown
                       value={u.userType} compact
                       disabled={updatingUserId === u.userId || u.userType === "owner"}
@@ -264,10 +303,20 @@ export default function UsersTab() {
                   </div>
                 </div>
 
-                <div className="flex items-center justify-between pt-2 border-t border-[var(--border)]/40 text-[10px] text-[var(--muted)] flex-wrap gap-2">
-                  <span className="font-medium text-[var(--foreground)]">{u.totalOrders || 0} orders</span>
-                  <span>Joined {formatDate(u.createdAt)}</span>
-                  <span>Active {u.lastLogin ? formatDate(u.lastLogin) : "Never"}</span>
+                {/* Footer: Order count, Activity, Details button */}
+                <div className="flex items-center justify-between pt-2 border-t border-[var(--border)]/40 text-[10px] text-[var(--muted)]">
+                  <div className="flex items-center gap-3">
+                    <span className="font-semibold text-[var(--foreground)]">{u.totalOrders || 0} orders</span>
+                    <span>Active {u.lastLogin ? formatDate(u.lastLogin) : "Never"}</span>
+                  </div>
+
+                  <button
+                    onClick={() => setSelectedUser(u)}
+                    className="flex items-center gap-1 font-medium text-[var(--accent)] hover:underline active:scale-95 transition-all text-[11px]"
+                  >
+                    <span>Details</span>
+                    <ChevronRight size={12} />
+                  </button>
                 </div>
               </div>
             ))}
@@ -286,37 +335,39 @@ export default function UsersTab() {
       {/* ── USER DETAIL DRAWER ── */}
       {selectedUser && (
         <div className="fixed inset-0 z-[1100] flex justify-end">
-          <div className="absolute inset-0 bg-black/50 backdrop-blur-sm" onClick={() => setSelectedUser(null)} />
-          <div className="relative w-full max-w-sm bg-[var(--card)] border-l border-[var(--border)] shadow-2xl flex flex-col">
-            <div className="flex items-center justify-between p-4 border-b border-[var(--border)]">
+          <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={() => setSelectedUser(null)} />
+          <div className="relative w-full max-w-sm bg-[var(--card)] border-l border-[var(--border)] shadow-2xl flex flex-col h-full">
+            <div className="flex items-center justify-between px-5 py-3.5 border-b border-[var(--border)]">
               <h3 className="text-sm font-semibold text-[var(--foreground)]">User Details</h3>
-              <button onClick={() => setSelectedUser(null)} className="p-1.5 rounded-lg hover:bg-[var(--foreground)]/5 text-[var(--muted)] transition-colors">
-                <X size={16} />
+              <button onClick={() => setSelectedUser(null)} className="w-7 h-7 rounded-lg bg-[var(--foreground)]/[0.04] flex items-center justify-center text-[var(--muted)] hover:text-[var(--foreground)] hover:bg-[var(--foreground)]/10 transition-colors">
+                <X size={15} />
               </button>
             </div>
 
-            <div className="flex-1 overflow-y-auto p-4 space-y-5">
-              {/* Profile */}
-              <div className="flex items-center gap-3">
+            <div className="flex-1 overflow-y-auto p-5 space-y-4">
+              {/* Profile Card */}
+              <div className="flex items-center gap-3 p-3 rounded-xl bg-[var(--background)] border border-[var(--border)]/60">
                 <Avatar user={selectedUser} size="lg" />
-                <div>
-                  <p className="font-semibold text-[var(--foreground)]">{selectedUser.name}</p>
-                  <span className={`px-2 py-0.5 rounded text-[10px] font-medium capitalize ${ROLE_STYLES[selectedUser.userType] || ROLE_STYLES.user}`}>
-                    {selectedUser.userType}
-                  </span>
-                  <p className="text-[10px] text-[var(--muted)] font-mono mt-0.5">{selectedUser.userId}</p>
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-center gap-1.5 flex-wrap">
+                    <p className="text-xs font-bold text-[var(--foreground)] truncate">{selectedUser.name}</p>
+                    <span className={`px-1.5 py-0.2 rounded text-[9px] font-medium uppercase tracking-wider ${ROLE_STYLES[selectedUser.userType] || ROLE_STYLES.user}`}>
+                      {selectedUser.userType}
+                    </span>
+                  </div>
+                  <p className="text-[10px] text-[var(--muted)] font-mono mt-0.5 truncate">ID: {selectedUser.userId}</p>
                 </div>
               </div>
 
               {/* Tags */}
-              <div>
-                <p className="text-[10px] text-[var(--muted)] mb-2">Category tag <span className="opacity-50">(1 max)</span></p>
+              <div className="space-y-1.5">
+                <p className="text-[10px] font-semibold text-[var(--muted)] uppercase tracking-wider">Category Tag</p>
                 <div className="flex flex-wrap gap-1.5">
                   {ALLOWED_TAGS.map(tag => {
                     const active = selectedUser.tags?.includes(tag);
                     return (
                       <button key={tag} onClick={() => active ? removeTag(selectedUser, tag) : addTag(selectedUser, tag)}
-                        className={`px-2.5 py-1 rounded-lg text-[10px] font-medium transition-all ${active ? tagColor(tag) + " ring-1 ring-current" : "bg-[var(--background)] border border-[var(--border)] text-[var(--muted)] hover:text-[var(--foreground)]"}`}>
+                        className={`px-2 py-1 rounded-md text-[10px] font-medium transition-all ${active ? tagColor(tag) + " ring-1 ring-current font-semibold" : "bg-[var(--background)] border border-[var(--border)] text-[var(--muted)] hover:text-[var(--foreground)]"}`}>
                         {active ? `✓ ${tag}` : `+ ${tag}`}
                       </button>
                     );
@@ -325,31 +376,44 @@ export default function UsersTab() {
               </div>
 
               {/* Role change */}
-              <div>
-                <p className="text-[10px] text-[var(--muted)] mb-2">Change role</p>
+              <div className="space-y-1.5">
+                <p className="text-[10px] font-semibold text-[var(--muted)] uppercase tracking-wider">Change Role</p>
                 <RoleDropdown
                   value={selectedUser.userType}
                   disabled={updatingUserId === selectedUser.userId || selectedUser.userType === "owner"}
                   onChange={v => { changeUserRole(selectedUser.userId, v); setSelectedUser(null); }}
                 />
-                {selectedUser.userType === "owner" && <p className="text-[10px] text-rose-500 mt-1">Owner role cannot be changed.</p>}
+                {selectedUser.userType === "owner" && <p className="text-[10px] text-rose-500">Owner role cannot be changed.</p>}
               </div>
 
-              {/* Info */}
-              <div className="space-y-3 pt-2 border-t border-[var(--border)]">
-                {[
-                  ["Email",       selectedUser.email],
-                  ["Phone",       selectedUser.phone || "Not provided"],
-                  ["Orders",      selectedUser.totalOrders || 0],
-                  ["Joined",      formatDate(selectedUser.createdAt, true)],
-                  ["Last Active", selectedUser.lastLogin ? formatDateTime(selectedUser.lastLogin) : "Never"],
-                  ["Last IP",     selectedUser.lastLoginIp || "Not recorded"],
-                ].map(([label, val]) => (
-                  <div key={label} className="flex flex-col pb-2 border-b border-[var(--border)]">
-                    <span className="text-[10px] text-[var(--muted)]">{label}</span>
-                    <span className="text-xs font-medium text-[var(--foreground)] mt-0.5">{val}</span>
+              {/* Info Group */}
+              <div className="space-y-2 rounded-xl bg-[var(--background)] p-3 border border-[var(--border)]/60 text-xs">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-[10px] text-[var(--muted)]">Email</span>
+                  <span className="font-medium text-[var(--foreground)] truncate max-w-[200px]">{selectedUser.email}</span>
+                </div>
+                <div className="flex items-center justify-between gap-2 pt-1.5 border-t border-[var(--border)]/40">
+                  <span className="text-[10px] text-[var(--muted)]">Phone</span>
+                  <span className="font-mono text-[var(--foreground)]">{selectedUser.phone || "Not provided"}</span>
+                </div>
+                <div className="flex items-center justify-between gap-2 pt-1.5 border-t border-[var(--border)]/40">
+                  <span className="text-[10px] text-[var(--muted)]">Total Orders</span>
+                  <span className="font-semibold text-[var(--accent)]">{selectedUser.totalOrders || 0}</span>
+                </div>
+                <div className="flex items-center justify-between gap-2 pt-1.5 border-t border-[var(--border)]/40">
+                  <span className="text-[10px] text-[var(--muted)]">Joined</span>
+                  <span className="text-[11px] text-[var(--muted)]">{formatDate(selectedUser.createdAt, true)}</span>
+                </div>
+                <div className="flex items-center justify-between gap-2 pt-1.5 border-t border-[var(--border)]/40">
+                  <span className="text-[10px] text-[var(--muted)]">Last Active</span>
+                  <span className="font-mono text-[11px] text-[var(--foreground)]">{selectedUser.lastLogin ? formatDateTime(selectedUser.lastLogin) : "Never"}</span>
+                </div>
+                {selectedUser.lastLoginIp && (
+                  <div className="flex items-center justify-between gap-2 pt-1.5 border-t border-[var(--border)]/40">
+                    <span className="text-[10px] text-[var(--muted)]">Last IP</span>
+                    <span className="font-mono text-[10px] text-[var(--muted)]">{selectedUser.lastLoginIp.split(",")[0]}</span>
                   </div>
-                ))}
+                )}
               </div>
             </div>
           </div>
@@ -471,12 +535,24 @@ function RoleDropdown({ value, onChange, disabled, compact }) {
 
 /* ── AVATAR ── */
 function Avatar({ user, size = "md" }) {
-  const sz = size === "lg" ? "w-11 h-11" : size === "sm" ? "w-6 h-6" : "w-8 h-8";
-  const initials = user.userId?.replace(/[^A-Za-z]/g, "").slice(0, 2).toUpperCase() || "U";
-  if (user.avatar) return <img src={user.avatar} alt={user.name} className={`${sz} rounded-lg object-cover border border-[var(--border)]`} />;
+  const [imgError, setImgError] = useState(false);
+  const sz = size === "lg" ? "w-11 h-11 text-sm" : size === "sm" ? "w-6 h-6 text-[10px]" : "w-8 h-8 text-xs";
+  const initials = user?.name ? user.name.slice(0, 2).toUpperCase() : (user?.userId?.replace(/[^A-Za-z]/g, "").slice(0, 2).toUpperCase() || "U");
+
+  if (user?.avatar && !imgError) {
+    return (
+      <img
+        src={user.avatar}
+        alt={user.name || "User"}
+        onError={() => setImgError(true)}
+        className={`${sz} rounded-lg object-cover border border-[var(--border)] shrink-0`}
+      />
+    );
+  }
+
   return (
-    <div className={`${sz} rounded-lg flex items-center justify-center text-xs font-semibold text-white bg-[var(--accent)]`}>
-      {size === "lg" ? <User size={16} /> : initials}
+    <div className={`${sz} rounded-lg flex items-center justify-center font-semibold text-white bg-gradient-to-br from-[var(--accent)] to-purple-600 shrink-0 shadow-sm`}>
+      {size === "lg" ? (user?.name?.slice(0, 2).toUpperCase() || <User size={16} />) : initials}
     </div>
   );
 }

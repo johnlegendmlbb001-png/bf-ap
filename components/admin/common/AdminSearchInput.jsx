@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect } from "react";
-import { Search, X } from "lucide-react";
+import { Search, X, Filter } from "lucide-react";
 
 export default function AdminSearchInput({
   value,
@@ -10,7 +10,10 @@ export default function AdminSearchInput({
   debounceMs = 350,
   placeholder = "Search...",
   className = "",
-  maxWidth = "max-w-sm"
+  maxWidth = "max-w-md",
+  onFilter,
+  hasActiveFilter = false,
+  filterTitle = "Filter"
 }) {
   // If parent wants debounced updates directly via callback
   useEffect(() => {
@@ -29,27 +32,47 @@ export default function AdminSearchInput({
   return (
     <div className={`relative flex-1 ${maxWidth} ${className}`}>
       <Search
-        className="absolute left-2.5 top-1/2 -translate-y-1/2 text-[var(--muted)] pointer-events-none"
-        size={12}
+        className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--muted)] pointer-events-none"
+        size={14}
       />
       <input
         type="text"
         value={value}
         onChange={(e) => onChange?.(e.target.value)}
         placeholder={placeholder}
-        className="w-full pl-7 pr-7 py-1.5 rounded-lg bg-[var(--card)] border border-[var(--border)] text-xs text-[var(--foreground)] focus:outline-none focus:border-[var(--accent)] placeholder:text-[var(--muted)]/60 transition-all"
+        className={`w-full pl-9 py-2 rounded-xl bg-[var(--card)] border border-[var(--border)] text-xs text-[var(--foreground)] focus:outline-none focus:border-[var(--accent)] placeholder:text-[var(--muted)]/60 transition-all ${
+          onFilter ? (value ? "pr-16" : "pr-9") : (value ? "pr-8" : "pr-3.5")
+        }`}
       />
-      {value ? (
-        <button
-          type="button"
-          onClick={handleClear}
-          className="absolute right-2 top-1/2 -translate-y-1/2 text-[var(--muted)] hover:text-[var(--foreground)] p-0.5 rounded transition-colors"
-          title="Clear search"
-          aria-label="Clear search"
-        >
-          <X size={11} />
-        </button>
-      ) : null}
+      <div className="absolute right-2 top-1/2 -translate-y-1/2 flex items-center gap-1">
+        {value ? (
+          <button
+            type="button"
+            onClick={handleClear}
+            className="text-[var(--muted)] hover:text-[var(--foreground)] p-1 rounded-full hover:bg-[var(--foreground)]/5 transition-colors"
+            title="Clear search"
+            aria-label="Clear search"
+          >
+            <X size={12} />
+          </button>
+        ) : null}
+
+        {onFilter && (
+          <button
+            type="button"
+            onClick={onFilter}
+            className={`w-7 h-7 rounded-full transition-all flex items-center justify-center ${
+              hasActiveFilter
+                ? "bg-[var(--accent)] text-white shadow-sm ring-2 ring-[var(--accent)]/30 border border-transparent"
+                : "border border-[var(--border)] bg-[var(--background)]/60 text-[var(--muted)] hover:text-[var(--foreground)] hover:bg-[var(--foreground)]/10"
+            }`}
+            title={filterTitle}
+            aria-label={filterTitle}
+          >
+            <Filter size={12} />
+          </button>
+        )}
+      </div>
     </div>
   );
 }

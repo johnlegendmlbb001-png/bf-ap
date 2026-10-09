@@ -1,27 +1,42 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { FiSettings, FiCheckCircle, FiAlertCircle, FiLoader } from "react-icons/fi";
+import { 
+    Settings, 
+    CheckCircle2, 
+    AlertCircle, 
+    Loader2, 
+    ShieldAlert, 
+    KeyRound, 
+    Globe, 
+    Users, 
+    Gamepad2,
+    Check
+} from "lucide-react";
 import apiClient from "@/utils/apiClient";
+import InfoTooltip from "@/components/UI/InfoTooltip";
 
 const PROVIDER_OPTIONS = [
     {
         value: "1game",
         label: "1Game",
-        description: "Use 1Game as the fulfillment provider for MLBB Weekly Pass orders.",
-        color: "bg-blue-500",
+        description: "Fulfillment provider for MLBB Weekly Pass orders via 1Game API.",
+        accentColor: "text-blue-400 bg-blue-500/10 border-blue-500/20",
+        dotColor: "bg-blue-400",
     },
     {
         value: "smileone",
         label: "Smile One",
-        description: "Use Smile One as the fulfillment provider for MLBB Weekly Pass orders.",
-        color: "bg-purple-500",
+        description: "Fulfillment provider for MLBB Weekly Pass orders via Smile One API.",
+        accentColor: "text-purple-400 bg-purple-500/10 border-purple-500/20",
+        dotColor: "bg-purple-400",
     },
     {
         value: "topzy",
         label: "Topzy",
-        description: "Use Topzy as the fulfillment provider for MLBB Weekly Pass orders.",
-        color: "bg-emerald-500",
+        description: "Fulfillment provider for MLBB Weekly Pass orders via Topzy API.",
+        accentColor: "text-emerald-400 bg-emerald-500/10 border-emerald-500/20",
+        dotColor: "bg-emerald-400",
     },
 ];
 
@@ -163,152 +178,187 @@ const SettingsTab = () => {
 
     if (loading) {
         return (
-            <div className="flex flex-col items-center justify-center py-20 gap-4">
-                <FiLoader className="w-10 h-10 animate-spin text-[var(--accent)]" />
-                <p className="text-[var(--muted)]">Loading settings...</p>
+            <div className="space-y-6 max-w-2xl animate-pulse">
+                {/* Header Skeleton */}
+                <div className="space-y-2">
+                    <div className="h-5 w-40 bg-[var(--card)] rounded-md" />
+                    <div className="h-3 w-64 bg-[var(--card)]/60 rounded-md" />
+                </div>
+
+                {/* Toggles Card Skeleton */}
+                <div className="bg-[var(--card)] border border-[var(--border)] rounded-2xl divide-y divide-[var(--border)] overflow-hidden">
+                    {[1, 2, 3, 4].map((i) => (
+                        <div key={i} className="p-3.5 sm:p-4 flex items-center justify-between gap-4">
+                            <div className="flex items-center gap-2">
+                                <div className="h-4 w-32 sm:w-44 bg-[var(--background)] rounded-md" />
+                                <div className="w-4 h-4 rounded-full bg-[var(--background)]" />
+                            </div>
+                            <div className="h-5 w-9 rounded-full bg-[var(--background)] shrink-0" />
+                        </div>
+                    ))}
+                </div>
+
+                {/* Providers Skeleton */}
+                <div className="space-y-3 pt-2">
+                    <div className="flex items-center gap-2">
+                        <div className="h-4 w-48 bg-[var(--card)] rounded-md" />
+                        <div className="w-4 h-4 rounded-full bg-[var(--card)]" />
+                    </div>
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                        {[1, 2, 3].map((i) => (
+                            <div key={i} className="p-3 rounded-xl border border-[var(--border)] bg-[var(--card)] flex items-center justify-between">
+                                <div className="flex items-center gap-2">
+                                    <div className="w-2.5 h-2.5 rounded-full bg-[var(--background)] shrink-0" />
+                                    <div className="h-3.5 w-20 bg-[var(--background)] rounded-md" />
+                                </div>
+                                <div className="h-4 w-10 bg-[var(--background)] rounded-md" />
+                            </div>
+                        ))}
+                    </div>
+                </div>
             </div>
         );
     }
 
+    const SETTING_ITEMS = [
+        {
+            id: "maintenance",
+            title: "Maintenance Mode",
+            info: "When enabled, users will see a maintenance message and won't be able to access the site. Admin and owner panels remain accessible for you.",
+            icon: ShieldAlert,
+            iconBg: "text-rose-400 bg-rose-500/10 border-rose-500/20",
+            active: settings.maintenanceMode,
+            onToggle: toggleMaintenance,
+            activeColor: "bg-rose-500",
+            statusText: settings.maintenanceMode ? "Enabled" : "Disabled",
+            statusColor: settings.maintenanceMode ? "text-rose-400" : "text-[var(--muted)]",
+        },
+        {
+            id: "api",
+            title: "B2B API Service",
+            info: "When disabled, new external API orders will be instantly rejected without deducting wallet balances. Frontend website orders will still work normally.",
+            icon: KeyRound,
+            iconBg: "text-emerald-400 bg-emerald-500/10 border-emerald-500/20",
+            active: settings.apiServiceEnabled,
+            onToggle: toggleApiService,
+            activeColor: "bg-emerald-500",
+            statusText: settings.apiServiceEnabled ? "Active" : "Disabled",
+            statusColor: settings.apiServiceEnabled ? "text-emerald-400" : "text-[var(--muted)]",
+        },
+        {
+            id: "website",
+            title: "Website Direct Checkout",
+            info: "When disabled, new orders from your direct website checkout will be instantly rejected without deducting wallet balances.",
+            icon: Globe,
+            iconBg: "text-blue-400 bg-blue-500/10 border-blue-500/20",
+            active: settings.websiteOrdersEnabled,
+            onToggle: toggleWebsiteOrders,
+            activeColor: "bg-blue-500",
+            statusText: settings.websiteOrdersEnabled ? "Active" : "Disabled",
+            statusColor: settings.websiteOrdersEnabled ? "text-blue-400" : "text-[var(--muted)]",
+        },
+        {
+            id: "members",
+            title: "Members Only Orders",
+            info: "When enabled, only logged in users with member/reseller access can place orders. Normal users will be rejected.",
+            icon: Users,
+            iconBg: "text-purple-400 bg-purple-500/10 border-purple-500/20",
+            active: settings.memberOnlyOrdersEnabled,
+            onToggle: toggleMemberOnlyOrders,
+            activeColor: "bg-purple-500",
+            statusText: settings.memberOnlyOrdersEnabled ? "Members Only" : "Public",
+            statusColor: settings.memberOnlyOrdersEnabled ? "text-purple-400" : "text-[var(--muted)]",
+        },
+    ];
+
     return (
         <div className="space-y-6 max-w-2xl">
+            {/* Header */}
             <div>
-                <h2 className="text-lg sm:text-xl font-black italic uppercase tracking-tighter text-[var(--foreground)] leading-none flex items-center gap-2">
-                    <FiSettings size={18} className="text-[var(--accent)]" />
-                    Main Settings
+                <h2 className="text-base sm:text-lg font-bold text-[var(--foreground)] flex items-center gap-2">
+                    <Settings size={16} className="text-[var(--accent)]" />
+                    System Settings
                 </h2>
-                <p className="text-[9px] sm:text-[10px] font-bold text-[var(--muted)] uppercase tracking-widest mt-1.5">
-                    Manage your website status and background settings.
+                <p className="text-[11px] text-[var(--muted)] mt-0.5">
+                    Toggle platform availability and fulfillment routing
                 </p>
             </div>
 
-            <div className="flex flex-col -mx-3 sm:-mx-4">
-                <div className="px-3 sm:px-4 py-3 sm:py-4 flex items-center justify-between gap-6 border-b border-[var(--border)] hover:bg-[var(--foreground)]/[0.02] transition-colors">
-                    <div>
-                        <h3 className="font-bold text-sm text-[var(--foreground)]">Maintenance Mode</h3>
-                        <p className="text-[10px] text-[var(--muted)] mt-0.5 leading-relaxed max-w-md">
-                            When enabled, users will see a maintenance message and won't be able to access the site.
-                            Admin panel remains accessible for you.
-                        </p>
-                    </div>
-
-                    <button
-                        onClick={toggleMaintenance}
-                        disabled={saving}
-                        className={`
-              relative inline-flex h-5 w-9 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none 
-              ${settings.maintenanceMode ? "bg-[var(--accent)]" : "bg-gray-700"}
-              ${saving ? "opacity-50 cursor-not-allowed" : ""}
-            `}
-                    >
-                        <span
-                            className={`
-                pointer-events-none inline-block h-4 w-4 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out
-                ${settings.maintenanceMode ? "translate-x-4" : "translate-x-0"}
-              `}
-                        />
-                    </button>
+            {/* Notification alert */}
+            {message.text && (
+                <div className={`p-3 rounded-xl flex items-center gap-2 text-xs font-medium border ${
+                    message.type === "success" 
+                        ? "text-emerald-400 bg-emerald-500/10 border-emerald-500/20" 
+                        : "text-rose-400 bg-rose-500/10 border-rose-500/20"
+                }`}>
+                    {message.type === "success" ? <CheckCircle2 size={14} className="shrink-0" /> : <AlertCircle size={14} className="shrink-0" />}
+                    <span>{message.text}</span>
                 </div>
+            )}
 
-                {message.text && (
-                    <div className={`px-3 sm:px-4 py-3 flex items-center gap-2 text-xs ${message.type === "success" ? "text-green-500 bg-green-500/10" : "text-red-500 bg-red-500/10"}`}>
-                        {message.type === "success" ? <FiCheckCircle size={14} /> : <FiAlertCircle size={14} />}
-                        {message.text}
-                    </div>
-                )}
+            {/* ── CORE TOGGLES (HIGH-DENSITY CARD UX) ── */}
+            <div className="bg-[var(--card)] border border-[var(--border)] rounded-2xl divide-y divide-[var(--border)] shadow-xs">
+                {SETTING_ITEMS.map((item) => {
+                    const IconComponent = item.icon;
+                    return (
+                        <div
+                            key={item.id}
+                            className="p-3.5 sm:p-4 flex items-center justify-between gap-4 hover:bg-[var(--foreground)]/[0.015] transition-colors"
+                        >
+                            {/* Icon + Title + Info Tooltip */}
+                            <div className="flex items-center gap-2.5 min-w-0">
+                                <div className={`w-7 h-7 rounded-lg border flex items-center justify-center shrink-0 ${item.iconBg}`}>
+                                    <IconComponent size={13} />
+                                </div>
+                                <div className="flex items-center gap-2 min-w-0">
+                                    <span className="font-semibold text-xs sm:text-sm text-[var(--foreground)] truncate">
+                                        {item.title}
+                                    </span>
+                                    <InfoTooltip title={item.title} content={item.info} />
+                                    <span className={`text-[10px] font-mono font-medium hidden sm:inline ml-1 ${item.statusColor}`}>
+                                        ({item.statusText})
+                                    </span>
+                                </div>
+                            </div>
 
-                <div className="px-3 sm:px-4 py-3 sm:py-4 flex items-center justify-between gap-6 border-b border-[var(--border)] hover:bg-[var(--foreground)]/[0.02] transition-colors">
-                    <div>
-                        <h3 className="font-bold text-sm text-[var(--foreground)]">B2B API Service</h3>
-                        <p className="text-[10px] text-[var(--muted)] mt-0.5 leading-relaxed max-w-md">
-                            When disabled, new external API orders will be instantly rejected without deducting wallet balances. (Frontend website orders will still work normally).
-                        </p>
-                    </div>
-
-                    <button
-                        onClick={toggleApiService}
-                        disabled={saving}
-                        className={`
-              relative inline-flex h-5 w-9 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none 
-              ${settings.apiServiceEnabled ? "bg-emerald-500" : "bg-gray-700"}
-              ${saving ? "opacity-50 cursor-not-allowed" : ""}
-            `}
-                    >
-                        <span
-                            className={`
-                pointer-events-none inline-block h-4 w-4 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out
-                ${settings.apiServiceEnabled ? "translate-x-4" : "translate-x-0"}
-              `}
-                        />
-                    </button>
-                </div>
-                
-                <div className="px-3 sm:px-4 py-3 sm:py-4 flex items-center justify-between gap-6 border-b border-[var(--border)] hover:bg-[var(--foreground)]/[0.02] transition-colors">
-                    <div>
-                        <h3 className="font-bold text-sm text-[var(--foreground)]">Website Orders</h3>
-                        <p className="text-[10px] text-[var(--muted)] mt-0.5 leading-relaxed max-w-md">
-                            When disabled, new orders from your direct website checkout will be instantly rejected without deducting wallet balances.
-                        </p>
-                    </div>
-
-                    <button
-                        onClick={toggleWebsiteOrders}
-                        disabled={saving}
-                        className={`
-              relative inline-flex h-5 w-9 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none 
-              ${settings.websiteOrdersEnabled ? "bg-blue-500" : "bg-gray-700"}
-              ${saving ? "opacity-50 cursor-not-allowed" : ""}
-            `}
-                    >
-                        <span
-                            className={`
-                pointer-events-none inline-block h-4 w-4 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out
-                ${settings.websiteOrdersEnabled ? "translate-x-4" : "translate-x-0"}
-              `}
-                        />
-                    </button>
-                </div>
-                
-                <div className="px-3 sm:px-4 py-3 sm:py-4 flex items-center justify-between gap-6 border-b border-[var(--border)] hover:bg-[var(--foreground)]/[0.02] transition-colors">
-                    <div>
-                        <h3 className="font-bold text-sm text-[var(--foreground)]">Members Only Orders</h3>
-                        <p className="text-[10px] text-[var(--muted)] mt-0.5 leading-relaxed max-w-md">
-                            When enabled, only logged in users with member/reseller access can place orders. Normal users will be rejected.
-                        </p>
-                    </div>
-
-                    <button
-                        onClick={toggleMemberOnlyOrders}
-                        disabled={saving}
-                        className={`
-              relative inline-flex h-5 w-9 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none 
-              ${settings.memberOnlyOrdersEnabled ? "bg-purple-500" : "bg-gray-700"}
-              ${saving ? "opacity-50 cursor-not-allowed" : ""}
-            `}
-                    >
-                        <span
-                            className={`
-                pointer-events-none inline-block h-4 w-4 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out
-                ${settings.memberOnlyOrdersEnabled ? "translate-x-4" : "translate-x-0"}
-              `}
-                        />
-                    </button>
-                </div>
+                            {/* Toggle switch */}
+                            <button
+                                onClick={item.onToggle}
+                                disabled={saving}
+                                className={`
+                                    relative inline-flex h-5 w-9 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none 
+                                    ${item.active ? item.activeColor : "bg-neutral-700"}
+                                    ${saving ? "opacity-50 cursor-not-allowed" : ""}
+                                `}
+                            >
+                                <span
+                                    className={`
+                                        pointer-events-none inline-block h-4 w-4 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out
+                                        ${item.active ? "translate-x-4" : "translate-x-0"}
+                                    `}
+                                />
+                            </button>
+                        </div>
+                    );
+                })}
             </div>
 
-            {/* ===== MLBB WEEKLY PASS PROVIDER ===== */}
-            <div className="pt-2">
-                <h2 className="text-lg sm:text-xl font-black italic uppercase tracking-tighter text-[var(--foreground)] leading-none flex items-center gap-2">
-                    <FiSettings size={18} className="text-[var(--accent)]" />
-                    MLBB Weekly Pass Provider
-                </h2>
-                <p className="text-[9px] sm:text-[10px] font-bold text-[var(--muted)] uppercase tracking-widest mt-1.5">
-                    Choose which fulfillment service to use for MLBB Weekly Pass orders.
-                </p>
-            </div>
+            {/* ── MLBB WEEKLY PASS PROVIDER ROUTING ── */}
+            <div className="space-y-3 pt-2">
+                <div className="flex items-center gap-2">
+                    <div className="w-5 h-5 rounded-md bg-[var(--accent)]/10 text-[var(--accent)] flex items-center justify-center shrink-0">
+                        <Gamepad2 size={12} />
+                    </div>
+                    <h3 className="font-bold text-xs sm:text-sm text-[var(--foreground)]">
+                        MLBB Weekly Pass Routing
+                    </h3>
+                    <InfoTooltip
+                        title="Fulfillment Routing"
+                        content="Select the automated upstream API provider used to fulfill Mobile Legends Weekly Diamond Pass orders."
+                    />
+                </div>
 
-            <div className="flex flex-col gap-2.5">
-                <div className="flex flex-col gap-2.5">
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
                     {PROVIDER_OPTIONS.map((option) => {
                         const isActive = settings.mlbbWeeklyProvider === option.value;
                         return (
@@ -317,38 +367,35 @@ const SettingsTab = () => {
                                 onClick={() => switchProvider(option.value)}
                                 disabled={providerSaving || isActive}
                                 className={`
-                                    w-full flex items-center gap-4 px-5 py-4 rounded-xl border-2 transition-all duration-200 text-left
+                                    flex items-center justify-between p-3.5 rounded-xl border transition-all text-left
                                     ${isActive
-                                        ? "border-[var(--accent)] bg-[var(--accent)]/10"
-                                        : "border-[var(--border)] hover:border-[var(--accent)]/50 hover:bg-[var(--accent)]/5"
+                                        ? "border-[var(--accent)] bg-[var(--accent)]/10 shadow-xs"
+                                        : "border-[var(--border)] bg-[var(--card)] hover:border-[var(--accent)]/40 hover:bg-[var(--foreground)]/[0.02]"
                                     }
                                     ${providerSaving ? "opacity-60 cursor-not-allowed" : "cursor-pointer"}
                                 `}
                             >
-                                {/* Indicator dot */}
-                                <span className={`w-3.5 h-3.5 rounded-full shrink-0 ${isActive ? option.color : "bg-gray-600"} transition-colors duration-200`} />
-                                <div className="flex-1 min-w-0">
-                                    <p className={`font-bold text-sm tracking-wide ${isActive ? "text-[var(--foreground)]" : "text-[var(--muted)]"}`}>
-                                        {option.label}
-                                        {isActive && <span className="ml-2 text-[10px] font-black uppercase tracking-widest text-[var(--accent)] bg-[var(--accent)]/15 px-2 py-0.5 rounded-full">Active</span>}
-                                    </p>
-                                    <p className="text-xs text-[var(--muted)] mt-0.5">{option.description}</p>
+                                <div className="flex items-center gap-2.5 min-w-0">
+                                    <span className={`w-2 h-2 rounded-full shrink-0 ${isActive ? option.dotColor : "bg-neutral-600"}`} />
+                                    <div className="min-w-0">
+                                        <p className="font-semibold text-xs text-[var(--foreground)] truncate flex items-center gap-1.5">
+                                            {option.label}
+                                            <InfoTooltip title={option.label} content={option.description} />
+                                        </p>
+                                    </div>
                                 </div>
-                                {providerSaving && !isActive && (
-                                    <FiLoader className="animate-spin text-[var(--accent)] shrink-0" />
+                                {isActive ? (
+                                    <span className="text-[9px] font-bold uppercase tracking-wider text-[var(--accent)] px-2 py-0.5 rounded-full bg-[var(--accent)]/15 border border-[var(--accent)]/30 shrink-0 flex items-center gap-1">
+                                        <Check size={10} /> Active
+                                    </span>
+                                ) : (
+                                    providerSaving && <Loader2 className="animate-spin text-[var(--muted)] shrink-0" size={12} />
                                 )}
                             </button>
                         );
                     })}
                 </div>
-                {message.text && (
-                    <div className={`py-4 flex items-center gap-2 text-sm ${message.type === "success" ? "text-green-500" : "text-red-500"}`}>
-                        {message.type === "success" ? <FiCheckCircle /> : <FiAlertCircle />}
-                        {message.text}
-                    </div>
-                )}
             </div>
-
         </div>
     );
 };

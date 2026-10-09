@@ -24,12 +24,19 @@ export async function GET(req) {
 
         /* ================= PARSE PARAMS ================= */
         const url = new URL(req.url);
-        const days = parseInt(url.searchParams.get("days") || "1", 10);
+        const daysParam = url.searchParams.get("days") || "1";
+        const isAllTime = daysParam === "all" || daysParam === "0";
+        const days = parseInt(daysParam, 10);
         
         // Calculate start date
-        const startDate = new Date();
-        startDate.setDate(startDate.getDate() - days);
-        startDate.setHours(0, 0, 0, 0);
+        let startDate;
+        if (isAllTime) {
+            startDate = new Date(0); // All time
+        } else {
+            startDate = new Date();
+            startDate.setDate(startDate.getDate() - (isNaN(days) ? 1 : days));
+            startDate.setHours(0, 0, 0, 0);
+        }
 
         const successStatuses = ["success", "SUCCESS", "completed", "COMPLETED"];
 
