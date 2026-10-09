@@ -12,20 +12,19 @@ import {
   Save,
   ChevronDown,
   Info,
-  Shield,
   DollarSign,
-  Loader2,
   Package,
-  Power,
-  PowerOff,
   Search,
   Check,
   X,
-  Globe
+  Globe,
+  SlidersHorizontal,
+  RotateCcw
 } from "lucide-react";
 
 import apiClient from "@/utils/apiClient";
 import { getUsdRate, roundToCents } from "@/utils/currency";
+import AdminSearchInput from "@/components/admin/common/AdminSearchInput";
 
 const API_BASE = "https://game-off-ten.vercel.app/api/v1";
 
@@ -50,6 +49,8 @@ export default function PricingTab({
   const [gameSearchQuery, setGameSearchQuery] = useState("");
   const gameDropdownRef = useRef(null);
   const [itemFilterStatus, setItemFilterStatus] = useState("all"); // "all" | "override" | "active" | "disabled"
+  const [showItemFilterPopover, setShowItemFilterPopover] = useState(false);
+  const itemFilterPopoverRef = useRef(null);
   const [itemSearchText, setItemSearchText] = useState("");
   const [allGamesHydrated, setAllGamesHydrated] = useState(false);
   const [displayLimit, setDisplayLimit] = useState(60);
@@ -85,6 +86,9 @@ export default function PricingTab({
     const handleClickOutside = (e) => {
       if (gameDropdownRef.current && !gameDropdownRef.current.contains(e.target)) {
         setGameDropdownOpen(false);
+      }
+      if (itemFilterPopoverRef.current && !itemFilterPopoverRef.current.contains(e.target)) {
+        setShowItemFilterPopover(false);
       }
     };
     document.addEventListener("mousedown", handleClickOutside);
@@ -397,9 +401,9 @@ export default function PricingTab({
         </div>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 px-0 md:px-0 mt-2">
+      <div className="w-full space-y-4 px-0 md:px-0 mt-2">
         {/* ================= MAIN CONFIGURATION AREA ================= */}
-        <div className="lg:col-span-8 space-y-4">
+        <div className="w-full space-y-4">
           {/* TARGET ROLE SELECTOR */}
           <div className="p-3.5 sm:p-4 rounded-[1rem] border border-[var(--border)]/40 bg-[var(--card)] shadow-sm space-y-3 relative overflow-hidden">
             <div className="flex items-center gap-2 relative z-10">
@@ -604,7 +608,7 @@ export default function PricingTab({
 
                           {filteredGames.length === 0 ? (
                             <div className="p-4 text-center text-xs text-[var(--muted)]">
-                              No games found matching "{gameSearchQuery}"
+                              No games found matching &quot;{gameSearchQuery}&quot;
                             </div>
                           ) : (
                             filteredGames.map((g) => {
@@ -664,77 +668,124 @@ export default function PricingTab({
                   )}
                 </div>
 
-                {/* ITEMS FILTER & SEARCH BAR */}
+                {/* ITEMS SEARCH & IN-INPUT FILTER */}
                 {!loadingFixedPrices && gameOverrides.length > 0 && (
-                  <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5 bg-[var(--card)] p-2.5 rounded-xl border border-[var(--border)]/40 shadow-xs">
-                    {/* Status Tabs */}
-                    <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
-                      {[
-                        { id: "all", label: "All", count: itemCounts.all },
-                        { id: "override", label: "Overrides", count: itemCounts.overrideCount, activeClass: "bg-purple-500/20 text-purple-400 border-purple-500/40" },
-                        { id: "active", label: "Active", count: itemCounts.activeCount, activeClass: "bg-emerald-500/20 text-emerald-400 border-emerald-500/40" },
-                        { id: "disabled", label: "Disabled", count: itemCounts.disabledCount, activeClass: "bg-rose-500/20 text-rose-400 border-rose-500/40" },
-                      ].map((f) => {
-                        const isSelected = itemFilterStatus === f.id;
-                        return (
-                          <button
-                            key={f.id}
-                            type="button"
-                            onClick={() => setItemFilterStatus(f.id)}
-                            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold border transition-all shrink-0 ${
-                              isSelected
-                                ? (f.activeClass || "bg-[var(--accent)] text-white border-[var(--accent)]")
-                                : "bg-[var(--foreground)]/[0.02] border-[var(--border)]/60 text-[var(--muted)] hover:text-[var(--foreground)] hover:bg-[var(--foreground)]/5"
-                            }`}
-                          >
-                            <span>{f.label}</span>
-                            <span
-                              className={`text-[10px] px-1.5 py-0.2 rounded-md font-mono font-black ${
-                                isSelected
-                                  ? "bg-white/20 text-white"
-                                  : "bg-[var(--foreground)]/5 text-[var(--muted)]"
-                              }`}
-                            >
-                              {f.count}
-                            </span>
-                          </button>
-                        );
-                      })}
-                    </div>
+                  <div className="relative" ref={itemFilterPopoverRef}>
+                    <AdminSearchInput
+                      value={itemSearchText}
+                      onChange={(val) => setItemSearchText(val)}
+                      placeholder="Search items by name, slug..."
+                      maxWidth="max-w-none"
+                      onFilter={() => setShowItemFilterPopover(!showItemFilterPopover)}
+                      hasActiveFilter={itemFilterStatus !== "all"}
+                      filterTitle="Filter pricing items"
+                    />
 
-                    {/* Search items input */}
-                    <div className="relative flex-1 sm:max-w-xs">
-                      <Search size={13} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-[var(--muted)]" />
-                      <input
-                        type="text"
-                        value={itemSearchText}
-                        onChange={(e) => setItemSearchText(e.target.value)}
-                        placeholder="Search items..."
-                        className="w-full h-8 pl-8 pr-7 rounded-lg bg-[var(--background)] border border-[var(--border)]/60 text-xs text-[var(--foreground)] placeholder:text-[var(--muted)]/50 font-medium outline-none focus:border-[var(--accent)] focus:ring-1 focus:ring-[var(--accent)]/20 transition-all"
-                      />
-                      {itemSearchText && (
-                        <button
-                          type="button"
-                          onClick={() => setItemSearchText("")}
-                          className="absolute right-2 top-1/2 -translate-y-1/2 text-[var(--muted)] hover:text-[var(--foreground)] p-0.5"
-                        >
-                          <X size={12} />
-                        </button>
-                      )}
-                    </div>
+                    {/* Filter Popover Dropdown */}
+                    {showItemFilterPopover && (
+                      <div className="absolute right-0 mt-2 z-30 w-72 p-3.5 rounded-2xl bg-[var(--card)] border border-[var(--border)] shadow-2xl backdrop-blur-md animate-in fade-in slide-in-from-top-2 duration-150 space-y-3">
+                        <div className="flex items-center justify-between pb-2 border-b border-[var(--border)]/60">
+                          <div className="flex items-center gap-1.5">
+                            <SlidersHorizontal size={13} className="text-[var(--accent)]" />
+                            <span className="text-xs font-semibold text-[var(--foreground)]">Filter Items</span>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => setShowItemFilterPopover(false)}
+                            className="p-1 rounded-lg text-[var(--muted)] hover:text-[var(--foreground)] hover:bg-[var(--foreground)]/5 transition-colors"
+                          >
+                            <X size={13} />
+                          </button>
+                        </div>
+
+                        {/* Status Grid */}
+                        <div className="grid grid-cols-2 gap-1.5">
+                          {[
+                            { id: "all", label: "All Items", count: itemCounts.all },
+                            { id: "override", label: "Overrides", count: itemCounts.overrideCount, activeClass: "bg-purple-500 text-white font-bold" },
+                            { id: "active", label: "Active", count: itemCounts.activeCount, activeClass: "bg-emerald-500 text-white font-bold" },
+                            { id: "disabled", label: "Disabled", count: itemCounts.disabledCount, activeClass: "bg-rose-500 text-white font-bold" },
+                          ].map((f) => {
+                            const isSelected = itemFilterStatus === f.id;
+                            return (
+                              <button
+                                key={f.id}
+                                type="button"
+                                onClick={() => {
+                                  setItemFilterStatus(f.id);
+                                  setShowItemFilterPopover(false);
+                                }}
+                                className={`flex items-center justify-between px-2.5 py-1.5 rounded-lg text-xs font-medium border transition-all ${
+                                  isSelected
+                                    ? (f.activeClass || "bg-[var(--accent)] text-white border-[var(--accent)] font-bold shadow-xs")
+                                    : "bg-[var(--background)] border-[var(--border)] text-[var(--muted)] hover:text-[var(--foreground)]"
+                                }`}
+                              >
+                                <span className="truncate">{f.label}</span>
+                                <span
+                                  className={`text-[10px] px-1.5 py-0.2 rounded-md font-mono ${
+                                    isSelected
+                                      ? "bg-white/20 text-white"
+                                      : "bg-[var(--foreground)]/5 text-[var(--muted)]"
+                                  }`}
+                                >
+                                  {f.count}
+                                </span>
+                              </button>
+                            );
+                          })}
+                        </div>
+
+                        {/* Bottom Actions */}
+                        <div className="flex items-center justify-between pt-1 border-t border-[var(--border)]/60">
+                          {itemFilterStatus !== "all" ? (
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setItemFilterStatus("all");
+                              }}
+                              className="inline-flex items-center gap-1 text-[11px] text-rose-500 hover:text-rose-400 font-medium py-1 px-1.5 rounded-lg hover:bg-rose-500/10 transition-colors"
+                            >
+                              <RotateCcw size={11} />
+                              Reset to All
+                            </button>
+                          ) : (
+                            <span className="text-[10px] text-[var(--muted)]">Default: All Items</span>
+                          )}
+                          <button
+                            type="button"
+                            onClick={() => setShowItemFilterPopover(false)}
+                            className="text-[11px] font-semibold text-white bg-[var(--accent)] hover:opacity-90 px-3 py-1 rounded-lg transition-opacity ml-auto"
+                          >
+                            Done
+                          </button>
+                        </div>
+                      </div>
+                    )}
                   </div>
                 )}
 
                 {/* ITEMS GRID */}
                 {loadingFixedPrices ? (
-                  <div className="py-16 flex flex-col items-center justify-center opacity-70 bg-[var(--card)]/40 rounded-xl border border-dashed border-[var(--border)]">
-                    <Loader2 size={24} className="animate-spin text-[var(--accent)] mb-3" />
-                    <p className="text-[10px] font-black uppercase tracking-widest text-[var(--foreground)]">
-                      Fetching Items Across All Games...
-                    </p>
-                    <p className="text-[11px] text-[var(--muted)] mt-1">
-                      Loading full game catalog with custom pricing...
-                    </p>
+                  <div className="space-y-4">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-2">
+                      {Array.from({ length: 6 }).map((_, i) => (
+                        <div
+                          key={`pricing-skel-${i}`}
+                          className="p-2.5 sm:p-3 rounded-xl border border-[var(--border)]/60 bg-[var(--card)]/60 flex flex-col gap-2 relative overflow-hidden animate-pulse"
+                        >
+                          <div className="flex items-center justify-between gap-2">
+                            <div className="h-4 w-32 bg-[var(--foreground)]/10 rounded" />
+                            <div className="h-4 w-12 bg-[var(--foreground)]/10 rounded-full" />
+                          </div>
+                          <div className="h-3 w-20 bg-[var(--foreground)]/5 rounded" />
+                          <div className="flex items-center justify-between gap-3 mt-1 pt-2 border-t border-[var(--border)]/30">
+                            <div className="h-7 w-28 bg-[var(--foreground)]/10 rounded-lg" />
+                            <div className="h-7 w-16 bg-[var(--foreground)]/10 rounded-lg" />
+                          </div>
+                        </div>
+                      ))}
+                    </div>
                   </div>
                 ) : visibleOverrides.length === 0 ? (
                   <div className="py-12 flex flex-col items-center justify-center text-center p-6 rounded-xl border border-dashed border-[var(--border)] bg-[var(--card)]/40">
@@ -866,70 +917,63 @@ export default function PricingTab({
             )}
           </AnimatePresence>
         </div>
+      </div>
 
-        {/* ================= PRICING SUMMARY SIDEBAR ================= */}
-        <div className="lg:col-span-4 space-y-4">
-          <div className="lg:sticky lg:top-6 p-5 sm:p-6 rounded-2xl border border-[var(--border)] bg-[var(--card)] space-y-5">
-            <div className="flex items-center gap-3 border-b border-[var(--border)] pb-4">
-              <Shield size={18} className="text-[var(--accent)]" />
-              <h3 className="text-base font-bold text-[var(--foreground)]">Pricing Summary</h3>
+      {/* ================= FIXED COMPACT BOTTOM SAVE BAR ================= */}
+      <div className="fixed bottom-0 left-0 right-0 z-40 p-2 sm:p-2.5 bg-[var(--card)]/90 backdrop-blur-xl border-t border-[var(--border)] shadow-[0_-10px_25px_rgba(0,0,0,0.5)]">
+        <div className="max-w-7xl mx-auto flex items-center justify-between gap-3 px-2 sm:px-4">
+          {/* Compact Summary Pills */}
+          <div className="flex items-center gap-2 sm:gap-3 overflow-x-auto no-scrollbar py-0.5">
+            <div className="flex items-center gap-1.5 text-xs">
+              <span className="text-[10px] text-[var(--muted)] uppercase tracking-wider font-semibold hidden sm:inline">Price Type:</span>
+              <span className="text-[11px] font-bold text-[var(--foreground)] bg-[var(--background)] px-2 py-0.5 rounded-md border border-[var(--border)]/60">
+                {pricingMode === 'percent' ? 'Profit (%)' : 'Fixed Price'}
+              </span>
             </div>
 
-            <div className="space-y-4">
-              <div className="flex justify-between items-center text-xs font-medium">
-                <span className="text-[var(--muted)]">Price Type</span>
-                <span className="text-[var(--foreground)] font-bold capitalize">{pricingMode === 'percent' ? 'Profit (%)' : 'Fixed Price'}</span>
-              </div>
-              <div className="flex justify-between items-center text-xs font-medium">
-                <span className="text-[var(--muted)]">Applies To</span>
-                <span className="text-white bg-[var(--accent)] px-2.5 py-0.5 rounded-full text-[10px] font-bold capitalize tracking-wide">{pricingType}s</span>
-              </div>
-              <div className="flex justify-between items-center text-xs font-medium">
-                <span className="text-[var(--muted)]">Total Items</span>
-                <span className="text-[var(--foreground)] font-bold tabular-nums">
-                  {pricingMode === 'percent'
-                    ? slabs.length
-                    : (visibleOverrides.length === gameOverrides.length
-                      ? gameOverrides.length
-                      : `${visibleOverrides.length} / ${gameOverrides.length}`)}
-                </span>
-              </div>
+            <div className="flex items-center gap-1.5 text-xs">
+              <span className="text-[10px] text-[var(--muted)] uppercase tracking-wider font-semibold hidden sm:inline">Applies To:</span>
+              <span className="text-[11px] font-bold text-white bg-[var(--accent)] px-2 py-0.5 rounded-md text-[10px] uppercase tracking-wide">
+                {pricingType}s
+              </span>
             </div>
 
-            <div className="h-px bg-[var(--border)] w-full opacity-30 shadow-sm" />
+            <div className="flex items-center gap-1.5 text-xs">
+              <span className="text-[10px] text-[var(--muted)] uppercase tracking-wider font-semibold hidden sm:inline">Total Items:</span>
+              <span className="text-[11px] font-mono font-bold text-[var(--foreground)] bg-[var(--background)] px-2 py-0.5 rounded-md border border-[var(--border)]/60">
+                {pricingMode === 'percent'
+                  ? slabs.length
+                  : (visibleOverrides.length === gameOverrides.length
+                    ? gameOverrides.length
+                    : `${visibleOverrides.length} / ${gameOverrides.length}`)}
+              </span>
+            </div>
+          </div>
 
+          {/* Compact Save Button */}
+          <div className="flex items-center gap-2 shrink-0">
             <button
               onClick={onSave}
               disabled={!canSave}
               className={`
-                  w-full h-12 rounded-xl flex items-center justify-center gap-3 text-xs font-bold uppercase tracking-wider transition-all outline-none
-                  ${canSave
-                  ? "bg-[var(--accent)] text-white shadow-xl shadow-[var(--accent)]/10 hover:brightness-110 active:scale-95"
-                  : "bg-[var(--foreground)]/[0.05] text-[var(--muted)]/40 cursor-not-allowed"}
-                `}
+                h-9 px-4 sm:px-6 rounded-xl flex items-center justify-center gap-2 text-xs font-bold uppercase tracking-wider transition-all outline-none
+                ${canSave
+                  ? "bg-[var(--accent)] text-white shadow-lg shadow-[var(--accent)]/20 hover:brightness-110 active:scale-95 cursor-pointer"
+                  : "bg-[var(--foreground)]/[0.06] text-[var(--muted)]/40 cursor-not-allowed"}
+              `}
             >
               {savingPricing ? (
                 <>
-                  <RefreshCcw size={16} className="animate-spin" />
-                  Saving...
+                  <RefreshCcw size={13} className="animate-spin" />
+                  <span>Saving...</span>
                 </>
               ) : (
                 <>
-                  <Save size={16} />
-                  Save Pricing
+                  <Save size={13} />
+                  <span>Save Pricing</span>
                 </>
               )}
             </button>
-
-            <div className="p-3.5 rounded-xl bg-[var(--foreground)]/[0.02] border border-[var(--border)] space-y-2">
-              <div className="flex items-center gap-2 text-[var(--accent)]/60">
-                <Info size={14} />
-                <span className="text-[10px] font-bold uppercase">Important</span>
-              </div>
-              <p className="text-[10px] font-medium text-[var(--muted)] leading-relaxed">
-                Changes will be applied to the website immediately after saving.
-              </p>
-            </div>
           </div>
         </div>
       </div>

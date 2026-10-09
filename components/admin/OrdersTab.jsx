@@ -2,21 +2,17 @@
 
 import { useState, useEffect, useRef, useCallback } from "react";
 import {
-  Search,
   RefreshCcw,
   Gamepad2,
   X,
-  Filter,
-  Loader2,
   ChevronDown,
   ShoppingBag,
   Clock,
   CheckCircle2,
-  XCircle,
   AlertCircle,
-  DollarSign,
   TrendingUp,
-  User
+  RotateCcw,
+  SlidersHorizontal
 } from "lucide-react";
 import { formatPrice } from "@/utils/currency";
 import { formatDate, formatTime, formatDateTime } from "@/utils/dateTime";
@@ -56,7 +52,20 @@ export default function OrdersTab() {
     totalPages: 1,
   });
   const [showFilters, setShowFilters] = useState(false);
+  const filterPopoverRef = useRef(null);
   const [feedback, setFeedback] = useState(null);
+
+  // Close filter dropdown on click outside
+  useEffect(() => {
+    if (!showFilters) return;
+    const handleClickOutside = (e) => {
+      if (filterPopoverRef.current && !filterPopoverRef.current.contains(e.target)) {
+        setShowFilters(false);
+      }
+    };
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, [showFilters]);
 
   const showFeedback = (text, type = "success") => {
     setFeedback({ text, type });
@@ -147,8 +156,6 @@ export default function OrdersTab() {
     }
   };
 
-  const hasAdvancedFilters = Boolean(filters.gameSlug || filters.from || filters.to);
-
   return (
     <div className="space-y-2.5 pb-6 max-w-7xl mx-auto">
       {/* ================= TOAST NOTIFICATION ================= */}
@@ -165,154 +172,272 @@ export default function OrdersTab() {
         </div>
       )}
 
-      {/* ================= COMPACT OVERVIEW STATS ================= */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-2.5">
-        {/* Total Orders */}
-        <div className="p-2.5 sm:p-3 rounded-xl border border-[var(--border)] bg-[var(--card)] shadow-xs flex items-center justify-between gap-2">
-          <div className="min-w-0">
-            <span className="text-[10px] font-medium text-[var(--muted)] block truncate">Total Orders</span>
-            <span className="text-sm sm:text-base font-bold font-mono text-[var(--foreground)] tracking-tight block mt-0.5">
-              {statsLoading ? "..." : (stats.total || pagination.total).toLocaleString()}
-            </span>
+      {/* ================= COMBINED 2 KPI SUMMARY CARDS IN ONE ROW ================= */}
+      <div className="grid grid-cols-2 gap-2 sm:gap-2.5">
+        {/* Card 1: Total Orders & Today's Volume */}
+        <div className="p-2.5 sm:p-3.5 rounded-xl border border-[var(--border)] bg-[var(--card)] shadow-xs flex items-center justify-between gap-2 sm:gap-3">
+          <div className="min-w-0 flex-1">
+            <span className="text-[9px] sm:text-[10px] font-medium text-[var(--muted)] block truncate">Total Orders</span>
+            {statsLoading ? (
+              <div className="h-5 sm:h-6 w-20 sm:w-24 bg-[var(--background)] rounded animate-pulse mt-0.5 sm:mt-1" />
+            ) : (
+              <span className="text-xs sm:text-lg font-bold font-mono text-[var(--foreground)] tracking-tight block mt-0.5 truncate">
+                {(stats.total || pagination.total).toLocaleString()}
+              </span>
+            )}
+            <div className="flex items-center gap-1 sm:gap-1.5 mt-0.5 sm:mt-1 text-[9px] sm:text-[11px] text-[var(--muted)] truncate">
+              <Clock size={10} className="text-blue-400 shrink-0" />
+              <span className="hidden xs:inline">Today:</span>
+              {statsLoading ? (
+                <div className="h-3 w-6 bg-[var(--background)] rounded animate-pulse" />
+              ) : (
+                <span className="font-semibold font-mono text-[var(--foreground)]">
+                  {stats.dayCount.toLocaleString()} orders
+                </span>
+              )}
+            </div>
           </div>
-          <div className="p-1.5 rounded-lg bg-[var(--accent)]/10 text-[var(--accent)] shrink-0">
-            <ShoppingBag size={13} />
-          </div>
-        </div>
-
-        {/* Today's Orders */}
-        <div className="p-2.5 sm:p-3 rounded-xl border border-[var(--border)] bg-[var(--card)] shadow-xs flex items-center justify-between gap-2">
-          <div className="min-w-0">
-            <span className="text-[10px] font-medium text-[var(--muted)] block truncate">Today's Orders</span>
-            <span className="text-sm sm:text-base font-bold font-mono text-[var(--foreground)] tracking-tight block mt-0.5">
-              {statsLoading ? "..." : stats.dayCount.toLocaleString()}
-            </span>
-          </div>
-          <div className="p-1.5 rounded-lg bg-blue-500/10 text-blue-400 shrink-0">
-            <Clock size={13} />
-          </div>
-        </div>
-
-        {/* Today's Revenue */}
-        <div className="p-2.5 sm:p-3 rounded-xl border border-[var(--border)] bg-[var(--card)] shadow-xs flex items-center justify-between gap-2">
-          <div className="min-w-0">
-            <span className="text-[10px] font-medium text-[var(--muted)] block truncate">Today's Revenue</span>
-            <span className="text-sm sm:text-base font-bold font-mono text-emerald-500 tracking-tight block mt-0.5">
-              {statsLoading ? "..." : formatPrice(stats.dayRevenue)}
-            </span>
-          </div>
-          <div className="p-1.5 rounded-lg bg-emerald-500/10 text-emerald-500 shrink-0">
-            <DollarSign size={13} />
+          <div className="p-1.5 sm:p-2.5 rounded-lg sm:rounded-xl bg-[var(--accent)]/10 text-[var(--accent)] shrink-0 self-start">
+            <ShoppingBag size={13} className="sm:w-4 sm:h-4" />
           </div>
         </div>
 
-        {/* 7D Revenue */}
-        <div className="p-2.5 sm:p-3 rounded-xl border border-[var(--border)] bg-[var(--card)] shadow-xs flex items-center justify-between gap-2">
-          <div className="min-w-0">
-            <span className="text-[10px] font-medium text-[var(--muted)] block truncate">7-Day Revenue</span>
-            <span className="text-sm sm:text-base font-bold font-mono text-indigo-400 tracking-tight block mt-0.5">
-              {statsLoading ? "..." : formatPrice(stats.weekRevenue)}
-            </span>
+        {/* Card 2: Combined Revenue (Today & 7-Day) */}
+        <div className="p-2.5 sm:p-3.5 rounded-xl border border-[var(--border)] bg-[var(--card)] shadow-xs flex items-center justify-between gap-2 sm:gap-3">
+          <div className="min-w-0 flex-1">
+            <span className="text-[9px] sm:text-[10px] font-medium text-[var(--muted)] block truncate">Revenue Performance</span>
+            <div className="grid grid-cols-2 gap-1 sm:gap-2 mt-0.5 sm:mt-1">
+              {/* Today Revenue */}
+              <div className="min-w-0">
+                <span className="text-[8px] sm:text-[9px] uppercase font-bold tracking-wider text-[var(--muted)] block truncate">Today</span>
+                {statsLoading ? (
+                  <div className="h-4 sm:h-5 w-12 sm:w-16 bg-[var(--background)] rounded animate-pulse mt-0.5" />
+                ) : (
+                  <span className="text-[10px] sm:text-sm font-bold font-mono text-emerald-500 tracking-tight block mt-0.5 truncate">
+                    {formatPrice(stats.dayRevenue)}
+                  </span>
+                )}
+              </div>
+              {/* 7D Revenue */}
+              <div className="min-w-0">
+                <span className="text-[8px] sm:text-[9px] uppercase font-bold tracking-wider text-[var(--muted)] block truncate">7-Day</span>
+                {statsLoading ? (
+                  <div className="h-4 sm:h-5 w-12 sm:w-16 bg-[var(--background)] rounded animate-pulse mt-0.5" />
+                ) : (
+                  <span className="text-[10px] sm:text-sm font-bold font-mono text-indigo-400 tracking-tight block mt-0.5 truncate">
+                    {formatPrice(stats.weekRevenue)}
+                  </span>
+                )}
+              </div>
+            </div>
           </div>
-          <div className="p-1.5 rounded-lg bg-indigo-500/10 text-indigo-400 shrink-0">
-            <TrendingUp size={13} />
+          <div className="p-1.5 sm:p-2.5 rounded-lg sm:rounded-xl bg-emerald-500/10 text-emerald-500 shrink-0 self-start">
+            <TrendingUp size={13} className="sm:w-4 sm:h-4" />
           </div>
         </div>
       </div>
 
-      {/* ================= CONTROLS & QUICK FILTERS ================= */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pt-0.5">
-        {/* Search bar */}
-        <AdminSearchInput
-          value={search}
-          onChange={(val) => {
-            setPage(1);
-            setSearch(val);
-          }}
-          placeholder="Search Order ID, Gmail, Player ID..."
-        />
-
-        {/* 1-Click Quick Status Filters + Advanced Filter button */}
-        <div className="flex items-center gap-1.5 flex-wrap">
-          {/* Status Pills */}
-          <div className="flex p-0.5 rounded-md border border-[var(--border)] bg-[var(--card)] text-[10px]">
-            {[
-              { id: "", label: "All" },
-              { id: "pending", label: "Pending", dot: "bg-amber-500" },
-              { id: "success", label: "Success", dot: "bg-emerald-500" },
-              { id: "failed", label: "Failed", dot: "bg-rose-500" },
-              { id: "refund", label: "Refund", dot: "bg-blue-500" },
-            ].map((st) => (
-              <button
-                key={st.id}
-                onClick={() => {
-                  setPage(1);
-                  setFilters((prev) => ({ ...prev, status: st.id }));
-                }}
-                className={`flex items-center gap-1 px-2 py-0.5 rounded font-medium transition-all ${
-                  filters.status === st.id
-                    ? "bg-[var(--accent)] text-white font-bold shadow-xs"
-                    : "text-[var(--muted)] hover:text-[var(--foreground)]"
-                }`}
-              >
-                {st.dot && filters.status !== st.id && (
-                  <span className={`w-1.5 h-1.5 rounded-full ${st.dot}`} />
-                )}
-                <span>{st.label}</span>
-              </button>
-            ))}
-          </div>
-
-          {/* Advanced Filter Drawer Trigger */}
-          <button
-            onClick={() => setShowFilters(true)}
-            className={`flex items-center gap-1 px-2.5 py-1 rounded-lg border text-[11px] font-semibold transition-all ${
-              hasAdvancedFilters
-                ? "bg-[var(--accent)]/15 border-[var(--accent)]/40 text-[var(--accent)]"
-                : "bg-[var(--card)] border-[var(--border)] text-[var(--muted)] hover:text-[var(--foreground)]"
-            }`}
-            title="Filter by game & date range"
-          >
-            <Filter size={11} />
-            <span>Filter</span>
-            {hasAdvancedFilters && <span className="w-1.5 h-1.5 rounded-full bg-[var(--accent)]" />}
-          </button>
-
-          {/* Reset all button */}
-          {(Boolean(search) || Boolean(filters.status) || hasAdvancedFilters) && (
-            <button
-              onClick={() => {
-                setSearch("");
-                setFilters({ status: "", gameSlug: "", from: "", to: "" });
-                setPage(1);
-              }}
-              className="p-1 rounded text-rose-500 hover:bg-rose-500/10 transition-colors"
-              title="Reset all filters"
-            >
-              <X size={13} />
-            </button>
-          )}
-
-          {/* Refresh button */}
-          <button
-            onClick={() => {
-              fetchOrdersList();
-              fetchStats();
+      {/* ================= CONTROLS & IN-SEARCH FILTER ================= */}
+      <div className="flex items-center justify-between gap-2 pt-0.5">
+        {/* Search bar with integrated Filter button & popover */}
+        <div className="relative flex-1 max-w-md" ref={filterPopoverRef}>
+          <AdminSearchInput
+            value={search}
+            onChange={(val) => {
+              setPage(1);
+              setSearch(val);
             }}
-            disabled={loading}
-            className="p-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--muted)] hover:text-[var(--foreground)] hover:bg-[var(--foreground)]/5 transition-all disabled:opacity-50"
-            title="Refresh orders"
-          >
-            <RefreshCcw size={12} className={loading ? "animate-spin" : ""} />
-          </button>
+            placeholder="Search Order ID, Gmail, Player ID..."
+            maxWidth="max-w-none"
+            onFilter={() => setShowFilters(!showFilters)}
+            hasActiveFilter={Boolean(filters.status || filters.gameSlug || filters.from || filters.to)}
+            filterTitle="Filter orders"
+          />
+
+          {/* Filter Dropdown Popover */}
+          {showFilters && (
+            <div className="absolute left-0 mt-2 z-30 w-72 sm:w-80 p-3.5 rounded-2xl bg-[var(--card)] border border-[var(--border)] shadow-2xl backdrop-blur-md animate-in fade-in slide-in-from-top-2 duration-150 space-y-3">
+              <div className="flex items-center justify-between pb-2 border-b border-[var(--border)]/60">
+                <div className="flex items-center gap-1.5">
+                  <SlidersHorizontal size={13} className="text-[var(--accent)]" />
+                  <span className="text-xs font-semibold text-[var(--foreground)]">Filter Orders</span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setShowFilters(false)}
+                  className="p-1 rounded-lg text-[var(--muted)] hover:text-[var(--foreground)] hover:bg-[var(--foreground)]/5 transition-colors"
+                >
+                  <X size={13} />
+                </button>
+              </div>
+
+              {/* Status Pills */}
+              <div className="space-y-1.5">
+                <label className="text-[10px] font-semibold text-[var(--muted)] uppercase tracking-wider block">
+                  Status
+                </label>
+                <div className="grid grid-cols-5 gap-1 p-0.5 rounded-lg border border-[var(--border)] bg-[var(--background)]">
+                  {[
+                    { id: "", label: "All" },
+                    { id: "pending", label: "Pending" },
+                    { id: "success", label: "Success" },
+                    { id: "failed", label: "Failed" },
+                    { id: "refund", label: "Refund" },
+                  ].map((st) => (
+                    <button
+                      key={st.id}
+                      type="button"
+                      onClick={() => {
+                        setPage(1);
+                        setFilters((prev) => ({ ...prev, status: st.id }));
+                      }}
+                      className={`py-1 rounded-md text-[10px] font-medium transition-all text-center truncate ${
+                        filters.status === st.id
+                          ? "bg-[var(--accent)] text-white font-bold shadow-xs"
+                          : "text-[var(--muted)] hover:text-[var(--foreground)]"
+                      }`}
+                    >
+                      {st.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {/* Game Slug Input */}
+              <div className="space-y-1">
+                <label className="text-[10px] font-semibold text-[var(--muted)] uppercase tracking-wider block">
+                  Game Slug
+                </label>
+                <input
+                  type="text"
+                  placeholder="e.g. mlbb, bgmi..."
+                  value={filters.gameSlug}
+                  onChange={(e) => {
+                    setPage(1);
+                    setFilters((prev) => ({ ...prev, gameSlug: e.target.value }));
+                  }}
+                  className="w-full px-2.5 py-1.5 rounded-lg bg-[var(--background)] border border-[var(--border)] text-xs text-[var(--foreground)] focus:outline-none focus:border-[var(--accent)] font-mono"
+                />
+              </div>
+
+              {/* Date Range Inputs */}
+              <div className="space-y-1">
+                <label className="text-[10px] font-semibold text-[var(--muted)] uppercase tracking-wider block">
+                  Date Range
+                </label>
+                <div className="grid grid-cols-2 gap-1.5">
+                  <div>
+                    <span className="text-[8px] uppercase font-bold text-[var(--muted)] block mb-0.5">From</span>
+                    <input
+                      type="date"
+                      value={filters.from}
+                      onChange={(e) => {
+                        setPage(1);
+                        setFilters((prev) => ({ ...prev, from: e.target.value }));
+                      }}
+                      className="w-full px-2 py-1 rounded-md bg-[var(--background)] border border-[var(--border)] text-[11px] text-[var(--foreground)] focus:outline-none [color-scheme:dark]"
+                    />
+                  </div>
+                  <div>
+                    <span className="text-[8px] uppercase font-bold text-[var(--muted)] block mb-0.5">To</span>
+                    <input
+                      type="date"
+                      value={filters.to}
+                      onChange={(e) => {
+                        setPage(1);
+                        setFilters((prev) => ({ ...prev, to: e.target.value }));
+                      }}
+                      className="w-full px-2 py-1 rounded-md bg-[var(--background)] border border-[var(--border)] text-[11px] text-[var(--foreground)] focus:outline-none [color-scheme:dark]"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              {/* Popover Footer Actions */}
+              <div className="flex items-center justify-between pt-1 border-t border-[var(--border)]/60">
+                {Boolean(filters.status || filters.gameSlug || filters.from || filters.to) ? (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setFilters({ status: "", gameSlug: "", from: "", to: "" });
+                      setPage(1);
+                    }}
+                    className="inline-flex items-center gap-1 text-[11px] text-rose-500 hover:text-rose-400 font-medium py-1 px-1.5 rounded-lg hover:bg-rose-500/10 transition-colors"
+                  >
+                    <RotateCcw size={11} />
+                    Reset filters
+                  </button>
+                ) : (
+                  <span className="text-[10px] text-[var(--muted)]">No active filters</span>
+                )}
+                <button
+                  type="button"
+                  onClick={() => setShowFilters(false)}
+                  className="text-[11px] font-semibold text-white bg-[var(--accent)] hover:opacity-90 px-3 py-1 rounded-lg transition-opacity ml-auto"
+                >
+                  Apply
+                </button>
+              </div>
+            </div>
+          )}
         </div>
+
+        {/* Refresh button */}
+        <button
+          type="button"
+          onClick={() => {
+            fetchOrdersList();
+            fetchStats();
+          }}
+          disabled={loading}
+          className="p-2 rounded-xl border border-[var(--border)] bg-[var(--card)] text-[var(--muted)] hover:text-[var(--foreground)] hover:bg-[var(--foreground)]/5 transition-all disabled:opacity-50 shrink-0"
+          title="Refresh orders"
+        >
+          <RefreshCcw size={12} className={loading ? "animate-spin" : ""} />
+        </button>
       </div>
 
       {/* ================= CONTENT ================= */}
       {loading ? (
-        <div className="py-14 flex flex-col items-center justify-center gap-1.5">
-          <Loader2 className="animate-spin text-[var(--accent)]" size={20} />
-          <p className="text-[11px] text-[var(--muted)]">Loading orders...</p>
+        <div className="space-y-2 animate-pulse">
+          {/* Desktop skeleton */}
+          <div className="hidden lg:block rounded-xl overflow-hidden border border-[var(--border)] bg-[var(--card)] shadow-xs">
+            <div className="h-9 bg-[var(--background)] border-b border-[var(--border)]" />
+            {[1, 2, 3, 4, 5, 6].map((i) => (
+              <div key={i} className="px-3 py-2.5 flex items-center justify-between border-b border-[var(--border)]/40 gap-4">
+                <div className="flex items-center gap-2">
+                  <div className="w-6 h-6 rounded-md bg-[var(--background)]" />
+                  <div className="space-y-1">
+                    <div className="h-3 w-20 bg-[var(--background)] rounded" />
+                    <div className="h-2 w-12 bg-[var(--background)] rounded" />
+                  </div>
+                </div>
+                <div className="h-3 w-16 bg-[var(--background)] rounded" />
+                <div className="h-3 w-28 bg-[var(--background)] rounded" />
+                <div className="h-3 w-24 bg-[var(--background)] rounded" />
+                <div className="h-3 w-16 bg-[var(--background)] rounded" />
+                <div className="h-3 w-12 bg-[var(--background)] rounded" />
+                <div className="h-5 w-16 bg-[var(--background)] rounded-full ml-auto" />
+              </div>
+            ))}
+          </div>
+
+          {/* Mobile skeleton */}
+          <div className="lg:hidden space-y-2">
+            {[1, 2, 3, 4].map((i) => (
+              <div key={i} className="p-2.5 rounded-xl border border-[var(--border)] bg-[var(--card)] space-y-2">
+                <div className="flex justify-between items-start">
+                  <div className="h-3.5 w-24 bg-[var(--background)] rounded" />
+                  <div className="h-4 w-14 bg-[var(--background)] rounded" />
+                </div>
+                <div className="h-9 bg-[var(--background)] rounded-lg" />
+                <div className="flex justify-between items-center pt-1 border-t border-[var(--border)]/30">
+                  <div className="h-2.5 w-20 bg-[var(--background)] rounded" />
+                  <div className="h-4 w-14 bg-[var(--background)] rounded-full" />
+                </div>
+              </div>
+            ))}
+          </div>
         </div>
       ) : (
         <>
@@ -628,84 +753,6 @@ export default function OrdersTab() {
                   </div>
                 ))}
               </div>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* ================= COMPACT FILTER PANEL ================= */}
-      {showFilters && (
-        <div className="fixed inset-0 z-[1200] flex justify-end">
-          <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={() => setShowFilters(false)} />
-          <div className="relative w-full max-w-xs bg-[var(--card)] border-l border-[var(--border)] shadow-2xl p-4 space-y-3.5 flex flex-col justify-between animate-in slide-in-from-right duration-200">
-            <div className="space-y-3.5">
-              <div className="flex items-center justify-between pb-1.5 border-b border-[var(--border)]">
-                <span className="text-xs font-bold text-[var(--foreground)]">Advanced Filters</span>
-                <button onClick={() => setShowFilters(false)} className="p-1 rounded-md hover:bg-[var(--foreground)]/5 text-[var(--muted)]">
-                  <X size={14} />
-                </button>
-              </div>
-
-              <div>
-                <p className="text-[10px] font-semibold uppercase tracking-wider text-[var(--muted)] mb-1">Game Slug</p>
-                <input
-                  placeholder="e.g. mlbb, bgmi..."
-                  value={filters.gameSlug}
-                  onChange={(e) => {
-                    setPage(1);
-                    setFilters({ ...filters, gameSlug: e.target.value });
-                  }}
-                  className="w-full px-2.5 py-1.5 rounded-lg bg-[var(--background)] border border-[var(--border)] text-xs text-[var(--foreground)] focus:outline-none focus:border-[var(--accent)] font-mono"
-                />
-              </div>
-
-              <div>
-                <p className="text-[10px] font-semibold uppercase tracking-wider text-[var(--muted)] mb-1">Date Range</p>
-                <div className="grid grid-cols-2 gap-2">
-                  <div>
-                    <span className="text-[9px] text-[var(--muted)] block mb-0.5">From</span>
-                    <input
-                      type="date"
-                      value={filters.from}
-                      onChange={(e) => {
-                        setPage(1);
-                        setFilters({ ...filters, from: e.target.value });
-                      }}
-                      className="w-full px-2 py-1.5 rounded-lg bg-[var(--background)] border border-[var(--border)] text-xs text-[var(--foreground)] focus:outline-none [color-scheme:dark]"
-                    />
-                  </div>
-                  <div>
-                    <span className="text-[9px] text-[var(--muted)] block mb-0.5">To</span>
-                    <input
-                      type="date"
-                      value={filters.to}
-                      onChange={(e) => {
-                        setPage(1);
-                        setFilters({ ...filters, to: e.target.value });
-                      }}
-                      className="w-full px-2 py-1.5 rounded-lg bg-[var(--background)] border border-[var(--border)] text-xs text-[var(--foreground)] focus:outline-none [color-scheme:dark]"
-                    />
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <div className="flex gap-2 pt-3 border-t border-[var(--border)]">
-              <button
-                onClick={() => {
-                  setFilters({ status: "", gameSlug: "", from: "", to: "" });
-                  setPage(1);
-                }}
-                className="flex-1 py-1.5 rounded-lg border border-[var(--border)] text-xs text-[var(--muted)] hover:text-[var(--foreground)] transition-colors"
-              >
-                Reset
-              </button>
-              <button
-                onClick={() => setShowFilters(false)}
-                className="flex-1 py-1.5 rounded-lg bg-[var(--accent)] text-white text-xs font-semibold hover:brightness-110 transition-all"
-              >
-                Apply
-              </button>
             </div>
           </div>
         </div>

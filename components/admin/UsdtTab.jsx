@@ -1,10 +1,9 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { FiClock, FiCheckCircle, FiXCircle, FiRefreshCw, FiExternalLink, FiSearch } from "react-icons/fi";
-import { Loader2, ArrowUpRight, ArrowDownRight, CheckCircle2, XCircle, RefreshCcw, ExternalLink, Network, Wallet } from "lucide-react";
+import { useEffect, useState, useRef, useCallback } from "react";
+import { Loader2, CheckCircle2, XCircle, RefreshCcw, ExternalLink, Network, Wallet, X, SlidersHorizontal, RotateCcw } from "lucide-react";
 import { formatPrice } from "@/utils/currency";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion } from "framer-motion";
 import apiClient from "@/utils/apiClient";
 import AdminPagination from "@/components/admin/common/AdminPagination";
 import AdminSearchInput from "@/components/admin/common/AdminSearchInput";
@@ -20,7 +19,22 @@ export default function UsdtTab() {
   const [debouncedSearch, setDebouncedSearch] = useState("");
   const [actionLoading, setActionLoading] = useState(null); // ID of deposit being processed
 
-  const fetchDeposits = async () => {
+  const [showFilters, setShowFilters] = useState(false);
+  const filterPopoverRef = useRef(null);
+
+  // Close filter dropdown on click outside
+  useEffect(() => {
+    if (!showFilters) return;
+    const handleClickOutside = (e) => {
+      if (filterPopoverRef.current && !filterPopoverRef.current.contains(e.target)) {
+        setShowFilters(false);
+      }
+    };
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, [showFilters]);
+
+  const fetchDeposits = useCallback(async () => {
     try {
       setLoading(true);
       const res = await apiClient.get(`/api/admin/wallet/usdt?status=${status}&page=${page}&search=${encodeURIComponent(debouncedSearch)}`);
@@ -35,11 +49,11 @@ export default function UsdtTab() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [status, page, debouncedSearch]);
 
   useEffect(() => {
     fetchDeposits();
-  }, [status, page, debouncedSearch]);
+  }, [fetchDeposits]);
 
   const handleAction = async (depositId, action) => {
     if (!confirm(`Are you sure you want to ${action} this deposit?`)) return;
@@ -62,56 +76,165 @@ export default function UsdtTab() {
     }
   };
 
+  const statusOptions = [
+    { id: "waiting", label: "Waiting" },
+    { id: "submitted", label: "Submitted" },
+    { id: "confirmed", label: "Confirmed" },
+    { id: "failed", label: "Failed" },
+    { id: "expired", label: "Expired" }
+  ];
+
   return (
-    <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <h2 className="text-xl font-bold flex items-center gap-2">
-           <div className="w-8 h-8 rounded-full bg-green-500/10 text-green-500 flex items-center justify-center">
+    <div className="space-y-4">
+      {/* Header */}
+      <div className="flex items-center justify-between gap-3">
+        <h2 className="text-lg sm:text-xl font-bold flex items-center gap-2 text-[var(--foreground)]">
+           <div className="w-8 h-8 rounded-xl bg-emerald-500/10 text-emerald-500 flex items-center justify-center">
              <Wallet size={16} strokeWidth={2.5} />
            </div>
            Crypto Deposits
            <span className="text-xs font-mono text-[var(--muted)] font-normal">({total})</span>
         </h2>
-        
-        <div className="flex flex-wrap gap-1.5 p-1 rounded-2xl bg-[var(--card)] border border-[var(--border)]/40 w-full sm:w-auto shadow-sm">
-          {[
-            { id: "waiting", label: "Waiting" },
-            { id: "submitted", label: "Submitted" },
-            { id: "confirmed", label: "Confirmed" },
-            { id: "failed", label: "Failed" },
-            { id: "expired", label: "Expired" }
-          ].map(s => (
-            <button
-              key={s.id}
-              onClick={() => { setStatus(s.id); setPage(1); }}
-              className={`flex-1 sm:flex-none px-3 py-1.5 rounded-xl text-[10px] font-bold uppercase tracking-wider transition-all duration-300 text-center ${
-                status === s.id 
-                  ? "bg-green-500 text-black shadow-[0_2px_10px_rgba(34,197,94,0.3)] scale-100" 
-                  : "text-[var(--muted)] hover:bg-[var(--foreground)]/5 hover:text-[var(--foreground)] scale-95 hover:scale-100"
-              }`}
-            >
-              {s.label}
-            </button>
-          ))}
+
+        {/* Quick status badge */}
+        <div className="flex items-center gap-1.5">
+          <span className="text-[10px] text-[var(--muted)] uppercase font-semibold hidden sm:inline">Status:</span>
+          <span className="px-2 py-0.5 rounded-lg border border-emerald-500/30 bg-emerald-500/10 text-emerald-400 text-[10px] font-bold uppercase tracking-wider capitalize">
+            {status}
+          </span>
+          <button
+            onClick={fetchDeposits}
+            disabled={loading}
+            className="p-1.5 rounded-xl border border-[var(--border)] bg-[var(--card)] text-[var(--muted)] hover:text-[var(--foreground)] hover:bg-[var(--foreground)]/5 transition-colors disabled:opacity-50"
+            title="Refresh"
+          >
+            <RefreshCcw size={12} className={loading ? "animate-spin" : ""} />
+          </button>
         </div>
       </div>
 
-      <div className="flex items-center justify-between gap-3">
+      {/* Search Input with In-Input Filter */}
+      <div className="relative" ref={filterPopoverRef}>
         <AdminSearchInput
           value={search}
           onChange={(val) => { setSearch(val); setPage(1); }}
           onDebounce={setDebouncedSearch}
           placeholder="Search by Deposit ID, User ID, TxHash..."
           maxWidth="max-w-md"
+          onFilter={() => setShowFilters(!showFilters)}
+          hasActiveFilter={Boolean(status && status !== "submitted")}
+          filterTitle="Filter deposits"
         />
+
+        {/* Status Dropdown Popover */}
+        {showFilters && (
+          <div className="absolute left-0 mt-2 z-30 w-72 p-3 rounded-2xl bg-[var(--card)] border border-[var(--border)] shadow-2xl backdrop-blur-md animate-in fade-in slide-in-from-top-2 duration-150 space-y-2.5">
+            <div className="flex items-center justify-between pb-2 border-b border-[var(--border)]/60">
+              <div className="flex items-center gap-1.5">
+                <SlidersHorizontal size={13} className="text-emerald-500" />
+                <span className="text-xs font-semibold text-[var(--foreground)]">Deposit Status</span>
+              </div>
+              <button
+                onClick={() => setShowFilters(false)}
+                className="p-1 rounded-lg text-[var(--muted)] hover:text-[var(--foreground)] hover:bg-[var(--foreground)]/5 transition-colors"
+                title="Close"
+              >
+                <X size={13} />
+              </button>
+            </div>
+
+            {/* Status Option Grid */}
+            <div className="grid grid-cols-2 gap-1.5">
+              {statusOptions.map((s) => (
+                <button
+                  key={s.id}
+                  type="button"
+                  onClick={() => {
+                    setStatus(s.id);
+                    setPage(1);
+                    setShowFilters(false);
+                  }}
+                  className={`py-1.5 px-2.5 rounded-lg text-xs font-semibold uppercase tracking-wider transition-all text-center ${
+                    status === s.id
+                      ? "bg-emerald-500 text-black shadow-sm font-bold"
+                      : "border border-[var(--border)] text-[var(--muted)] hover:text-[var(--foreground)] hover:bg-[var(--foreground)]/5"
+                  }`}
+                >
+                  {s.label}
+                </button>
+              ))}
+            </div>
+
+            {/* Bottom Actions */}
+            <div className="flex items-center justify-between pt-1 border-t border-[var(--border)]/60">
+              {status !== "submitted" ? (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setStatus("submitted");
+                    setPage(1);
+                  }}
+                  className="inline-flex items-center gap-1 text-[11px] text-rose-500 hover:text-rose-400 font-medium py-1 px-1.5 rounded-lg hover:bg-rose-500/10 transition-colors"
+                >
+                  <RotateCcw size={11} />
+                  Reset to Submitted
+                </button>
+              ) : (
+                <span className="text-[10px] text-[var(--muted)]">Default: Submitted</span>
+              )}
+              <button
+                type="button"
+                onClick={() => setShowFilters(false)}
+                className="text-[11px] font-semibold text-black bg-emerald-500 hover:bg-emerald-400 px-3 py-1 rounded-lg transition-colors ml-auto"
+              >
+                Done
+              </button>
+            </div>
+          </div>
+        )}
       </div>
 
       {loading ? (
-        <div className="flex justify-center py-20">
-          <Loader2 className="animate-spin text-green-500" size={32} />
+        <div className="space-y-2.5 animate-pulse">
+          {/* Desktop Skeleton */}
+          <div className="hidden md:block rounded-2xl overflow-hidden border border-[var(--border)]/60 bg-[var(--card)]">
+            <div className="h-11 bg-[var(--background)] border-b border-[var(--border)]/60" />
+            {[1, 2, 3, 4, 5].map((i) => (
+              <div key={i} className="px-5 py-4 flex items-center justify-between border-b border-[var(--border)]/40 gap-4">
+                <div className="space-y-1">
+                  <div className="h-3.5 w-32 bg-[var(--background)] rounded" />
+                  <div className="h-2.5 w-24 bg-[var(--background)] rounded" />
+                </div>
+                <div className="space-y-1">
+                  <div className="h-4 w-20 bg-[var(--background)] rounded" />
+                  <div className="h-2.5 w-14 bg-[var(--background)] rounded" />
+                </div>
+                <div className="h-5 w-28 bg-[var(--background)] rounded" />
+                <div className="h-3 w-20 bg-[var(--background)] rounded" />
+                <div className="h-8 w-16 bg-[var(--background)] rounded-lg ml-auto" />
+              </div>
+            ))}
+          </div>
+
+          {/* Mobile Skeleton */}
+          <div className="md:hidden space-y-2">
+            {[1, 2, 3].map((i) => (
+              <div key={i} className="p-3 rounded-xl border border-[var(--border)]/40 bg-[var(--card)] space-y-2.5">
+                <div className="flex justify-between items-start">
+                  <div className="space-y-1">
+                    <div className="h-3.5 w-28 bg-[var(--background)] rounded" />
+                    <div className="h-2.5 w-20 bg-[var(--background)] rounded" />
+                  </div>
+                  <div className="h-4 w-16 bg-[var(--background)] rounded" />
+                </div>
+                <div className="h-8 bg-[var(--background)] rounded-lg" />
+                <div className="h-4 w-24 bg-[var(--background)] rounded" />
+              </div>
+            ))}
+          </div>
         </div>
       ) : deposits.length === 0 ? (
-        <div className="text-center py-20 border border-dashed border-[var(--border)]/60 rounded-3xl bg-[var(--card)]/50">
+        <div className="text-center py-16 border border-dashed border-[var(--border)]/60 rounded-2xl bg-[var(--card)]/50">
           <p className="text-[var(--muted)] text-xs uppercase tracking-widest font-black">No {status} deposits found</p>
         </div>
       ) : (
