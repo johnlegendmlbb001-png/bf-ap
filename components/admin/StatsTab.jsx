@@ -1,13 +1,12 @@
 "use client";
 
-import { useEffect, useState, useCallback } from "react";
+import { useEffect, useState, useCallback, useRef } from "react";
 import {
     Wallet,
     DollarSign,
     Users,
     ArrowDownLeft,
     ArrowUpRight,
-    Search,
     RefreshCcw,
     X,
     CheckCircle2,
@@ -19,7 +18,9 @@ import {
     FileText,
     ChevronDown,
     AlertCircle,
-    Loader2
+    Loader2,
+    SlidersHorizontal,
+    RotateCcw
 } from "lucide-react";
 import { formatPrice, getUsdRate } from "@/utils/currency";
 import { formatDate, formatTime } from "@/utils/dateTime";
@@ -56,6 +57,8 @@ export default function StatsTab() {
     const [debouncedHistorySearch, setDebouncedHistorySearch] = useState("");
     const [historyType, setHistoryType] = useState(""); // "" | "credit" | "debit"
     const [historyStatus, setHistoryStatus] = useState(""); // "" | "success" | "pending" | "failed"
+    const [showHistoryFilters, setShowHistoryFilters] = useState(false);
+    const filterPopoverRef = useRef(null);
     const [historyTotalPages, setHistoryTotalPages] = useState(1);
     const [historyTotal, setHistoryTotal] = useState(0);
 
@@ -96,6 +99,18 @@ export default function StatsTab() {
         }, 300);
         return () => clearTimeout(handler);
     }, [walletSearch]);
+
+    // Close history filter dropdown on click outside
+    useEffect(() => {
+        if (!showHistoryFilters) return;
+        const handleClickOutside = (e) => {
+            if (filterPopoverRef.current && !filterPopoverRef.current.contains(e.target)) {
+                setShowHistoryFilters(false);
+            }
+        };
+        document.addEventListener("mousedown", handleClickOutside);
+        return () => document.removeEventListener("mousedown", handleClickOutside);
+    }, [showHistoryFilters]);
 
     /* ================= FETCH STATS ================= */
     const fetchStats = useCallback(async () => {
@@ -285,110 +300,127 @@ export default function StatsTab() {
                 </div>
             )}
 
-            {/* ================= COMPACT TOP KPI SUMMARY CARDS ================= */}
-            <div className="grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-2.5">
-                {/* Total Balance */}
-                <div className="p-2.5 sm:p-3 rounded-xl border border-[var(--border)] bg-[var(--card)] shadow-xs flex items-center justify-between gap-2">
-                    <div className="min-w-0">
-                        <span className="text-[10px] font-medium text-[var(--muted)] block truncate">Total Wallet Funds</span>
-                        <span className="text-sm sm:text-base font-bold font-mono text-[var(--foreground)] tracking-tight block mt-0.5">
-                            {statsLoading ? "..." : formatPrice(stats.totalBalance)}
-                        </span>
+            {/* ================= COMBINED 2 KPI SUMMARY CARDS IN ONE ROW ================= */}
+            <div className="grid grid-cols-2 gap-2 sm:gap-2.5">
+                {/* Card 1: Total Wallet Funds & Active Wallets */}
+                <div className="p-2.5 sm:p-3.5 rounded-xl border border-[var(--border)] bg-[var(--card)] shadow-xs flex items-center justify-between gap-2 sm:gap-3">
+                    <div className="min-w-0 flex-1">
+                        <span className="text-[9px] sm:text-[10px] font-medium text-[var(--muted)] block truncate">Total Wallet Funds</span>
+                        {statsLoading ? (
+                            <div className="h-5 sm:h-6 w-20 sm:w-24 bg-[var(--background)] rounded animate-pulse mt-0.5 sm:mt-1" />
+                        ) : (
+                            <span className="text-xs sm:text-lg font-bold font-mono text-[var(--foreground)] tracking-tight block mt-0.5 truncate">
+                                {formatPrice(stats.totalBalance)}
+                            </span>
+                        )}
+                        <div className="flex items-center gap-1 sm:gap-1.5 mt-0.5 sm:mt-1 text-[9px] sm:text-[11px] text-[var(--muted)] truncate">
+                            <Users size={10} className="text-indigo-400 shrink-0" />
+                            <span className="hidden xs:inline">Active:</span>
+                            {statsLoading ? (
+                                <div className="h-3 w-5 bg-[var(--background)] rounded animate-pulse" />
+                            ) : (
+                                <span className="font-semibold font-mono text-[var(--foreground)]">
+                                    {stats.activeWallets.toLocaleString()}
+                                </span>
+                            )}
+                        </div>
                     </div>
-                    <div className="p-1.5 rounded-lg bg-[var(--accent)]/10 text-[var(--accent)] shrink-0">
-                        <Wallet size={13} />
-                    </div>
-                </div>
-
-                {/* Active Wallets */}
-                <div className="p-2.5 sm:p-3 rounded-xl border border-[var(--border)] bg-[var(--card)] shadow-xs flex items-center justify-between gap-2">
-                    <div className="min-w-0">
-                        <span className="text-[10px] font-medium text-[var(--muted)] block truncate">Active Wallets</span>
-                        <span className="text-sm sm:text-base font-bold font-mono text-[var(--foreground)] tracking-tight block mt-0.5">
-                            {statsLoading ? "..." : stats.activeWallets.toLocaleString()}
-                        </span>
-                    </div>
-                    <div className="p-1.5 rounded-lg bg-indigo-500/10 text-indigo-400 shrink-0">
-                        <Users size={13} />
-                    </div>
-                </div>
-
-                {/* Today's Inflow (Deposits) */}
-                <div className="p-2.5 sm:p-3 rounded-xl border border-[var(--border)] bg-[var(--card)] shadow-xs flex items-center justify-between gap-2">
-                    <div className="min-w-0">
-                        <span className="text-[10px] font-medium text-[var(--muted)] block truncate">Today's Inflow</span>
-                        <span className="text-sm sm:text-base font-bold font-mono text-emerald-500 tracking-tight block mt-0.5">
-                            {statsLoading ? "..." : `+${formatPrice(stats.deposits?.day || 0)}`}
-                        </span>
-                    </div>
-                    <div className="p-1.5 rounded-lg bg-emerald-500/10 text-emerald-500 shrink-0">
-                        <ArrowDownLeft size={13} />
+                    <div className="p-1.5 sm:p-2.5 rounded-lg sm:rounded-xl bg-[var(--accent)]/10 text-[var(--accent)] shrink-0 self-start">
+                        <Wallet size={13} className="sm:w-4 sm:h-4" />
                     </div>
                 </div>
 
-                {/* Today's Outflow (Usage) */}
-                <div className="p-2.5 sm:p-3 rounded-xl border border-[var(--border)] bg-[var(--card)] shadow-xs flex items-center justify-between gap-2">
-                    <div className="min-w-0">
-                        <span className="text-[10px] font-medium text-[var(--muted)] block truncate">Today's Outflow</span>
-                        <span className="text-sm sm:text-base font-bold font-mono text-rose-500 tracking-tight block mt-0.5">
-                            {statsLoading ? "..." : `-${formatPrice(stats.usage?.day || 0)}`}
-                        </span>
+                {/* Card 2: Combined Cashflow (Today's Inflow & Outflow) */}
+                <div className="p-2.5 sm:p-3.5 rounded-xl border border-[var(--border)] bg-[var(--card)] shadow-xs flex items-center justify-between gap-2 sm:gap-3">
+                    <div className="min-w-0 flex-1">
+                        <span className="text-[9px] sm:text-[10px] font-medium text-[var(--muted)] block truncate">Today&apos;s Activity</span>
+                        <div className="grid grid-cols-2 gap-1 sm:gap-2 mt-0.5 sm:mt-1">
+                            {/* Inflow */}
+                            <div className="min-w-0">
+                                <span className="text-[8px] sm:text-[9px] uppercase font-bold tracking-wider text-[var(--muted)] block truncate">Inflow</span>
+                                {statsLoading ? (
+                                    <div className="h-4 sm:h-5 w-12 sm:w-16 bg-[var(--background)] rounded animate-pulse mt-0.5" />
+                                ) : (
+                                    <span className="text-[10px] sm:text-sm font-bold font-mono text-emerald-500 tracking-tight block mt-0.5 truncate">
+                                        +{formatPrice(stats.deposits?.day || 0)}
+                                    </span>
+                                )}
+                            </div>
+                            {/* Outflow */}
+                            <div className="min-w-0">
+                                <span className="text-[8px] sm:text-[9px] uppercase font-bold tracking-wider text-[var(--muted)] block truncate">Outflow</span>
+                                {statsLoading ? (
+                                    <div className="h-4 sm:h-5 w-12 sm:w-16 bg-[var(--background)] rounded animate-pulse mt-0.5" />
+                                ) : (
+                                    <span className="text-[10px] sm:text-sm font-bold font-mono text-rose-500 tracking-tight block mt-0.5 truncate">
+                                        -{formatPrice(stats.usage?.day || 0)}
+                                    </span>
+                                )}
+                            </div>
+                        </div>
                     </div>
-                    <div className="p-1.5 rounded-lg bg-rose-500/10 text-rose-500 shrink-0">
-                        <ArrowUpRight size={13} />
+                    <div className="flex flex-col gap-0.5 sm:gap-1 shrink-0 self-start">
+                        <div className="p-0.5 sm:p-1 rounded-md sm:rounded-lg bg-emerald-500/10 text-emerald-500 flex items-center justify-center">
+                            <ArrowDownLeft size={9} className="sm:w-3 sm:h-3" />
+                        </div>
+                        <div className="p-0.5 sm:p-1 rounded-md sm:rounded-lg bg-rose-500/10 text-rose-500 flex items-center justify-center">
+                            <ArrowUpRight size={9} className="sm:w-3 sm:h-3" />
+                        </div>
                     </div>
                 </div>
             </div>
 
-            {/* ================= CONTROLS & TAB NAVIGATION ================= */}
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            {/* ================= CONTROLS & TAB NAVIGATION (SINGLE ROW) ================= */}
+            <div className="flex items-center justify-between gap-1.5 flex-nowrap">
                 {/* Segmented Tab Buttons */}
-                <div className="flex items-center bg-[var(--card)] p-0.5 rounded-lg border border-[var(--border)] w-fit shadow-xs">
+                <div className="flex items-center bg-[var(--card)] p-0.5 rounded-xl border border-[var(--border)] shrink-0 shadow-xs">
                     <button
+                        type="button"
                         onClick={() => {
                             setActiveTab("history");
                             setHistoryPage(1);
                         }}
-                        className={`flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[11px] font-semibold transition-all ${
+                        className={`flex items-center gap-1 sm:gap-1.5 px-2 sm:px-2.5 py-1 rounded-lg text-[10px] sm:text-[11px] font-semibold transition-all ${
                             activeTab === "history"
                                 ? "bg-[var(--accent)] text-white shadow-xs"
                                 : "text-[var(--muted)] hover:text-[var(--foreground)]"
                         }`}
                     >
-                        <Clock size={12} />
+                        <Clock size={11} className="sm:w-3 sm:h-3" />
                         <span>History</span>
                         {historyTotal > 0 && (
                             <span
-                                className={`text-[9px] px-1 py-0.1 rounded-full font-mono ${
+                                className={`text-[8px] sm:text-[9px] px-1 py-0.1 rounded-full font-mono ${
                                     activeTab === "history"
                                         ? "bg-white/20 text-white"
                                         : "bg-[var(--foreground)]/5 text-[var(--muted)]"
-                                }`}
+                                    }`}
                             >
                                 {historyTotal}
                             </span>
                         )}
                     </button>
                     <button
+                        type="button"
                         onClick={() => {
                             setActiveTab("wallets");
                             setWalletPage(1);
                         }}
-                        className={`flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[11px] font-semibold transition-all ${
+                        className={`flex items-center gap-1 sm:gap-1.5 px-2 sm:px-2.5 py-1 rounded-lg text-[10px] sm:text-[11px] font-semibold transition-all ${
                             activeTab === "wallets"
                                 ? "bg-[var(--accent)] text-white shadow-xs"
                                 : "text-[var(--muted)] hover:text-[var(--foreground)]"
                         }`}
                     >
-                        <Wallet size={12} />
+                        <Wallet size={11} className="sm:w-3 sm:h-3" />
                         <span>Wallets</span>
                         {walletTotal > 0 && (
                             <span
-                                className={`text-[9px] px-1 py-0.1 rounded-full font-mono ${
+                                className={`text-[8px] sm:text-[9px] px-1 py-0.1 rounded-full font-mono ${
                                     activeTab === "wallets"
                                         ? "bg-white/20 text-white"
                                         : "bg-[var(--foreground)]/5 text-[var(--muted)]"
-                                }`}
+                                    }`}
                             >
                                 {walletTotal}
                             </span>
@@ -397,34 +429,37 @@ export default function StatsTab() {
                 </div>
 
                 {/* Right Action buttons */}
-                <div className="flex items-center gap-1.5 shrink-0">
+                <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
                     <button
+                        type="button"
                         onClick={() => setIsManageOpen(!isManageOpen)}
-                        className={`flex items-center gap-1 px-2.5 py-1 rounded-lg border text-[11px] font-semibold transition-all ${
+                        className={`flex items-center gap-1 px-2 sm:px-2.5 py-1 rounded-xl border text-[10px] sm:text-[11px] font-semibold transition-all ${
                             isManageOpen
                                 ? "bg-[var(--accent)]/15 border-[var(--accent)]/40 text-[var(--accent)]"
                                 : "bg-[var(--card)] border-[var(--border)] text-[var(--foreground)] hover:border-[var(--accent)]/40 hover:bg-[var(--foreground)]/5"
                         }`}
                         title="Add or deduct user balance"
                     >
-                        <DollarSign size={12} />
-                        <span>Manual Adjust</span>
-                        <ChevronDown size={11} className={`transition-transform duration-200 ${isManageOpen ? "rotate-180" : ""}`} />
+                        <DollarSign size={11} className="sm:w-3 sm:h-3" />
+                        <span className="hidden xs:inline">Manual Adjust</span>
+                        <span className="xs:hidden">Adjust</span>
+                        <ChevronDown size={10} className={`transition-transform duration-200 ${isManageOpen ? "rotate-180" : ""}`} />
                     </button>
 
                     <button
+                        type="button"
                         onClick={() => {
                             fetchStats();
                             if (activeTab === "history") fetchHistory();
                             else fetchWallets();
                         }}
                         disabled={statsLoading || (activeTab === "history" ? historyLoading : walletLoading)}
-                        className="p-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--muted)] hover:text-[var(--foreground)] hover:bg-[var(--foreground)]/5 transition-all disabled:opacity-50"
+                        className="p-1 sm:p-1.5 rounded-xl border border-[var(--border)] bg-[var(--card)] text-[var(--muted)] hover:text-[var(--foreground)] hover:bg-[var(--foreground)]/5 transition-all disabled:opacity-50"
                         title="Refresh data"
                     >
                         <RefreshCcw
-                            size={12}
-                            className={statsLoading || (activeTab === "history" ? historyLoading : walletLoading) ? "animate-spin" : ""}
+                            size={11}
+                            className={`sm:w-3 sm:h-3 ${statsLoading || (activeTab === "history" ? historyLoading : walletLoading) ? "animate-spin" : ""}`}
                         />
                     </button>
                 </div>
@@ -440,7 +475,7 @@ export default function StatsTab() {
                                 Manual Credit / Debit
                             </h3>
                         </div>
-                        <span className="text-[9px] text-[var(--muted)]">Adjust balance directly using user's Gmail</span>
+                        <span className="text-[9px] text-[var(--muted)]">Adjust balance directly using user&apos;s Gmail</span>
                     </div>
 
                     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2 items-end">
@@ -537,9 +572,8 @@ export default function StatsTab() {
             {/* ================= TAB 1: TRANSACTION HISTORY ================= */}
             {activeTab === "history" && (
                 <div className="space-y-2">
-                    {/* Compact Search & Filter Pills */}
-                    <div className="flex flex-col sm:flex-row gap-1.5 sm:items-center justify-between">
-                        {/* Search Bar */}
+                    {/* Search & In-Input Filter */}
+                    <div className="relative" ref={filterPopoverRef}>
                         <AdminSearchInput
                             value={historySearch}
                             onChange={(val) => {
@@ -547,73 +581,118 @@ export default function StatsTab() {
                                 setHistoryPage(1);
                             }}
                             placeholder="Search by Gmail, Txn ID..."
+                            onFilter={() => setShowHistoryFilters(!showHistoryFilters)}
+                            hasActiveFilter={hasActiveFilters}
+                            filterTitle="Filter transactions"
+                            maxWidth="max-w-md"
                         />
 
-                        {/* Quick filter pills */}
-                        <div className="flex items-center gap-1.5 flex-wrap">
-                            {/* Type filter pills */}
-                            <div className="flex p-0.5 rounded-md border border-[var(--border)] bg-[var(--card)] text-[10px]">
-                                {[
-                                    { id: "", label: "All" },
-                                    { id: "credit", label: "+ Added" },
-                                    { id: "debit", label: "- Spent" }
-                                ].map((t) => (
+                        {/* Filter Popover Dropdown */}
+                        {showHistoryFilters && (
+                            <div className="absolute left-0 mt-2 z-30 w-72 sm:w-80 p-3.5 rounded-2xl bg-[var(--card)] border border-[var(--border)] shadow-2xl backdrop-blur-md animate-in fade-in slide-in-from-top-2 duration-150 space-y-3">
+                                <div className="flex items-center justify-between pb-2 border-b border-[var(--border)]/60">
+                                    <div className="flex items-center gap-1.5">
+                                        <SlidersHorizontal size={13} className="text-[var(--accent)]" />
+                                        <span className="text-xs font-semibold text-[var(--foreground)]">Filter Transactions</span>
+                                    </div>
                                     <button
-                                        key={t.id}
-                                        onClick={() => {
-                                            setHistoryType(t.id);
-                                            setHistoryPage(1);
-                                        }}
-                                        className={`px-2 py-0.5 rounded font-medium transition-all ${
-                                            historyType === t.id
-                                                ? "bg-[var(--foreground)] text-[var(--background)] font-bold shadow-xs"
-                                                : "text-[var(--muted)] hover:text-[var(--foreground)]"
-                                        }`}
+                                        onClick={() => setShowHistoryFilters(false)}
+                                        className="p-1 rounded-lg text-[var(--muted)] hover:text-[var(--foreground)] hover:bg-[var(--foreground)]/5 transition-colors"
+                                        title="Close"
                                     >
-                                        {t.label}
+                                        <X size={13} />
                                     </button>
-                                ))}
-                            </div>
+                                </div>
 
-                            {/* Status filter pills */}
-                            <div className="flex p-0.5 rounded-md border border-[var(--border)] bg-[var(--card)] text-[10px]">
-                                {[
-                                    { id: "", label: "All" },
-                                    { id: "success", label: "Success" },
-                                    { id: "pending", label: "Pending" },
-                                    { id: "failed", label: "Failed" }
-                                ].map((s) => (
+                                {/* Transaction Type Filter */}
+                                <div className="space-y-1.5">
+                                    <label className="text-[10px] font-semibold text-[var(--muted)] uppercase tracking-wider block">
+                                        Transaction Type
+                                    </label>
+                                    <div className="grid grid-cols-3 gap-1 p-0.5 rounded-lg border border-[var(--border)] bg-[var(--background)]">
+                                        {[
+                                            { id: "", label: "All" },
+                                            { id: "credit", label: "+ Added" },
+                                            { id: "debit", label: "- Spent" }
+                                        ].map((t) => (
+                                            <button
+                                                key={t.id}
+                                                type="button"
+                                                onClick={() => {
+                                                    setHistoryType(t.id);
+                                                    setHistoryPage(1);
+                                                }}
+                                                className={`py-1 rounded-md text-[11px] font-medium transition-all ${
+                                                    historyType === t.id
+                                                        ? "bg-[var(--foreground)] text-[var(--background)] font-bold shadow-xs"
+                                                        : "text-[var(--muted)] hover:text-[var(--foreground)]"
+                                                }`}
+                                            >
+                                                {t.label}
+                                            </button>
+                                        ))}
+                                    </div>
+                                </div>
+
+                                {/* Transaction Status Filter */}
+                                <div className="space-y-1.5">
+                                    <label className="text-[10px] font-semibold text-[var(--muted)] uppercase tracking-wider block">
+                                        Status
+                                    </label>
+                                    <div className="grid grid-cols-4 gap-1 p-0.5 rounded-lg border border-[var(--border)] bg-[var(--background)]">
+                                        {[
+                                            { id: "", label: "All" },
+                                            { id: "success", label: "Success" },
+                                            { id: "pending", label: "Pending" },
+                                            { id: "failed", label: "Failed" }
+                                        ].map((s) => (
+                                            <button
+                                                key={s.id}
+                                                type="button"
+                                                onClick={() => {
+                                                    setHistoryStatus(s.id);
+                                                    setHistoryPage(1);
+                                                }}
+                                                className={`py-1 rounded-md text-[11px] font-medium transition-all ${
+                                                    historyStatus === s.id
+                                                        ? "bg-[var(--accent)] text-white font-bold shadow-xs"
+                                                        : "text-[var(--muted)] hover:text-[var(--foreground)]"
+                                                }`}
+                                            >
+                                                {s.label}
+                                            </button>
+                                        ))}
+                                    </div>
+                                </div>
+
+                                {/* Bottom actions: Reset / Done */}
+                                <div className="flex items-center justify-between pt-1 border-t border-[var(--border)]/60">
+                                    {hasActiveFilters ? (
+                                        <button
+                                            type="button"
+                                            onClick={() => {
+                                                setHistoryType("");
+                                                setHistoryStatus("");
+                                                setHistoryPage(1);
+                                            }}
+                                            className="inline-flex items-center gap-1 text-[11px] text-rose-500 hover:text-rose-400 font-medium py-1 px-2 rounded-lg hover:bg-rose-500/10 transition-colors"
+                                        >
+                                            <RotateCcw size={11} />
+                                            Reset filters
+                                        </button>
+                                    ) : (
+                                        <span className="text-[10px] text-[var(--muted)]">No active filters</span>
+                                    )}
                                     <button
-                                        key={s.id}
-                                        onClick={() => {
-                                            setHistoryStatus(s.id);
-                                            setHistoryPage(1);
-                                        }}
-                                        className={`px-2 py-0.5 rounded font-medium transition-all ${
-                                            historyStatus === s.id
-                                                ? "bg-[var(--accent)] text-white font-bold shadow-xs"
-                                                : "text-[var(--muted)] hover:text-[var(--foreground)]"
-                                        }`}
+                                        type="button"
+                                        onClick={() => setShowHistoryFilters(false)}
+                                        className="text-[11px] font-semibold text-white bg-[var(--accent)] hover:opacity-90 px-3 py-1 rounded-lg transition-opacity ml-auto"
                                     >
-                                        {s.label}
+                                        Apply
                                     </button>
-                                ))}
+                                </div>
                             </div>
-
-                            {hasActiveFilters && (
-                                <button
-                                    onClick={() => {
-                                        setHistoryType("");
-                                        setHistoryStatus("");
-                                        setHistoryPage(1);
-                                    }}
-                                    className="p-1 text-xs text-rose-500 hover:bg-rose-500/10 rounded transition-colors"
-                                    title="Reset filters"
-                                >
-                                    <X size={12} />
-                                </button>
-                            )}
-                        </div>
+                        )}
                     </div>
 
                     {/* COMPACT HISTORY DESKTOP TABLE */}
@@ -632,12 +711,33 @@ export default function StatsTab() {
                             </thead>
                             <tbody className="divide-y divide-[var(--border)]">
                                 {historyLoading ? (
-                                    <tr>
-                                        <td colSpan="7" className="px-3 py-10 text-center text-[var(--muted)]">
-                                            <Loader2 className="animate-spin mx-auto mb-1 text-[var(--accent)]" size={16} />
-                                            <span className="text-[11px]">Loading transactions...</span>
-                                        </td>
-                                    </tr>
+                                    <>
+                                        {[1, 2, 3, 4, 5, 6].map((i) => (
+                                            <tr key={i} className="animate-pulse">
+                                                <td className="px-3 py-2.5">
+                                                    <div className="h-3 w-32 bg-[var(--background)] rounded" />
+                                                </td>
+                                                <td className="px-3 py-2.5">
+                                                    <div className="h-3 w-28 bg-[var(--background)] rounded" />
+                                                </td>
+                                                <td className="px-3 py-2.5">
+                                                    <div className="h-4 w-14 bg-[var(--background)] rounded-full" />
+                                                </td>
+                                                <td className="px-3 py-2.5">
+                                                    <div className="h-3 w-16 bg-[var(--background)] rounded" />
+                                                </td>
+                                                <td className="px-3 py-2.5">
+                                                    <div className="h-4 w-16 bg-[var(--background)] rounded-full" />
+                                                </td>
+                                                <td className="px-3 py-2.5 text-right">
+                                                    <div className="h-3 w-20 bg-[var(--background)] rounded ml-auto" />
+                                                </td>
+                                                <td className="px-3 py-2.5 text-right">
+                                                    <div className="h-5 w-12 bg-[var(--background)] rounded ml-auto" />
+                                                </td>
+                                            </tr>
+                                        ))}
+                                    </>
                                 ) : history.length === 0 ? (
                                     <tr>
                                         <td colSpan="7" className="px-3 py-10 text-center text-[var(--muted)]">
@@ -797,9 +897,22 @@ export default function StatsTab() {
                     {/* COMPACT HISTORY MOBILE CARDS */}
                     <div className="md:hidden space-y-2">
                         {historyLoading ? (
-                            <div className="p-6 text-center text-[var(--muted)] border border-[var(--border)] rounded-xl bg-[var(--card)]">
-                                <Loader2 className="animate-spin mx-auto mb-1 text-[var(--accent)]" size={16} />
-                                <span className="text-xs">Loading history...</span>
+                            <div className="space-y-2 animate-pulse">
+                                {[1, 2, 3, 4].map((i) => (
+                                    <div key={i} className="p-3 rounded-xl border border-[var(--border)] bg-[var(--card)] space-y-2">
+                                        <div className="flex justify-between items-start gap-2">
+                                            <div className="space-y-1">
+                                                <div className="h-3.5 w-32 bg-[var(--background)] rounded" />
+                                                <div className="h-2.5 w-24 bg-[var(--background)] rounded" />
+                                            </div>
+                                            <div className="h-4 w-14 bg-[var(--background)] rounded" />
+                                        </div>
+                                        <div className="flex justify-between items-center pt-1 border-t border-[var(--border)]/40">
+                                            <div className="h-4 w-12 bg-[var(--background)] rounded-full" />
+                                            <div className="h-2.5 w-16 bg-[var(--background)] rounded" />
+                                        </div>
+                                    </div>
+                                ))}
                             </div>
                         ) : history.length === 0 ? (
                             <div className="p-6 text-center text-[var(--muted)] border border-[var(--border)] rounded-xl bg-[var(--card)] text-xs">
@@ -977,12 +1090,27 @@ export default function StatsTab() {
                                 </thead>
                                 <tbody className="divide-y divide-[var(--border)]">
                                     {walletLoading ? (
-                                        <tr>
-                                            <td colSpan="5" className="px-3 py-10 text-center text-[var(--muted)]">
-                                                <Loader2 className="animate-spin mx-auto mb-1 text-[var(--accent)]" size={16} />
-                                                <span className="text-[11px]">Loading wallets...</span>
-                                            </td>
-                                        </tr>
+                                        <>
+                                            {[1, 2, 3, 4, 5, 6].map((i) => (
+                                                <tr key={i} className="animate-pulse">
+                                                    <td className="px-3 py-2.5 text-center">
+                                                        <div className="h-3 w-4 bg-[var(--background)] rounded mx-auto" />
+                                                    </td>
+                                                    <td className="px-3 py-2.5">
+                                                        <div className="h-3 w-28 bg-[var(--background)] rounded" />
+                                                    </td>
+                                                    <td className="px-3 py-2.5">
+                                                        <div className="h-3 w-36 bg-[var(--background)] rounded" />
+                                                    </td>
+                                                    <td className="px-3 py-2.5 text-right">
+                                                        <div className="h-3 w-16 bg-[var(--background)] rounded ml-auto" />
+                                                    </td>
+                                                    <td className="px-3 py-2.5 text-right">
+                                                        <div className="h-5 w-14 bg-[var(--background)] rounded ml-auto" />
+                                                    </td>
+                                                </tr>
+                                            ))}
+                                        </>
                                     ) : !wallets.length ? (
                                         <tr>
                                             <td colSpan="5" className="px-3 py-10 text-center text-[var(--muted)]">
@@ -1072,9 +1200,22 @@ export default function StatsTab() {
                     {/* COMPACT WALLETS MOBILE CARDS */}
                     <div className="md:hidden space-y-2">
                         {walletLoading ? (
-                            <div className="p-6 text-center text-[var(--muted)] border border-[var(--border)] rounded-xl bg-[var(--card)]">
-                                <Loader2 className="animate-spin mx-auto mb-1 text-[var(--accent)]" size={16} />
-                                <span className="text-xs">Loading wallets...</span>
+                            <div className="space-y-2 animate-pulse">
+                                {[1, 2, 3, 4].map((i) => (
+                                    <div key={i} className="p-3 rounded-xl border border-[var(--border)] bg-[var(--card)] space-y-2">
+                                        <div className="flex justify-between items-start gap-2">
+                                            <div className="space-y-1">
+                                                <div className="h-3.5 w-28 bg-[var(--background)] rounded" />
+                                                <div className="h-2.5 w-36 bg-[var(--background)] rounded" />
+                                            </div>
+                                            <div className="h-4 w-16 bg-[var(--background)] rounded" />
+                                        </div>
+                                        <div className="flex justify-between items-center pt-1 border-t border-[var(--border)]/40">
+                                            <div className="h-2.5 w-16 bg-[var(--background)] rounded" />
+                                            <div className="h-6 w-14 bg-[var(--background)] rounded-md" />
+                                        </div>
+                                    </div>
+                                ))}
                             </div>
                         ) : !wallets.length ? (
                             <div className="p-6 text-center text-[var(--muted)] border border-[var(--border)] rounded-xl bg-[var(--card)] text-xs">
