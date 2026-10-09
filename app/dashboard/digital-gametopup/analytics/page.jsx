@@ -1,12 +1,13 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import dynamic from "next/dynamic";
 import {
   BarChart3, Calendar, ArrowUpRight, ArrowDownLeft,
   Clock, ShoppingBag, Wallet, Filter, RotateCw,
-  Check, Activity, ChevronDown, AlertCircle
+  Check, Activity, ChevronDown, AlertCircle, X
 } from "lucide-react";
 import { useAuthStore } from "@/store/useAuthStore";
 import { formatPrice } from "@/utils/currency";
@@ -66,6 +67,23 @@ export default function AnalyticsPage() {
   const [filterOpen, setFilterOpen] = useState(false);
   const [loading, setLoading] = useState(true);
   const [filterError, setFilterError] = useState("");
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  // Prevent background scroll and hide floating mobile controls when sheet is open
+  useEffect(() => {
+    if (filterOpen) {
+      document.body.classList.add("filter-sheet-active");
+    } else {
+      document.body.classList.remove("filter-sheet-active");
+    }
+    return () => {
+      document.body.classList.remove("filter-sheet-active");
+    };
+  }, [filterOpen]);
 
   const [data, setData] = useState({
     totalCredit: 0, totalDebit: 0, chartData: [],
@@ -137,6 +155,7 @@ export default function AnalyticsPage() {
     ? (data.totalOrderSpend || data.totalDebit) 
     : (data.totalOrderSpend > 0 ? data.totalOrderSpend : data.totalDebit);
   const aovValue = data.totalOrders > 0 ? (effectiveSpend / data.totalOrders) : 0;
+  const netCashFlow = (data.totalCredit || 0) - effectiveSpend;
 
   const formatTs = (d) => {
     if (!d) return "—";
@@ -149,211 +168,372 @@ export default function AnalyticsPage() {
 
   const isFiltered = isCustom || selectedGame !== "all";
 
-  const METRICS = [
-    { label: "Wallet Balance", value: formatPrice(walletBalance), color: "text-accent", bg: "bg-accent/10", icon: <Wallet size={12} /> },
-    { label: "Credit In", value: formatPrice(data.totalCredit), color: "text-emerald-500", bg: "bg-emerald-500/10", icon: <ArrowDownLeft size={12} /> },
-    { label: selectedGame !== "all" ? "Game Spend" : "Debit Out", value: formatPrice(effectiveSpend), color: "text-rose-500", bg: "bg-rose-500/10", icon: <ArrowUpRight size={12} /> },
-    { label: "Total Orders", value: data.totalOrders, color: "text-blue-500", bg: "bg-blue-500/10", icon: <ShoppingBag size={12} /> },
-    { label: "Avg Order", value: formatPrice(aovValue), color: "text-amber-500", bg: "bg-amber-500/10", icon: <Activity size={12} /> },
-    { label: "Success Rate", value: data.totalOrders > 0 ? "100%" : "—", color: "text-cyan-500", bg: "bg-cyan-500/10", icon: <Check size={12} /> },
-  ];
-
   return (
     <div className="space-y-3.5 pb-12 max-w-full overflow-hidden">
 
-      {/* ── TOP BAR: Compact Controls ── */}
-      <div className="flex flex-col md:flex-row gap-3 md:items-center justify-between bg-[var(--card)]/70 backdrop-blur-md p-3 sm:px-4 sm:py-3 rounded-2xl border border-[var(--border)] shadow-xs">
-        {/* Page Title + Timestamp + Refresh */}
-        <div className="flex items-center justify-between w-full md:w-auto">
-          <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-[var(--accent)]/20 to-[var(--accent)]/5 text-[var(--accent)] border border-[var(--accent)]/20 flex items-center justify-center shrink-0 shadow-xs">
-              <BarChart3 size={15} />
-            </div>
-            <div>
-              <div className="flex items-center gap-1.5">
-                <h1 className="text-sm font-bold text-[var(--foreground)] tracking-tight leading-none">Analytics</h1>
-                <button
-                  onClick={fetchAnalytics}
-                  disabled={loading}
-                  className="p-1 rounded-md hover:bg-[var(--foreground)]/5 text-[var(--muted)] hover:text-[var(--foreground)] transition-colors"
-                  title="Refresh Analytics"
-                >
-                  <RotateCw size={11} className={loading ? "animate-spin" : ""} />
-                </button>
-              </div>
-              <p className="text-[10px] text-[var(--muted)] flex items-center gap-1 mt-0.5 font-medium">
-                <Clock size={9} className="text-[var(--accent)]" /> {formatTs(data.lastUpdated)}
-              </p>
-            </div>
+      {/* ── TOP BAR: Clean Minimal Header ── */}
+      <div className="flex items-center justify-between bg-[var(--card)]/70 backdrop-blur-md p-3 sm:px-4 sm:py-2.5 rounded-2xl border border-[var(--border)] shadow-xs">
+        {/* Left: Page Title + Refresh + Last Updated (Outside!) */}
+        <div className="flex items-center gap-2.5 min-w-0">
+          <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-[var(--accent)]/20 to-[var(--accent)]/5 text-[var(--accent)] border border-[var(--accent)]/20 flex items-center justify-center shrink-0 shadow-xs">
+            <BarChart3 size={15} />
           </div>
-
-          {/* Mobile Filter Button (Aligned right on mobile) */}
-          <button
-            onClick={() => setFilterOpen(!filterOpen)}
-            className={`md:hidden flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border text-xs font-semibold transition-all ${
-              filterOpen || isFiltered
-                ? "bg-[var(--accent)] text-white border-[var(--accent)] shadow-xs"
-                : "bg-[var(--background)] text-[var(--muted)] border-[var(--border)] hover:text-[var(--foreground)] shadow-xs"
-            }`}
-          >
-            <Filter size={11} />
-            {isFiltered && <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />}
-            <ChevronDown size={11} className={`transition-transform duration-200 ${filterOpen ? "rotate-180" : ""}`} />
-          </button>
-        </div>
-
-        {/* Right: Presets + Filter button (Single Row) */}
-        <div className="flex items-center gap-2 w-full md:w-auto justify-between md:justify-end">
-          <div className="flex items-center gap-0.5 bg-[var(--background)] p-1 rounded-xl border border-[var(--border)] w-full md:w-auto justify-between md:justify-start">
-            {PRESETS.map((p) => (
+          <div className="min-w-0">
+            <div className="flex items-center gap-1.5">
+              <h1 className="text-sm font-bold text-[var(--foreground)] tracking-tight leading-none">Analytics</h1>
               <button
-                key={p.id}
-                onClick={() => handlePreset(p.id)}
-                className={`flex-1 md:flex-initial px-3 py-1 rounded-lg text-xs font-semibold transition-all text-center ${
-                  !isCustom && range === p.id
-                    ? "bg-[var(--accent)] text-white shadow-xs font-bold"
-                    : "text-[var(--muted)] hover:text-[var(--foreground)]"
-                }`}
+                onClick={fetchAnalytics}
+                disabled={loading}
+                className="p-1 rounded-md hover:bg-[var(--foreground)]/5 text-[var(--muted)] hover:text-[var(--foreground)] transition-colors"
+                title="Refresh Analytics"
               >
-                {p.label}
+                <RotateCw size={11} className={loading ? "animate-spin" : ""} />
               </button>
-            ))}
+            </div>
+            {/* Last updated timestamp OUTSIDE */}
+            <p className="text-[10px] text-[var(--muted)] flex items-center gap-1 mt-0.5 font-medium">
+              <Clock size={9} className="text-[var(--accent)]" /> {formatTs(data.lastUpdated)}
+            </p>
           </div>
-
-          {/* Desktop Filter Button */}
-          <button
-            onClick={() => setFilterOpen(!filterOpen)}
-            className={`hidden md:flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-xs font-semibold transition-all ${
-              filterOpen || isFiltered
-                ? "bg-[var(--accent)] text-white border-[var(--accent)] shadow-xs"
-                : "bg-[var(--background)] text-[var(--muted)] border-[var(--border)] hover:text-[var(--foreground)] hover:border-[var(--accent)]/40 shadow-xs"
-            }`}
-          >
-            <Filter size={12} />
-            <span>Filter</span>
-            {isFiltered && <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />}
-            <ChevronDown size={12} className={`transition-transform duration-200 ${filterOpen ? "rotate-180" : ""}`} />
-          </button>
         </div>
+
+        {/* Right: Compact Filter Button */}
+        <button
+          onClick={() => setFilterOpen(!filterOpen)}
+          className={`flex items-center gap-2 px-3 py-1.5 rounded-xl border text-xs font-semibold transition-all shadow-xs ${
+            filterOpen || isFiltered
+              ? "bg-[var(--accent)] text-white border-[var(--accent)]"
+              : "bg-[var(--background)] text-[var(--foreground)] border-[var(--border)] hover:border-[var(--accent)]/40"
+          }`}
+          title="Filter date range and game"
+        >
+          <Filter size={11} />
+          <span className="font-mono text-xs">
+            {isCustom ? "Custom" : (PRESETS.find(p => p.id === range)?.label || "Today")}
+          </span>
+          {selectedGame !== "all" && (
+            <span className="px-1.5 py-0.5 rounded bg-black/20 text-[9px] font-mono hidden sm:inline">
+              {formatGameTitle(selectedGame)}
+            </span>
+          )}
+          {isFiltered && <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 shrink-0" />}
+          <ChevronDown size={11} className={`transition-transform duration-200 shrink-0 ${filterOpen ? "rotate-180" : ""}`} />
+        </button>
       </div>
 
-      {/* ── FILTER PANEL ── */}
-      <AnimatePresence>
-        {filterOpen && (
-          <motion.div
-            initial={{ opacity: 0, height: 0 }}
-            animate={{ opacity: 1, height: "auto" }}
-            exit={{ opacity: 0, height: 0 }}
-            className="overflow-hidden"
-          >
-            <div className="p-3.5 sm:p-4 rounded-2xl bg-[var(--card)] border border-[var(--border)] space-y-3 shadow-xs">
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-semibold text-foreground flex items-center gap-1.5">
-                  <Filter size={12} className="text-accent" /> Filter Criteria
-                </span>
-                <button
-                  onClick={handleReset}
-                  className="flex items-center gap-1 text-[11px] text-muted-foreground hover:text-foreground transition-colors"
-                >
-                  <RotateCw size={11} /> Reset
-                </button>
-              </div>
+      {/* ── FILTER BOTTOM SHEET (PORTALED TO BODY) ── */}
+      {mounted && createPortal(
+        <AnimatePresence>
+          {filterOpen && (
+            <div className="fixed inset-0 z-[99999] flex flex-col justify-end">
+              {/* Backdrop */}
+              <motion.div
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                onClick={() => setFilterOpen(false)}
+                className="fixed inset-0 bg-black/75 backdrop-blur-sm"
+              />
 
-              {filterError && (
-                <div className="p-2 rounded-xl bg-red-500/10 border border-red-500/20 text-red-500 text-xs flex items-center gap-1.5">
-                  <AlertCircle size={13} className="shrink-0" />
-                  <span>{filterError}</span>
+              {/* Bottom Sheet Modal */}
+              <motion.div
+                initial={{ y: "100%" }}
+                animate={{ y: 0 }}
+                exit={{ y: "100%" }}
+                transition={{ type: "spring", damping: 28, stiffness: 320 }}
+                className="relative w-full max-w-lg mx-auto bg-[var(--card)] border-t border-x border-[var(--border)] rounded-t-[1.75rem] shadow-2xl flex flex-col max-h-[85vh] z-10 overflow-hidden"
+              >
+                {/* Drag Handle */}
+                <div className="pt-3 pb-1 flex justify-center shrink-0 cursor-pointer" onClick={() => setFilterOpen(false)}>
+                  <div className="w-10 h-1 rounded-full bg-[var(--muted)]/30 hover:bg-[var(--muted)]/50 transition-colors" />
                 </div>
-              )}
 
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-                {/* Game filter */}
-                <div>
-                  <label className="text-[10px] font-medium text-muted-foreground block mb-1">Game</label>
-                  <select
-                    value={selectedGame}
-                    onChange={(e) => setSelectedGame(e.target.value)}
-                    className="w-full px-3 py-1.5 rounded-xl bg-[var(--background)] border border-[var(--border)] text-xs font-medium text-foreground outline-none focus:border-accent transition-colors"
+                {/* Sheet Header */}
+                <div className="px-5 py-3 flex items-center justify-between border-b border-[var(--border)] shrink-0">
+                  <div className="flex items-center gap-2">
+                    <div className="w-7 h-7 rounded-lg bg-[var(--accent)]/10 flex items-center justify-center text-[var(--accent)]">
+                      <Filter size={14} />
+                    </div>
+                    <div>
+                      <h3 className="text-sm font-semibold text-[var(--foreground)]">Filter Analytics</h3>
+                      <p className="text-[10px] text-[var(--muted)]">Scope performance by range & game</p>
+                    </div>
+                  </div>
+                  <button
+                    onClick={() => setFilterOpen(false)}
+                    className="w-7 h-7 rounded-full bg-[var(--background)] hover:bg-[var(--border)]/40 flex items-center justify-center text-[var(--muted)] hover:text-[var(--foreground)] transition-colors"
                   >
-                    {GAME_OPTIONS.map((g) => (
-                      <option key={g.id} value={g.id}>{g.label}</option>
-                    ))}
-                  </select>
+                    <X size={14} />
+                  </button>
                 </div>
 
-                {/* From date */}
-                <div>
-                  <label className="text-[10px] font-medium text-muted-foreground block mb-1">From Date</label>
-                  <div className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-[var(--background)] border border-[var(--border)] focus-within:border-accent transition-colors">
-                    <Calendar size={12} className="text-muted-foreground shrink-0" />
-                    <input
-                      type="date"
-                      value={fromDate}
-                      onChange={(e) => setFromDate(e.target.value)}
-                      className="bg-transparent text-xs text-foreground outline-none w-full cursor-pointer"
-                    />
+                {/* Scrollable Sheet Content */}
+                <div className="p-5 overflow-y-auto no-scrollbar space-y-5 flex-1">
+                  {filterError && (
+                    <div className="p-2.5 rounded-xl bg-red-500/10 border border-red-500/20 text-red-500 text-xs flex items-center gap-2">
+                      <AlertCircle size={14} className="shrink-0" />
+                      <span>{filterError}</span>
+                    </div>
+                  )}
+
+                  {/* Time Range Presets */}
+                  <div>
+                    <div className="flex items-center justify-between mb-2">
+                      <label className="text-[11px] font-semibold tracking-wider text-[var(--muted)] uppercase">
+                        Time Range
+                      </label>
+                      <span className="text-[10px] text-[var(--accent)] font-medium">
+                        {!isCustom ? PRESETS.find((p) => p.id === range)?.label : "Custom"}
+                      </span>
+                    </div>
+                    <div className="grid grid-cols-4 gap-2 bg-[var(--background)] p-1.5 rounded-xl border border-[var(--border)]">
+                      {PRESETS.map((p) => {
+                        const active = !isCustom && range === p.id;
+                        return (
+                          <button
+                            key={p.id}
+                            onClick={() => handlePreset(p.id)}
+                            className={`py-2 px-2 rounded-lg text-xs font-semibold transition-all text-center ${
+                              active
+                                ? "bg-[var(--accent)] text-white shadow-xs font-bold"
+                                : "text-[var(--muted)] hover:text-[var(--foreground)] hover:bg-[var(--card)]/50"
+                            }`}
+                          >
+                            {p.label}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+
+                  {/* Game Filter */}
+                  <div>
+                    <label className="text-[11px] font-semibold tracking-wider text-[var(--muted)] uppercase block mb-2">
+                      Game
+                    </label>
+                    <div className="relative">
+                      <select
+                        value={selectedGame}
+                        onChange={(e) => setSelectedGame(e.target.value)}
+                        className="w-full px-3.5 py-2.5 rounded-xl bg-[var(--background)] border border-[var(--border)] text-xs font-medium text-foreground outline-none focus:border-accent transition-colors appearance-none cursor-pointer"
+                      >
+                        {GAME_OPTIONS.map((g) => (
+                          <option key={g.id} value={g.id}>{g.label}</option>
+                        ))}
+                      </select>
+                      <ChevronDown size={14} className="absolute right-3.5 top-1/2 -translate-y-1/2 text-muted-foreground pointer-events-none" />
+                    </div>
+                  </div>
+
+                  {/* Custom Date Range */}
+                  <div className="pt-2 border-t border-[var(--border)]/60">
+                    <label className="text-[11px] font-semibold tracking-wider text-[var(--muted)] uppercase block mb-2">
+                      Custom Date Range
+                    </label>
+                    <div className="grid grid-cols-2 gap-2.5">
+                      <div>
+                        <span className="text-[10px] text-muted-foreground block mb-1">From</span>
+                        <div className="flex items-center gap-2 px-3 py-2 rounded-xl bg-[var(--background)] border border-[var(--border)] focus-within:border-accent transition-colors">
+                          <Calendar size={13} className="text-muted-foreground shrink-0" />
+                          <input
+                            type="date"
+                            value={fromDate}
+                            onChange={(e) => setFromDate(e.target.value)}
+                            className="bg-transparent text-xs text-foreground outline-none w-full cursor-pointer"
+                          />
+                        </div>
+                      </div>
+                      <div>
+                        <span className="text-[10px] text-muted-foreground block mb-1">To</span>
+                        <div className="flex items-center gap-2 px-3 py-2 rounded-xl bg-[var(--background)] border border-[var(--border)] focus-within:border-accent transition-colors">
+                          <Calendar size={13} className="text-muted-foreground shrink-0" />
+                          <input
+                            type="date"
+                            value={toDate}
+                            onChange={(e) => setToDate(e.target.value)}
+                            className="bg-transparent text-xs text-foreground outline-none w-full cursor-pointer"
+                          />
+                        </div>
+                      </div>
+                    </div>
                   </div>
                 </div>
 
-                {/* To date + apply */}
-                <div>
-                  <label className="text-[10px] font-medium text-muted-foreground block mb-1">To Date</label>
-                  <div className="flex gap-2">
-                    <div className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-[var(--background)] border border-[var(--border)] focus-within:border-accent transition-colors flex-1">
-                      <Calendar size={12} className="text-muted-foreground shrink-0" />
-                      <input
-                        type="date"
-                        value={toDate}
-                        onChange={(e) => setToDate(e.target.value)}
-                        className="bg-transparent text-xs text-foreground outline-none w-full cursor-pointer"
-                      />
-                    </div>
+                {/* Sheet Footer - pb-10 on mobile for generous clearance above any mobile navigation */}
+                <div className="p-4 pb-10 sm:pb-4 bg-[var(--card)] border-t border-[var(--border)] flex items-center justify-between gap-3 shrink-0">
+                  <button
+                    onClick={handleReset}
+                    className="px-3.5 py-2 rounded-xl border border-[var(--border)] text-xs font-medium text-muted-foreground hover:text-foreground hover:bg-[var(--background)] transition-colors flex items-center gap-1.5"
+                  >
+                    <RotateCw size={12} /> Reset
+                  </button>
+                  <div className="flex items-center gap-2">
+                    {fromDate && toDate && (
+                      <button
+                        onClick={() => {
+                          handleCustomSearch();
+                          setFilterOpen(false);
+                        }}
+                        className="px-4 py-2 rounded-xl bg-accent text-accent-foreground text-xs font-semibold shadow-xs hover:opacity-95 transition-opacity flex items-center gap-1.5"
+                      >
+                        <Check size={13} /> Apply Custom
+                      </button>
+                    )}
                     <button
-                      onClick={handleCustomSearch}
-                      disabled={!fromDate || !toDate}
-                      className="px-3 py-1.5 rounded-xl bg-accent text-accent-foreground text-xs font-medium disabled:opacity-40 hover:opacity-95 transition-all flex items-center gap-1 shrink-0 shadow-xs"
+                      onClick={() => setFilterOpen(false)}
+                      className="px-5 py-2 rounded-xl bg-[var(--accent)] text-white text-xs font-semibold shadow-xs hover:opacity-95 transition-opacity"
                     >
-                      <Check size={12} /> Apply
+                      Done
                     </button>
                   </div>
                 </div>
-              </div>
+              </motion.div>
             </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+          )}
+        </AnimatePresence>,
+        document.body
+      )}
 
-      {/* ── UNIFIED METRIC RIBBON ── */}
+      {/* ── COMBINED KPI CARDS: FINANCIAL & ORDERS ── */}
       {loading ? (
         <AnalyticsSkeleton />
       ) : (
         <>
-          <motion.div
-            initial={{ opacity: 0, y: 8 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="rounded-2xl bg-[var(--card)]/70 backdrop-blur-md border border-[var(--border)] p-1.5 shadow-xs"
-          >
-            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-1.5">
-              {METRICS.map((m) => (
-                <div
-                  key={m.label}
-                  className="p-3 sm:p-3.5 rounded-xl bg-[var(--background)]/50 hover:bg-[var(--background)]/90 transition-all flex flex-col justify-between min-w-0"
-                >
-                  <div className="flex items-center justify-between gap-1.5 mb-2">
-                    <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--muted)] truncate">
-                      {m.label}
-                    </span>
-                    <div className={`w-5 h-5 rounded-md ${m.bg} ${m.color} flex items-center justify-center shrink-0`}>
-                      {m.icon}
-                    </div>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+            {/* 1. FINANCIAL & CASH FLOW CARD */}
+            <motion.div
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              className="p-4 sm:p-5 rounded-2xl bg-[var(--card)]/70 backdrop-blur-md border border-[var(--border)] shadow-xs flex flex-col justify-between"
+            >
+              {/* Header */}
+              <div className="flex items-center justify-between mb-3">
+                <div className="flex items-center gap-2.5">
+                  <div className="w-8 h-8 rounded-xl bg-purple-500/10 text-purple-400 border border-purple-500/20 flex items-center justify-center shrink-0">
+                    <Wallet size={15} />
                   </div>
-                  <p className={`text-base sm:text-lg font-black font-mono tracking-tight ${m.color} truncate`}>
-                    {m.value}
+                  <div>
+                    <h3 className="text-xs font-bold text-[var(--foreground)] tracking-tight">Financial Flow</h3>
+                    <p className="text-[10px] text-[var(--muted)]">Wallet balance &amp; transaction volume</p>
+                  </div>
+                </div>
+                <span className="text-[10px] font-mono font-bold text-[var(--accent)] bg-[var(--accent)]/10 px-2.5 py-1 rounded-full border border-[var(--accent)]/20">
+                  Active
+                </span>
+              </div>
+
+              {/* Main Stat: Active Balance + Net Flow */}
+              <div className="my-2 p-3 sm:p-3.5 rounded-xl bg-[var(--background)]/60 border border-[var(--border)]/60 flex items-center justify-between">
+                <div>
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--muted)] block">Wallet Balance</span>
+                  <p className="text-xl sm:text-2xl font-black font-mono text-[var(--foreground)] tracking-tight mt-0.5">
+                    {formatPrice(walletBalance)}
                   </p>
                 </div>
-              ))}
-            </div>
-          </motion.div>
+                <div className="text-right">
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--muted)] block">Net Flow</span>
+                  <p className={`text-xs sm:text-sm font-black font-mono mt-0.5 ${
+                    netCashFlow > 0 ? "text-emerald-500" : netCashFlow < 0 ? "text-rose-500" : "text-[var(--muted)]"
+                  }`}>
+                    {netCashFlow > 0 ? `+${formatPrice(netCashFlow)}` : netCashFlow < 0 ? `-${formatPrice(Math.abs(netCashFlow))}` : formatPrice(0)}
+                  </p>
+                </div>
+              </div>
+
+              {/* Combined Sub-stats: Credit In & Debit Out */}
+              <div className="grid grid-cols-2 gap-2 mt-1">
+                <div className="p-2.5 sm:p-3 rounded-xl bg-[var(--background)]/40 border border-[var(--border)]/50">
+                  <div className="flex items-center justify-between gap-1 mb-1">
+                    <span className="text-[10px] font-bold text-[var(--muted)] flex items-center gap-1">
+                      <ArrowDownLeft size={11} className="text-emerald-500" /> Credit In
+                    </span>
+                  </div>
+                  <p className="text-sm sm:text-base font-bold font-mono text-emerald-500">
+                    +{formatPrice(data.totalCredit)}
+                  </p>
+                </div>
+
+                <div className="p-2.5 sm:p-3 rounded-xl bg-[var(--background)]/40 border border-[var(--border)]/50">
+                  <div className="flex items-center justify-between gap-1 mb-1">
+                    <span className="text-[10px] font-bold text-[var(--muted)] flex items-center gap-1">
+                      <ArrowUpRight size={11} className="text-rose-500" /> {selectedGame !== "all" ? "Game Spend" : "Debit Out"}
+                    </span>
+                  </div>
+                  <p className="text-sm sm:text-base font-bold font-mono text-rose-500">
+                    -{formatPrice(effectiveSpend)}
+                  </p>
+                </div>
+              </div>
+            </motion.div>
+
+            {/* 2. ORDERS & EXECUTION PERFORMANCE CARD */}
+            <motion.div
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.05 }}
+              className="p-4 sm:p-5 rounded-2xl bg-[var(--card)]/70 backdrop-blur-md border border-[var(--border)] shadow-xs flex flex-col justify-between"
+            >
+              {/* Header */}
+              <div className="flex items-center justify-between mb-3">
+                <div className="flex items-center gap-2.5">
+                  <div className="w-8 h-8 rounded-xl bg-blue-500/10 text-blue-400 border border-blue-500/20 flex items-center justify-center shrink-0">
+                    <ShoppingBag size={15} />
+                  </div>
+                  <div>
+                    <h3 className="text-xs font-bold text-[var(--foreground)] tracking-tight">Order Performance</h3>
+                    <p className="text-[10px] text-[var(--muted)]">Fulfillment rate &amp; purchase value</p>
+                  </div>
+                </div>
+                <span className="text-[10px] font-mono font-bold text-cyan-400 bg-cyan-500/10 px-2.5 py-1 rounded-full border border-cyan-500/20 flex items-center gap-1">
+                  <Check size={11} /> {data.totalOrders > 0 ? "100% Success" : "No Orders"}
+                </span>
+              </div>
+
+              {/* Main Stat: Total Orders & Total Order Spend */}
+              <div className="my-2 p-3 sm:p-3.5 rounded-xl bg-[var(--background)]/60 border border-[var(--border)]/60 flex items-center justify-between">
+                <div>
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--muted)] block">Total Orders</span>
+                  <div className="flex items-baseline gap-1.5 mt-0.5">
+                    <p className="text-xl sm:text-2xl font-black font-mono text-blue-400 tracking-tight">
+                      {data.totalOrders}
+                    </p>
+                    <span className="text-[10px] text-[var(--muted)] font-medium">orders placed</span>
+                  </div>
+                </div>
+                <div className="text-right">
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--muted)] block">Total Spent</span>
+                  <p className="text-xl sm:text-2xl font-black font-mono text-emerald-400 tracking-tight mt-0.5">
+                    {formatPrice(effectiveSpend)}
+                  </p>
+                </div>
+              </div>
+
+              {/* Combined Sub-stats: Avg Order Value & Peak Hour */}
+              <div className="grid grid-cols-2 gap-2 mt-1">
+                <div className="p-2.5 sm:p-3 rounded-xl bg-[var(--background)]/40 border border-[var(--border)]/50">
+                  <div className="flex items-center justify-between gap-1 mb-1">
+                    <span className="text-[10px] font-bold text-[var(--muted)] flex items-center gap-1">
+                      <Activity size={11} className="text-amber-500" /> Avg Order
+                    </span>
+                  </div>
+                  <p className="text-sm sm:text-base font-bold font-mono text-amber-500">
+                    {formatPrice(aovValue)}
+                  </p>
+                </div>
+
+                <div className="p-2.5 sm:p-3 rounded-xl bg-[var(--background)]/40 border border-[var(--border)]/50">
+                  <div className="flex items-center justify-between gap-1 mb-1">
+                    <span className="text-[10px] font-bold text-[var(--muted)] flex items-center gap-1">
+                      <Clock size={11} className="text-purple-400" /> Peak Hour
+                    </span>
+                  </div>
+                  <p className="text-sm sm:text-base font-bold font-mono text-[var(--foreground)] truncate">
+                    {data.peakHourInfo?.peakOrders > 0 ? `${data.peakHourInfo.peakHour}:00 IST` : "—"}
+                  </p>
+                </div>
+              </div>
+            </motion.div>
+          </div>
 
           {/* ── CASH FLOW CHART ── */}
           <motion.div
@@ -470,15 +650,20 @@ export default function AnalyticsPage() {
 function AnalyticsSkeleton() {
   return (
     <div className="space-y-3.5 animate-pulse">
-      <div className="rounded-2xl bg-[var(--card)]/70 border border-[var(--border)] p-1.5 shadow-xs">
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-1.5">
-          {[...Array(6)].map((_, i) => (
-            <div key={i} className="p-3 sm:p-3.5 rounded-xl bg-[var(--background)]/50 h-[68px] flex flex-col justify-between">
-              <div className="h-2 w-14 bg-[var(--border)] rounded" />
-              <div className="h-4 w-20 bg-[var(--border)] rounded" />
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+        {[...Array(2)].map((_, i) => (
+          <div key={i} className="p-4 sm:p-5 rounded-2xl bg-[var(--card)]/60 border border-[var(--border)] h-[180px] flex flex-col justify-between">
+            <div className="flex justify-between items-center">
+              <div className="h-3 w-28 bg-[var(--border)] rounded" />
+              <div className="h-4 w-20 bg-[var(--border)] rounded-full" />
             </div>
-          ))}
-        </div>
+            <div className="h-14 bg-[var(--background)]/60 rounded-xl" />
+            <div className="grid grid-cols-2 gap-2">
+              <div className="h-10 bg-[var(--background)]/40 rounded-xl" />
+              <div className="h-10 bg-[var(--background)]/40 rounded-xl" />
+            </div>
+          </div>
+        ))}
       </div>
       <div className="p-5 rounded-2xl bg-[var(--card)]/60 border border-[var(--border)]">
         <div className="h-3 w-28 bg-[var(--border)] rounded mb-4" />

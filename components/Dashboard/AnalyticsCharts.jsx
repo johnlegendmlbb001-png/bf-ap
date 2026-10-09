@@ -13,7 +13,10 @@ import {
     Pie,
     Cell
 } from "recharts";
-import { ArrowDownLeft, ArrowUpRight, BarChart3, TrendingUp, Flame } from "lucide-react";
+import {
+    ArrowDownLeft, ArrowUpRight, BarChart3, TrendingUp, Flame,
+    Sunrise, Sun, Sunset, Moon, Clock
+} from "lucide-react";
 import { formatPrice } from "@/utils/currency";
 import { motion } from "framer-motion";
 
@@ -216,10 +219,10 @@ export function HourlyTrafficHeatmap({ hourlyTraffic = [], peakHourInfo = {} }) 
     const nightOrders = hourlyTraffic.slice(0, 6).reduce((a, b) => a + b.orders, 0);
 
     const segments = [
-        { label: "Morning", hours: "06:00 - 12:00", orders: morningOrders, icon: "🌅" },
-        { label: "Afternoon", hours: "12:00 - 18:00", orders: afternoonOrders, icon: "☀️" },
-        { label: "Evening", hours: "18:00 - 24:00", orders: eveningOrders, icon: "🌙" },
-        { label: "Night", hours: "00:00 - 06:00", orders: nightOrders, icon: "🌌" },
+        { label: "Morning", hours: "06:00 - 12:00", orders: morningOrders, icon: Sunrise, color: "text-amber-400", bg: "bg-amber-400/10" },
+        { label: "Afternoon", hours: "12:00 - 18:00", orders: afternoonOrders, icon: Sun, color: "text-amber-300", bg: "bg-amber-300/10" },
+        { label: "Evening", hours: "18:00 - 24:00", orders: eveningOrders, icon: Sunset, color: "text-purple-400", bg: "bg-purple-400/10" },
+        { label: "Night", hours: "00:00 - 06:00", orders: nightOrders, icon: Moon, color: "text-cyan-400", bg: "bg-cyan-400/10" },
     ];
 
     const activeDisplayHour = selectedHour || (hasRush ? hourlyTraffic.find(h => h.hourNum === peakHourInfo?.peakHour) : null);
@@ -234,8 +237,8 @@ export function HourlyTrafficHeatmap({ hourlyTraffic = [], peakHourInfo = {} }) 
             {/* Header */}
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
-                    <div className="w-7 h-7 rounded-xl bg-purple-500/10 text-purple-400 flex items-center justify-center shrink-0">
-                        <BarChart3 size={14} />
+                    <div className="w-7 h-7 rounded-xl bg-purple-500/10 text-purple-400 border border-purple-500/20 flex items-center justify-center shrink-0">
+                        <Clock size={14} />
                     </div>
                     <div>
                         <h3 className="text-xs font-bold text-[var(--foreground)] tracking-tight">Hourly Rush</h3>
@@ -329,22 +332,28 @@ export function HourlyTrafficHeatmap({ hourlyTraffic = [], peakHourInfo = {} }) 
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                 {segments.map((seg, idx) => {
                     const hasActivity = seg.orders > 0;
+                    const IconComponent = seg.icon;
                     return (
                         <div
                             key={idx}
-                            className={`px-3 py-2 rounded-xl border transition-all flex items-center justify-between ${
+                            className={`p-2.5 sm:px-3 sm:py-2.5 rounded-xl border transition-all flex items-center justify-between ${
                                 hasActivity
                                     ? "bg-[var(--accent)]/10 border-[var(--accent)]/40 shadow-xs"
-                                    : "bg-[var(--background)]/60 border-[var(--border)]/70"
+                                    : "bg-[var(--background)]/60 border-[var(--border)]/70 hover:border-[var(--border)]"
                             }`}
                         >
-                            <div className="min-w-0">
-                                <span className="text-[10px] font-bold text-[var(--muted)] flex items-center gap-1 truncate">
-                                    <span>{seg.icon}</span> {seg.label}
-                                </span>
-                                <span className="text-[9px] text-[var(--muted)]/70 font-mono block">{seg.hours}</span>
+                            <div className="flex items-center gap-2 min-w-0">
+                                <div className={`w-6 h-6 rounded-lg ${seg.bg} ${seg.color} flex items-center justify-center shrink-0`}>
+                                    <IconComponent size={13} />
+                                </div>
+                                <div className="min-w-0">
+                                    <span className="text-[10px] font-bold text-[var(--foreground)] truncate block leading-tight">
+                                        {seg.label}
+                                    </span>
+                                    <span className="text-[9px] text-[var(--muted)] font-mono block leading-tight mt-0.5">{seg.hours}</span>
+                                </div>
                             </div>
-                            <span className={`text-xs font-mono font-bold shrink-0 ${hasActivity ? "text-[var(--accent)]" : "text-[var(--muted)]"}`}>
+                            <span className={`text-xs font-mono font-bold shrink-0 ml-1.5 ${hasActivity ? "text-[var(--accent)]" : "text-[var(--muted)]"}`}>
                                 {seg.orders} {seg.orders === 1 ? "order" : "orders"}
                             </span>
                         </div>
