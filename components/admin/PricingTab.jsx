@@ -5,13 +5,11 @@ import { motion, AnimatePresence } from "framer-motion";
 import {
   Percent,
   Coins,
-  Settings2,
   Trash2,
   RefreshCcw,
   Gamepad2,
   Save,
   ChevronDown,
-  Info,
   DollarSign,
   Package,
   Search,
@@ -372,31 +370,64 @@ export default function PricingTab({
 
   return (
     <div className="space-y-4 pb-20 max-w-full overflow-x-hidden">
-      {/* ================= HEADER ================= */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 px-2 md:px-0">
-        <div className="space-y-0.5">
-          <h2 className="text-lg font-black tracking-tight text-[var(--foreground)] flex items-center gap-2">
-            <div className="w-1.5 h-1.5 rounded-full bg-[var(--accent)]" />
+      {/* ================= HEADER & CONTROLS ================= */}
+      <div className="flex flex-wrap items-center justify-between gap-3 px-1 py-1">
+        <div className="flex items-center gap-2 min-w-0">
+          <div className="w-2 h-2 rounded-full bg-[var(--accent)] shadow-[0_0_8px_rgba(var(--accent-rgb),0.6)] shrink-0" />
+          <h2 className="text-base font-black tracking-tight text-[var(--foreground)] truncate">
             Set Prices
           </h2>
-          <p className="text-[11px] text-[var(--muted)] font-medium">Manage how much you charge users for different items.</p>
+          <span className="text-[11px] text-[var(--muted)] hidden lg:inline">• Margin &amp; item catalog</span>
         </div>
 
-        <div className="flex items-center gap-2">
-          <div className="flex bg-[var(--card)] p-1 rounded-full border border-[var(--border)]/60 shadow-sm w-full sm:w-auto">
-            {[{ id: "percent", label: "Profit (%)", icon: <Percent size={12} strokeWidth={2.5} /> }, { id: "fixed", label: "Fixed Price", icon: <Coins size={12} strokeWidth={2.5} /> }].map((m) => (
-              <button
-                key={m.id}
-                onClick={() => setPricingMode(m.id)}
-                className={`flex-1 sm:flex-none flex items-center justify-center gap-1.5 px-4 py-1.5 rounded-full text-[10px] font-bold uppercase tracking-wider transition-all duration-300 ${pricingMode === m.id
-                  ? "bg-[var(--accent)] text-white shadow-[0_2px_10px_rgba(var(--accent-rgb),0.3)] scale-100"
-                  : "text-[var(--muted)] hover:bg-[var(--foreground)]/[0.03] hover:text-[var(--foreground)] scale-95 hover:scale-100"
+        {/* Compact Toolbar with Wrap */}
+        <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
+          {/* Target Role Toggle */}
+          <div className="flex-1 sm:flex-initial flex items-center bg-[var(--card)] p-0.5 rounded-lg border border-[var(--border)] shadow-xs">
+            {["user", "member"].map((type) => {
+              const isSelected = pricingType === type;
+              return (
+                <button
+                  key={type}
+                  type="button"
+                  onClick={() => setPricingType(type)}
+                  className={`flex-1 sm:flex-initial px-3 py-1.5 rounded-md text-[11px] font-bold uppercase tracking-wider text-center transition-all duration-150 ${
+                    isSelected
+                      ? "bg-[var(--accent)] text-white shadow-xs"
+                      : "text-[var(--muted)] hover:text-[var(--foreground)]"
                   }`}
-              >
-                {m.icon}
-                {m.label}
-              </button>
-            ))}
+                >
+                  {type}s
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="h-4 w-px bg-[var(--border)]/70 mx-0.5 hidden md:block" />
+
+          {/* Pricing Mode Toggle */}
+          <div className="flex-1 sm:flex-initial flex items-center bg-[var(--card)] p-0.5 rounded-lg border border-[var(--border)] shadow-xs">
+            {[
+              { id: "percent", label: "Profit (%)", icon: <Percent size={11} strokeWidth={2.5} /> },
+              { id: "fixed", label: "Fixed Price", icon: <Coins size={11} strokeWidth={2.5} /> }
+            ].map((m) => {
+              const isSelected = pricingMode === m.id;
+              return (
+                <button
+                  key={m.id}
+                  type="button"
+                  onClick={() => setPricingMode(m.id)}
+                  className={`flex-1 sm:flex-initial flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-md text-[11px] font-bold uppercase tracking-wider whitespace-nowrap transition-all duration-150 ${
+                    isSelected
+                      ? "bg-[var(--accent)] text-white shadow-xs"
+                      : "text-[var(--muted)] hover:text-[var(--foreground)]"
+                  }`}
+                >
+                  {m.icon}
+                  <span>{m.label}</span>
+                </button>
+              );
+            })}
           </div>
         </div>
       </div>
@@ -404,27 +435,6 @@ export default function PricingTab({
       <div className="w-full space-y-4 px-0 md:px-0 mt-2">
         {/* ================= MAIN CONFIGURATION AREA ================= */}
         <div className="w-full space-y-4">
-          {/* TARGET ROLE SELECTOR */}
-          <div className="p-3.5 sm:p-4 rounded-[1rem] border border-[var(--border)]/40 bg-[var(--card)] shadow-sm space-y-3 relative overflow-hidden">
-            <div className="flex items-center gap-2 relative z-10">
-              <Settings2 size={14} className="text-[var(--accent)]" />
-              <h3 className="text-[10px] font-black uppercase tracking-[0.2em] text-[var(--muted)]">Target Roles</h3>
-            </div>
-            <div className="flex flex-row gap-2 relative z-10">
-              {["user", "member"].map((type) => (
-                <button
-                  key={type}
-                  onClick={() => setPricingType(type)}
-                  className={`flex-1 h-9 rounded-xl border text-[11px] font-bold uppercase tracking-wider transition-all duration-300 ${pricingType === type
-                    ? "bg-[var(--accent)] border-[var(--accent)] text-white shadow-[0_2px_12px_rgba(var(--accent-rgb),0.25)]"
-                    : "bg-[var(--foreground)]/[0.02] border-[var(--border)]/60 text-[var(--muted)] hover:text-[var(--foreground)] hover:bg-[var(--foreground)]/[0.05]"
-                    }`}
-                >
-                  {type}s
-                </button>
-              ))}
-            </div>
-          </div>
 
           <AnimatePresence mode="wait">
             {pricingMode === "percent" ? (
@@ -530,28 +540,23 @@ export default function PricingTab({
                 exit={{ opacity: 0, scale: 0.99 }}
                 className="space-y-4"
               >
-                {/* GAME SELECTION */}
-                <div className="p-3.5 sm:p-5 rounded-[1rem] border border-[var(--border)]/40 bg-[var(--card)] shadow-sm space-y-3.5">
-                  <div className="flex items-center gap-2.5">
-                    <div className="w-8 h-8 rounded-full bg-amber-500/10 flex items-center justify-center text-amber-500 shrink-0">
-                      <Coins size={14} strokeWidth={2.5} />
-                    </div>
-                    <h3 className="text-sm font-black text-[var(--foreground)] tracking-tight">Set Custom Prices for Items</h3>
-                  </div>
-
-                  {/* Custom Searchable Game Dropdown */}
-                  <div className="relative" ref={gameDropdownRef}>
+                {/* GAME SELECTOR & SEARCH TOOLBAR */}
+                <div className="flex flex-col sm:flex-row sm:items-center gap-2">
+                  {/* Searchable Game Selector Dropdown */}
+                  <div className="relative sm:w-72 shrink-0" ref={gameDropdownRef}>
                     <button
                       type="button"
                       onClick={() => setGameDropdownOpen((prev) => !prev)}
-                      className="w-full h-9 pl-9 pr-8 rounded-lg border border-[var(--border)]/60 bg-[var(--card)] hover:bg-[var(--foreground)]/[0.03] text-[var(--foreground)] font-bold text-xs flex items-center justify-between transition-all focus:border-[var(--accent)] focus:ring-1 focus:ring-[var(--accent)]/20 shadow-xs text-left"
+                      className="w-full h-10 px-3 rounded-xl border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--foreground)]/[0.03] text-[var(--foreground)] font-bold text-xs flex items-center justify-between gap-2 transition-all focus:border-[var(--accent)] shadow-xs text-left"
                     >
-                      <Gamepad2 className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--accent)]" size={14} />
-                      <span className={`truncate ${fixedGameFilter ? "text-[var(--foreground)] font-bold" : "text-[var(--muted)]"}`}>
-                        {selectedGameName || "Choose a Game..."}
-                      </span>
+                      <div className="flex items-center gap-2 min-w-0">
+                        <Gamepad2 className="text-[var(--accent)] shrink-0" size={14} />
+                        <span className={`truncate ${fixedGameFilter ? "text-[var(--foreground)] font-bold" : "text-[var(--muted)]"}`}>
+                          {selectedGameName || "All Games"}
+                        </span>
+                      </div>
                       <ChevronDown
-                        className={`text-[var(--muted)] transition-transform duration-200 pointer-events-none ${gameDropdownOpen ? "rotate-180 text-[var(--accent)]" : ""}`}
+                        className={`text-[var(--muted)] shrink-0 transition-transform duration-200 pointer-events-none ${gameDropdownOpen ? "rotate-180 text-[var(--accent)]" : ""}`}
                         size={14}
                       />
                     </button>
@@ -601,7 +606,7 @@ export default function PricingTab({
                           >
                             <div className="flex items-center gap-2 min-w-0">
                               <Globe size={13} className={!fixedGameFilter ? "text-[var(--accent)]" : "text-[var(--muted)]"} />
-                              <span className="truncate">All Games ({overrides.length} items configured)</span>
+                              <span className="truncate">All Games ({overrides.length})</span>
                             </div>
                             {!fixedGameFilter && <Check size={14} className="text-[var(--accent)] shrink-0" />}
                           </button>
@@ -639,39 +644,10 @@ export default function PricingTab({
                     )}
                   </div>
 
-                  {fixedGameFilter && (
-                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 p-2.5 rounded-lg bg-[var(--accent)]/5 border border-[var(--accent)]/10">
-                      <div className="flex items-center gap-2">
-                        <Info size={12} className="text-[var(--accent)]" />
-                        <span className="text-[9px] font-black text-[var(--accent)] uppercase tracking-widest shrink-0">Bulk Adjust</span>
-                      </div>
-                      <div className="flex items-center gap-2 w-full sm:w-auto">
-                        <div className="relative flex-1 sm:flex-none sm:w-32">
-                          <span className="absolute left-2.5 top-1/2 -translate-y-1/2 text-[10px] font-black text-[var(--accent)]">%</span>
-                          <input
-                            type="number"
-                            placeholder="+10 or -5"
-                            value={bulkPercent}
-                            onChange={(e) => setBulkPercent(e.target.value)}
-                            className="w-full h-7 pl-7 pr-2 rounded-md bg-[var(--background)] border border-[var(--accent)]/20 text-[var(--foreground)] font-bold text-[11px] tabular-nums outline-none focus:border-[var(--accent)]/50 transition-all placeholder:text-[var(--muted)]/40"
-                          />
-                        </div>
-                        <button
-                          onClick={applyBulkPercentage}
-                          disabled={!bulkPercent}
-                          className="px-4 h-7 rounded-md bg-[var(--accent)] text-white text-[9px] font-black uppercase tracking-widest shadow-sm disabled:opacity-30 active:scale-95 transition-all shrink-0"
-                        >
-                          Apply
-                        </button>
-                      </div>
-                    </div>
-                  )}
-                </div>
-
-                {/* ITEMS SEARCH & IN-INPUT FILTER */}
-                {!loadingFixedPrices && gameOverrides.length > 0 && (
-                  <div className="relative" ref={itemFilterPopoverRef}>
-                    <AdminSearchInput
+                  {/* ITEMS SEARCH & IN-INPUT FILTER */}
+                  {!loadingFixedPrices && gameOverrides.length > 0 && (
+                    <div className="relative flex-1" ref={itemFilterPopoverRef}>
+                      <AdminSearchInput
                       value={itemSearchText}
                       onChange={(val) => setItemSearchText(val)}
                       placeholder="Search items by name, slug..."
@@ -736,6 +712,35 @@ export default function PricingTab({
                           })}
                         </div>
 
+                        {/* Bulk Adjust for Selected Game */}
+                        {fixedGameFilter && (
+                          <div className="pt-2 border-t border-[var(--border)]/60 space-y-1.5">
+                            <span className="text-[10px] font-bold text-[var(--muted)] uppercase tracking-wider block">
+                              Bulk Adjust Prices (%)
+                            </span>
+                            <div className="flex items-center gap-1.5">
+                              <div className="relative flex-1">
+                                <span className="absolute left-2.5 top-1/2 -translate-y-1/2 text-[10px] font-bold text-[var(--accent)]">%</span>
+                                <input
+                                  type="number"
+                                  placeholder="+10 or -5"
+                                  value={bulkPercent}
+                                  onChange={(e) => setBulkPercent(e.target.value)}
+                                  className="w-full h-7 pl-6 pr-2 rounded-lg bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)] font-bold text-[11px] tabular-nums outline-none focus:border-[var(--accent)]"
+                                />
+                              </div>
+                              <button
+                                type="button"
+                                onClick={applyBulkPercentage}
+                                disabled={!bulkPercent}
+                                className="px-3 h-7 rounded-lg bg-[var(--accent)] text-white text-[10px] font-bold uppercase tracking-wider hover:brightness-110 active:scale-95 disabled:opacity-40 transition-all shrink-0"
+                              >
+                                Apply
+                              </button>
+                            </div>
+                          </div>
+                        )}
+
                         {/* Bottom Actions */}
                         <div className="flex items-center justify-between pt-1 border-t border-[var(--border)]/60">
                           {itemFilterStatus !== "all" ? (
@@ -764,6 +769,7 @@ export default function PricingTab({
                     )}
                   </div>
                 )}
+                </div>
 
                 {/* ITEMS GRID */}
                 {loadingFixedPrices ? (
