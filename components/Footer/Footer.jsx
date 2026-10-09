@@ -10,10 +10,19 @@ import {
   FiInstagram,
   FiTwitter,
   FiLinkedin,
-  FiHeart,
-  FiChevronUp,
   FiShield,
-  FiExternalLink
+  FiExternalLink,
+  FiHome,
+  FiLayers,
+  FiFileText,
+  FiSliders,
+  FiGrid,
+  FiKey,
+  FiCreditCard,
+  FiLock,
+  FiCheckCircle,
+  FiRefreshCw,
+  FiMail
 } from "react-icons/fi";
 
 const BRAND = process.env.NEXT_PUBLIC_BRAND_NAME || "API.BLUEBUFF.IN";
@@ -23,27 +32,27 @@ const FOOTER_LINKS = [
   {
     title: "Platform",
     links: [
-      { label: "Home", href: "/" },
-      { label: "Games & Rates", href: "/games" },
-      { label: "API Documentation", href: "/api-docs.html" },
-      { label: "Custom Services", href: "/services" },
+      { label: "Home", href: "/", icon: FiHome },
+      { label: "Games & Rates", href: "/games", icon: FiLayers },
+      { label: "API Documentation", href: "/api-docs.html", icon: FiFileText },
+      { label: "Custom Services", href: "/services", icon: FiSliders },
     ],
   },
   {
     title: "Developer",
     links: [
-      { label: "Dashboard", href: "/dashboard" },
-      { label: "API Keys", href: "/dashboard/digital-gametopup/api-keys" },
-      { label: "Wallet Recharge", href: "/dashboard/digital-gametopup/wallet" },
+      { label: "Dashboard", href: "/dashboard", icon: FiGrid },
+      { label: "API Keys", href: "/dashboard/digital-gametopup/api-keys", icon: FiKey },
+      { label: "Wallet Recharge", href: "/dashboard/digital-gametopup/wallet", icon: FiCreditCard },
     ],
   },
   {
     title: "Legal & Help",
     links: [
-      { label: "Privacy Policy", href: "/privacy-policy" },
-      { label: "Terms of Service", href: "/terms-and-conditions" },
-      { label: "Refund Policy", href: "/refund-policy" },
-      { label: "Contact Support", href: "/contact" },
+      { label: "Privacy Policy", href: "/privacy-policy", icon: FiLock },
+      { label: "Terms of Service", href: "/terms-and-conditions", icon: FiCheckCircle },
+      { label: "Refund Policy", href: "/refund-policy", icon: FiRefreshCw },
+      { label: "Contact Support", href: "/contact", icon: FiMail },
     ],
   },
 ];
@@ -65,7 +74,7 @@ export default function Footer() {
   const scrollToTop = () => window.scrollTo({ top: 0, behavior: "smooth" });
 
   return (
-    <footer className="relative mt-2 bg-[var(--background)] border-t border-[var(--border)] pt-8 pb-4 overflow-hidden">
+    <footer className="relative bg-[var(--background)] border-t border-[var(--border)] pt-4 pb-4 overflow-hidden">
       {/* Subtle Ambient Lighting */}
       <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full h-[1px] bg-gradient-to-r from-transparent via-[var(--accent)]/20 to-transparent" />
       <div className="absolute bottom-0 left-[10%] w-[30%] h-[100px] bg-[var(--accent)]/5 rounded-full blur-[90px] pointer-events-none" />
@@ -85,8 +94,8 @@ export default function Footer() {
                   height={34}
                   className="w-8 h-8 object-contain drop-shadow-sm group-hover:scale-105 transition-transform"
                 />
-                <h2 className="text-2xl sm:text-3xl font-black italic tracking-tight uppercase leading-none bg-gradient-to-r from-[var(--accent)] via-[var(--foreground)] to-[var(--accent)] bg-clip-text text-transparent group-hover:brightness-110 transition-all">
-                  API.BLUEBUFF.IN
+                <h2 className="text-xl sm:text-2xl font-extrabold tracking-tight text-[var(--foreground)] leading-none group-hover:text-[var(--accent)] transition-colors">
+                  API.<span className="text-[var(--accent)]">BLUEBUFF</span>.IN
                 </h2>
               </Link>
 
@@ -141,23 +150,26 @@ export default function Footer() {
           </div>
 
           {/* LINKS GRID - SYMMETRICAL */}
-          <div className="md:col-span-5 grid grid-cols-2 sm:grid-cols-3 gap-y-4 gap-x-4">
+          <div className="md:col-span-5 grid grid-cols-2 sm:grid-cols-3 gap-y-6 gap-x-4">
             {FOOTER_LINKS.map((section) => (
-              <div key={section.title} className="space-y-4">
-                <div className="flex items-center gap-2">
-                  <div className="w-4 h-[1px] bg-[var(--accent)]/40 rounded-full" />
-                  <h3 className="text-[9px] font-black uppercase tracking-[0.3em] text-[var(--accent)]/80 italic">
-                    {section.title}
-                  </h3>
-                </div>
-                <ul className="space-y-3">
-                  {section.links.map((link) => (
-                    <li key={link.href}>
+              <div key={section.title} className="space-y-3">
+                <h3 className="text-xs font-semibold tracking-wider text-[var(--foreground)] uppercase">
+                  {section.title}
+                </h3>
+                <ul className="space-y-2">
+                  {section.links.map(({ label, href, icon: LinkIcon }) => (
+                    <li key={href}>
                       <Link
-                        href={link.href}
-                        className="text-[10px] sm:text-[11px] font-bold uppercase italic tracking-wider text-[var(--muted)] hover:text-[var(--accent)] transition-all leading-none block hover:translate-x-1"
+                        href={href}
+                        className="group flex items-center gap-2 text-xs font-medium text-[var(--muted)] hover:text-[var(--accent)] transition-colors"
                       >
-                        {link.label}
+                        {LinkIcon && (
+                          <LinkIcon
+                            size={12}
+                            className="text-[var(--muted)]/60 group-hover:text-[var(--accent)] transition-colors shrink-0"
+                          />
+                        )}
+                        <span>{label}</span>
                       </Link>
                     </li>
                   ))}
@@ -166,14 +178,11 @@ export default function Footer() {
             ))}
 
             {/* Mobile-only Find Us (fills the 4th grid slot next to Legal) */}
-            <div className="md:hidden space-y-4">
+            <div className="md:hidden space-y-3">
+              <h3 className="text-xs font-semibold tracking-wider text-[var(--foreground)] uppercase">
+                Find Us
+              </h3>
               <div className="flex items-center gap-2">
-                <div className="w-4 h-[1px] bg-[var(--accent)]/40 rounded-full" />
-                <h3 className="text-[9px] font-black uppercase tracking-[0.3em] text-[var(--accent)]/80 italic">
-                  Find Us
-                </h3>
-              </div>
-              <div className="flex items-center gap-2.5">
                 {SOCIALS.map(({ label, href, icon: Icon }) => (
                   <a
                     key={label}
@@ -181,22 +190,22 @@ export default function Footer() {
                     target="_blank"
                     rel="noopener noreferrer"
                     aria-label={label}
-                    className="hover:-translate-y-[3px] hover:scale-110 active:scale-90 w-9 h-9 rounded-xl bg-[var(--card)]/40 backdrop-blur-sm border border-[var(--border)] flex items-center justify-center text-[var(--muted)] hover:text-[var(--accent)] hover:border-[var(--accent)]/40 transition-all shadow-sm"
+                    className="w-8 h-8 rounded-lg bg-[var(--card)] border border-[var(--border)] flex items-center justify-center text-[var(--muted)] hover:text-[var(--accent)] hover:border-[var(--accent)]/40 transition-colors shadow-xs"
                   >
-                    <Icon size={15} />
+                    <Icon size={14} />
                   </a>
                 ))}
               </div>
             </div>
           </div>
 
-          {/* FIND US & ACTION BLOCK (Desktop) / ACTION BLOCK ONLY (Mobile) */}
-          <div className="md:col-span-2 flex flex-col items-end gap-8 mt-4 md:mt-0">
-            <div className="hidden md:block space-y-4 md:text-right">
-              <h3 className="text-[9px] font-black uppercase tracking-[0.3em] text-[var(--accent)]/80 italic">
+          {/* FIND US (Desktop) */}
+          <div className="md:col-span-2 flex flex-col items-end gap-6 mt-4 md:mt-0">
+            <div className="hidden md:block space-y-3 md:text-right">
+              <h3 className="text-xs font-semibold tracking-wider text-[var(--foreground)] uppercase">
                 Find Us
               </h3>
-              <div className="flex items-center justify-start md:justify-end gap-2.5">
+              <div className="flex items-center justify-start md:justify-end gap-2">
                 {SOCIALS.map(({ label, href, icon: Icon }) => (
                   <a
                     key={label}
@@ -204,14 +213,13 @@ export default function Footer() {
                     target="_blank"
                     rel="noopener noreferrer"
                     aria-label={label}
-                    className="hover:-translate-y-[3px] hover:scale-110 active:scale-90 w-9 h-9 rounded-xl bg-[var(--card)]/40 backdrop-blur-sm border border-[var(--border)] flex items-center justify-center text-[var(--muted)] hover:text-[var(--accent)] hover:border-[var(--accent)]/40 transition-all shadow-sm"
+                    className="w-8 h-8 rounded-lg bg-[var(--card)] border border-[var(--border)] flex items-center justify-center text-[var(--muted)] hover:text-[var(--accent)] hover:border-[var(--accent)]/40 transition-colors shadow-xs"
                   >
-                    <Icon size={15} />
+                    <Icon size={14} />
                   </a>
                 ))}
               </div>
             </div>
-
           </div>
         </div>
 

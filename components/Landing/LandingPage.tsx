@@ -9,6 +9,7 @@ import {
   FiKey,
   FiCheck,
   FiCpu,
+  FiInfo,
 } from "react-icons/fi";
 import GameCardGrid from "../Games/GameCardGrid";
 import APIDemoConsole from "./APIDemoConsole";
@@ -436,7 +437,7 @@ export default function LandingPage() {
               <div className="p-2 rounded-lg bg-black/80 dark:bg-black/60 border border-white/10 font-mono text-[10.5px] text-emerald-400 space-y-0.5">
                 <div className="text-neutral-400">POST /api/service/validate</div>
                 <div className="text-emerald-300">
-                  ✔ Player: "MythicGlory_99" (Asia)
+                  ✔ Player: &quot;MythicGlory_99&quot; (Asia)
                 </div>
               </div>
             </div>
@@ -522,42 +523,48 @@ export default function LandingPage() {
       <LandingFAQ />
 
       {/* ── BOTTOM COMPACT CTA ── */}
-      <section className="py-10 sm:py-14">
+      <section className="py-2 sm:py-3">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 md:px-10">
-          <div className="relative rounded-2xl sm:rounded-3xl border border-[var(--border)] bg-[var(--card)]/50 backdrop-blur-sm p-6 sm:p-8 md:p-10 overflow-hidden hover:border-[var(--accent)]/30 transition-colors">
+          <div className="relative rounded-2xl border border-[var(--border)] bg-[var(--card)]/60 backdrop-blur-md p-4 sm:p-5 md:px-6 md:py-5 overflow-hidden hover:border-[var(--accent)]/30 transition-all shadow-sm">
             {/* Subtle ambient light */}
-            <div className="absolute top-0 right-0 w-80 h-80 bg-[var(--accent)]/5 rounded-full blur-3xl pointer-events-none" />
+            <div className="absolute top-0 right-0 w-64 h-64 bg-[var(--accent)]/5 rounded-full blur-3xl pointer-events-none" />
 
-            <div className="relative z-10 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6">
+            <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-5">
               <div className="space-y-2 max-w-xl">
-                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[var(--accent)]/10 border border-[var(--accent)]/20 text-[var(--accent)] text-[11px] font-semibold tracking-wide">
-                  <span className="w-1.5 h-1.5 rounded-full bg-[var(--accent)]" />
+                <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[var(--accent)]/10 border border-[var(--accent)]/20 text-[var(--accent)] text-[10px] font-bold uppercase tracking-wider">
+                  <span className="w-1.5 h-1.5 rounded-full bg-[var(--accent)] animate-pulse" />
                   Free API Access • Instant Activation
                 </div>
-                <h2 className="text-2xl sm:text-3xl font-extrabold text-[var(--foreground)] tracking-tight">
+                <h2 className="text-xl sm:text-2xl font-black text-[var(--foreground)] tracking-tight">
                   Start Automating Game Top-Ups
                 </h2>
-                <p className="text-xs sm:text-sm text-[var(--muted)] leading-relaxed font-normal">
+                <p className="text-xs text-[var(--muted)] leading-relaxed">
                   Generate your API key in seconds. Zero monthly fee, direct game access, and instant wallet funding.
                 </p>
+
+                {/* Info Component */}
+                <div className="flex items-center gap-2 pt-1 text-[11px] text-[var(--muted)]">
+                  <FiInfo size={13} className="text-[var(--accent)] shrink-0" />
+                  <span>Instant sandbox test environment available upon account signup.</span>
+                </div>
               </div>
 
-              <div className="flex flex-wrap items-center gap-2.5 w-full lg:w-auto">
+              <div className="flex flex-wrap sm:flex-nowrap items-center gap-2.5 w-full lg:w-auto shrink-0">
                 <Link
                   href="/dashboard/digital-gametopup/api-keys"
-                  className="inline-flex items-center justify-center gap-2 h-11 px-5 rounded-xl font-semibold text-sm text-white bg-[var(--accent)] hover:opacity-90 active:scale-[0.98] transition-all w-full sm:w-auto"
+                  className="inline-flex items-center justify-center gap-2 h-10 px-5 rounded-xl font-bold text-xs uppercase tracking-wider text-white bg-[var(--accent)] hover:opacity-90 active:scale-[0.98] transition-all w-full sm:w-auto shadow-md shadow-[var(--accent)]/20"
                 >
-                  <FiKey size={14} />
+                  <FiKey size={13} />
                   <span>Get Free API Key</span>
-                  <FiArrowRight size={14} />
+                  <FiArrowRight size={13} />
                 </Link>
                 <Link
                   href="/api-docs.html"
                   target="_blank"
-                  className="inline-flex items-center justify-center gap-1.5 h-11 px-4 rounded-xl font-medium text-sm text-[var(--foreground)] bg-[var(--card)] hover:bg-[var(--foreground)]/5 border border-[var(--border)] transition-all w-full sm:w-auto"
+                  className="inline-flex items-center justify-center gap-1.5 h-10 px-4 rounded-xl font-bold text-xs uppercase tracking-wider text-[var(--foreground)] bg-[var(--background)] hover:bg-[var(--foreground)]/5 border border-[var(--border)] transition-all w-full sm:w-auto"
                 >
                   <span>API Docs</span>
-                  <FiArrowUpRight size={14} />
+                  <FiArrowUpRight size={13} />
                 </Link>
               </div>
             </div>
