@@ -4,6 +4,7 @@ import { useEffect, useState, useCallback } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import Image from "next/image";
+import { motion, AnimatePresence } from "framer-motion";
 import {
   Wallet, DollarSign, List, ShoppingCart, Tag, Gift,
   Users, MessageSquare, Mail, Key, BarChart2, Settings,
@@ -342,72 +343,85 @@ export default function AdminPanelPage() {
           </aside>
 
           {/* ── MOBILE DRAWER ── */}
-          {mobileOpen && (
-            <div className="fixed inset-0 z-[100] lg:hidden">
-              {/* Backdrop */}
-              <div
-                className="absolute inset-0 bg-black/60 backdrop-blur-sm transition-opacity"
-                onClick={() => setMobileOpen(false)}
-              />
-              {/* Slide Drawer */}
-              <div className="absolute top-0 left-0 h-full w-72 max-w-[85vw] bg-[var(--card)] border-r border-[var(--border)] shadow-2xl flex flex-col z-10">
-                {/* Drawer Header */}
-                <div className="flex items-center justify-between px-4 py-3 border-b border-[var(--border)] bg-[var(--card)]">
-                  <Link href="/" onClick={() => setMobileOpen(false)} className="flex items-center gap-2">
-                    <Image
-                      key={logoSrc}
-                      src={logoSrc}
-                      alt="BlueBuff API"
-                      width={100}
-                      height={28}
-                      priority
-                      className="h-6 w-auto object-contain"
-                    />
-                    <span className="text-[9px] font-black uppercase tracking-wider px-1.5 py-0.5 rounded bg-[var(--accent)]/15 text-[var(--accent)]">
-                      Owner
-                    </span>
-                  </Link>
-                  <button
-                    onClick={() => setMobileOpen(false)}
-                    aria-label="Close menu"
-                    className="p-1.5 rounded-md hover:bg-[var(--foreground)]/5 text-[var(--muted)] hover:text-[var(--foreground)] transition-colors"
-                  >
-                    <X size={18} />
-                  </button>
-                </div>
+          <AnimatePresence>
+            {mobileOpen && (
+              <div className="fixed inset-0 z-[100] lg:hidden">
+                {/* Backdrop with smooth fade */}
+                <motion.div
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0 }}
+                  transition={{ duration: 0.25, ease: "easeInOut" }}
+                  className="absolute inset-0 bg-black/70 backdrop-blur-sm"
+                  onClick={() => setMobileOpen(false)}
+                />
 
-                {/* Drawer Nav with no-scrollbar to remove purple scrollbar thumb */}
-                <div className="flex-1 overflow-y-auto no-scrollbar">
-                  <SidebarContent />
+                {/* Slide Drawer with smooth cubic-bezier physics */}
+                <motion.div
+                  initial={{ x: "-100%" }}
+                  animate={{ x: 0 }}
+                  exit={{ x: "-100%" }}
+                  transition={{ type: "spring", damping: 28, stiffness: 280, mass: 0.8 }}
+                  className="absolute top-0 left-0 h-full w-72 max-w-[85vw] bg-[var(--card)] border-r border-[var(--border)] shadow-2xl flex flex-col z-10"
+                >
+                  {/* Drawer Header */}
+                  <div className="flex items-center justify-between px-4 py-3 border-b border-[var(--border)] bg-[var(--card)]">
+                    <Link href="/" onClick={() => setMobileOpen(false)} className="flex items-center gap-2">
+                      <Image
+                        key={logoSrc}
+                        src={logoSrc}
+                        alt="BlueBuff API"
+                        width={100}
+                        height={28}
+                        priority
+                        className="h-6 w-auto object-contain"
+                      />
+                      <span className="text-[9px] font-black uppercase tracking-wider px-1.5 py-0.5 rounded bg-[var(--accent)]/15 text-[var(--accent)]">
+                        Owner
+                      </span>
+                    </Link>
+                    <button
+                      onClick={() => setMobileOpen(false)}
+                      aria-label="Close menu"
+                      className="p-1.5 rounded-lg hover:bg-[var(--foreground)]/5 text-[var(--muted)] hover:text-[var(--foreground)] active:scale-95 transition-all"
+                    >
+                      <X size={18} />
+                    </button>
+                  </div>
 
-                  {/* Mobile Provider Balances inside drawer */}
-                  <div className="px-4 py-3 border-t border-[var(--border)] sm:hidden flex flex-col gap-2">
-                    <p className="text-[9px] font-semibold uppercase tracking-[0.18em] text-[var(--muted)]/60 px-1">
-                      Provider Balances
-                    </p>
-                    <div className="grid grid-cols-1 gap-1.5">
-                      <BalancePill label="1Game" value={fmtBalance(providerBalances.oneGame)} color="blue" />
-                      <BalancePill label="Smile One" value="Connected" color="purple" isStatus={true} />
-                      <BalancePill label="Topzy" value={fmtBalance(providerBalances.topzy, "₹")} color="emerald" />
+                  {/* Drawer Nav with no-scrollbar to remove purple scrollbar thumb */}
+                  <div className="flex-1 overflow-y-auto no-scrollbar">
+                    <SidebarContent />
+
+                    {/* Mobile Provider Balances inside drawer */}
+                    <div className="px-4 py-3 border-t border-[var(--border)] sm:hidden flex flex-col gap-2">
+                      <p className="text-[9px] font-semibold uppercase tracking-[0.18em] text-[var(--muted)]/60 px-1">
+                        Provider Balances
+                      </p>
+                      <div className="grid grid-cols-1 gap-1.5">
+                        <BalancePill label="1Game" value={fmtBalance(providerBalances.oneGame)} color="blue" />
+                        <BalancePill label="Smile One" value="Connected" color="purple" isStatus={true} />
+                        <BalancePill label="Topzy" value={fmtBalance(providerBalances.topzy, "₹")} color="emerald" />
+                      </div>
                     </div>
                   </div>
-                </div>
 
-                {/* Drawer Footer */}
-                <div className="p-3 border-t border-[var(--border)] flex items-center justify-between bg-[var(--background)]/50">
-                  <Link
-                    href="/"
-                    onClick={() => setMobileOpen(false)}
-                    className="flex items-center gap-1.5 text-xs font-semibold text-[var(--muted)] hover:text-[var(--accent)] transition-colors"
-                  >
-                    <FiExternalLink size={13} />
-                    <span>Visit Store</span>
-                  </Link>
-                  <ThemeToggle />
-                </div>
+                  {/* Drawer Footer */}
+                  <div className="p-3 border-t border-[var(--border)] flex items-center justify-between bg-[var(--background)]/50">
+                    <Link
+                      href="/"
+                      onClick={() => setMobileOpen(false)}
+                      className="flex items-center gap-1.5 text-xs font-semibold text-[var(--muted)] hover:text-[var(--accent)] transition-colors"
+                    >
+                      <FiExternalLink size={13} />
+                      <span>Visit Store</span>
+                    </Link>
+                    <ThemeToggle />
+                  </div>
+                </motion.div>
               </div>
-            </div>
-          )}
+            )}
+          </AnimatePresence>
 
           {/* ── MAIN CONTENT ── */}
           <main className="flex-1 overflow-y-auto p-3 sm:p-5">

@@ -2,7 +2,6 @@
 
 import { useEffect, useState, useCallback } from "react";
 import {
-    Loader2,
     RefreshCcw,
     Users,
     Package,
@@ -148,9 +147,46 @@ export default function DashboardTab() {
             </div>
 
             {loading && !data.totalRevenue ? (
-                <div className="py-20 flex flex-col items-center justify-center gap-2">
-                    <Loader2 className="animate-spin text-[var(--accent)]" size={24} />
-                    <p className="text-xs text-[var(--muted)]">Loading metrics...</p>
+                <div className="space-y-4 animate-pulse">
+                    {/* Top 3 Command Cards Skeleton */}
+                    <div className="grid grid-cols-1 lg:grid-cols-3 gap-3">
+                        {[1, 2, 3].map((i) => (
+                            <div key={i} className="p-4 rounded-xl bg-[var(--card)] border border-[var(--border)] space-y-3.5">
+                                <div className="flex items-center justify-between pb-2.5 border-b border-[var(--border)]/70">
+                                    <div className="h-3.5 w-36 bg-[var(--background)] rounded-md" />
+                                    <div className="h-4 w-16 bg-[var(--background)] rounded-full" />
+                                </div>
+                                <div className="grid grid-cols-2 gap-3 py-1">
+                                    <div className="space-y-2">
+                                        <div className="h-2.5 w-16 bg-[var(--background)] rounded" />
+                                        <div className="h-6 w-24 bg-[var(--background)] rounded-md" />
+                                        <div className="h-2.5 w-20 bg-[var(--background)] rounded" />
+                                    </div>
+                                    <div className="space-y-2">
+                                        <div className="h-2.5 w-16 bg-[var(--background)] rounded" />
+                                        <div className="h-6 w-24 bg-[var(--background)] rounded-md" />
+                                        <div className="h-2.5 w-16 bg-[var(--background)] rounded" />
+                                    </div>
+                                </div>
+                                <div className="grid grid-cols-2 gap-2 pt-2 border-t border-[var(--border)]/70">
+                                    <div className="h-8 bg-[var(--background)] rounded-lg" />
+                                    <div className="h-8 bg-[var(--background)] rounded-lg" />
+                                </div>
+                            </div>
+                        ))}
+                    </div>
+
+                    {/* Middle Row Skeleton */}
+                    <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
+                        <div className="p-4 rounded-xl bg-[var(--card)] border border-[var(--border)] space-y-3">
+                            <div className="h-4 w-32 bg-[var(--background)] rounded" />
+                            <div className="h-44 bg-[var(--background)] rounded-xl" />
+                        </div>
+                        <div className="p-4 rounded-xl bg-[var(--card)] border border-[var(--border)] space-y-3">
+                            <div className="h-4 w-32 bg-[var(--background)] rounded" />
+                            <div className="h-44 bg-[var(--background)] rounded-xl" />
+                        </div>
+                    </div>
                 </div>
             ) : (
                 <>

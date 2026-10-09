@@ -26,16 +26,16 @@
   --color-card: var(--card);
 }
 
-/* 🌙 Dark Mode */
+/* 🌙 Dark Mode (Pure AMOLED Black) */
 html[data-theme="dark"] {
-  --background: #05050a;
-  --foreground: #f1f5f9;
-  --accent: #c084fc;
-  --accent-rgb: 192, 132, 252;
-  --accent-hover: #a855f7;
-  --muted: #8892a4;
-  --border: #1a1a2e;
-  --card: #0d0d1a;
+  --background: #000000;
+  --foreground: #f8fafc;
+  --accent: #a855f7;
+  --accent-rgb: 168, 85, 247;
+  --accent-hover: #c084fc;
+  --muted: #94a3b8;
+  --border: #18181b;
+  --card: #09090b;
 }
 
 /* ☀️ Light Mode */
