@@ -20,7 +20,9 @@ import {
     AlertCircle,
     Loader2,
     SlidersHorizontal,
-    RotateCcw
+    RotateCcw,
+    ChevronRight,
+    Eye
 } from "lucide-react";
 import { formatPrice, getUsdRate } from "@/utils/currency";
 import { formatDate, formatTime } from "@/utils/dateTime";
@@ -61,6 +63,7 @@ export default function StatsTab() {
     const filterPopoverRef = useRef(null);
     const [historyTotalPages, setHistoryTotalPages] = useState(1);
     const [historyTotal, setHistoryTotal] = useState(0);
+    const [selectedTxn, setSelectedTxn] = useState(null);
 
     // Wallets list state
     const [wallets, setWallets] = useState([]);
@@ -866,6 +869,14 @@ export default function StatsTab() {
                                                 {/* ACTIONS */}
                                                 <td className="px-3 py-2 text-right">
                                                     <div className="flex items-center justify-end gap-1">
+                                                        <button
+                                                            type="button"
+                                                            onClick={() => setSelectedTxn(txn)}
+                                                            className="p-1 rounded text-[var(--muted)] hover:text-[var(--accent)] hover:bg-[var(--accent)]/10 transition-all"
+                                                            title="View Details"
+                                                        >
+                                                            <Eye size={12} />
+                                                        </button>
                                                         {txn.status !== "success" && (
                                                             <button
                                                                 onClick={() => handleStatusUpdate(txn._id, "success")}
@@ -1024,24 +1035,14 @@ export default function StatsTab() {
                                                     {txn.status || "success"}
                                                 </span>
 
-                                                {txn.status !== "success" && (
-                                                    <button
-                                                        onClick={() => handleStatusUpdate(txn._id, "success")}
-                                                        className="p-0.5 rounded text-emerald-500 hover:bg-emerald-500/20"
-                                                        title="Mark Success"
-                                                    >
-                                                        <CheckCircle2 size={11} />
-                                                    </button>
-                                                )}
-                                                {txn.status !== "failed" && (
-                                                    <button
-                                                        onClick={() => handleStatusUpdate(txn._id, "failed")}
-                                                        className="p-0.5 rounded text-rose-500 hover:bg-rose-500/20"
-                                                        title="Mark Failed"
-                                                    >
-                                                        <XCircle size={11} />
-                                                    </button>
-                                                )}
+                                                <button
+                                                    type="button"
+                                                    onClick={() => setSelectedTxn(txn)}
+                                                    className="flex items-center gap-0.5 font-medium text-[var(--accent)] hover:underline active:scale-95 transition-all text-[10px] px-1 py-0.5 rounded"
+                                                >
+                                                    <span>Details</span>
+                                                    <ChevronRight size={10} />
+                                                </button>
                                             </div>
                                         </div>
                                     </div>
@@ -1421,6 +1422,184 @@ export default function StatsTab() {
                                     {quickUpdating ? <Loader2 size={12} className="animate-spin" /> : <Plus size={12} />}
                                     <span>Add Funds</span>
                                 </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            )}
+
+            {/* ================= TRANSACTION DETAILS DRAWER / MODAL ================= */}
+            {selectedTxn && (
+                <div className="fixed inset-0 z-[1100] flex justify-end">
+                    <div
+                        className="absolute inset-0 bg-black/60 backdrop-blur-xs transition-opacity"
+                        onClick={() => setSelectedTxn(null)}
+                    />
+                    <div className="relative w-full max-w-sm bg-[var(--card)] border-l border-[var(--border)] shadow-2xl flex flex-col h-full animate-in slide-in-from-right duration-200">
+                        {/* Drawer Header */}
+                        <div className="flex items-center justify-between px-4 py-3.5 border-b border-[var(--border)]">
+                            <div className="flex items-center gap-2">
+                                <FileText size={16} className="text-[var(--accent)]" />
+                                <h3 className="text-sm font-semibold text-[var(--foreground)]">Transaction Details</h3>
+                            </div>
+                            <button
+                                onClick={() => setSelectedTxn(null)}
+                                className="w-7 h-7 rounded-lg bg-[var(--foreground)]/[0.04] flex items-center justify-center text-[var(--muted)] hover:text-[var(--foreground)] hover:bg-[var(--foreground)]/10 transition-colors"
+                            >
+                                <X size={15} />
+                            </button>
+                        </div>
+
+                        {/* Drawer Body */}
+                        <div className="flex-1 overflow-y-auto p-4 space-y-3.5">
+                            {/* Amount & Type Hero Card */}
+                            <div className="p-4 rounded-xl bg-[var(--background)] border border-[var(--border)]/60 text-center space-y-1">
+                                <span
+                                    className={`inline-block px-2 py-0.5 rounded-full text-[9px] font-bold uppercase tracking-wider ${
+                                        selectedTxn.type === "credit"
+                                            ? "bg-emerald-500/10 text-emerald-500"
+                                            : "bg-rose-500/10 text-rose-500"
+                                    }`}
+                                >
+                                    {selectedTxn.type === "credit" ? "Credit / Added" : "Debit / Spent"}
+                                </span>
+                                <p
+                                    className={`text-2xl font-bold font-mono tracking-tight ${
+                                        selectedTxn.type === "credit" ? "text-emerald-500" : "text-rose-500"
+                                    }`}
+                                >
+                                    {selectedTxn.type === "credit" ? "+" : "-"}
+                                    {formatPrice(selectedTxn.amount)}
+                                </p>
+                                <div className="flex items-center justify-center gap-1.5 pt-1">
+                                    <span
+                                        className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold capitalize ${
+                                            selectedTxn.status === "success"
+                                                ? "bg-emerald-500/10 text-emerald-500"
+                                                : selectedTxn.status === "failed"
+                                                ? "bg-rose-500/10 text-rose-500"
+                                                : "bg-amber-500/10 text-amber-500"
+                                        }`}
+                                    >
+                                        <span
+                                            className={`w-1.5 h-1.5 rounded-full ${
+                                                selectedTxn.status === "success"
+                                                    ? "bg-emerald-500"
+                                                    : selectedTxn.status === "failed"
+                                                    ? "bg-rose-500"
+                                                    : "bg-amber-500 animate-pulse"
+                                            }`}
+                                        />
+                                        {selectedTxn.status || "success"}
+                                    </span>
+                                </div>
+                            </div>
+
+                            {/* User details */}
+                            <div className="p-3 rounded-xl bg-[var(--background)] border border-[var(--border)]/60 space-y-2">
+                                <span className="text-[9px] font-bold uppercase tracking-wider text-[var(--muted)] block">
+                                    User Information
+                                </span>
+                                <div className="space-y-1.5 text-xs">
+                                    <div>
+                                        <span className="text-[10px] text-[var(--muted)] block">Gmail</span>
+                                        <div className="flex items-center justify-between gap-1 font-mono">
+                                            <span className="font-semibold text-[var(--foreground)] truncate">
+                                                {selectedTxn.email || selectedTxn.userId || "Unknown"}
+                                            </span>
+                                            {selectedTxn.email && (
+                                                <CopyButton
+                                                    text={selectedTxn.email}
+                                                    variant="icon"
+                                                    iconSize={11}
+                                                    className="p-1 text-[var(--muted)] hover:text-[var(--accent)]"
+                                                    title="Copy Gmail"
+                                                />
+                                            )}
+                                        </div>
+                                    </div>
+                                    {selectedTxn.userId && selectedTxn.userId !== selectedTxn.email && (
+                                        <div>
+                                            <span className="text-[10px] text-[var(--muted)] block">User ID</span>
+                                            <p className="font-mono text-[var(--foreground)]/80 text-[11px] truncate">
+                                                {selectedTxn.userId}
+                                            </p>
+                                        </div>
+                                    )}
+                                </div>
+                            </div>
+
+                            {/* Transaction Reference & Description */}
+                            <div className="p-3 rounded-xl bg-[var(--background)] border border-[var(--border)]/60 space-y-2">
+                                <span className="text-[9px] font-bold uppercase tracking-wider text-[var(--muted)] block">
+                                    Reference & Description
+                                </span>
+                                <div className="space-y-2 text-xs">
+                                    <div>
+                                        <span className="text-[10px] text-[var(--muted)] block">Transaction ID</span>
+                                        <div className="flex items-center justify-between gap-1 font-mono">
+                                            <span className="font-semibold text-[var(--foreground)] text-[11px] break-all">
+                                                {selectedTxn.transactionId}
+                                            </span>
+                                            <CopyButton
+                                                text={selectedTxn.transactionId}
+                                                variant="icon"
+                                                iconSize={11}
+                                                className="p-1 text-[var(--muted)] hover:text-[var(--accent)] shrink-0"
+                                                title="Copy Txn ID"
+                                            />
+                                        </div>
+                                    </div>
+
+                                    {selectedTxn.description && (
+                                        <div>
+                                            <span className="text-[10px] text-[var(--muted)] block">Description / Note</span>
+                                            <p className="text-[11px] text-[var(--foreground)]/90 bg-[var(--card)] p-2 rounded-lg border border-[var(--border)]/40 leading-relaxed">
+                                                {selectedTxn.description}
+                                            </p>
+                                        </div>
+                                    )}
+
+                                    <div>
+                                        <span className="text-[10px] text-[var(--muted)] block">Date & Time</span>
+                                        <p className="font-mono text-[11px] text-[var(--foreground)]">
+                                            {formatDate(selectedTxn.createdAt)} at {formatTime(selectedTxn.createdAt)}
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            {/* Status Change Actions */}
+                            <div className="p-3 rounded-xl bg-[var(--background)] border border-[var(--border)]/60 space-y-2">
+                                <span className="text-[9px] font-bold uppercase tracking-wider text-[var(--muted)] block">
+                                    Update Status
+                                </span>
+                                <div className="grid grid-cols-2 gap-2">
+                                    <button
+                                        type="button"
+                                        disabled={selectedTxn.status === "success"}
+                                        onClick={() => {
+                                            handleStatusUpdate(selectedTxn._id, "success");
+                                            setSelectedTxn(null);
+                                        }}
+                                        className="py-2 px-3 rounded-lg border border-emerald-500/30 bg-emerald-500/10 text-emerald-500 hover:bg-emerald-500 hover:text-white font-semibold text-xs flex items-center justify-center gap-1.5 transition-all disabled:opacity-40"
+                                    >
+                                        <CheckCircle2 size={13} />
+                                        <span>Mark Success</span>
+                                    </button>
+                                    <button
+                                        type="button"
+                                        disabled={selectedTxn.status === "failed"}
+                                        onClick={() => {
+                                            handleStatusUpdate(selectedTxn._id, "failed");
+                                            setSelectedTxn(null);
+                                        }}
+                                        className="py-2 px-3 rounded-lg border border-rose-500/30 bg-rose-500/10 text-rose-500 hover:bg-rose-500 hover:text-white font-semibold text-xs flex items-center justify-center gap-1.5 transition-all disabled:opacity-40"
+                                    >
+                                        <XCircle size={13} />
+                                        <span>Mark Failed</span>
+                                    </button>
+                                </div>
                             </div>
                         </div>
                     </div>
