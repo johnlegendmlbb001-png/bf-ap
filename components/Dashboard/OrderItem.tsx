@@ -132,47 +132,47 @@ export default function OrderItem({ order }: { order: OrderType }) {
   const config = getStatusConfig(rawStatus);
 
   return (
-    <div className="relative overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--card)] hover:border-[var(--accent)]/30 transition-all shadow-xs group">
+    <div className="relative overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--card)]/60 hover:bg-[var(--card)] hover:border-[var(--accent)]/40 backdrop-blur-sm transition-all duration-300 shadow-xs group">
       {/* CARD MAIN BODY */}
-      <div className="p-3 cursor-pointer select-none" onClick={() => setOpen(!open)}>
-        <div className="flex items-start justify-between gap-2.5">
+      <div className="p-3.5 cursor-pointer select-none" onClick={() => setOpen(!open)}>
+        <div className="flex items-start justify-between gap-3">
           {/* LEFT: Game title, product tag & Player ID */}
-          <div className="min-w-0 flex-1 space-y-1">
-            <div className="flex items-center gap-1.5 flex-wrap">
-              <h3 className="text-xs sm:text-sm font-bold text-[var(--foreground)] truncate">
+          <div className="min-w-0 flex-1 space-y-1.5">
+            <div className="flex items-center gap-2 flex-wrap">
+              <h3 className="text-xs sm:text-sm font-extrabold text-[var(--foreground)] tracking-tight truncate">
                 {getGameName(order.gameSlug)}
               </h3>
-              <span className="text-[10px] font-semibold text-[var(--accent)] bg-[var(--accent)]/10 px-1.5 py-0.2 rounded border border-[var(--accent)]/20 truncate">
+              <span className="text-[10px] font-bold text-[var(--accent)] bg-[var(--accent)]/10 px-2 py-0.5 rounded-md border border-[var(--accent)]/20 truncate">
                 {order.itemName}
               </span>
             </div>
 
-            <div className="flex items-center gap-1.5 text-[10px] font-mono text-[var(--muted)] flex-wrap sm:flex-nowrap">
-              <div className="flex items-center gap-1 shrink-0">
-                <FiUser size={10} className="text-[var(--muted)]" />
-                <span>{order.playerId}</span>
-                {order.zoneId && <span className="opacity-70">({order.zoneId})</span>}
+            <div className="flex items-center gap-2 text-[10.5px] font-mono text-[var(--muted)] flex-wrap sm:flex-nowrap">
+              <div className="flex items-center gap-1.5 shrink-0 bg-[var(--background)] px-2 py-0.5 rounded-md border border-[var(--border)]/60">
+                <FiUser size={11} className="text-[var(--accent)]" />
+                <span className="font-semibold text-[var(--foreground)]">{order.playerId}</span>
+                {order.zoneId && <span className="opacity-60 font-normal">({order.zoneId})</span>}
               </div>
-              <span className="text-[var(--border)]">•</span>
-              <span className="opacity-75 whitespace-nowrap shrink-0">
-                {new Date(order.createdAt).toLocaleDateString("en-GB", { day: '2-digit', month: '2-digit', year: '2-digit' })} {new Date(order.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false })}
+              <span className="text-[var(--border)] hidden sm:inline">•</span>
+              <span className="text-[10px] opacity-75 whitespace-nowrap shrink-0">
+                {new Date(order.createdAt).toLocaleDateString("en-GB", { day: '2-digit', month: 'short' })}, {new Date(order.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false })}
               </span>
             </div>
           </div>
 
           {/* RIGHT: Status Badge & Price */}
-          <div className="flex flex-col items-end shrink-0 space-y-1">
+          <div className="flex flex-col items-end shrink-0 space-y-1.5">
             <div className="flex items-center gap-1.5">
-              <div className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full border text-[9px] font-bold uppercase tracking-wider ${config.bg} ${config.border} ${config.text}`}>
+              <div className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full border text-[9px] font-bold uppercase tracking-wider shadow-xs ${config.bg} ${config.border} ${config.text}`}>
                 <config.icon size={10} className={config.label === 'PENDING' || config.label === 'PROCESSING' ? 'animate-spin' : ''} />
                 <span>{config.label}</span>
               </div>
-              <motion.div animate={{ rotate: open ? 180 : 0 }} className="text-[var(--muted)] transition-transform">
-                <FiChevronDown size={14} />
+              <motion.div animate={{ rotate: open ? 180 : 0 }} className="w-5 h-5 rounded-md bg-[var(--background)] border border-[var(--border)] flex items-center justify-center text-[var(--muted)] group-hover:text-[var(--foreground)] transition-colors">
+                <FiChevronDown size={12} />
               </motion.div>
             </div>
 
-            <span className="text-sm font-bold font-mono tracking-tight text-[var(--foreground)]">
+            <span className="text-sm font-black font-mono tracking-tight text-[var(--foreground)]">
               {formatPrice(order.price)}
             </span>
           </div>
@@ -186,10 +186,10 @@ export default function OrderItem({ order }: { order: OrderType }) {
             initial={{ height: 0, opacity: 0 }}
             animate={{ height: "auto", opacity: 1 }}
             exit={{ height: 0, opacity: 0 }}
-            className="px-3 pb-3 overflow-hidden"
+            className="px-3.5 pb-3.5 overflow-hidden"
           >
-            <div className="border-t border-[var(--border)]/50 pt-2.5 space-y-2">
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 text-xs">
+            <div className="border-t border-[var(--border)]/60 pt-3 space-y-2.5">
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
                 <InfoNode label="Player Name" value={order.playerName} icon={FiUser} mono />
                 <InfoNode label="Player ID" value={order.playerId} icon={FiUser} mono />
                 <InfoNode label="Zone ID" value={order.zoneId} icon={FiGrid} mono />
@@ -197,26 +197,26 @@ export default function OrderItem({ order }: { order: OrderType }) {
               </div>
 
               {/* ORDER ID ROW WITH 1-TAP COPY */}
-              <div className="flex items-center justify-between p-2 rounded-lg bg-[var(--background)] border border-[var(--border)] text-[10px]">
-                <div className="flex items-center gap-1.5 text-[var(--muted)] font-mono min-w-0">
-                  <span className="shrink-0">Order ID:</span>
-                  <span className="text-[var(--foreground)] font-semibold truncate select-all">{order.orderId}</span>
+              <div className="flex items-center justify-between p-2.5 rounded-xl bg-[var(--background)] border border-[var(--border)] text-[10.5px]">
+                <div className="flex items-center gap-2 text-[var(--muted)] font-mono min-w-0">
+                  <span className="text-[10px] uppercase font-bold text-[var(--muted)] shrink-0">Order ID:</span>
+                  <span className="text-[var(--foreground)] font-bold truncate select-all">{order.orderId}</span>
                 </div>
-                <CopyButton text={order.orderId} variant="icon" iconSize={11} title="Copy Order ID" />
+                <CopyButton text={order.orderId} variant="icon" iconSize={12} title="Copy Order ID" />
               </div>
 
               {/* UPI CHECK NOW FOR PENDING */}
               {config.label === 'PENDING' && order.paymentMethod?.toLowerCase() === 'upi' && (
-                <div className="flex items-center justify-between p-2 rounded-lg bg-amber-500/10 border border-amber-500/20">
-                  <p className="text-[9.5px] text-amber-600 dark:text-amber-400 font-medium">
-                    Paid via UPI? Click verify to check status:
+                <div className="flex items-center justify-between p-2.5 rounded-xl bg-amber-500/10 border border-amber-500/20">
+                  <p className="text-[10px] text-amber-600 dark:text-amber-400 font-medium">
+                    Paid via UPI? Check payment confirmation:
                   </p>
                   <button
                     onClick={handleVerify}
                     disabled={verifyLoading}
-                    className="px-2.5 py-1 rounded-md bg-amber-500 hover:bg-amber-600 text-white text-[9.5px] font-bold uppercase transition-all flex items-center gap-1 shrink-0"
+                    className="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-white text-[10px] font-bold uppercase tracking-wider transition-all flex items-center gap-1.5 shrink-0 shadow-xs"
                   >
-                    {verifyLoading ? <FiLoader className="animate-spin" size={9} /> : "Verify Now"}
+                    {verifyLoading ? <FiLoader className="animate-spin" size={10} /> : "Verify Now"}
                   </button>
                 </div>
               )}
@@ -230,12 +230,12 @@ export default function OrderItem({ order }: { order: OrderType }) {
 
 function InfoNode({ label, value, icon: Icon, mono }: any) {
   return (
-    <div className="flex flex-col p-2 rounded-lg bg-[var(--background)] border border-[var(--border)]">
-      <div className="flex items-center gap-1 text-[var(--muted)] font-semibold uppercase text-[8.5px] tracking-wider">
-        <Icon size={10} className="text-[var(--accent)]" />
+    <div className="flex flex-col p-2.5 rounded-xl bg-[var(--background)] border border-[var(--border)]">
+      <div className="flex items-center gap-1.5 text-[var(--muted)] font-bold uppercase text-[9px] tracking-wider">
+        <Icon size={11} className="text-[var(--accent)]" />
         <span>{label}</span>
       </div>
-      <div className={`text-[var(--foreground)] uppercase font-bold text-[10px] mt-0.5 truncate ${mono ? 'font-mono' : ''}`}>
+      <div className={`text-[var(--foreground)] uppercase font-extrabold text-[11px] mt-1 truncate ${mono ? 'font-mono' : ''}`}>
         {value || 'N/A'}
       </div>
     </div>

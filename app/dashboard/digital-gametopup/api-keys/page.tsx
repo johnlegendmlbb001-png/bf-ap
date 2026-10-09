@@ -232,19 +232,19 @@ export default function ApiKeysPage() {
             </AnimatePresence>
 
             {/* Top Bar: Compact Action Bar */}
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-[var(--card)] p-3 sm:px-4 sm:py-3 rounded-2xl border border-[var(--border)]">
-                <div className="flex items-center gap-2.5">
-                    <div className="w-8 h-8 rounded-xl bg-accent/10 text-accent flex items-center justify-center shrink-0">
-                        <KeyRound size={16} />
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-[var(--card)]/70 backdrop-blur-md p-3.5 sm:px-4 sm:py-3.5 rounded-2xl border border-[var(--border)] shadow-xs">
+                <div className="flex items-center gap-3">
+                    <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-[var(--accent)]/20 to-[var(--accent)]/5 text-[var(--accent)] border border-[var(--accent)]/20 flex items-center justify-center shrink-0 shadow-xs">
+                        <KeyRound size={17} />
                     </div>
                     <div>
                         <div className="flex items-center gap-2">
-                            <h2 className="text-sm font-semibold text-foreground">API Credentials</h2>
-                            <span className="text-[10px] font-medium px-2 py-0.5 rounded-full bg-foreground/5 border border-foreground/10 text-muted-foreground">
+                            <h2 className="text-sm font-bold text-[var(--foreground)] tracking-tight">API Credentials</h2>
+                            <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-[var(--background)] border border-[var(--border)] text-[var(--muted)]">
                                 {keys.length}/2
                             </span>
                         </div>
-                        <p className="text-[11px] text-muted-foreground">Keys for programmatic order placement.</p>
+                        <p className="text-[11px] text-[var(--muted)]">Automated REST keys for programmatic top-up orders &amp; webhooks.</p>
                     </div>
                 </div>
 
@@ -257,28 +257,28 @@ export default function ApiKeysPage() {
                                     placeholder="Label (e.g. Website)"
                                     value={newKeyName}
                                     onChange={(e) => setNewKeyName(e.target.value)}
-                                    className="px-3 py-1.5 rounded-xl bg-foreground/5 border border-foreground/10 focus:border-accent outline-none transition-all text-xs flex-1 sm:w-44 placeholder:text-muted-foreground/50"
+                                    className="px-3.5 py-2 rounded-xl bg-[var(--background)] border border-[var(--border)] focus:border-[var(--accent)] outline-none transition-all text-xs font-semibold flex-1 sm:w-48 placeholder:text-[var(--muted)]/50 text-[var(--foreground)]"
                                     disabled={isCreating}
                                 />
                                 <button
                                     type="submit"
                                     disabled={isCreating || !newKeyName.trim()}
-                                    className="px-3 py-1.5 rounded-xl bg-accent text-accent-foreground font-medium text-xs flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 shadow-sm hover:opacity-90 transition-all disabled:opacity-50"
+                                    className="px-4 py-2 rounded-xl bg-gradient-to-r from-[var(--accent)] to-purple-600 hover:brightness-110 active:scale-95 text-white font-bold text-xs flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 shadow-md shadow-[var(--accent)]/20 transition-all disabled:opacity-50"
                                 >
-                                    {isCreating ? <div className="w-3.5 h-3.5 border-2 border-current/20 border-t-current rounded-full animate-spin" /> : <Plus size={14} />}
-                                    New Key
+                                    {isCreating ? <div className="w-3.5 h-3.5 border-2 border-white/20 border-t-white rounded-full animate-spin" /> : <Plus size={14} />}
+                                    <span>New Key</span>
                                 </button>
                             </form>
                         ) : (
                             <button
                                 onClick={() => setIsRequestModalOpen(true)}
-                                className="w-full sm:w-auto flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-500/10 border border-amber-500/20 text-amber-500 text-xs font-medium hover:bg-amber-500/20 transition-all"
+                                className="w-full sm:w-auto flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-gradient-to-r from-[var(--accent)] to-purple-600 hover:brightness-110 active:scale-95 text-white text-xs font-bold shadow-md shadow-[var(--accent)]/20 transition-all"
                             >
-                                <Lock size={13} /> Request API Access
+                                <Lock size={13} /> <span>Request API Access</span>
                             </button>
                         )
                     ) : (
-                        <span className="text-[11px] text-muted-foreground/80 px-2.5 py-1 rounded-lg bg-foreground/5 border border-foreground/10 inline-block">
+                        <span className="text-[11px] font-mono font-semibold text-[var(--muted)] px-3 py-1.5 rounded-xl bg-[var(--background)] border border-[var(--border)] inline-block">
                             Quota full (2/2 keys)
                         </span>
                     )}
@@ -357,18 +357,18 @@ export default function ApiKeysPage() {
                                     layout
                                     initial={{ opacity: 0, y: 8 }}
                                     animate={{ opacity: 1, y: 0 }}
-                                    className="group rounded-2xl border border-[var(--border)] hover:border-accent/30 transition-all bg-[var(--card)] p-3.5 space-y-2.5 shadow-sm"
+                                    className="group rounded-2xl border border-[var(--border)] hover:border-[var(--accent)]/40 transition-all bg-[var(--card)]/60 hover:bg-[var(--card)] backdrop-blur-sm p-4 space-y-3 shadow-xs"
                                 >
                                     {/* Top Line: Key Name + Status Pill + Compact Action Icons */}
                                     <div className="flex items-center justify-between gap-2">
                                         <div className="flex items-center gap-2 min-w-0">
-                                            <h3 className="font-semibold text-sm text-foreground truncate">{key.name}</h3>
+                                            <h3 className="font-bold text-sm text-[var(--foreground)] truncate">{key.name}</h3>
                                             {key.allowedIps?.length > 0 ? (
-                                                <span className="text-[10px] font-medium bg-emerald-500/10 text-emerald-500 border border-emerald-500/20 px-1.5 py-0.5 rounded-md flex items-center gap-1 shrink-0">
+                                                <span className="text-[10px] font-semibold bg-emerald-500/10 text-emerald-500 border border-emerald-500/20 px-2 py-0.5 rounded-full flex items-center gap-1 shrink-0">
                                                     <ShieldCheck size={11} /> IP Locked
                                                 </span>
                                             ) : (
-                                                <span className="text-[10px] font-medium bg-foreground/5 text-muted-foreground/80 px-1.5 py-0.5 rounded-md shrink-0">
+                                                <span className="text-[10px] font-mono font-medium bg-[var(--foreground)]/5 text-[var(--muted)] px-2 py-0.5 rounded-full border border-[var(--border)] shrink-0">
                                                     All IPs
                                                 </span>
                                             )}
@@ -380,8 +380,8 @@ export default function ApiKeysPage() {
                                                 onClick={() => editingId === key._id ? setEditingId(null) : startEditing(key)}
                                                 className={`p-1.5 rounded-lg text-xs transition-colors ${
                                                     editingId === key._id
-                                                        ? 'bg-foreground/15 text-foreground'
-                                                        : 'text-muted-foreground hover:text-foreground hover:bg-foreground/5'
+                                                        ? 'bg-[var(--accent)]/15 text-[var(--accent)]'
+                                                        : 'text-[var(--muted)] hover:text-[var(--foreground)] hover:bg-[var(--foreground)]/5'
                                                 }`}
                                                 title="Edit limits and allowed IPs"
                                             >
@@ -389,14 +389,14 @@ export default function ApiKeysPage() {
                                             </button>
                                             <button
                                                 onClick={() => setConfirmAction({ id: key._id, type: 'regenerate' })}
-                                                className="p-1.5 rounded-lg text-xs text-amber-500/80 hover:text-amber-500 hover:bg-amber-500/10 transition-colors"
+                                                className="p-1.5 rounded-lg text-xs text-amber-500 hover:bg-amber-500/10 transition-colors"
                                                 title="Regenerate key"
                                             >
                                                 <RotateCw size={14} />
                                             </button>
                                             <button
                                                 onClick={() => setConfirmAction({ id: key._id, type: 'revoke' })}
-                                                className="p-1.5 rounded-lg text-xs text-red-500/80 hover:text-red-500 hover:bg-red-500/10 transition-colors"
+                                                className="p-1.5 rounded-lg text-xs text-rose-500 hover:bg-rose-500/10 transition-colors"
                                                 title="Revoke key"
                                             >
                                                 <Trash2 size={14} />
@@ -405,7 +405,7 @@ export default function ApiKeysPage() {
                                     </div>
 
                                     {/* Middle Unified Stats Strip */}
-                                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 p-2.5 rounded-xl bg-foreground/5 text-xs">
+                                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 p-3 rounded-xl bg-[var(--background)] border border-[var(--border)] text-xs">
                                         {/* Left: Masked Key Identifier with instant copy + Last IP */}
                                         <div className="flex items-center gap-2 flex-wrap">
                                             <button
@@ -414,50 +414,50 @@ export default function ApiKeysPage() {
                                                     setCopiedKeyId(key._id);
                                                     setTimeout(() => setCopiedKeyId(null), 2000);
                                                 }}
-                                                className="font-mono text-[11px] bg-background/80 hover:bg-background border border-foreground/10 px-2 py-0.5 rounded-lg text-foreground/90 font-medium flex items-center gap-1.5 transition-colors"
+                                                className="font-mono text-[11px] bg-[var(--card)] hover:bg-[var(--foreground)]/5 border border-[var(--border)] px-2.5 py-1 rounded-lg text-[var(--foreground)] font-semibold flex items-center gap-1.5 transition-colors shadow-xs active:scale-95"
                                                 title="Click to copy key identifier"
                                             >
                                                 <span>TK_••••{key.lastFour}</span>
                                                 {copiedKeyId === key._id ? (
                                                     <Check size={11} className="text-emerald-500" />
                                                 ) : (
-                                                    <Copy size={10} className="text-muted-foreground/60" />
+                                                    <Copy size={11} className="text-[var(--muted)]" />
                                                 )}
                                             </button>
 
                                             <button
                                                 onClick={() => setRevealedInfoId(revealedInfoId === key._id ? null : key._id)}
-                                                className="text-[10px] text-muted-foreground hover:text-accent transition-colors flex items-center gap-0.5"
+                                                className="text-[10px] text-[var(--muted)] hover:text-[var(--accent)] transition-colors flex items-center gap-1 font-medium"
                                                 title="Why is the full key masked?"
                                             >
                                                 <Info size={11} />
                                                 <span>{revealedInfoId === key._id ? "Hide" : "Why hidden?"}</span>
                                             </button>
 
-                                            <span className="text-muted-foreground/30 hidden sm:inline">•</span>
+                                            <span className="text-[var(--border)] hidden sm:inline">•</span>
 
-                                            <span className="text-[11px] text-muted-foreground flex items-center gap-1 font-mono">
-                                                <Globe size={11} className="text-muted-foreground/60" />
+                                            <span className="text-[11px] text-[var(--muted)] flex items-center gap-1 font-mono">
+                                                <Globe size={11} className="text-[var(--accent)]" />
                                                 {key.lastUsedIp || "Never used"}
                                             </span>
                                         </div>
 
                                         {/* Right: Daily Budget Progress */}
-                                        <div className="flex items-center gap-2 shrink-0">
+                                        <div className="flex items-center gap-2.5 shrink-0">
                                             <div className="flex items-center gap-1 text-[11px]">
-                                                <Activity size={11} className="text-accent" />
-                                                <span className="font-medium text-foreground">{formatPrice(used)}</span>
-                                                <span className="text-muted-foreground/60">/ {formatPrice(limit)}</span>
+                                                <Activity size={12} className="text-[var(--accent)]" />
+                                                <span className="font-bold text-[var(--foreground)]">{formatPrice(used)}</span>
+                                                <span className="text-[var(--muted)]/70">/ {formatPrice(limit)}</span>
                                             </div>
-                                            <div className="w-16 h-1.5 bg-foreground/10 rounded-full overflow-hidden shrink-0">
+                                            <div className="w-20 h-1.5 bg-[var(--foreground)]/10 rounded-full overflow-hidden shrink-0">
                                                 <div
                                                     style={{ width: `${budgetPct}%` }}
                                                     className={`h-full rounded-full transition-all ${
-                                                        budgetPct > 80 ? 'bg-red-500' : 'bg-accent'
+                                                        budgetPct > 80 ? 'bg-rose-500' : 'bg-[var(--accent)]'
                                                     }`}
                                                 />
                                             </div>
-                                            <span className={`text-[10px] font-semibold ${budgetPct > 80 ? 'text-red-500' : 'text-muted-foreground'}`}>
+                                            <span className={`text-[10px] font-mono font-bold ${budgetPct > 80 ? 'text-rose-500' : 'text-[var(--muted)]'}`}>
                                                 {budgetPct}%
                                             </span>
                                         </div>

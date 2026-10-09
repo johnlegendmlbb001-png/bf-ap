@@ -437,74 +437,108 @@ export default function Header() {
                         </>
                       ) : (
                         /* GUEST USER VIEW */
-                        <div className="space-y-3 py-1">
-                          {/* SIGN IN CTA CARD */}
-                          <div className="p-3.5 rounded-xl border border-[var(--border)] bg-[var(--card)] relative overflow-hidden">
-                            <div className="space-y-2">
-                              <div className="flex items-center gap-2">
-                                <div className="w-6 h-6 rounded-md bg-[var(--accent)] text-white flex items-center justify-center">
-                                  <FiLogIn size={13} />
+                        <div className="space-y-4 py-1">
+                          {/* SIGN IN HERO CTA CARD */}
+                          <div className="relative overflow-hidden rounded-2xl border border-[var(--accent)]/20 bg-gradient-to-b from-[var(--accent)]/10 via-[var(--card)] to-[var(--card)] p-4 shadow-sm">
+                            <div className="absolute -top-12 -right-12 w-28 h-28 bg-[var(--accent)]/15 rounded-full blur-2xl pointer-events-none" />
+                            
+                            <div className="relative z-10 space-y-3">
+                              <div className="flex items-center justify-between">
+                                <div className="flex items-center gap-2.5">
+                                  <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-[var(--accent)] to-[var(--accent)]/70 text-white flex items-center justify-center shadow-md shadow-[var(--accent)]/20">
+                                    <FiZap size={15} />
+                                  </div>
+                                  <div>
+                                    <h4 className="text-xs font-bold text-[var(--foreground)] tracking-tight">Welcome to BlueBuff</h4>
+                                    <p className="text-[10px] text-[var(--muted)]">Automated Game Top-Up & API</p>
+                                  </div>
                                 </div>
-                                <p className="text-xs font-semibold text-[var(--foreground)]">Welcome to BlueBuff</p>
+                                <span className="text-[9px] font-mono font-bold uppercase text-[var(--accent)] bg-[var(--accent)]/10 border border-[var(--accent)]/20 px-1.5 py-0.5 rounded-md">
+                                  Fast
+                                </span>
                               </div>
-                              <p className="text-[11px] text-[var(--muted)] leading-relaxed">
-                                Sign in to access your wallet, track top-up orders, use developer API keys, and earn rewards.
-                              </p>
+
+                              <div className="pt-0.5">
+                                <Link
+                                  href="/login"
+                                  onClick={() => setUserMenuOpen(false)}
+                                  className="w-full flex items-center justify-center gap-2 py-2 px-4 rounded-xl bg-gradient-to-r from-[var(--accent)] to-purple-600 hover:brightness-110 active:scale-[0.98] text-white text-xs font-bold shadow-md shadow-[var(--accent)]/25 transition-all"
+                                >
+                                  <FiLogIn size={13} />
+                                  <span>Sign In / Register</span>
+                                </Link>
+                              </div>
+                            </div>
+                          </div>
+
+                          {/* QUICK ACCESS (COMPACT PILLS) */}
+                          <div className="grid grid-cols-3 gap-1.5">
+                            {[
+                              { label: "Top-Up", href: "/games", icon: <FiShoppingBag size={13} />, bg: "bg-purple-500/5 hover:bg-purple-500/10 border-purple-500/20 text-purple-600 dark:text-purple-400" },
+                              { label: "Services", href: "/services", icon: <FiGrid size={13} />, bg: "bg-blue-500/5 hover:bg-blue-500/10 border-blue-500/20 text-blue-600 dark:text-blue-400" },
+                              { label: "Products", href: "/ourproducts", icon: <FiGlobe size={13} />, bg: "bg-emerald-500/5 hover:bg-emerald-500/10 border-emerald-500/20 text-emerald-600 dark:text-emerald-400" },
+                            ].map((pill) => (
                               <Link
-                                href="/login"
+                                key={pill.label}
+                                href={pill.href}
                                 onClick={() => setUserMenuOpen(false)}
-                                className="w-full flex items-center justify-center gap-1.5 py-2 px-3 rounded-lg bg-[var(--accent)] text-white text-xs font-semibold hover:brightness-110 active:scale-[0.99] transition-all"
+                                className={`flex items-center justify-center gap-1.5 py-1.5 px-2 rounded-lg border transition-all text-center group active:scale-95 ${pill.bg}`}
                               >
-                                <FiLogIn size={13} />
-                                <span>Sign In / Register</span>
+                                <span className="group-hover:scale-105 transition-transform shrink-0">
+                                  {pill.icon}
+                                </span>
+                                <span className="text-[11px] font-semibold text-[var(--foreground)] truncate">
+                                  {pill.label}
+                                </span>
+                              </Link>
+                            ))}
+                          </div>
+
+                          {/* EXPLORE / UTILITY LIST */}
+                          <div className="space-y-1.5">
+                            <p className="text-[10px] font-mono uppercase tracking-wider text-[var(--muted)]/80 px-1 font-semibold">
+                              Resources & Help
+                            </p>
+                            <div className="rounded-xl border border-[var(--border)] bg-[var(--card)]/40 overflow-hidden divide-y divide-[var(--border)]/60">
+                              <Link
+                                href="/dashboard/support"
+                                onClick={() => setUserMenuOpen(false)}
+                                className="flex items-center justify-between px-3 py-2.5 hover:bg-[var(--card)] transition-colors group"
+                              >
+                                <div className="flex items-center gap-2.5">
+                                  <div className="w-6 h-6 rounded-lg bg-sky-500/10 text-sky-500 flex items-center justify-center shrink-0">
+                                    <FiMessageSquare size={13} />
+                                  </div>
+                                  <div>
+                                    <p className="text-[11.5px] font-semibold text-[var(--foreground)]">Support Desk</p>
+                                    <p className="text-[9.5px] text-[var(--muted)]">Get help 24/7 via live tickets</p>
+                                  </div>
+                                </div>
+                                <div className="flex items-center gap-1.5">
+                                  <span className="text-[8.5px] font-mono uppercase text-sky-500 bg-sky-500/10 px-1.5 py-0.5 rounded font-semibold">
+                                    24/7
+                                  </span>
+                                  <FiChevronRight size={13} className="text-[var(--muted)] group-hover:text-[var(--foreground)] group-hover:translate-x-0.5 transition-all" />
+                                </div>
+                              </Link>
+
+                              <Link
+                                href="/services"
+                                onClick={() => setUserMenuOpen(false)}
+                                className="flex items-center justify-between px-3 py-2.5 hover:bg-[var(--card)] transition-colors group"
+                              >
+                                <div className="flex items-center gap-2.5">
+                                  <div className="w-6 h-6 rounded-lg bg-amber-500/10 text-amber-500 flex items-center justify-center shrink-0">
+                                    <FiKey size={13} />
+                                  </div>
+                                  <div>
+                                    <p className="text-[11.5px] font-semibold text-[var(--foreground)]">Developer API</p>
+                                    <p className="text-[9.5px] text-[var(--muted)]">Documentation & integration</p>
+                                  </div>
+                                </div>
+                                <FiChevronRight size={13} className="text-[var(--muted)] group-hover:text-[var(--foreground)] group-hover:translate-x-0.5 transition-all" />
                               </Link>
                             </div>
-                          </div>
-
-                          {/* PUBLIC EXPLORE NAVIGATION */}
-                          <div className="space-y-1.5">
-                            <p className="text-[10px] font-medium text-[var(--muted)] px-1">Quick Access</p>
-                            <div className="grid grid-cols-3 gap-1.5">
-                              {[
-                                { label: "Top-Up", href: "/games", icon: <FiShoppingBag size={14} /> },
-                                { label: "Services", href: "/services", icon: <FiGrid size={14} /> },
-                                { label: "Products", href: "/ourproducts", icon: <FiGlobe size={14} /> },
-                              ].map((pill) => (
-                                <Link
-                                  key={pill.label}
-                                  href={pill.href}
-                                  onClick={() => setUserMenuOpen(false)}
-                                  className="flex flex-col items-center justify-center gap-1 py-2 px-1 rounded-xl border border-[var(--border)] bg-[var(--card)] hover:border-[var(--accent)]/40 hover:bg-[var(--foreground)]/[0.02] transition-all text-center group"
-                                >
-                                  <span className="text-[var(--accent)] group-hover:scale-105 transition-transform">
-                                    {pill.icon}
-                                  </span>
-                                  <span className="text-[10px] font-medium text-[var(--foreground)] truncate w-full">
-                                    {pill.label}
-                                  </span>
-                                </Link>
-                              ))}
-                            </div>
-                          </div>
-
-                          {/* PUBLIC SUPPORT LINK */}
-                          <div className="pt-0.5">
-                            <Link
-                              href="/dashboard/support"
-                              onClick={() => setUserMenuOpen(false)}
-                              className="flex items-center justify-between p-2.5 rounded-xl border border-[var(--border)] bg-[var(--card)] hover:border-[var(--accent)]/30 hover:bg-[var(--foreground)]/[0.01] transition-all group"
-                            >
-                              <div className="flex items-center gap-2.5">
-                                <div className="w-6 h-6 rounded-md bg-[var(--foreground)]/5 text-[var(--muted)] flex items-center justify-center group-hover:text-[var(--accent)] transition-colors">
-                                  <FiMessageSquare size={13} />
-                                </div>
-                                <div>
-                                  <p className="text-xs font-medium text-[var(--foreground)]">Support</p>
-                                  <p className="text-[9px] text-[var(--muted)]">Get help 24/7</p>
-                                </div>
-                              </div>
-                              <FiChevronRight size={13} className="text-[var(--muted)] group-hover:text-[var(--foreground)] group-hover:translate-x-0.5 transition-all" />
-                            </Link>
                           </div>
                         </div>
                       )}
@@ -512,8 +546,8 @@ export default function Header() {
                     </div>
 
                     {/* ── FOOTER INFO TEXT ── */}
-                    <div className="relative z-10 py-2.5 px-3 border-t border-[var(--border)] bg-[var(--card)]/20 flex-shrink-0 text-center space-y-0.5">
-                      <p className="text-[10.5px] font-mono text-[var(--muted)]">
+                    <div className="relative z-10 py-2.5 px-3 border-t border-[var(--border)] bg-[var(--card)]/20 flex-shrink-0 text-center">
+                      <p className="text-[10px] font-mono text-[var(--muted)]">
                         A Product from{" "}
                         <a
                           href="https://bluebuff.in"
@@ -523,9 +557,6 @@ export default function Header() {
                         >
                           bluebuff.in
                         </a>
-                      </p>
-                      <p className="text-[9.5px] text-[var(--muted)]/80">
-                        Crafted with love 💖 by Tk
                       </p>
                     </div>
 

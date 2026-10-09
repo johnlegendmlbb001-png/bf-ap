@@ -181,97 +181,118 @@ function AuthContent() {
   };
 
   return (
-    <section className="relative min-h-[calc(100dvh-4rem)] flex items-center justify-center pt-1 pb-6 sm:py-8 lg:py-0 px-4 overflow-hidden bg-[var(--background)]">
-      <div className="w-full max-w-4xl lg:max-w-5xl mx-auto flex flex-col lg:flex-row items-center justify-center lg:gap-14 xl:gap-20 relative z-10 -mt-10 sm:-mt-6 lg:mt-0">
-        {/* LEFT SIDE DESKTOP LOGO */}
-        <div className="hidden lg:flex flex-1 flex-col items-center justify-center relative z-10 lg:-translate-x-14 xl:-translate-x-20">
+    <section className="relative min-h-[calc(100dvh-4rem)] flex items-center justify-center py-10 px-4 overflow-hidden bg-[var(--background)]">
+      {/* Dynamic ambient backdrop lighting */}
+      <div className="absolute top-1/4 -left-32 w-96 h-96 bg-[var(--accent)]/10 rounded-full blur-[120px] pointer-events-none" />
+      <div className="absolute bottom-1/4 -right-32 w-96 h-96 bg-blue-500/10 rounded-full blur-[120px] pointer-events-none" />
+
+      {/* Grid pattern overlay */}
+      <div className="absolute inset-0 bg-[radial-gradient(var(--border)_1px,transparent_1px)] [background-size:24px_24px] opacity-25 pointer-events-none" />
+
+      <div className="w-full max-w-5xl mx-auto flex flex-col lg:flex-row items-center justify-center gap-10 lg:gap-16 relative z-10">
+        
+        {/* LEFT SIDE: Brand Showcase & Value Props */}
+        <div className="hidden lg:flex flex-1 flex-col items-start max-w-sm relative z-10 pl-2">
           <motion.div
-            initial={{ opacity: 0, scale: 0.8 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 1, ease: "easeOut" }}
-            className="relative flex items-center justify-center"
+            initial={{ opacity: 0, y: 15 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5, ease: "easeOut" }}
+            className="space-y-6"
           >
-            {/* Outer Ring */}
-            <motion.div
-              animate={{ rotate: 360 }}
-              transition={{ duration: 20, repeat: Infinity, ease: "linear" }}
-              className="absolute w-88 h-88 rounded-full border border-[var(--accent)]/20 border-dashed"
-              style={{ width: "22rem", height: "22rem" }}
-            />
-            {/* Inner Ring */}
-            <motion.div
-              animate={{ rotate: -360 }}
-              transition={{ duration: 15, repeat: Infinity, ease: "linear" }}
-              className="absolute w-72 h-72 rounded-full border-2 border-[var(--accent)]/10"
-              style={{ width: "18rem", height: "18rem" }}
-            />
-            {/* Logo container */}
-            <div className="bg-[var(--background)] p-7 rounded-full border border-[var(--border)] relative z-10 flex items-center justify-center">
-              <Image
-                key={logoSrc}
-                src={logoSrc}
-                alt="Logo"
-                width={195}
-                height={195}
-                className="w-48 sm:w-52 h-auto object-contain"
-                priority
-              />
+            {/* Brand Logo */}
+            <div className="flex items-center gap-3">
+              <div className="w-11 h-11 rounded-2xl bg-gradient-to-tr from-[var(--accent)] to-purple-600 p-0.5 shadow-md shadow-[var(--accent)]/20 flex items-center justify-center">
+                <div className="w-full h-full bg-[var(--background)] rounded-[14px] flex items-center justify-center p-1.5">
+                  <Image
+                    key={logoSrc}
+                    src={logoSrc}
+                    alt="Logo"
+                    width={32}
+                    height={32}
+                    className="w-full h-full object-contain"
+                    priority
+                  />
+                </div>
+              </div>
+              <div>
+                <h2 className="text-xl font-black tracking-tight text-[var(--foreground)]">
+                  BlueBuff <span className="text-[var(--accent)]">API</span>
+                </h2>
+                <p className="text-[11px] text-[var(--muted)]">Digital Game Top-Up & API</p>
+              </div>
+            </div>
+
+            {/* Quick 3 Pill Highlights */}
+            <div className="space-y-2.5 w-full">
+              {[
+                { title: "Instant Top-Up", icon: <FiZap className="text-amber-500" size={14} /> },
+                { title: "Developer API", icon: <FiCheckCircle className="text-emerald-500" size={14} /> },
+                { title: "Secure & Encrypted", icon: <FiLock className="text-blue-500" size={14} /> },
+              ].map((feat, i) => (
+                <div key={i} className="flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl border border-[var(--border)] bg-[var(--card)]/40 backdrop-blur-sm">
+                  <span className="p-1 rounded-md bg-[var(--background)] border border-[var(--border)] shrink-0">
+                    {feat.icon}
+                  </span>
+                  <span className="text-xs font-semibold text-[var(--foreground)]">{feat.title}</span>
+                </div>
+              ))}
             </div>
           </motion.div>
         </div>
 
-        {/* RIGHT SIDE FORM */}
+        {/* RIGHT SIDE: Elegant Glass Card Login Form */}
         <motion.div
-          initial={{ opacity: 0, scale: 0.95 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ duration: 0.8, ease: "easeOut", delay: 0.2 }}
-          className="relative z-10 w-full max-w-[340px] flex flex-col items-center"
+          initial={{ opacity: 0, scale: 0.96, y: 15 }}
+          animate={{ opacity: 1, scale: 1, y: 0 }}
+          transition={{ duration: 0.5, ease: "easeOut", delay: 0.1 }}
+          className="w-full max-w-[360px] relative z-10"
         >
-          <div ref={formRef} className="w-full relative">
+          <div 
+            ref={formRef} 
+            className="w-full rounded-2xl sm:rounded-3xl border border-[var(--border)] bg-[var(--card)]/70 backdrop-blur-xl p-5 sm:p-6 shadow-xl relative overflow-hidden"
+          >
+            {/* Subtle top card glow */}
+            <div className="absolute -top-16 left-1/2 -translate-x-1/2 w-48 h-20 bg-[var(--accent)]/20 rounded-full blur-2xl pointer-events-none" />
+
             <motion.div
               variants={containerVariants}
               initial="hidden"
               animate="show"
-              className="w-full pb-4"
+              className="relative z-10 space-y-4"
             >
               {/* HEADER */}
-              <div className="flex flex-col items-center text-center mb-5">
-                <motion.div
-                  variants={itemVariants}
-                  className="relative mb-3 lg:hidden"
-                >
-                  <div className="bg-[var(--background)] p-2.5 rounded-full border border-[var(--border)] flex items-center justify-center">
+              <div className="text-center space-y-0.5 pb-0.5">
+                <div className="lg:hidden flex justify-center mb-2.5">
+                  <div className="w-11 h-11 rounded-2xl bg-[var(--background)] border border-[var(--border)] p-1.5 flex items-center justify-center shadow-xs">
                     <Image
                       key={logoSrc}
                       src={logoSrc}
                       alt="Logo"
-                      width={80}
-                      height={80}
-                      className="w-16 h-auto object-contain"
+                      width={36}
+                      height={36}
+                      className="w-full h-full object-contain"
                     />
                   </div>
-                </motion.div>
-
-                <motion.div variants={itemVariants} className="space-y-0.5">
-                  <h1 className="text-4xl font-black tracking-tighter text-transparent bg-clip-text bg-gradient-to-b from-[var(--foreground)] to-[var(--foreground)]/60">
-                    {showOtpField ? "Check Email" : "Login"}
-                  </h1>
-                  <p className="text-[11px] font-medium text-[var(--muted)]/80 tracking-wide uppercase">
-                    {showOtpField ? "Enter the code we sent" : "Welcome back"}
-                  </p>
-                </motion.div>
+                </div>
+                <h1 className="text-xl sm:text-2xl font-black tracking-tight text-[var(--foreground)]">
+                  {showOtpField ? "Verify Code" : "Welcome Back"}
+                </h1>
+                <p className="text-[11px] text-[var(--muted)]">
+                  {showOtpField ? `Code sent to ${email}` : "Sign in to your account"}
+                </p>
               </div>
 
+              {/* FEEDBACK BANNERS */}
               <AnimatePresence mode="wait">
                 {success && success !== "done" && (
                   <motion.div
                     initial={{ opacity: 0, height: 0 }}
                     animate={{ opacity: 1, height: "auto" }}
                     exit={{ opacity: 0, height: 0 }}
-                    className="mb-6 p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center gap-2 text-center"
+                    className="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center gap-2 text-center"
                   >
-                    <FiCheckCircle className="text-emerald-500 flex-shrink-0" size={14} />
-                    <span className="text-[10px] font-bold text-emerald-500 uppercase tracking-widest">{success}</span>
+                    <FiCheckCircle className="text-emerald-500 shrink-0" size={14} />
+                    <span className="text-[11px] font-bold text-emerald-500 tracking-wide">{success}</span>
                   </motion.div>
                 )}
 
@@ -279,10 +300,10 @@ function AuthContent() {
                   <motion.div
                     initial={{ opacity: 0, scale: 0.9 }}
                     animate={{ opacity: 1, scale: 1 }}
-                    className="mb-6 p-4 rounded-xl bg-emerald-500 text-white flex items-center justify-center gap-2 text-center"
+                    className="p-3.5 rounded-xl bg-emerald-500 text-white flex items-center justify-center gap-2 text-center shadow-lg shadow-emerald-500/25"
                   >
-                    <FiCheckCircle size={20} />
-                    <span className="text-sm font-black uppercase tracking-widest">LOGIN SUCCESS</span>
+                    <FiCheckCircle size={18} />
+                    <span className="text-xs font-black uppercase tracking-wider">LOGIN SUCCESSFUL</span>
                   </motion.div>
                 )}
 
@@ -291,43 +312,65 @@ function AuthContent() {
                     initial={{ opacity: 0, height: 0 }}
                     animate={{ opacity: 1, height: "auto" }}
                     exit={{ opacity: 0, height: 0 }}
-                    className="mb-6 p-3 rounded-xl bg-red-500/10 border border-red-500/20 flex items-center justify-center gap-2 text-center"
+                    className="p-3 rounded-xl bg-red-500/10 border border-red-500/20 flex items-center justify-center gap-2 text-center"
                   >
-                    <FiAlertCircle className="text-red-500 flex-shrink-0" size={14} />
-                    <span className="text-[10px] font-bold text-red-500 uppercase tracking-widest">{error}</span>
+                    <FiAlertCircle className="text-red-500 shrink-0" size={14} />
+                    <span className="text-[11px] font-bold text-red-500 tracking-wide">{error}</span>
                   </motion.div>
                 )}
               </AnimatePresence>
 
               {/* ACTION AREA */}
               {success !== "done" && (
-                <motion.div variants={containerVariants} className="space-y-6">
+                <div className="space-y-4">
+                  {/* GOOGLE SECTION (Primary 1-Click Login) */}
+                  <div className={`w-full flex justify-center ${loading ? "opacity-50 pointer-events-none" : ""}`}>
+                    <div className="w-full flex justify-center items-center py-0.5">
+                      <GoogleLogin
+                        onSuccess={(res) => res.credential && handleGoogleLogin(res.credential)}
+                        onError={() => setError("Connection Failed")}
+                        theme={theme === "light" ? "outline" : "filled_black"}
+                        size="large"
+                        shape="pill"
+                        width="300"
+                        text="continue_with"
+                      />
+                    </div>
+                  </div>
 
-                  {/* GMAIL OTP SECTION */}
-                  <motion.form
-                    variants={itemVariants}
+                  {/* OR DIVIDER */}
+                  <div className="relative flex items-center gap-3 py-1">
+                    <div className="h-[1px] flex-1 bg-[var(--border)]" />
+                    <span className="text-[10px] font-mono font-bold text-[var(--muted)] uppercase tracking-wider">
+                      Or with email
+                    </span>
+                    <div className="h-[1px] flex-1 bg-[var(--border)]" />
+                  </div>
+
+                  {/* GMAIL OTP FORM */}
+                  <form
                     onSubmit={showOtpField ? handleOtpVerify : handleSendOtp}
-                    className="space-y-4"
+                    className="space-y-3"
                   >
-                    <div className="space-y-4">
+                    <div className="space-y-3">
                       <div className="relative group">
-                        <div className="absolute inset-y-0 left-4 flex items-center text-[var(--muted)] pointer-events-none group-focus-within:text-[var(--accent)] transition-colors">
-                          <FiMail size={18} />
+                        <div className="absolute inset-y-0 left-3.5 flex items-center text-[var(--muted)] pointer-events-none group-focus-within:text-[var(--accent)] transition-colors">
+                          <FiMail size={16} />
                         </div>
                         <input
                           type="email"
-                          placeholder="Enter your Gmail"
+                          placeholder="name@gmail.com"
                           value={email}
                           onChange={(e) => setEmail(e.target.value)}
                           required
                           disabled={showOtpField}
-                          className={`w-full h-11 bg-[var(--foreground)]/[0.03] border border-[var(--border)] rounded-2xl pl-12 pr-5 text-sm font-bold focus:outline-none focus:ring-4 focus:ring-[var(--accent)]/10 focus:border-[var(--accent)] transition-all placeholder:text-[var(--muted)]/50 ${showOtpField ? "opacity-50" : ""}`}
+                          className={`w-full h-11 bg-[var(--background)] border border-[var(--border)] rounded-xl pl-10 pr-4 text-xs font-medium text-[var(--foreground)] focus:outline-none focus:ring-2 focus:ring-[var(--accent)]/30 focus:border-[var(--accent)] transition-all placeholder:text-[var(--muted)]/60 ${showOtpField ? "opacity-60" : ""}`}
                         />
                         {showOtpField && (
                           <button
                             type="button"
                             onClick={() => { setShowOtpField(false); setOtp(["", "", "", "", "", ""]); setSuccess(""); }}
-                            className="absolute right-4 top-1/2 -translate-y-1/2 text-[9px] font-black uppercase text-[var(--accent)] hover:underline"
+                            className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] font-bold uppercase text-[var(--accent)] hover:underline"
                           >
                             Change
                           </button>
@@ -337,10 +380,10 @@ function AuthContent() {
                       <AnimatePresence>
                         {showOtpField && (
                           <motion.div
-                            initial={{ opacity: 0, height: 0, y: -10 }}
-                            animate={{ opacity: 1, height: "auto", y: 0 }}
-                            exit={{ opacity: 0, height: 0, y: -10 }}
-                            className="overflow-hidden space-y-4"
+                            initial={{ opacity: 0, height: 0 }}
+                            animate={{ opacity: 1, height: "auto" }}
+                            exit={{ opacity: 0, height: 0 }}
+                            className="overflow-hidden space-y-3 pt-1"
                           >
                             <div className="grid grid-cols-6 gap-2">
                               {otp.map((digit, idx) => (
@@ -348,7 +391,7 @@ function AuthContent() {
                                   key={idx}
                                   initial={{ opacity: 0, y: 10 }}
                                   animate={{ opacity: 1, y: 0 }}
-                                  transition={{ delay: idx * 0.05 }}
+                                  transition={{ delay: idx * 0.04 }}
                                 >
                                   <input
                                     ref={(el) => {
@@ -361,14 +404,20 @@ function AuthContent() {
                                     onKeyDown={(e) => handleKeyDown(idx, e)}
                                     required
                                     autoFocus={idx === 0}
-                                    className="w-full aspect-square text-center bg-[var(--foreground)]/[0.03] border border-[var(--border)] rounded-xl text-xl font-black focus:outline-none focus:border-[var(--accent)] focus:ring-4 focus:ring-[var(--accent)]/10 transition-all"
+                                    className="w-full aspect-square text-center bg-[var(--background)] border border-[var(--border)] rounded-lg text-lg font-black text-[var(--foreground)] focus:outline-none focus:border-[var(--accent)] focus:ring-2 focus:ring-[var(--accent)]/30 transition-all"
                                   />
                                 </motion.div>
                               ))}
                             </div>
                             <div className="flex justify-between items-center px-1">
-                              <p className="text-[10px] text-[var(--muted)]/60 font-medium italic">Didn't get it?</p>
-                              <button type="button" onClick={() => handleSendOtp()} className="text-[10px] font-black uppercase text-[var(--accent)] hover:text-[var(--foreground)] transition-colors">Resend Code</button>
+                              <p className="text-[10px] text-[var(--muted)]">Didn't get code?</p>
+                              <button 
+                                type="button" 
+                                onClick={() => handleSendOtp()} 
+                                className="text-[10px] font-bold uppercase text-[var(--accent)] hover:underline"
+                              >
+                                Resend Code
+                              </button>
                             </div>
                           </motion.div>
                         )}
@@ -378,52 +427,28 @@ function AuthContent() {
                     <button
                       type="submit"
                       disabled={loading}
-                      className="w-full h-11 relative overflow-hidden group/btn bg-[var(--accent)] text-white font-black uppercase tracking-widest rounded-2xl hover:brightness-110 active:scale-[0.98] transition-all disabled:opacity-50 flex items-center justify-center gap-2.5"
+                      className="w-full h-11 relative overflow-hidden bg-gradient-to-r from-[var(--accent)] to-purple-600 hover:brightness-110 active:scale-[0.98] text-white font-bold text-xs uppercase tracking-wider rounded-xl transition-all disabled:opacity-50 flex items-center justify-center gap-2 shadow-md shadow-[var(--accent)]/20"
                     >
-                      <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent -translate-x-full group-hover/btn:animate-[shimmer_2s_infinite]" />
                       {loading ? (
                         <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
                       ) : (
-                        <div className="flex items-center gap-2 relative z-10">
+                        <div className="flex items-center gap-2">
                           {showOtpField ? <FiLock size={14} /> : <FiZap size={14} />}
-                          <span className="text-[11px] leading-none">{showOtpField ? "Verify & Login" : "Send OTP"}</span>
+                          <span>{showOtpField ? "Verify & Proceed" : "Send OTP"}</span>
                         </div>
                       )}
                     </button>
-                  </motion.form>
+                  </form>
 
-                  {/* DIVIDER */}
-                  <div className="relative flex items-center gap-4 py-2">
-                    <div className="h-[1px] flex-1 bg-[var(--border)]/30" />
-                    <span className="text-[9px] font-black text-[var(--muted)] uppercase tracking-[0.2em]">Log in with</span>
-                    <div className="h-[1px] flex-1 bg-[var(--border)]/30" />
-                  </div>
-
-                  {/* GOOGLE SECTION (Always Available) */}
-                  <motion.div variants={itemVariants} className={`relative flex justify-center w-full ${loading ? "opacity-50 pointer-events-none" : ""}`}>
-                    <div className="w-full h-11 flex justify-center items-center rounded-2xl overflow-hidden [&>div]:!w-full [&>div]:!h-full [&_iframe]:!w-full [&_iframe]:!h-full">
-                      <GoogleLogin
-                        key={googleWidth}
-                        onSuccess={(res) => res.credential && handleGoogleLogin(res.credential)}
-                        onError={() => setError("Connection Failed")}
-                        theme="filled_black"
-                        size="large"
-                        shape="rectangular"
-                        width={googleWidth ? String(googleWidth) : "340"}
-                        text="signin_with"
-                      />
-                    </div>
-                  </motion.div>
-
-                  {/* TERMS */}
-                  <motion.div variants={itemVariants} className="pt-4 text-center">
-                    <p className="text-[11px] font-medium text-[var(--muted)]/80 leading-relaxed">
-                      By logging in, you agree to our <br />
-                      <a href="/terms" className="font-bold text-[var(--accent)] hover:underline">Terms & Conditions</a> and <a href="/privacy" className="font-bold text-[var(--accent)] hover:underline">Privacy Policy</a>
+                  {/* LEGAL TERMS */}
+                  <div className="pt-2 text-center">
+                    <p className="text-[10.5px] text-[var(--muted)] leading-relaxed">
+                      By proceeding, you agree to our{" "}
+                      <a href="/terms" className="font-semibold text-[var(--foreground)] hover:text-[var(--accent)] underline">Terms</a> &amp;{" "}
+                      <a href="/privacy" className="font-semibold text-[var(--foreground)] hover:text-[var(--accent)] underline">Privacy Policy</a>
                     </p>
-                  </motion.div>
-
-                </motion.div>
+                  </div>
+                </div>
               )}
             </motion.div>
           </div>

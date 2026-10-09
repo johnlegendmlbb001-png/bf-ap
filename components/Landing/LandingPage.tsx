@@ -164,52 +164,56 @@ export default function LandingPage() {
     <div className="bg-[var(--background)] text-[var(--foreground)] min-h-screen font-sans transition-colors duration-300">
       
       {/* ── HERO SECTION ── */}
-      <section className="relative pt-8 pb-14 sm:pt-12 sm:pb-20 overflow-hidden border-b border-[var(--border)]">
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,rgba(var(--accent-rgb),0.06)_0%,transparent_65%)] pointer-events-none" />
+      <section className="relative pt-10 pb-16 sm:pt-14 sm:pb-24 overflow-hidden border-b border-[var(--border)]">
+        {/* Dynamic ambient backdrop lighting */}
+        <div className="absolute top-0 left-1/4 w-[500px] h-[500px] bg-[var(--accent)]/10 rounded-full blur-[140px] pointer-events-none" />
+        <div className="absolute top-1/3 right-10 w-[450px] h-[450px] bg-purple-600/10 rounded-full blur-[140px] pointer-events-none" />
+        <div className="absolute inset-0 bg-[radial-gradient(var(--border)_1px,transparent_1px)] [background-size:28px_28px] opacity-20 pointer-events-none" />
 
-        <div className="relative z-10 max-w-7xl mx-auto w-full px-4 sm:px-6 md:px-10 grid lg:grid-cols-12 gap-10 items-center">
+        <div className="relative z-10 max-w-7xl mx-auto w-full px-4 sm:px-6 md:px-10 grid lg:grid-cols-12 gap-12 lg:gap-14 items-center">
           
           {/* LEFT: Hero Copy */}
-          <div className="lg:col-span-6 flex flex-col gap-5 order-1 min-w-0 w-full">
+          <div className="lg:col-span-6 flex flex-col gap-6 order-1 min-w-0 w-full">
             
             {/* Live Status Pill */}
-            <div className="inline-flex items-center gap-2 self-start px-3.5 py-1.5 rounded-full border border-[var(--border)] bg-[var(--card)] text-xs text-[var(--muted)] font-medium">
+            <div className="inline-flex items-center gap-2.5 self-start px-3.5 py-1.5 rounded-full border border-[var(--border)] bg-[var(--card)]/80 backdrop-blur-md text-xs text-[var(--muted)] font-medium shadow-xs">
               <span className="relative flex h-2 w-2">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-60" />
+                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
                 <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" />
               </span>
-              <span className="text-[var(--foreground)] font-medium">Instant Top-Up API</span>
-              <span className="text-[var(--muted)]/50">•</span>
-              <span>50+ Games Supported</span>
+              <span className="text-[var(--foreground)] font-semibold">Instant Top-Up API</span>
+              <span className="text-[var(--muted)]/40">•</span>
+              <span className="text-[11px] font-mono text-[var(--accent)] font-semibold">50+ Games</span>
             </div>
 
             {/* Main Headline */}
             <div className="space-y-3">
-              <h1 className="text-3xl sm:text-4xl md:text-5xl font-extrabold tracking-[-0.03em] text-[var(--foreground)] leading-[1.12]">
+              <h1 className="text-3xl sm:text-5xl md:text-6xl font-black tracking-tight text-[var(--foreground)] leading-[1.08]">
                 Automate Game Top-Ups{" "}
-                <span className="text-[var(--accent)]">
+                <span className="bg-gradient-to-r from-[var(--accent)] via-purple-400 to-indigo-400 bg-clip-text text-transparent">
                   in Under 1.2s
                 </span>
               </h1>
               <p className="text-sm sm:text-base text-[var(--muted)] leading-relaxed max-w-lg font-normal">
-                Single API for 50+ games. Direct server fulfillment, live player ID check, and instant UPI &amp; USDT auto-deposits.
+                Direct server fulfillment, live player ID verification, and instant UPI &amp; USDT auto-deposits with 99.9% uptime.
               </p>
             </div>
 
             {/* Quick CTAs */}
-            <div className="flex flex-wrap items-center gap-2.5 pt-1">
+            <div className="flex flex-wrap items-center gap-3 pt-1">
               <Link
                 href="/dashboard/digital-gametopup/api-keys"
-                className="inline-flex items-center justify-center gap-2 h-11 px-5 rounded-xl font-semibold text-sm text-white bg-[var(--accent)] hover:opacity-90 active:scale-[0.98] transition-all"
+                className="group relative inline-flex items-center justify-center gap-2 h-11 px-6 rounded-xl font-bold text-xs uppercase tracking-wider text-white bg-gradient-to-r from-[var(--accent)] to-purple-600 hover:brightness-110 shadow-lg shadow-[var(--accent)]/25 active:scale-[0.98] transition-all overflow-hidden"
               >
-                <FiKey size={14} />
-                <span>Get Free API Key</span>
-                <FiArrowRight size={14} />
+                <div className="absolute inset-0 bg-white/20 translate-y-full group-hover:translate-y-0 transition-transform duration-300" />
+                <FiKey size={14} className="relative z-10" />
+                <span className="relative z-10">Get Free API Key</span>
+                <FiArrowRight size={14} className="relative z-10 group-hover:translate-x-0.5 transition-transform" />
               </Link>
 
               <Link
                 href="/games"
-                className="inline-flex items-center justify-center gap-2 h-11 px-5 rounded-xl font-medium text-sm text-[var(--foreground)] bg-[var(--card)] hover:bg-[var(--foreground)]/5 border border-[var(--border)] active:scale-[0.98] transition-all"
+                className="inline-flex items-center justify-center gap-2 h-11 px-5 rounded-xl font-semibold text-xs text-[var(--foreground)] bg-[var(--card)]/70 hover:bg-[var(--card)] hover:border-[var(--accent)]/50 border border-[var(--border)] active:scale-[0.98] backdrop-blur-md transition-all shadow-xs"
               >
                 <span>View Game Prices</span>
               </Link>
@@ -217,21 +221,21 @@ export default function LandingPage() {
               <Link
                 href="/api-docs.html"
                 target="_blank"
-                className="inline-flex items-center justify-center gap-1.5 h-11 px-3.5 rounded-xl font-medium text-sm text-[var(--muted)] hover:text-[var(--foreground)] transition-colors"
+                className="inline-flex items-center justify-center gap-1.5 h-11 px-4 rounded-xl font-semibold text-xs text-[var(--muted)] hover:text-[var(--foreground)] hover:bg-[var(--foreground)]/5 transition-all"
               >
                 <span>API Docs</span>
                 <FiArrowUpRight size={14} />
               </Link>
             </div>
 
-            {/* Clean Premium Metric Grid */}
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 sm:gap-6 pt-5 mt-2 border-t border-[var(--border)]">
+            {/* Clean Premium Metric Cards */}
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 pt-6 mt-2 border-t border-[var(--border)]/70">
               {STATS.map((s) => (
-                <div key={s.label} className="flex flex-col">
-                  <div className="text-xl sm:text-2xl font-bold font-mono tracking-tight text-[var(--foreground)]">
+                <div key={s.label} className="p-3 rounded-xl border border-[var(--border)]/60 bg-[var(--card)]/40 backdrop-blur-sm flex flex-col">
+                  <div className="text-xl sm:text-2xl font-black font-mono tracking-tight text-[var(--foreground)]">
                     {s.value}
                   </div>
-                  <div className="text-xs text-[var(--muted)] font-medium mt-1">
+                  <div className="text-[11px] text-[var(--muted)] font-medium mt-0.5">
                     {s.label}
                   </div>
                 </div>

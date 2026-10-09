@@ -98,20 +98,20 @@ export default function OrdersTab() {
   return (
     <div className="space-y-4">
       {/* SEARCH AND QUICK FILTER CONTROLS */}
-      <div className="space-y-2.5 border-b border-[var(--border)]/60 pb-3 mb-2">
+      <div className="space-y-3 border-b border-[var(--border)]/70 pb-3 mb-2">
         <div className="flex items-center gap-2">
           <div className="relative flex-1 group">
-            <FiSearch className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--muted)]/60 group-focus-within:text-[var(--accent)] transition-colors" size={13} />
+            <FiSearch className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--muted)] group-focus-within:text-[var(--accent)] transition-colors" size={14} />
             <input
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search orders, games, player ID..."
-              className="w-full pl-9 pr-3 py-2 rounded-xl bg-[var(--card)] border border-[var(--border)] focus:border-[var(--accent)] text-xs font-medium outline-none transition-all placeholder:text-[var(--muted)]/50 text-[var(--foreground)]"
+              placeholder="Search by order ID, game name, or player ID..."
+              className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-[var(--card)]/60 backdrop-blur-sm border border-[var(--border)] focus:border-[var(--accent)] text-xs font-semibold outline-none transition-all placeholder:text-[var(--muted)]/50 text-[var(--foreground)] shadow-xs"
             />
             {search && (
               <button
                 onClick={() => setSearch("")}
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[var(--muted)] hover:text-[var(--foreground)] text-xs font-bold"
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-[var(--muted)] hover:text-[var(--foreground)] text-xs font-bold"
               >
                 ✕
               </button>
@@ -121,17 +121,18 @@ export default function OrdersTab() {
           <div className="flex items-center gap-1.5 shrink-0">
             <button
               onClick={() => setShowFilters(true)}
-              className={`w-9 h-9 rounded-xl border flex items-center justify-center transition-all relative ${
+              className={`h-10 px-3 rounded-xl border flex items-center gap-1.5 text-xs font-semibold transition-all relative ${
                 hasActiveFilters
-                  ? "bg-[var(--accent)] text-white border-[var(--accent)] shadow-xs"
-                  : "bg-[var(--card)] border-[var(--border)] text-[var(--muted)] hover:text-[var(--foreground)] hover:border-[var(--accent)]/40"
+                  ? "bg-[var(--accent)] text-white border-[var(--accent)] shadow-sm"
+                  : "bg-[var(--card)]/60 backdrop-blur-sm border border-[var(--border)] text-[var(--muted)] hover:text-[var(--foreground)] hover:border-[var(--accent)]/40 shadow-xs"
               }`}
               title="Filter Orders"
               aria-label="Filter Orders"
             >
-              <FiFilter size={14} />
+              <FiFilter size={13} />
+              <span className="hidden sm:inline">Filters</span>
               {hasActiveFilters && (
-                <span className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-[var(--accent)] text-white text-[9px] font-bold font-mono flex items-center justify-center ring-2 ring-[var(--background)] shadow-xs">
+                <span className="w-4 h-4 rounded-full bg-white/20 text-white text-[9.5px] font-mono font-bold flex items-center justify-center">
                   {activeFiltersCount}
                 </span>
               )}
@@ -140,9 +141,9 @@ export default function OrdersTab() {
         </div>
 
         {/* QUICK STATUS PILLS (Horizontal Scroll on Mobile) */}
-        <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5 px-0.5 text-xs">
+        <div className="flex items-center gap-2 overflow-x-auto no-scrollbar py-0.5 px-0.5 text-xs">
           {[
-            { val: "all", label: "All", count: totalCount },
+            { val: "all", label: "All Orders", count: totalCount },
             { val: "success", label: "Success" },
             { val: "pending", label: "Pending" },
             { val: "processing", label: "Processing" },
@@ -153,15 +154,15 @@ export default function OrdersTab() {
               <button
                 key={pill.val}
                 onClick={() => setStatus(pill.val)}
-                className={`px-3 py-1.5 rounded-lg text-[11px] font-medium whitespace-nowrap transition-all shrink-0 flex items-center gap-1.5 ${
+                className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-all shrink-0 flex items-center gap-1.5 active:scale-95 ${
                   active
-                    ? "bg-[var(--accent)] text-white font-semibold shadow-xs"
-                    : "bg-[var(--card)]/60 hover:bg-[var(--card)] border border-[var(--border)] text-[var(--muted)] hover:text-[var(--foreground)]"
+                    ? "bg-[var(--accent)] text-white shadow-xs"
+                    : "bg-[var(--card)]/60 hover:bg-[var(--card)] border border-[var(--border)] text-[var(--muted)] hover:text-[var(--foreground)] shadow-xs"
                 }`}
               >
                 <span>{pill.label}</span>
                 {pill.count !== undefined && (
-                  <span className={`text-[9.5px] px-1.5 py-0.2 rounded-full font-mono font-semibold ${
+                  <span className={`text-[10px] px-1.5 py-0.2 rounded-full font-mono font-bold ${
                     active ? "bg-white/20 text-white" : "bg-[var(--foreground)]/10 text-[var(--muted)]"
                   }`}>
                     {loading ? "..." : pill.count}
@@ -174,9 +175,9 @@ export default function OrdersTab() {
           {hasActiveFilters && (
             <button
               onClick={resetFilters}
-              className="px-2 py-1 text-[10.5px] font-semibold text-rose-500 hover:text-rose-600 transition-colors shrink-0"
+              className="px-2.5 py-1 text-[11px] font-bold text-rose-500 hover:text-rose-600 transition-colors shrink-0"
             >
-              Reset All
+              Reset Filters
             </button>
           )}
         </div>

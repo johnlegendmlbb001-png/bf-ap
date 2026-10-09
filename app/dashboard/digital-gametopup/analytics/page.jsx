@@ -6,7 +6,7 @@ import dynamic from "next/dynamic";
 import {
   BarChart3, Calendar, ArrowUpRight, ArrowDownLeft,
   Clock, ShoppingBag, Wallet, Filter, RotateCw,
-  Check, Activity, ChevronDown, X, AlertCircle
+  Check, Activity, ChevronDown, AlertCircle
 } from "lucide-react";
 import { useAuthStore } from "@/store/useAuthStore";
 import { formatPrice } from "@/utils/currency";
@@ -40,6 +40,22 @@ const PRESETS = [
   { id: "90d", label: "90D" },
 ];
 
+function formatGameTitle(slug = "") {
+  if (!slug) return "Game";
+  const s = String(slug).toLowerCase().trim();
+  if (s.includes("mobile-legends") || s.includes("mlbb")) return "Mobile Legends";
+  if (s.includes("free-fire") || s.includes("freefire")) return "Free Fire";
+  if (s.includes("pubg")) return "PUBG Mobile";
+  if (s.includes("honor-of-kings") || s.startsWith("hok")) return "Honor of Kings";
+  if (s.includes("genshin")) return "Genshin Impact";
+  if (s.includes("valorant")) return "Valorant";
+  return s
+    .replace(/[0-9]+$/, "")
+    .replace(/[-_]/g, " ")
+    .trim()
+    .replace(/\b\w/g, (c) => c.toUpperCase()) || slug;
+}
+
 export default function AnalyticsPage() {
   const { token, walletBalance } = useAuthStore();
   const [range, setRange] = useState("1d");
@@ -53,7 +69,7 @@ export default function AnalyticsPage() {
 
   const [data, setData] = useState({
     totalCredit: 0, totalDebit: 0, chartData: [],
-    topItems: [], totalOrders: 0, spendByGame: [],
+    topItems: [], totalOrders: 0, totalOrderSpend: 0, spendByGame: [],
     hourlyTraffic: [], peakHourInfo: {}, lastUpdated: null
   });
 
@@ -72,6 +88,7 @@ export default function AnalyticsPage() {
           chartData: res.data.chartData || [],
           topItems: res.data.topItems || [],
           totalOrders: res.data.totalOrders || 0,
+          totalOrderSpend: res.data.totalOrderSpend || 0,
           spendByGame: res.data.spendByGame || [],
           hourlyTraffic: res.data.hourlyTraffic || [],
           peakHourInfo: res.data.peakHourInfo || {},
@@ -116,7 +133,10 @@ export default function AnalyticsPage() {
     setRange("1d");
   };
 
-  const aovValue = data.totalOrders > 0 ? (data.totalDebit / data.totalOrders) : 0;
+  const effectiveSpend = selectedGame !== "all" 
+    ? (data.totalOrderSpend || data.totalDebit) 
+    : (data.totalOrderSpend > 0 ? data.totalOrderSpend : data.totalDebit);
+  const aovValue = data.totalOrders > 0 ? (effectiveSpend / data.totalOrders) : 0;
 
   const formatTs = (d) => {
     if (!d) return "—";
@@ -130,53 +150,69 @@ export default function AnalyticsPage() {
   const isFiltered = isCustom || selectedGame !== "all";
 
   const METRICS = [
-    { label: "Credit In", value: formatPrice(data.totalCredit), color: "text-emerald-500", bg: "bg-emerald-500/10", icon: <ArrowDownLeft size={13} />, border: "hover:border-emerald-500/30" },
-    { label: "Debit Out", value: formatPrice(data.totalDebit), color: "text-rose-500", bg: "bg-rose-500/10", icon: <ArrowUpRight size={13} />, border: "hover:border-rose-500/30" },
-    { label: "Wallet Balance", value: formatPrice(walletBalance), color: "text-accent", bg: "bg-accent/10", icon: <Wallet size={13} />, border: "border-accent/20" },
-    { label: "Total Orders", value: data.totalOrders, color: "text-blue-500", bg: "bg-blue-500/10", icon: <ShoppingBag size={13} />, border: "hover:border-blue-500/30" },
-    { label: "Avg Order", value: formatPrice(aovValue), color: "text-amber-500", bg: "bg-amber-500/10", icon: <Activity size={13} />, border: "hover:border-amber-500/30" },
-    { label: "Success Rate", value: data.totalOrders > 0 ? "99.9%" : "100%", color: "text-cyan-500", bg: "bg-cyan-500/10", icon: <Check size={13} />, border: "hover:border-cyan-500/30" },
+    { label: "Wallet Balance", value: formatPrice(walletBalance), color: "text-accent", bg: "bg-accent/10", icon: <Wallet size={12} /> },
+    { label: "Credit In", value: formatPrice(data.totalCredit), color: "text-emerald-500", bg: "bg-emerald-500/10", icon: <ArrowDownLeft size={12} /> },
+    { label: selectedGame !== "all" ? "Game Spend" : "Debit Out", value: formatPrice(effectiveSpend), color: "text-rose-500", bg: "bg-rose-500/10", icon: <ArrowUpRight size={12} /> },
+    { label: "Total Orders", value: data.totalOrders, color: "text-blue-500", bg: "bg-blue-500/10", icon: <ShoppingBag size={12} /> },
+    { label: "Avg Order", value: formatPrice(aovValue), color: "text-amber-500", bg: "bg-amber-500/10", icon: <Activity size={12} /> },
+    { label: "Success Rate", value: data.totalOrders > 0 ? "100%" : "—", color: "text-cyan-500", bg: "bg-cyan-500/10", icon: <Check size={12} /> },
   ];
 
   return (
     <div className="space-y-3.5 pb-12 max-w-full overflow-hidden">
 
       {/* ── TOP BAR: Compact Controls ── */}
-      <div className="flex flex-col sm:flex-row gap-2.5 items-start sm:items-center justify-between bg-[var(--card)] p-3 sm:px-4 sm:py-2.5 rounded-2xl border border-[var(--border)]">
+      <div className="flex flex-col md:flex-row gap-3 md:items-center justify-between bg-[var(--card)]/70 backdrop-blur-md p-3 sm:px-4 sm:py-3 rounded-2xl border border-[var(--border)] shadow-xs">
         {/* Page Title + Timestamp + Refresh */}
-        <div className="flex items-center gap-2.5">
-          <div className="w-8 h-8 rounded-xl bg-accent/10 text-accent flex items-center justify-center shrink-0">
-            <BarChart3 size={16} />
-          </div>
-          <div>
-            <div className="flex items-center gap-2">
-              <h1 className="text-sm font-semibold text-foreground leading-tight">Analytics</h1>
-              <button
-                onClick={fetchAnalytics}
-                disabled={loading}
-                className="p-1 rounded-lg hover:bg-foreground/5 text-muted-foreground hover:text-foreground transition-colors"
-                title="Refresh Analytics"
-              >
-                <RotateCw size={11} className={loading ? "animate-spin" : ""} />
-              </button>
+        <div className="flex items-center justify-between w-full md:w-auto">
+          <div className="flex items-center gap-2.5">
+            <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-[var(--accent)]/20 to-[var(--accent)]/5 text-[var(--accent)] border border-[var(--accent)]/20 flex items-center justify-center shrink-0 shadow-xs">
+              <BarChart3 size={15} />
             </div>
-            <p className="text-[10px] text-muted-foreground flex items-center gap-1 mt-0.5">
-              <Clock size={10} /> Updated {formatTs(data.lastUpdated)}
-            </p>
+            <div>
+              <div className="flex items-center gap-1.5">
+                <h1 className="text-sm font-bold text-[var(--foreground)] tracking-tight leading-none">Analytics</h1>
+                <button
+                  onClick={fetchAnalytics}
+                  disabled={loading}
+                  className="p-1 rounded-md hover:bg-[var(--foreground)]/5 text-[var(--muted)] hover:text-[var(--foreground)] transition-colors"
+                  title="Refresh Analytics"
+                >
+                  <RotateCw size={11} className={loading ? "animate-spin" : ""} />
+                </button>
+              </div>
+              <p className="text-[10px] text-[var(--muted)] flex items-center gap-1 mt-0.5 font-medium">
+                <Clock size={9} className="text-[var(--accent)]" /> {formatTs(data.lastUpdated)}
+              </p>
+            </div>
           </div>
+
+          {/* Mobile Filter Button (Aligned right on mobile) */}
+          <button
+            onClick={() => setFilterOpen(!filterOpen)}
+            className={`md:hidden flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border text-xs font-semibold transition-all ${
+              filterOpen || isFiltered
+                ? "bg-[var(--accent)] text-white border-[var(--accent)] shadow-xs"
+                : "bg-[var(--background)] text-[var(--muted)] border-[var(--border)] hover:text-[var(--foreground)] shadow-xs"
+            }`}
+          >
+            <Filter size={11} />
+            {isFiltered && <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />}
+            <ChevronDown size={11} className={`transition-transform duration-200 ${filterOpen ? "rotate-180" : ""}`} />
+          </button>
         </div>
 
-        {/* Right: Presets + Filter button */}
-        <div className="flex items-center gap-1.5 flex-wrap w-full sm:w-auto">
-          <div className="flex items-center gap-1 bg-foreground/5 p-0.5 rounded-xl border border-foreground/5">
+        {/* Right: Presets + Filter button (Single Row) */}
+        <div className="flex items-center gap-2 w-full md:w-auto justify-between md:justify-end">
+          <div className="flex items-center gap-0.5 bg-[var(--background)] p-1 rounded-xl border border-[var(--border)] w-full md:w-auto justify-between md:justify-start">
             {PRESETS.map((p) => (
               <button
                 key={p.id}
                 onClick={() => handlePreset(p.id)}
-                className={`px-2.5 py-1 rounded-lg text-xs font-medium transition-all ${
+                className={`flex-1 md:flex-initial px-3 py-1 rounded-lg text-xs font-semibold transition-all text-center ${
                   !isCustom && range === p.id
-                    ? "bg-accent text-accent-foreground shadow-xs font-semibold"
-                    : "text-muted-foreground hover:text-foreground"
+                    ? "bg-[var(--accent)] text-white shadow-xs font-bold"
+                    : "text-[var(--muted)] hover:text-[var(--foreground)]"
                 }`}
               >
                 {p.label}
@@ -184,12 +220,13 @@ export default function AnalyticsPage() {
             ))}
           </div>
 
+          {/* Desktop Filter Button */}
           <button
             onClick={() => setFilterOpen(!filterOpen)}
-            className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border text-xs font-medium transition-all ${
+            className={`hidden md:flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-xs font-semibold transition-all ${
               filterOpen || isFiltered
-                ? "bg-accent text-accent-foreground border-accent"
-                : "bg-foreground/5 text-muted-foreground border-foreground/10 hover:text-foreground hover:bg-foreground/10"
+                ? "bg-[var(--accent)] text-white border-[var(--accent)] shadow-xs"
+                : "bg-[var(--background)] text-[var(--muted)] border-[var(--border)] hover:text-[var(--foreground)] hover:border-[var(--accent)]/40 shadow-xs"
             }`}
           >
             <Filter size={12} />
@@ -286,46 +323,53 @@ export default function AnalyticsPage() {
         )}
       </AnimatePresence>
 
-      {/* ── METRIC CARDS ── */}
+      {/* ── UNIFIED METRIC RIBBON ── */}
       {loading ? (
         <AnalyticsSkeleton />
       ) : (
         <>
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2">
-            {METRICS.map((m, i) => (
-              <motion.div
-                key={m.label}
-                initial={{ opacity: 0, y: 8 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: i * 0.04 }}
-                className={`p-3 rounded-xl bg-[var(--card)] border border-[var(--border)] ${m.border} transition-all`}
-              >
-                <div className="flex items-center justify-between mb-2">
-                  <span className="text-[10px] font-medium text-[var(--muted)] truncate">{m.label}</span>
-                  <div className={`w-5 h-5 rounded-md ${m.bg} ${m.color} flex items-center justify-center flex-shrink-0`}>
-                    {m.icon}
+          <motion.div
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="rounded-2xl bg-[var(--card)]/70 backdrop-blur-md border border-[var(--border)] p-1.5 shadow-xs"
+          >
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-1.5">
+              {METRICS.map((m) => (
+                <div
+                  key={m.label}
+                  className="p-3 sm:p-3.5 rounded-xl bg-[var(--background)]/50 hover:bg-[var(--background)]/90 transition-all flex flex-col justify-between min-w-0"
+                >
+                  <div className="flex items-center justify-between gap-1.5 mb-2">
+                    <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--muted)] truncate">
+                      {m.label}
+                    </span>
+                    <div className={`w-5 h-5 rounded-md ${m.bg} ${m.color} flex items-center justify-center shrink-0`}>
+                      {m.icon}
+                    </div>
                   </div>
+                  <p className={`text-base sm:text-lg font-black font-mono tracking-tight ${m.color} truncate`}>
+                    {m.value}
+                  </p>
                 </div>
-                <p className={`text-sm font-bold font-mono ${m.color} truncate`}>{m.value}</p>
-              </motion.div>
-            ))}
-          </div>
+              ))}
+            </div>
+          </motion.div>
 
           {/* ── CASH FLOW CHART ── */}
           <motion.div
             initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.25 }}
-            className="p-4 rounded-xl bg-[var(--card)] border border-[var(--border)]"
+            className="p-5 rounded-2xl bg-[var(--card)]/60 backdrop-blur-sm border border-[var(--border)] shadow-xs"
           >
             <div className="flex items-center justify-between mb-4">
               <div>
-                <h3 className="text-xs font-semibold text-[var(--foreground)]">Cash Flow</h3>
-                <p className="text-[10px] text-[var(--muted)] mt-0.5">Credit & debit over time</p>
+                <h3 className="text-xs font-bold text-[var(--foreground)] tracking-tight">Cash Flow Movement</h3>
+                <p className="text-[10px] text-[var(--muted)] mt-0.5">Real-time credit & debit volume over time</p>
               </div>
-              <div className="flex items-center gap-3 text-[10px] font-medium text-[var(--muted)]">
-                <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-emerald-500" /> Credit</span>
-                <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-rose-500" /> Debit</span>
+              <div className="flex items-center gap-3 text-[10px] font-semibold text-[var(--muted)]">
+                <span className="flex items-center gap-1.5"><span className="w-2 h-2 rounded-full bg-emerald-500 shadow-xs shadow-emerald-500/50" /> Credit</span>
+                <span className="flex items-center gap-1.5"><span className="w-2 h-2 rounded-full bg-rose-500 shadow-xs shadow-rose-500/50" /> Debit</span>
               </div>
             </div>
             <div className="h-[180px] sm:h-[220px] w-full">
@@ -337,7 +381,7 @@ export default function AnalyticsPage() {
           <HourlyTrafficHeatmap hourlyTraffic={data.hourlyTraffic} peakHourInfo={data.peakHourInfo} />
 
           {/* ── SPEND BY GAME + TOP ITEMS ── */}
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-3.5">
             <SpendPieChart spendByGame={data.spendByGame} />
 
             {/* Most Sold Items */}
@@ -345,60 +389,71 @@ export default function AnalyticsPage() {
               initial={{ opacity: 0, y: 8 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.3 }}
-              className="p-4 rounded-xl bg-[var(--card)] border border-[var(--border)] space-y-3"
+              className="p-4 sm:p-5 rounded-2xl bg-[var(--card)]/60 backdrop-blur-sm border border-[var(--border)] shadow-xs flex flex-col justify-between"
             >
-              <div className="flex items-center justify-between">
-                <div>
-                  <h3 className="text-xs font-semibold text-[var(--foreground)]">Top Items</h3>
-                  <p className="text-[10px] text-[var(--muted)] mt-0.5">Best selling products</p>
+              <div className="flex items-center justify-between mb-3">
+                <div className="flex items-center gap-2">
+                  <div className="w-7 h-7 rounded-xl bg-amber-500/10 text-amber-400 flex items-center justify-center shrink-0">
+                    <ShoppingBag size={14} />
+                  </div>
+                  <div>
+                    <h3 className="text-xs font-bold text-[var(--foreground)] tracking-tight">Top Products</h3>
+                    <p className="text-[10px] text-[var(--muted)]">Highest volume items</p>
+                  </div>
                 </div>
                 {data.topItems?.length > 0 && (
-                  <span className="text-[10px] text-[var(--muted)] bg-[var(--background)] px-2 py-0.5 rounded-full border border-[var(--border)]">
-                    {data.topItems.length} products
+                  <span className="text-[10px] font-mono font-bold text-[var(--accent)] bg-[var(--accent)]/10 px-2.5 py-0.5 rounded-full border border-[var(--accent)]/20">
+                    {data.topItems.length} {data.topItems.length === 1 ? "item" : "items"}
                   </span>
                 )}
               </div>
 
               {!data.topItems?.length ? (
-                <div className="h-[160px] flex flex-col items-center justify-center text-[var(--muted)] border border-dashed border-[var(--border)] rounded-xl">
-                  <ShoppingBag size={20} className="opacity-30 mb-2" />
-                  <p className="text-xs font-medium text-[var(--foreground)]/60">No items sold yet</p>
-                  <p className="text-[10px] text-[var(--muted)] mt-0.5">Orders will appear here</p>
+                <div className="h-[170px] flex flex-col items-center justify-center text-[var(--muted)] border border-dashed border-[var(--border)] rounded-xl bg-[var(--background)]/50 my-auto">
+                  <ShoppingBag size={22} className="opacity-30 mb-2 text-[var(--accent)]" />
+                  <p className="text-xs font-semibold text-[var(--foreground)]">No sales recorded yet</p>
                 </div>
               ) : (
-                <div className="space-y-1.5">
+                <div className="space-y-2 my-auto">
                   {data.topItems.map((item, i) => (
                     <div
                       key={i}
-                      className="flex items-center gap-3 p-2.5 rounded-lg bg-[var(--background)] border border-[var(--border)] hover:border-[var(--accent)]/30 transition-all group"
+                      className="flex items-center gap-3 p-2.5 sm:p-3 rounded-xl bg-[var(--background)]/70 border border-[var(--border)]/70 hover:border-[var(--accent)]/40 transition-all shadow-xs group"
                     >
                       {/* Rank badge */}
-                      <div className={`w-6 h-6 rounded-md flex items-center justify-center text-[9px] font-bold flex-shrink-0 ${
-                        i === 0 ? "bg-amber-500/15 text-amber-500" :
-                        i === 1 ? "bg-slate-400/15 text-slate-400" :
-                        i === 2 ? "bg-amber-700/15 text-amber-600" :
-                                  "bg-[var(--accent)]/10 text-[var(--accent)]"
+                      <div className={`w-6 h-6 rounded-lg flex items-center justify-center text-[10px] font-mono font-bold shrink-0 ${
+                        i === 0 ? "bg-amber-500/15 text-amber-400 border border-amber-500/30" :
+                        i === 1 ? "bg-slate-400/15 text-slate-300 border border-slate-400/30" :
+                        i === 2 ? "bg-amber-700/15 text-amber-500 border border-amber-700/30" :
+                                  "bg-[var(--foreground)]/5 text-[var(--muted)] border border-[var(--border)]"
                       }`}>
-                        #{i + 1}
+                        {i + 1}
                       </div>
 
                       {/* Info */}
                       <div className="flex-1 min-w-0">
-                        <p className="text-xs font-medium text-[var(--foreground)] truncate group-hover:text-[var(--accent)] transition-colors">{item.name}</p>
-                        <p className="text-[10px] text-[var(--muted)] truncate">{item.game}</p>
+                        <div className="flex items-center justify-between gap-2">
+                          <div className="flex items-center gap-1.5 min-w-0">
+                            <p className="text-xs font-bold text-[var(--foreground)] truncate group-hover:text-[var(--accent)] transition-colors">
+                              {item.name}
+                            </p>
+                            <span className="px-1.5 py-0.5 rounded bg-[var(--card)] border border-[var(--border)] text-[9px] font-medium text-[var(--muted)] shrink-0">
+                              {formatGameTitle(item.game)}
+                            </span>
+                          </div>
+                          <span className="text-xs font-mono font-bold text-emerald-500 shrink-0">{formatPrice(item.revenue)}</span>
+                        </div>
+                        <div className="flex items-center justify-between text-[10px] text-[var(--muted)] mt-1">
+                          <span className="font-mono text-[9px]">{item.sold} {item.sold === 1 ? "sold" : "sold"}</span>
+                          <span className="font-mono text-[9px]">{item.sharePct || 100}% share</span>
+                        </div>
                         {/* Progress bar */}
-                        <div className="mt-1.5 w-full bg-[var(--card)] rounded-full h-0.5 overflow-hidden">
+                        <div className="mt-1 w-full bg-[var(--card)] rounded-full h-1 overflow-hidden">
                           <div
-                            className="bg-[var(--accent)] h-full rounded-full transition-all duration-500"
-                            style={{ width: `${Math.max(item.sharePct || 10, 5)}%` }}
+                            className="bg-gradient-to-r from-[var(--accent)] to-purple-500 h-full rounded-full transition-all duration-500"
+                            style={{ width: `${Math.max(item.sharePct || 10, 8)}%` }}
                           />
                         </div>
-                      </div>
-
-                      {/* Revenue */}
-                      <div className="flex flex-col items-end flex-shrink-0">
-                        <span className="text-xs font-mono font-semibold text-emerald-500">{formatPrice(item.revenue)}</span>
-                        <span className="text-[10px] text-[var(--muted)]">{item.sold} sold</span>
                       </div>
                     </div>
                   ))}
@@ -414,18 +469,20 @@ export default function AnalyticsPage() {
 
 function AnalyticsSkeleton() {
   return (
-    <div className="space-y-3 animate-pulse">
-      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2">
-        {[...Array(6)].map((_, i) => (
-          <div key={i} className="p-3 rounded-xl bg-[var(--card)] border border-[var(--border)] h-[68px]">
-            <div className="h-2 w-12 bg-[var(--border)] rounded mb-2" />
-            <div className="h-4 w-16 bg-[var(--border)] rounded" />
-          </div>
-        ))}
+    <div className="space-y-3.5 animate-pulse">
+      <div className="rounded-2xl bg-[var(--card)]/70 border border-[var(--border)] p-1.5 shadow-xs">
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-1.5">
+          {[...Array(6)].map((_, i) => (
+            <div key={i} className="p-3 sm:p-3.5 rounded-xl bg-[var(--background)]/50 h-[68px] flex flex-col justify-between">
+              <div className="h-2 w-14 bg-[var(--border)] rounded" />
+              <div className="h-4 w-20 bg-[var(--border)] rounded" />
+            </div>
+          ))}
+        </div>
       </div>
-      <div className="p-4 rounded-xl bg-[var(--card)] border border-[var(--border)]">
-        <div className="h-3 w-24 bg-[var(--border)] rounded mb-4" />
-        <div className="h-[180px] sm:h-[220px] bg-[var(--background)] rounded-lg" />
+      <div className="p-5 rounded-2xl bg-[var(--card)]/60 border border-[var(--border)]">
+        <div className="h-3 w-28 bg-[var(--border)] rounded mb-4" />
+        <div className="h-[180px] sm:h-[220px] bg-[var(--background)]/60 rounded-xl" />
       </div>
     </div>
   );

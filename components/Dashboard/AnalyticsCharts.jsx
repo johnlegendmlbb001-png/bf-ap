@@ -11,8 +11,7 @@ import {
     ResponsiveContainer,
     PieChart,
     Pie,
-    Cell,
-    Legend
+    Cell
 } from "recharts";
 import { ArrowDownLeft, ArrowUpRight, BarChart3, TrendingUp, Flame } from "lucide-react";
 import { formatPrice } from "@/utils/currency";
@@ -64,7 +63,7 @@ export function ActivityLineChart({ chartData, loading }) {
                     tick={{ fontSize: 9, fill: "var(--muted)", fontWeight: "bold" }}
                     tickLine={false}
                     axisLine={false}
-                    tickFormatter={(val) => val.split("-").slice(1).join("/")}
+                    tickFormatter={(val) => (val?.includes("-") ? val.split("-").slice(1).join("/") : val)}
                 />
                 <YAxis
                     tick={{ fontSize: 9, fill: "var(--muted)", fontWeight: "bold" }}
@@ -78,7 +77,7 @@ export function ActivityLineChart({ chartData, loading }) {
                     dataKey="credit"
                     stroke="#10b981"
                     strokeWidth={2.5}
-                    dot={false}
+                    dot={chartData.length <= 1 ? { r: 5, fill: "#10b981" } : false}
                     activeDot={{ r: 4, fill: "#10b981" }}
                 />
                 <Line
@@ -86,7 +85,7 @@ export function ActivityLineChart({ chartData, loading }) {
                     dataKey="debit"
                     stroke="#f43f5e"
                     strokeWidth={2.5}
-                    dot={false}
+                    dot={chartData.length <= 1 ? { r: 5, fill: "#f43f5e" } : false}
                     activeDot={{ r: 4, fill: "#f43f5e" }}
                 />
             </LineChart>
@@ -94,51 +93,113 @@ export function ActivityLineChart({ chartData, loading }) {
     );
 }
 
+export function formatGameTitle(slug = "") {
+    if (!slug) return "Game";
+    const s = String(slug).toLowerCase().trim();
+    if (s.includes("mobile-legends") || s.includes("mlbb")) return "Mobile Legends";
+    if (s.includes("free-fire") || s.includes("freefire")) return "Free Fire";
+    if (s.includes("pubg")) return "PUBG Mobile";
+    if (s.includes("honor-of-kings") || s.startsWith("hok")) return "Honor of Kings";
+    if (s.includes("genshin")) return "Genshin Impact";
+    if (s.includes("valorant")) return "Valorant";
+    return s
+        .replace(/[0-9]+$/, "")
+        .replace(/[-_]/g, " ")
+        .trim()
+        .replace(/\b\w/g, (c) => c.toUpperCase()) || slug;
+}
+
+const PIE_COLORS = ["#8b5cf6", "#3b82f6", "#ec4899", "#10b981", "#f59e0b", "#06b6d4"];
+
 export function SpendPieChart({ spendByGame }) {
     if (!spendByGame || spendByGame.length === 0) return null;
+
+    const totalSpend = spendByGame.reduce((acc, g) => acc + (g.value || 0), 0);
 
     return (
         <motion.div
             initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.2 }}
-            className="p-3 sm:p-4 rounded-xl bg-[var(--card)] border border-[var(--border)] shadow-sm"
+            className="p-4 sm:p-5 rounded-2xl bg-[var(--card)]/60 backdrop-blur-sm border border-[var(--border)] shadow-xs flex flex-col justify-between"
         >
-            <div className="flex items-center gap-2 mb-2">
-                <div className="w-6 h-6 rounded-md bg-[var(--accent)]/10 text-[var(--accent)] flex items-center justify-center">
-                    <TrendingUp size={13} />
+            <div className="flex items-center justify-between mb-2">
+                <div className="flex items-center gap-2">
+                    <div className="w-7 h-7 rounded-xl bg-[var(--accent)]/10 text-[var(--accent)] flex items-center justify-center">
+                        <TrendingUp size={14} />
+                    </div>
+                    <div>
+                        <h3 className="text-xs font-bold text-[var(--foreground)] tracking-tight">Spend By Game</h3>
+                        <p className="text-[10px] text-[var(--muted)]">Volume distribution across games</p>
+                    </div>
                 </div>
-                <h3 className="text-xs font-black uppercase tracking-wider text-[var(--foreground)]">Spend By Game</h3>
+                <span className="text-[11px] font-mono font-bold text-[var(--foreground)] bg-[var(--background)] px-2.5 py-1 rounded-lg border border-[var(--border)]">
+                    {formatPrice(totalSpend)}
+                </span>
             </div>
-            <div className="h-[150px] sm:h-[180px] w-full">
-                <ResponsiveContainer width="100%" height="100%">
-                    <PieChart>
-                        <Pie
-                            data={spendByGame}
-                            cx="50%"
-                            cy="50%"
-                            innerRadius={40}
-                            outerRadius={58}
-                            paddingAngle={4}
-                            dataKey="value"
-                        >
-                            {spendByGame.map((entry, index) => (
-                                <Cell key={`cell-${index}`} fill={["#a855f7", "#3b82f6", "#ec4899", "#10b981", "#f59e0b"][index % 5]} />
-                            ))}
-                        </Pie>
-                        <Tooltip
-                            formatter={(value) => formatPrice(value)}
-                            contentStyle={{ backgroundColor: "var(--card)", borderColor: "var(--border)", borderRadius: "0.75rem" }}
-                            itemStyle={{ color: "var(--foreground)", fontWeight: "bold", fontSize: "11px" }}
-                        />
-                        <Legend wrapperStyle={{ fontSize: "9px", fontWeight: "bold", color: "var(--muted)" }} />
-                    </PieChart>
-                </ResponsiveContainer>
+
+            <div className="flex flex-col sm:flex-row items-center gap-4 sm:gap-6 my-auto py-2">
+                {/* Donut with Total in Center */}
+                <div className="relative w-[140px] h-[140px] shrink-0 flex items-center justify-center">
+                    <ResponsiveContainer width="100%" height="100%">
+                        <PieChart>
+                            <Pie
+                                data={spendByGame}
+                                cx="50%"
+                                cy="50%"
+                                innerRadius={44}
+                                outerRadius={64}
+                                paddingAngle={spendByGame.length > 1 ? 4 : 0}
+                                dataKey="value"
+                                stroke="none"
+                            >
+                                {spendByGame.map((entry, index) => (
+                                    <Cell key={`cell-${index}`} fill={PIE_COLORS[index % PIE_COLORS.length]} />
+                                ))}
+                            </Pie>
+                            <Tooltip
+                                formatter={(value) => [formatPrice(value), "Spend"]}
+                                contentStyle={{ backgroundColor: "var(--card)", borderColor: "var(--border)", borderRadius: "0.75rem", fontSize: "11px" }}
+                                itemStyle={{ color: "var(--foreground)", fontWeight: "bold" }}
+                            />
+                        </PieChart>
+                    </ResponsiveContainer>
+                    <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
+                        <span className="text-[8px] uppercase font-bold tracking-wider text-[var(--muted)]">Total</span>
+                        <span className="text-xs font-black font-mono text-[var(--foreground)]">{formatPrice(totalSpend)}</span>
+                    </div>
+                </div>
+
+                {/* Game Distribution List */}
+                <div className="flex-1 w-full space-y-1.5 min-w-0">
+                    {spendByGame.map((entry, idx) => {
+                        const pct = totalSpend > 0 ? Math.round((entry.value / totalSpend) * 100) : 0;
+                        const color = PIE_COLORS[idx % PIE_COLORS.length];
+                        return (
+                            <div key={idx} className="p-2 sm:p-2.5 rounded-xl bg-[var(--background)]/70 border border-[var(--border)]/70 hover:border-[var(--accent)]/40 transition-colors">
+                                <div className="flex items-center justify-between gap-2 mb-1.5">
+                                    <div className="flex items-center gap-2 min-w-0">
+                                        <span className="w-2.5 h-2.5 rounded-full shrink-0" style={{ backgroundColor: color }} />
+                                        <span className="text-xs font-semibold text-[var(--foreground)] truncate">
+                                            {formatGameTitle(entry.name)}
+                                        </span>
+                                    </div>
+                                    <div className="flex items-center gap-2 shrink-0">
+                                        <span className="text-xs font-mono font-bold text-[var(--foreground)]">{formatPrice(entry.value)}</span>
+                                        <span className="text-[10px] font-mono text-[var(--muted)] bg-[var(--card)] px-1.5 py-0.5 rounded border border-[var(--border)]">{pct}%</span>
+                                    </div>
+                                </div>
+                                <div className="w-full bg-[var(--card)] rounded-full h-1 overflow-hidden">
+                                    <div className="h-full rounded-full transition-all duration-500" style={{ width: `${pct}%`, backgroundColor: color }} />
+                                </div>
+                            </div>
+                        );
+                    })}
+                </div>
             </div>
         </motion.div>
     );
 }
-
 
 export function HourlyTrafficHeatmap({ hourlyTraffic = [], peakHourInfo = {} }) {
     const [selectedHour, setSelectedHour] = useState(null);
@@ -146,14 +207,20 @@ export function HourlyTrafficHeatmap({ hourlyTraffic = [], peakHourInfo = {} }) 
 
     const totalOrders = hourlyTraffic.reduce((acc, h) => acc + (h.orders || 0), 0);
     const maxOrders = Math.max(...hourlyTraffic.map((h) => h.orders), 1);
-    const hasRush = totalOrders > 0 && peakHourInfo?.orders > 0;
+    const hasRush = totalOrders > 0 && ((peakHourInfo?.orders || peakHourInfo?.peakOrders || 0) > 0);
 
     // Calculate time segment distribution
     const morningOrders = hourlyTraffic.slice(6, 12).reduce((a, b) => a + b.orders, 0);
     const afternoonOrders = hourlyTraffic.slice(12, 18).reduce((a, b) => a + b.orders, 0);
     const eveningOrders = hourlyTraffic.slice(18, 24).reduce((a, b) => a + b.orders, 0);
     const nightOrders = hourlyTraffic.slice(0, 6).reduce((a, b) => a + b.orders, 0);
-    const maxSegmentOrders = Math.max(morningOrders, afternoonOrders, eveningOrders, nightOrders);
+
+    const segments = [
+        { label: "Morning", hours: "06:00 - 12:00", orders: morningOrders, icon: "🌅" },
+        { label: "Afternoon", hours: "12:00 - 18:00", orders: afternoonOrders, icon: "☀️" },
+        { label: "Evening", hours: "18:00 - 24:00", orders: eveningOrders, icon: "🌙" },
+        { label: "Night", hours: "00:00 - 06:00", orders: nightOrders, icon: "🌌" },
+    ];
 
     const activeDisplayHour = selectedHour || (hasRush ? hourlyTraffic.find(h => h.hourNum === peakHourInfo?.peakHour) : null);
 
@@ -162,34 +229,32 @@ export function HourlyTrafficHeatmap({ hourlyTraffic = [], peakHourInfo = {} }) 
             initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.2 }}
-            className="p-3 sm:p-3.5 rounded-xl bg-[var(--card)] border border-[var(--border)] shadow-sm space-y-2.5"
+            className="p-4 sm:p-5 rounded-2xl bg-[var(--card)]/60 backdrop-blur-sm border border-[var(--border)] shadow-xs space-y-3"
         >
             {/* Header */}
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5">
-                <div className="flex items-center gap-2 min-w-0">
-                    <div className="w-6 h-6 rounded-md bg-purple-500/10 text-purple-400 flex items-center justify-center shrink-0">
-                        <BarChart3 size={13} />
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div className="flex items-center gap-2">
+                    <div className="w-7 h-7 rounded-xl bg-purple-500/10 text-purple-400 flex items-center justify-center shrink-0">
+                        <BarChart3 size={14} />
                     </div>
-                    <div className="min-w-0">
-                        <h3 className="text-xs font-bold text-[var(--foreground)] truncate">
-                            Hourly Peak Traffic (24-Hour Rush)
-                        </h3>
-                        <p className="text-[9px] text-[var(--muted)] truncate">
-                            Order frequency &amp; customer rush by hour (IST)
-                        </p>
+                    <div>
+                        <h3 className="text-xs font-bold text-[var(--foreground)] tracking-tight">Hourly Rush</h3>
+                        <p className="text-[10px] text-[var(--muted)]">Order activity across 24 hours (IST)</p>
                     </div>
                 </div>
 
-                <div className="flex items-center gap-2 flex-wrap sm:flex-nowrap">
+                <div className="flex items-center gap-2 flex-wrap">
                     {activeDisplayHour && (
-                        <div className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-[var(--accent)]/10 border border-[var(--accent)]/20 text-[var(--accent)] text-[10px] font-mono font-bold shrink-0">
+                        <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[var(--accent)]/10 border border-[var(--accent)]/20 text-[var(--accent)] text-[11px] font-mono font-bold shrink-0">
                             <span>{activeDisplayHour.hour}:</span>
-                            <span className="text-[var(--foreground)]">{activeDisplayHour.orders} orders</span>
-                            <span className="text-emerald-500 hidden sm:inline">({formatPrice(activeDisplayHour.revenue)})</span>
+                            <span className="text-[var(--foreground)]">{activeDisplayHour.orders} {activeDisplayHour.orders === 1 ? "order" : "orders"}</span>
+                            {activeDisplayHour.revenue > 0 && (
+                                <span className="text-emerald-500">({formatPrice(activeDisplayHour.revenue)})</span>
+                            )}
                         </div>
                     )}
                     {hasRush && peakHourInfo?.peakHourLabel && (
-                        <div className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-lg bg-rose-500/10 border border-rose-500/30 text-rose-400 text-[10px] font-bold font-mono shrink-0 shadow-xs">
+                        <div className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-rose-500/10 border border-rose-500/30 text-rose-400 text-[11px] font-bold font-mono shrink-0">
                             <Flame size={12} className="text-rose-400 shrink-0" />
                             <span>Peak: {peakHourInfo.peakHourLabel}</span>
                         </div>
@@ -197,8 +262,8 @@ export function HourlyTrafficHeatmap({ hourlyTraffic = [], peakHourInfo = {} }) 
                 </div>
             </div>
 
-            {/* 24-Hour Sleek Continuous Single-Row Bar Chart */}
-            <div className="bg-[var(--background)]/70 p-2 sm:p-2.5 rounded-xl border border-[var(--border)]/70">
+            {/* 24-Hour Sleek Continuous Bar Chart */}
+            <div className="bg-[var(--background)]/80 p-2.5 sm:p-3 rounded-xl border border-[var(--border)]/70">
                 <div 
                     className="gap-0.5 sm:gap-1 items-end h-20 sm:h-24 pt-2"
                     style={{ display: "grid", gridTemplateColumns: "repeat(24, minmax(0, 1fr))" }}
@@ -206,7 +271,7 @@ export function HourlyTrafficHeatmap({ hourlyTraffic = [], peakHourInfo = {} }) 
                     {hourlyTraffic.map((h, i) => {
                         const isPeak = hasRush && peakHourInfo?.peakHour === h.hourNum && h.orders > 0;
                         const isSelected = selectedHour?.hourNum === h.hourNum;
-                        const heightPct = h.orders > 0 ? Math.max((h.orders / maxOrders) * 100, 15) : 0;
+                        const heightPct = h.orders > 0 ? Math.max((h.orders / maxOrders) * 100, 20) : 0;
 
                         return (
                             <div
@@ -215,25 +280,25 @@ export function HourlyTrafficHeatmap({ hourlyTraffic = [], peakHourInfo = {} }) 
                                 onClick={() => setSelectedHour(isSelected ? null : h)}
                                 className="group relative flex flex-col items-center h-full justify-end cursor-pointer"
                             >
-                                {/* Hover tooltip badge */}
-                                <div className="absolute -top-7 left-1/2 -translate-x-1/2 hidden group-hover:flex items-center px-1.5 py-0.5 rounded bg-black/90 border border-white/10 text-white text-[8px] font-mono whitespace-nowrap z-20 shadow-lg pointer-events-none">
+                                {/* Tooltip */}
+                                <div className="absolute -top-7 left-1/2 -translate-x-1/2 hidden group-hover:flex items-center px-1.5 py-0.5 rounded-md bg-black/95 border border-white/10 text-white text-[9px] font-mono whitespace-nowrap z-20 shadow-lg pointer-events-none">
                                     {h.hour}: <strong className="ml-1 text-[var(--accent)]">{h.orders} {h.orders === 1 ? "order" : "orders"}</strong>
                                 </div>
 
                                 {/* Track & Bar */}
-                                <div className={`w-full max-w-[10px] sm:max-w-[14px] rounded-full h-full flex flex-col justify-end p-0.5 border transition-all ${
+                                <div className={`w-full max-w-[12px] sm:max-w-[16px] rounded-full h-full flex flex-col justify-end p-0.5 border transition-all ${
                                     isSelected
                                         ? "bg-[var(--accent)]/20 border-[var(--accent)] shadow-[0_0_8px_rgba(var(--accent-rgb),0.5)]"
                                         : isPeak 
-                                        ? "bg-rose-500/10 border-rose-500/50 shadow-xs" 
+                                        ? "bg-rose-500/15 border-rose-500/60 shadow-xs" 
                                         : h.orders > 0 
-                                        ? "bg-[var(--accent)]/5 border-[var(--accent)]/30" 
-                                        : "bg-[var(--card)] border-[var(--border)]/30"
+                                        ? "bg-[var(--accent)]/10 border-[var(--accent)]/40" 
+                                        : "bg-[var(--card)]/50 border-[var(--border)]/20"
                                 } group-hover:border-[var(--accent)]`}>
                                     <div
                                         className={`w-full rounded-full transition-all duration-300 ${
                                             isSelected || isPeak
-                                                ? "bg-gradient-to-t from-[var(--accent)] via-pink-500 to-rose-400"
+                                                ? "bg-gradient-to-t from-purple-500 via-pink-500 to-rose-400"
                                                 : h.orders > 0
                                                 ? "bg-gradient-to-t from-[var(--accent)] to-purple-400"
                                                 : "bg-transparent"
@@ -242,22 +307,16 @@ export function HourlyTrafficHeatmap({ hourlyTraffic = [], peakHourInfo = {} }) 
                                     />
                                 </div>
 
-                                {/* Clean Non-Overlapping Hour Axis Labels */}
-                                <div className="flex flex-col items-center justify-center mt-1 h-3">
+                                {/* Clean Hour Labels */}
+                                <div className="flex flex-col items-center justify-center mt-1.5 h-3">
                                     {isPeak ? (
-                                        <span className="text-[7px] sm:text-[8.5px] font-mono leading-none text-rose-400 font-bold">
-                                            {h.hourNum}h
-                                        </span>
+                                        <span className="text-[7.5px] sm:text-[9px] font-mono leading-none text-rose-400 font-bold">{h.hourNum}h</span>
                                     ) : (i % 6 === 0) ? (
-                                        <span className="text-[7px] sm:text-[8.5px] font-mono leading-none text-[var(--muted)] font-medium">
-                                            {h.hourNum}h
-                                        </span>
+                                        <span className="text-[7.5px] sm:text-[9px] font-mono leading-none text-[var(--muted)] font-medium">{h.hourNum}h</span>
                                     ) : (i % 3 === 0) ? (
-                                        <span className="hidden sm:inline text-[8.5px] font-mono leading-none text-[var(--muted)] font-medium">
-                                            {h.hourNum}h
-                                        </span>
+                                        <span className="hidden sm:inline text-[8.5px] font-mono leading-none text-[var(--muted)] font-medium">{h.hourNum}h</span>
                                     ) : (
-                                        <span className="w-0.5 h-0.5 rounded-full bg-[var(--muted)]/40" />
+                                        <span className="w-0.5 h-0.5 rounded-full bg-[var(--muted)]/30" />
                                     )}
                                 </div>
                             </div>
@@ -266,56 +325,31 @@ export function HourlyTrafficHeatmap({ hourlyTraffic = [], peakHourInfo = {} }) 
                 </div>
             </div>
 
-            {/* Day Segment Quick Insights */}
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 pt-0.5">
-                <div className={`p-1.5 sm:p-2 rounded-lg border flex items-center justify-between transition-colors ${
-                    morningOrders === maxSegmentOrders && maxSegmentOrders > 0
-                        ? "bg-[var(--accent)]/5 border-[var(--accent)]/40"
-                        : "bg-[var(--background)] border-[var(--border)]/70"
-                }`}>
-                    <div>
-                        <p className="text-[7.5px] font-bold uppercase tracking-wider text-[var(--muted)]">🌅 Morning (6-12h)</p>
-                        <p className="text-[11px] font-mono font-bold text-[var(--foreground)]">
-                            {morningOrders} {morningOrders === 1 ? "order" : "orders"}
-                        </p>
-                    </div>
-                </div>
-                <div className={`p-1.5 sm:p-2 rounded-lg border flex items-center justify-between transition-colors ${
-                    afternoonOrders === maxSegmentOrders && maxSegmentOrders > 0
-                        ? "bg-[var(--accent)]/5 border-[var(--accent)]/40"
-                        : "bg-[var(--background)] border-[var(--border)]/70"
-                }`}>
-                    <div>
-                        <p className="text-[7.5px] font-bold uppercase tracking-wider text-[var(--muted)]">☀️ Afternoon (12-18h)</p>
-                        <p className="text-[11px] font-mono font-bold text-[var(--foreground)]">
-                            {afternoonOrders} {afternoonOrders === 1 ? "order" : "orders"}
-                        </p>
-                    </div>
-                </div>
-                <div className={`p-1.5 sm:p-2 rounded-lg border flex items-center justify-between transition-colors ${
-                    eveningOrders === maxSegmentOrders && maxSegmentOrders > 0
-                        ? "bg-[var(--accent)]/5 border-[var(--accent)]/40"
-                        : "bg-[var(--background)] border-[var(--border)]/70"
-                }`}>
-                    <div>
-                        <p className="text-[7.5px] font-bold uppercase tracking-wider text-[var(--muted)]">🌙 Evening (18-24h)</p>
-                        <p className={`text-[11px] font-mono font-bold ${eveningOrders > 0 ? "text-emerald-400" : "text-[var(--foreground)]"}`}>
-                            {eveningOrders} {eveningOrders === 1 ? "order" : "orders"}
-                        </p>
-                    </div>
-                </div>
-                <div className={`p-1.5 sm:p-2 rounded-lg border flex items-center justify-between transition-colors ${
-                    nightOrders === maxSegmentOrders && maxSegmentOrders > 0
-                        ? "bg-[var(--accent)]/5 border-[var(--accent)]/40"
-                        : "bg-[var(--background)] border-[var(--border)]/70"
-                }`}>
-                    <div>
-                        <p className="text-[7.5px] font-bold uppercase tracking-wider text-[var(--muted)]">🌌 Night (0-6h)</p>
-                        <p className="text-[11px] font-mono font-bold text-[var(--foreground)]">
-                            {nightOrders} {nightOrders === 1 ? "order" : "orders"}
-                        </p>
-                    </div>
-                </div>
+            {/* Streamlined Day Segments Strip */}
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                {segments.map((seg, idx) => {
+                    const hasActivity = seg.orders > 0;
+                    return (
+                        <div
+                            key={idx}
+                            className={`px-3 py-2 rounded-xl border transition-all flex items-center justify-between ${
+                                hasActivity
+                                    ? "bg-[var(--accent)]/10 border-[var(--accent)]/40 shadow-xs"
+                                    : "bg-[var(--background)]/60 border-[var(--border)]/70"
+                            }`}
+                        >
+                            <div className="min-w-0">
+                                <span className="text-[10px] font-bold text-[var(--muted)] flex items-center gap-1 truncate">
+                                    <span>{seg.icon}</span> {seg.label}
+                                </span>
+                                <span className="text-[9px] text-[var(--muted)]/70 font-mono block">{seg.hours}</span>
+                            </div>
+                            <span className={`text-xs font-mono font-bold shrink-0 ${hasActivity ? "text-[var(--accent)]" : "text-[var(--muted)]"}`}>
+                                {seg.orders} {seg.orders === 1 ? "order" : "orders"}
+                            </span>
+                        </div>
+                    );
+                })}
             </div>
         </motion.div>
     );
