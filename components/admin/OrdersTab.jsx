@@ -20,6 +20,7 @@ import apiClient from "@/utils/apiClient";
 import CopyButton from "@/components/UI/CopyButton";
 import AdminPagination from "@/components/admin/common/AdminPagination";
 import AdminSearchInput from "@/components/admin/common/AdminSearchInput";
+import AdminDrawer from "@/components/admin/common/AdminDrawer";
 import { ADMIN_ACTIONS, ADMIN_COLUMNS } from "@/utils/strings";
 import { Skeleton, SkeletonRow } from "@/components/UI/Skeleton";
 
@@ -687,75 +688,67 @@ export default function OrdersTab() {
       )}
 
       {/* ================= COMPACT ORDER DETAIL DRAWER ================= */}
-      {selectedOrder && (
-        <div className="fixed inset-0 z-[1100] flex justify-end">
-          <div className="absolute inset-0 bg-black/60 backdrop-blur-sm transition-opacity" onClick={() => setSelectedOrder(null)} />
-          <div className="relative w-full max-w-xs sm:max-w-sm bg-[var(--card)] border-l border-[var(--border)] shadow-2xl flex flex-col animate-in slide-in-from-right duration-200">
-            <div className="flex items-center justify-between p-3.5 border-b border-[var(--border)]">
+      <AdminDrawer
+        isOpen={Boolean(selectedOrder)}
+        onClose={() => setSelectedOrder(null)}
+        title={`${ADMIN_COLUMNS.ORDER_ID} ${ADMIN_COLUMNS.DETAILS}`}
+        subtitle={
+          selectedOrder ? (
+            <>
+              <span>#{selectedOrder.orderId}</span>
+              <CopyButton text={selectedOrder.orderId} variant="icon" iconSize={9} title={ADMIN_ACTIONS.COPY_ORDER_ID} />
+            </>
+          ) : null
+        }
+      >
+        {selectedOrder && (
+          <>
+            <div className="p-2.5 rounded-lg bg-[var(--background)] border border-[var(--border)] flex items-center justify-between">
               <div>
-                <div className="flex items-center gap-1 font-mono text-[10px] text-[var(--accent)] font-semibold">
-                  <span>#{selectedOrder.orderId}</span>
-                  <CopyButton text={selectedOrder.orderId} variant="icon" iconSize={9} title={ADMIN_ACTIONS.COPY_ORDER_ID} />
-                </div>
-                <h3 className="text-xs font-bold text-[var(--foreground)]">{ADMIN_COLUMNS.ORDER_ID} {ADMIN_COLUMNS.DETAILS}</h3>
+                <p className="text-[9px] text-[var(--muted)] uppercase font-semibold tracking-wider">{ADMIN_COLUMNS.AMOUNT}</p>
+                <p className="text-sm font-bold text-emerald-500 font-mono">{formatPrice(selectedOrder.price)}</p>
               </div>
-              <button
-                onClick={() => setSelectedOrder(null)}
-                className="p-1 rounded-md hover:bg-[var(--foreground)]/5 text-[var(--muted)] transition-colors"
-                title={ADMIN_ACTIONS.CLOSE}
-              >
-                <X size={15} />
-              </button>
+              <StatusDropdown
+                value={selectedOrder.status}
+                disabled={updating}
+                onChange={(v) => {
+                  updateOrderStatus(selectedOrder.orderId, v);
+                  setSelectedOrder((prev) => (prev ? { ...prev, status: v } : null));
+                }}
+              />
             </div>
 
-            <div className="flex-1 overflow-y-auto p-3.5 space-y-3">
-              <div className="p-2.5 rounded-lg bg-[var(--background)] border border-[var(--border)] flex items-center justify-between">
-                <div>
-                  <p className="text-[9px] text-[var(--muted)] uppercase font-semibold tracking-wider">{ADMIN_COLUMNS.AMOUNT}</p>
-                  <p className="text-sm font-bold text-emerald-500 font-mono">{formatPrice(selectedOrder.price)}</p>
-                </div>
-                <StatusDropdown
-                  value={selectedOrder.status}
-                  disabled={updating}
-                  onChange={(v) => {
-                    updateOrderStatus(selectedOrder.orderId, v);
-                    setSelectedOrder((prev) => (prev ? { ...prev, status: v } : null));
-                  }}
-                />
-              </div>
-
-              <div className="space-y-2 pt-0.5">
-                {[
-                  ["Game", selectedOrder.gameSlug],
-                  [ADMIN_COLUMNS.ITEM_NAME, selectedOrder.itemName],
-                  ["Player Name", selectedOrder.playerName || "N/A"],
-                  [ADMIN_COLUMNS.PLAYER_ID, selectedOrder.playerId],
-                  ["Server/Zone", selectedOrder.zoneId || "GLOBAL"],
-                  ["Payment Method", selectedOrder.paymentMethod],
-                  ["Payment Status", selectedOrder.paymentStatus],
-                  ["Delivery Status", selectedOrder.topupStatus],
-                  ["Email", selectedOrder.email || "GUEST"],
-                  ["Phone", selectedOrder.phone || "N/A"],
-                  [ADMIN_COLUMNS.DATE_AND_TIME, formatDateTime(selectedOrder.createdAt)],
-                ].map(([label, val]) => (
-                  <div key={label} className="flex justify-between items-baseline gap-2 pb-1.5 border-b border-[var(--border)]/60 text-xs">
-                    <span className="text-[10px] text-[var(--muted)] shrink-0">{label}</span>
-                    <div className="flex items-center gap-1 truncate text-right">
-                      <span className="text-[11px] font-medium text-[var(--foreground)] truncate">{val}</span>
-                      {label === "Email" && selectedOrder.email && (
-                        <CopyButton text={selectedOrder.email} variant="icon" iconSize={9} title={ADMIN_ACTIONS.COPY_GMAIL} />
-                      )}
-                      {label === ADMIN_COLUMNS.PLAYER_ID && selectedOrder.playerId && (
-                        <CopyButton text={selectedOrder.playerId} variant="icon" iconSize={9} title={ADMIN_ACTIONS.COPY_PLAYER_ID} />
-                      )}
-                    </div>
+            <div className="space-y-2 pt-0.5">
+              {[
+                ["Game", selectedOrder.gameSlug],
+                [ADMIN_COLUMNS.ITEM_NAME, selectedOrder.itemName],
+                ["Player Name", selectedOrder.playerName || "N/A"],
+                [ADMIN_COLUMNS.PLAYER_ID, selectedOrder.playerId],
+                ["Server/Zone", selectedOrder.zoneId || "GLOBAL"],
+                ["Payment Method", selectedOrder.paymentMethod],
+                ["Payment Status", selectedOrder.paymentStatus],
+                ["Delivery Status", selectedOrder.topupStatus],
+                ["Email", selectedOrder.email || "GUEST"],
+                ["Phone", selectedOrder.phone || "N/A"],
+                [ADMIN_COLUMNS.DATE_AND_TIME, formatDateTime(selectedOrder.createdAt)],
+              ].map(([label, val]) => (
+                <div key={label} className="flex justify-between items-baseline gap-2 pb-1.5 border-b border-[var(--border)]/60 text-xs">
+                  <span className="text-[10px] text-[var(--muted)] shrink-0">{label}</span>
+                  <div className="flex items-center gap-1 truncate text-right">
+                    <span className="text-[11px] font-medium text-[var(--foreground)] truncate">{val}</span>
+                    {label === "Email" && selectedOrder.email && (
+                      <CopyButton text={selectedOrder.email} variant="icon" iconSize={9} title={ADMIN_ACTIONS.COPY_GMAIL} />
+                    )}
+                    {label === ADMIN_COLUMNS.PLAYER_ID && selectedOrder.playerId && (
+                      <CopyButton text={selectedOrder.playerId} variant="icon" iconSize={9} title={ADMIN_ACTIONS.COPY_PLAYER_ID} />
+                    )}
                   </div>
-                ))}
-              </div>
+                </div>
+              ))}
             </div>
-          </div>
-        </div>
-      )}
+          </>
+        )}
+      </AdminDrawer>
     </div>
   );
 }

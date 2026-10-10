@@ -9,6 +9,7 @@ import apiClient from "@/utils/apiClient";
 import CopyButton from "@/components/UI/CopyButton";
 import AdminPagination from "@/components/admin/common/AdminPagination";
 import AdminSearchInput from "@/components/admin/common/AdminSearchInput";
+import AdminDrawer from "@/components/admin/common/AdminDrawer";
 import { formatDate, formatTime, formatDateTime } from "@/utils/dateTime";
 import { ADMIN_ACTIONS, ADMIN_COLUMNS } from "@/utils/strings";
 import { Skeleton } from "@/components/UI/Skeleton";
@@ -335,92 +336,87 @@ export default function UsersTab() {
       )}
 
       {/* ── USER DETAIL DRAWER ── */}
-      {selectedUser && (
-        <div className="fixed inset-0 z-[1100] flex justify-end">
-          <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={() => setSelectedUser(null)} />
-          <div className="relative w-full max-w-sm bg-[var(--card)] border-l border-[var(--border)] shadow-2xl flex flex-col h-full">
-            <div className="flex items-center justify-between px-5 py-3.5 border-b border-[var(--border)]">
-              <h3 className="text-sm font-semibold text-[var(--foreground)]">User Details</h3>
-              <button onClick={() => setSelectedUser(null)} className="w-7 h-7 rounded-lg bg-[var(--foreground)]/[0.04] flex items-center justify-center text-[var(--muted)] hover:text-[var(--foreground)] hover:bg-[var(--foreground)]/10 transition-colors">
-                <X size={15} />
-              </button>
-            </div>
-
-            <div className="flex-1 overflow-y-auto p-5 space-y-4">
-              {/* Profile Card */}
-              <div className="flex items-center gap-3 p-3 rounded-xl bg-[var(--background)] border border-[var(--border)]/60">
-                <Avatar user={selectedUser} size="lg" />
-                <div className="min-w-0 flex-1">
-                  <div className="flex items-center gap-1.5 flex-wrap">
-                    <p className="text-xs font-bold text-[var(--foreground)] truncate">{selectedUser.name}</p>
-                    <span className={`px-1.5 py-0.2 rounded text-[9px] font-medium uppercase tracking-wider ${ROLE_STYLES[selectedUser.userType] || ROLE_STYLES.user}`}>
-                      {selectedUser.userType}
-                    </span>
-                  </div>
-                  <p className="text-[10px] text-[var(--muted)] font-mono mt-0.5 truncate">ID: {selectedUser.userId}</p>
+      <AdminDrawer
+        isOpen={Boolean(selectedUser)}
+        onClose={() => setSelectedUser(null)}
+        title="User Details"
+        maxWidth="max-w-sm"
+      >
+        {selectedUser && (
+          <>
+            {/* Profile Card */}
+            <div className="flex items-center gap-3 p-3 rounded-xl bg-[var(--background)] border border-[var(--border)]/60">
+              <Avatar user={selectedUser} size="lg" />
+              <div className="min-w-0 flex-1">
+                <div className="flex items-center gap-1.5 flex-wrap">
+                  <p className="text-xs font-bold text-[var(--foreground)] truncate">{selectedUser.name}</p>
+                  <span className={`px-1.5 py-0.2 rounded text-[9px] font-medium uppercase tracking-wider ${ROLE_STYLES[selectedUser.userType] || ROLE_STYLES.user}`}>
+                    {selectedUser.userType}
+                  </span>
                 </div>
-              </div>
-
-              {/* Tags */}
-              <div className="space-y-1.5">
-                <p className="text-[10px] font-semibold text-[var(--muted)] uppercase tracking-wider">Category Tag</p>
-                <div className="flex flex-wrap gap-1.5">
-                  {ALLOWED_TAGS.map(tag => {
-                    const active = selectedUser.tags?.includes(tag);
-                    return (
-                      <button key={tag} onClick={() => active ? removeTag(selectedUser, tag) : addTag(selectedUser, tag)}
-                        className={`px-2 py-1 rounded-md text-[10px] font-medium transition-all ${active ? tagColor(tag) + " ring-1 ring-current font-semibold" : "bg-[var(--background)] border border-[var(--border)] text-[var(--muted)] hover:text-[var(--foreground)]"}`}>
-                        {active ? `✓ ${tag}` : `+ ${tag}`}
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-
-              {/* Role change */}
-              <div className="space-y-1.5">
-                <p className="text-[10px] font-semibold text-[var(--muted)] uppercase tracking-wider">Change Role</p>
-                <RoleDropdown
-                  value={selectedUser.userType}
-                  disabled={updatingUserId === selectedUser.userId || selectedUser.userType === "owner"}
-                  onChange={v => { changeUserRole(selectedUser.userId, v); setSelectedUser(null); }}
-                />
-                {selectedUser.userType === "owner" && <p className="text-[10px] text-rose-500">Owner role cannot be changed.</p>}
-              </div>
-
-              {/* Info Group */}
-              <div className="space-y-2 rounded-xl bg-[var(--background)] p-3 border border-[var(--border)]/60 text-xs">
-                <div className="flex items-center justify-between gap-2">
-                  <span className="text-[10px] text-[var(--muted)]">Email</span>
-                  <span className="font-medium text-[var(--foreground)] truncate max-w-[200px]">{selectedUser.email}</span>
-                </div>
-                <div className="flex items-center justify-between gap-2 pt-1.5 border-t border-[var(--border)]/40">
-                  <span className="text-[10px] text-[var(--muted)]">Phone</span>
-                  <span className="font-mono text-[var(--foreground)]">{selectedUser.phone || "Not provided"}</span>
-                </div>
-                <div className="flex items-center justify-between gap-2 pt-1.5 border-t border-[var(--border)]/40">
-                  <span className="text-[10px] text-[var(--muted)]">Total Orders</span>
-                  <span className="font-semibold text-[var(--accent)]">{selectedUser.totalOrders || 0}</span>
-                </div>
-                <div className="flex items-center justify-between gap-2 pt-1.5 border-t border-[var(--border)]/40">
-                  <span className="text-[10px] text-[var(--muted)]">Joined</span>
-                  <span className="text-[11px] text-[var(--muted)]">{formatDate(selectedUser.createdAt, true)}</span>
-                </div>
-                <div className="flex items-center justify-between gap-2 pt-1.5 border-t border-[var(--border)]/40">
-                  <span className="text-[10px] text-[var(--muted)]">Last Active</span>
-                  <span className="font-mono text-[11px] text-[var(--foreground)]">{selectedUser.lastLogin ? formatDateTime(selectedUser.lastLogin) : "Never"}</span>
-                </div>
-                {selectedUser.lastLoginIp && (
-                  <div className="flex items-center justify-between gap-2 pt-1.5 border-t border-[var(--border)]/40">
-                    <span className="text-[10px] text-[var(--muted)]">Last IP</span>
-                    <span className="font-mono text-[10px] text-[var(--muted)]">{selectedUser.lastLoginIp.split(",")[0]}</span>
-                  </div>
-                )}
+                <p className="text-[10px] text-[var(--muted)] font-mono mt-0.5 truncate">ID: {selectedUser.userId}</p>
               </div>
             </div>
-          </div>
-        </div>
-      )}
+
+            {/* Tags */}
+            <div className="space-y-1.5">
+              <p className="text-[10px] font-semibold text-[var(--muted)] uppercase tracking-wider">Category Tag</p>
+              <div className="flex flex-wrap gap-1.5">
+                {ALLOWED_TAGS.map(tag => {
+                  const active = selectedUser.tags?.includes(tag);
+                  return (
+                    <button key={tag} onClick={() => active ? removeTag(selectedUser, tag) : addTag(selectedUser, tag)}
+                      className={`px-2 py-1 rounded-md text-[10px] font-medium transition-all ${active ? tagColor(tag) + " ring-1 ring-current font-semibold" : "bg-[var(--background)] border border-[var(--border)] text-[var(--muted)] hover:text-[var(--foreground)]"}`}>
+                      {active ? `✓ ${tag}` : `+ ${tag}`}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Role change */}
+            <div className="space-y-1.5">
+              <p className="text-[10px] font-semibold text-[var(--muted)] uppercase tracking-wider">Change Role</p>
+              <RoleDropdown
+                value={selectedUser.userType}
+                disabled={updatingUserId === selectedUser.userId || selectedUser.userType === "owner"}
+                onChange={v => { changeUserRole(selectedUser.userId, v); setSelectedUser(null); }}
+              />
+              {selectedUser.userType === "owner" && <p className="text-[10px] text-rose-500">Owner role cannot be changed.</p>}
+            </div>
+
+            {/* Info Group */}
+            <div className="space-y-2 rounded-xl bg-[var(--background)] p-3 border border-[var(--border)]/60 text-xs">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-[10px] text-[var(--muted)]">Email</span>
+                <span className="font-medium text-[var(--foreground)] truncate max-w-[200px]">{selectedUser.email}</span>
+              </div>
+              <div className="flex items-center justify-between gap-2 pt-1.5 border-t border-[var(--border)]/40">
+                <span className="text-[10px] text-[var(--muted)]">Phone</span>
+                <span className="font-mono text-[var(--foreground)]">{selectedUser.phone || "Not provided"}</span>
+              </div>
+              <div className="flex items-center justify-between gap-2 pt-1.5 border-t border-[var(--border)]/40">
+                <span className="text-[10px] text-[var(--muted)]">Total Orders</span>
+                <span className="font-semibold text-[var(--accent)]">{selectedUser.totalOrders || 0}</span>
+              </div>
+              <div className="flex items-center justify-between gap-2 pt-1.5 border-t border-[var(--border)]/40">
+                <span className="text-[10px] text-[var(--muted)]">Joined</span>
+                <span className="text-[11px] text-[var(--muted)]">{formatDate(selectedUser.createdAt, true)}</span>
+              </div>
+              <div className="flex items-center justify-between gap-2 pt-1.5 border-t border-[var(--border)]/40">
+                <span className="text-[10px] text-[var(--muted)]">Last Active</span>
+                <span className="font-mono text-[11px] text-[var(--foreground)]">{selectedUser.lastLogin ? formatDateTime(selectedUser.lastLogin) : "Never"}</span>
+              </div>
+              {selectedUser.lastLoginIp && (
+                <div className="flex items-center justify-between gap-2 pt-1.5 border-t border-[var(--border)]/40">
+                  <span className="text-[10px] text-[var(--muted)]">Last IP</span>
+                  <span className="font-mono text-[10px] text-[var(--muted)]">{selectedUser.lastLoginIp.split(",")[0]}</span>
+                </div>
+              )}
+            </div>
+          </>
+        )}
+      </AdminDrawer>
 
       {/* ── FILTER PANEL ── */}
       {showFilters && (

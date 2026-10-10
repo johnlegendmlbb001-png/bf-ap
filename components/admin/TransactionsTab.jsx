@@ -18,6 +18,7 @@ import apiClient from "@/utils/apiClient";
 import CopyButton from "@/components/UI/CopyButton";
 import AdminPagination from "@/components/admin/common/AdminPagination";
 import AdminSearchInput from "@/components/admin/common/AdminSearchInput";
+import AdminDrawer from "@/components/admin/common/AdminDrawer";
 import { ADMIN_ACTIONS, ADMIN_COLUMNS } from "@/utils/strings";
 
 export default function TransactionsTab() {
@@ -331,65 +332,53 @@ export default function TransactionsTab() {
       )}
 
       {/* ================= COMPACT DETAIL DRAWER ================= */}
-      {selectedTx && (
-        <div className="fixed inset-0 z-[1100] flex justify-end">
-          <div className="absolute inset-0 bg-black/60 backdrop-blur-sm transition-opacity" onClick={() => setSelectedTx(null)} />
-          <div className="relative w-full max-w-xs sm:max-w-sm bg-[var(--card)] border-l border-[var(--border)] shadow-2xl flex flex-col animate-in slide-in-from-right duration-200">
-            <div className="flex items-center justify-between p-3.5 border-b border-[var(--border)]">
+      <AdminDrawer
+        isOpen={Boolean(selectedTx)}
+        onClose={() => setSelectedTx(null)}
+        title="Transaction Summary"
+        subtitle={selectedTx ? `#${selectedTx.orderId}` : null}
+      >
+        {selectedTx && (
+          <>
+            <div className="p-2.5 rounded-lg bg-[var(--background)] border border-[var(--border)] flex items-center justify-between">
               <div>
-                <p className="text-[10px] font-mono text-[var(--accent)] font-semibold">#{selectedTx.orderId}</p>
-                <h3 className="text-xs font-bold text-[var(--foreground)]">Transaction Summary</h3>
+                <p className="text-[9px] text-[var(--muted)] uppercase font-semibold tracking-wider">{ADMIN_COLUMNS.AMOUNT}</p>
+                <p className="text-sm font-bold text-emerald-500 font-mono">{formatPrice(selectedTx.price)}</p>
               </div>
-              <button
-                onClick={() => setSelectedTx(null)}
-                className="p-1 rounded-md hover:bg-[var(--foreground)]/5 text-[var(--muted)] transition-colors"
-                title={ADMIN_ACTIONS.CLOSE}
-              >
-                <X size={15} />
-              </button>
+              {(() => {
+                const meta = statusMeta[selectedTx.status] || statusMeta.pending;
+                return (
+                  <span className={`flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-semibold ${meta.class}`}>
+                    {meta.icon}
+                    {meta.label}
+                  </span>
+                );
+              })()}
             </div>
 
-            <div className="flex-1 overflow-y-auto p-3.5 space-y-3">
-              <div className="p-2.5 rounded-lg bg-[var(--background)] border border-[var(--border)] flex items-center justify-between">
-                <div>
-                  <p className="text-[9px] text-[var(--muted)] uppercase font-semibold tracking-wider">{ADMIN_COLUMNS.AMOUNT}</p>
-                  <p className="text-sm font-bold text-emerald-500 font-mono">{formatPrice(selectedTx.price)}</p>
+            <div className="space-y-2 pt-0.5">
+              {[
+                ["Game", selectedTx.gameSlug],
+                ["Item Name", selectedTx.itemName],
+                ["Item Code", selectedTx.itemSlug],
+                ["Player ID", selectedTx.playerId],
+                ["Server/Zone", selectedTx.zoneId || "GLOBAL"],
+                ["Payment Method", selectedTx.paymentMethod],
+                ["Payment Status", selectedTx.paymentStatus],
+                ["Delivery Status", selectedTx.topupStatus],
+                ["Email", selectedTx.email || "GUEST"],
+                ["Phone", selectedTx.phone || "N/A"],
+                ["Date & Time", formatDateTime(selectedTx.createdAt)],
+              ].map(([label, val]) => (
+                <div key={label} className="flex justify-between items-baseline gap-2 pb-1.5 border-b border-[var(--border)]/60 text-xs">
+                  <span className="text-[10px] text-[var(--muted)] shrink-0">{label}</span>
+                  <span className="text-[11px] font-medium text-[var(--foreground)] text-right truncate">{val}</span>
                 </div>
-                {(() => {
-                  const meta = statusMeta[selectedTx.status] || statusMeta.pending;
-                  return (
-                    <span className={`flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-semibold ${meta.class}`}>
-                      {meta.icon}
-                      {meta.label}
-                    </span>
-                  );
-                })()}
-              </div>
-
-              <div className="space-y-2 pt-0.5">
-                {[
-                  ["Game", selectedTx.gameSlug],
-                  ["Item Name", selectedTx.itemName],
-                  ["Item Code", selectedTx.itemSlug],
-                  ["Player ID", selectedTx.playerId],
-                  ["Server/Zone", selectedTx.zoneId || "GLOBAL"],
-                  ["Payment Method", selectedTx.paymentMethod],
-                  ["Payment Status", selectedTx.paymentStatus],
-                  ["Delivery Status", selectedTx.topupStatus],
-                  ["Email", selectedTx.email || "GUEST"],
-                  ["Phone", selectedTx.phone || "N/A"],
-                  ["Date & Time", formatDateTime(selectedTx.createdAt)],
-                ].map(([label, val]) => (
-                  <div key={label} className="flex justify-between items-baseline gap-2 pb-1.5 border-b border-[var(--border)]/60 text-xs">
-                    <span className="text-[10px] text-[var(--muted)] shrink-0">{label}</span>
-                    <span className="text-[11px] font-medium text-[var(--foreground)] text-right truncate">{val}</span>
-                  </div>
-                ))}
-              </div>
+              ))}
             </div>
-          </div>
-        </div>
-      )}
+          </>
+        )}
+      </AdminDrawer>
     </div>
   );
 }

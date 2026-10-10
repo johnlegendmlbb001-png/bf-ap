@@ -30,6 +30,7 @@ import apiClient from "@/utils/apiClient";
 import CopyButton from "@/components/UI/CopyButton";
 import AdminPagination from "@/components/admin/common/AdminPagination";
 import AdminSearchInput from "@/components/admin/common/AdminSearchInput";
+import { Skeleton, SkeletonRow } from "@/components/UI/Skeleton";
 
 export default function StatsTab() {
     // Top summary stats state
@@ -310,7 +311,7 @@ export default function StatsTab() {
                     <div className="min-w-0 flex-1">
                         <span className="text-[9px] sm:text-[10px] font-medium text-[var(--muted)] block truncate">Total Wallet Funds</span>
                         {statsLoading ? (
-                            <div className="h-5 sm:h-6 w-20 sm:w-24 bg-[var(--background)] rounded animate-pulse mt-0.5 sm:mt-1" />
+                            <Skeleton className="h-5 sm:h-6 w-20 sm:w-24 mt-0.5 sm:mt-1" />
                         ) : (
                             <span className="text-xs sm:text-lg font-bold font-mono text-[var(--foreground)] tracking-tight block mt-0.5 truncate">
                                 {formatPrice(stats.totalBalance)}
@@ -320,7 +321,7 @@ export default function StatsTab() {
                             <Users size={10} className="text-indigo-400 shrink-0" />
                             <span className="hidden xs:inline">Active:</span>
                             {statsLoading ? (
-                                <div className="h-3 w-5 bg-[var(--background)] rounded animate-pulse" />
+                                <Skeleton className="h-3 w-5" />
                             ) : (
                                 <span className="font-semibold font-mono text-[var(--foreground)]">
                                     {stats.activeWallets.toLocaleString()}
@@ -342,7 +343,7 @@ export default function StatsTab() {
                             <div className="min-w-0">
                                 <span className="text-[8px] sm:text-[9px] uppercase font-bold tracking-wider text-[var(--muted)] block truncate">Inflow</span>
                                 {statsLoading ? (
-                                    <div className="h-4 sm:h-5 w-12 sm:w-16 bg-[var(--background)] rounded animate-pulse mt-0.5" />
+                                    <Skeleton className="h-4 sm:h-5 w-12 sm:w-16 mt-0.5" />
                                 ) : (
                                     <span className="text-[10px] sm:text-sm font-bold font-mono text-emerald-500 tracking-tight block mt-0.5 truncate">
                                         +{formatPrice(stats.deposits?.day || 0)}
@@ -353,7 +354,7 @@ export default function StatsTab() {
                             <div className="min-w-0">
                                 <span className="text-[8px] sm:text-[9px] uppercase font-bold tracking-wider text-[var(--muted)] block truncate">Outflow</span>
                                 {statsLoading ? (
-                                    <div className="h-4 sm:h-5 w-12 sm:w-16 bg-[var(--background)] rounded animate-pulse mt-0.5" />
+                                    <Skeleton className="h-4 sm:h-5 w-12 sm:w-16 mt-0.5" />
                                 ) : (
                                     <span className="text-[10px] sm:text-sm font-bold font-mono text-rose-500 tracking-tight block mt-0.5 truncate">
                                         -{formatPrice(stats.usage?.day || 0)}
@@ -716,27 +717,27 @@ export default function StatsTab() {
                                 {historyLoading ? (
                                     <>
                                         {[1, 2, 3, 4, 5, 6].map((i) => (
-                                            <tr key={i} className="animate-pulse">
+                                            <tr key={i}>
                                                 <td className="px-3 py-2.5">
-                                                    <div className="h-3 w-32 bg-[var(--background)] rounded" />
+                                                    <Skeleton className="h-3 w-32" />
                                                 </td>
                                                 <td className="px-3 py-2.5">
-                                                    <div className="h-3 w-28 bg-[var(--background)] rounded" />
+                                                    <Skeleton className="h-3 w-28" />
                                                 </td>
                                                 <td className="px-3 py-2.5">
-                                                    <div className="h-4 w-14 bg-[var(--background)] rounded-full" />
+                                                    <Skeleton className="h-4 w-14" rounded="rounded-full" />
                                                 </td>
                                                 <td className="px-3 py-2.5">
-                                                    <div className="h-3 w-16 bg-[var(--background)] rounded" />
+                                                    <Skeleton className="h-3 w-16" />
                                                 </td>
                                                 <td className="px-3 py-2.5">
-                                                    <div className="h-4 w-16 bg-[var(--background)] rounded-full" />
+                                                    <Skeleton className="h-4 w-16" rounded="rounded-full" />
                                                 </td>
                                                 <td className="px-3 py-2.5 text-right">
-                                                    <div className="h-3 w-20 bg-[var(--background)] rounded ml-auto" />
+                                                    <Skeleton className="h-3 w-20 ml-auto" />
                                                 </td>
                                                 <td className="px-3 py-2.5 text-right">
-                                                    <div className="h-5 w-12 bg-[var(--background)] rounded ml-auto" />
+                                                    <Skeleton className="h-5 w-12 ml-auto" />
                                                 </td>
                                             </tr>
                                         ))}
@@ -908,19 +909,19 @@ export default function StatsTab() {
                     {/* COMPACT HISTORY MOBILE CARDS */}
                     <div className="md:hidden space-y-2">
                         {historyLoading ? (
-                            <div className="space-y-2 animate-pulse">
+                            <div className="space-y-2">
                                 {[1, 2, 3, 4].map((i) => (
                                     <div key={i} className="p-3 rounded-xl border border-[var(--border)] bg-[var(--card)] space-y-2">
                                         <div className="flex justify-between items-start gap-2">
                                             <div className="space-y-1">
-                                                <div className="h-3.5 w-32 bg-[var(--background)] rounded" />
-                                                <div className="h-2.5 w-24 bg-[var(--background)] rounded" />
+                                                <Skeleton className="h-3.5 w-32" />
+                                                <Skeleton className="h-2.5 w-24" />
                                             </div>
-                                            <div className="h-4 w-14 bg-[var(--background)] rounded" />
+                                            <Skeleton className="h-4 w-14" />
                                         </div>
                                         <div className="flex justify-between items-center pt-1 border-t border-[var(--border)]/40">
-                                            <div className="h-4 w-12 bg-[var(--background)] rounded-full" />
-                                            <div className="h-2.5 w-16 bg-[var(--background)] rounded" />
+                                            <Skeleton className="h-4 w-12" rounded="rounded-full" />
+                                            <Skeleton className="h-2.5 w-16" />
                                         </div>
                                     </div>
                                 ))}
@@ -1093,21 +1094,21 @@ export default function StatsTab() {
                                     {walletLoading ? (
                                         <>
                                             {[1, 2, 3, 4, 5, 6].map((i) => (
-                                                <tr key={i} className="animate-pulse">
+                                                <tr key={i}>
                                                     <td className="px-3 py-2.5 text-center">
-                                                        <div className="h-3 w-4 bg-[var(--background)] rounded mx-auto" />
+                                                        <Skeleton className="h-3 w-4 mx-auto" />
                                                     </td>
                                                     <td className="px-3 py-2.5">
-                                                        <div className="h-3 w-28 bg-[var(--background)] rounded" />
+                                                        <Skeleton className="h-3 w-28" />
                                                     </td>
                                                     <td className="px-3 py-2.5">
-                                                        <div className="h-3 w-36 bg-[var(--background)] rounded" />
+                                                        <Skeleton className="h-3 w-36" />
                                                     </td>
                                                     <td className="px-3 py-2.5 text-right">
-                                                        <div className="h-3 w-16 bg-[var(--background)] rounded ml-auto" />
+                                                        <Skeleton className="h-3 w-16 ml-auto" />
                                                     </td>
                                                     <td className="px-3 py-2.5 text-right">
-                                                        <div className="h-5 w-14 bg-[var(--background)] rounded ml-auto" />
+                                                        <Skeleton className="h-5 w-14 ml-auto" />
                                                     </td>
                                                 </tr>
                                             ))}
@@ -1201,19 +1202,19 @@ export default function StatsTab() {
                     {/* COMPACT WALLETS MOBILE CARDS */}
                     <div className="md:hidden space-y-2">
                         {walletLoading ? (
-                            <div className="space-y-2 animate-pulse">
+                            <div className="space-y-2">
                                 {[1, 2, 3, 4].map((i) => (
                                     <div key={i} className="p-3 rounded-xl border border-[var(--border)] bg-[var(--card)] space-y-2">
                                         <div className="flex justify-between items-start gap-2">
                                             <div className="space-y-1">
-                                                <div className="h-3.5 w-28 bg-[var(--background)] rounded" />
-                                                <div className="h-2.5 w-36 bg-[var(--background)] rounded" />
+                                                <Skeleton className="h-3.5 w-28" />
+                                                <Skeleton className="h-2.5 w-36" />
                                             </div>
-                                            <div className="h-4 w-16 bg-[var(--background)] rounded" />
+                                            <Skeleton className="h-4 w-16" />
                                         </div>
                                         <div className="flex justify-between items-center pt-1 border-t border-[var(--border)]/40">
-                                            <div className="h-2.5 w-16 bg-[var(--background)] rounded" />
-                                            <div className="h-6 w-14 bg-[var(--background)] rounded-md" />
+                                            <Skeleton className="h-2.5 w-16" />
+                                            <Skeleton className="h-6 w-14" rounded="rounded-md" />
                                         </div>
                                     </div>
                                 ))}
