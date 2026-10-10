@@ -24,6 +24,7 @@ import { formatPrice } from "@/utils/currency";
 import apiClient from "@/utils/apiClient";
 import CopyButton from "@/components/UI/CopyButton";
 import { Skeleton } from "@/components/UI/Skeleton";
+import Badge from "@/components/UI/Badge";
 
 
 interface WalletTabProps {
@@ -979,13 +980,9 @@ function TransactionHistory({ filter, search, type, status, onResumeUsdt }: { fi
                     </span>
                   </td>
                   <td className="px-4 py-2">
-                    <span className={`inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider ${
-                      txn.type === 'credit'
-                        ? 'bg-green-500/10 text-green-500 border border-green-500/20'
-                        : 'bg-red-500/10 text-red-500 border border-red-500/20'
-                    }`}>
+                    <Badge variant={txn.type === 'credit' ? 'success' : 'danger'}>
                       {txn.type}
-                    </span>
+                    </Badge>
                     <p className="text-[10px] text-[var(--muted)] mt-0.5 max-w-[300px] break-words">
                       {txn.description}
                     </p>
@@ -1034,14 +1031,13 @@ function TransactionHistory({ filter, search, type, status, onResumeUsdt }: { fi
             <div className="flex items-start justify-between gap-3">
               <div className="flex-1 min-w-0">
                 <div className="flex items-center gap-2 mb-1.5">
-                  <span className={`px-1.5 py-0.5 rounded flex items-center gap-1 text-[8px] font-black uppercase tracking-wider border ${
-                    txn.type === 'credit' 
-                      ? 'bg-green-500/10 text-green-500 border-green-500/20' 
-                      : 'bg-red-500/10 text-red-500 border-red-500/20'
-                  }`}>
-                    {txn.type === 'credit' ? <FiArrowDownLeft size={10} /> : <FiArrowUpRight size={10} />}
+                  <Badge 
+                    variant={txn.type === 'credit' ? 'success' : 'danger'} 
+                    size="xs"
+                    icon={txn.type === 'credit' ? <FiArrowDownLeft size={10} /> : <FiArrowUpRight size={10} />}
+                  >
                     {txn.type}
-                  </span>
+                  </Badge>
                   <p className="text-[9px] font-mono text-[var(--muted)] uppercase tracking-tighter truncate">
                     ID: {txn.transactionId || txn._id?.slice(0, 10)}
                   </p>

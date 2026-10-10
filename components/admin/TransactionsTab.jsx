@@ -19,6 +19,7 @@ import CopyButton from "@/components/UI/CopyButton";
 import AdminPagination from "@/components/admin/common/AdminPagination";
 import AdminSearchInput from "@/components/admin/common/AdminSearchInput";
 import AdminDrawer from "@/components/admin/common/AdminDrawer";
+import Badge from "@/components/UI/Badge";
 import { ADMIN_ACTIONS, ADMIN_COLUMNS } from "@/utils/strings";
 
 export default function TransactionsTab() {
@@ -73,17 +74,17 @@ export default function TransactionsTab() {
   const statusMeta = {
     success: {
       label: "Success",
-      class: "bg-emerald-500/10 text-emerald-500 border border-emerald-500/20",
+      variant: "success",
       icon: <CheckCircle2 size={10} />,
     },
     failed: {
       label: "Failed",
-      class: "bg-rose-500/10 text-rose-500 border border-rose-500/20",
+      variant: "danger",
       icon: <XCircle size={10} />,
     },
     pending: {
       label: "Pending",
-      class: "bg-amber-500/10 text-amber-500 border border-amber-500/20",
+      variant: "warning",
       icon: <Clock size={10} />,
     },
   };
@@ -207,10 +208,9 @@ export default function TransactionsTab() {
 
                       {/* STATUS */}
                       <td className="px-3 py-2">
-                        <span className={`inline-flex items-center gap-1 px-1.5 py-0.2 rounded text-[9px] font-semibold ${meta.class}`}>
-                          {meta.icon}
-                          <span>{meta.label}</span>
-                        </span>
+                        <Badge variant={meta.variant} size="xs" icon={meta.icon}>
+                          {meta.label}
+                        </Badge>
                       </td>
 
                       {/* METHOD */}
@@ -246,9 +246,9 @@ export default function TransactionsTab() {
                   <div className="flex justify-between items-start gap-1.5">
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center gap-1 mb-1 flex-wrap">
-                        <span className={`inline-flex items-center gap-0.5 px-1.5 py-0.2 rounded text-[8px] font-bold ${meta.class}`}>
-                          {meta.icon} {meta.label}
-                        </span>
+                        <Badge variant={meta.variant} size="xs" icon={meta.icon}>
+                          {meta.label}
+                        </Badge>
                         <span className="text-[8px] font-bold text-[var(--muted)] bg-[var(--foreground)]/5 border border-[var(--border)] px-1 py-0.2 rounded uppercase font-mono">
                           {t.paymentMethod || "N/A"}
                         </span>
@@ -348,10 +348,9 @@ export default function TransactionsTab() {
               {(() => {
                 const meta = statusMeta[selectedTx.status] || statusMeta.pending;
                 return (
-                  <span className={`flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-semibold ${meta.class}`}>
-                    {meta.icon}
+                  <Badge variant={meta.variant} icon={meta.icon}>
                     {meta.label}
-                  </span>
+                  </Badge>
                 );
               })()}
             </div>

@@ -4,11 +4,12 @@ import { useState, useEffect } from "react";
 import { FiShieldOff, FiTrash2, FiPlus } from "react-icons/fi";
 import apiClient from "@/utils/apiClient";
 import { formatDate } from "@/utils/dateTime";
+import Badge from "@/components/UI/Badge";
 
-const TYPE_COLORS = {
-  ip:     "bg-orange-500/10 text-orange-500",
-  email:  "bg-blue-500/10 text-blue-500",
-  gameId: "bg-purple-500/10 text-purple-500",
+const TYPE_VARIANTS = {
+  ip:     "warning",
+  email:  "info",
+  gameId: "accent",
 };
 
 export default function BlocklistTab() {
@@ -162,9 +163,9 @@ export default function BlocklistTab() {
                 filtered.map(entry => (
                   <tr key={entry._id} className="hover:bg-[var(--background)]/40 transition-colors">
                     <td className="px-4 py-2.5">
-                      <span className={`inline-flex px-2 py-0.5 rounded text-[10px] font-medium ${TYPE_COLORS[entry.type] || "bg-[var(--foreground)]/5 text-[var(--muted)]"}`}>
+                      <Badge variant={TYPE_VARIANTS[entry.type] || "neutral"}>
                         {entry.type}
-                      </span>
+                      </Badge>
                     </td>
                     <td className="px-4 py-2.5 font-medium text-[var(--foreground)]">{entry.value}</td>
                     <td className="px-4 py-2.5 text-[var(--muted)]">{entry.reason || "—"}</td>

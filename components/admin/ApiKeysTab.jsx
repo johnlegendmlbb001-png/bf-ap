@@ -17,6 +17,7 @@ import { formatPrice } from "@/utils/currency";
 import apiClient from "@/utils/apiClient";
 import InfoTooltip from "@/components/UI/InfoTooltip";
 import { Skeleton } from "@/components/UI/Skeleton";
+import Badge from "@/components/UI/Badge";
 
 export default function ApiKeysTab() {
     const [keys, setKeys]         = useState([]);
@@ -372,9 +373,9 @@ export default function ApiKeysTab() {
                                         <td className="px-4 py-3 text-right">
                                             <div className="flex items-center justify-end gap-1.5">
                                                 {r.status === "approved" ? (
-                                                    <span className="px-2 py-0.5 rounded text-[10px] font-medium bg-emerald-500/10 text-emerald-500">Approved</span>
+                                                    <Badge variant="success">Approved</Badge>
                                                 ) : r.status === "rejected" ? (
-                                                    <span className="px-2 py-0.5 rounded text-[10px] font-medium bg-rose-500/10 text-rose-500">Rejected</span>
+                                                    <Badge variant="danger">Rejected</Badge>
                                                 ) : (
                                                     <>
                                                         <button

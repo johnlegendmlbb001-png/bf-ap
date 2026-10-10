@@ -8,6 +8,7 @@ import { formatDate } from "@/utils/dateTime";
 import apiClient from "@/utils/apiClient";
 import CopyButton from "@/components/UI/CopyButton";
 import AdminPagination from "@/components/admin/common/AdminPagination";
+import Badge from "@/components/UI/Badge";
 
 const INPUT = "w-full px-3 py-2 rounded-lg bg-[var(--background)] border border-[var(--border)] text-xs text-[var(--foreground)] focus:outline-none focus:border-[var(--accent)]";
 
@@ -176,9 +177,9 @@ export default function RedeemCodesTab() {
                                         </div>
                                     </td>
                                     <td className="px-4 py-2.5">
-                                        <span className={`px-2 py-0.5 rounded text-[10px] font-medium ${code.isSeries ? "bg-purple-500/10 text-purple-500" : "bg-blue-500/10 text-blue-500"}`}>
+                                        <Badge variant={code.isSeries ? "accent" : "info"}>
                                             {code.isSeries ? "Series" : "Unique"}
-                                        </span>
+                                        </Badge>
                                     </td>
                                     <td className="px-4 py-2.5 font-medium text-[var(--foreground)]">{formatPrice(code.value)}</td>
                                     <td className="px-4 py-2.5">
@@ -190,10 +191,9 @@ export default function RedeemCodesTab() {
                                                 <span className="text-[10px] text-[var(--muted)]">{code.claimedBy?.length || 0}/{code.maxUses}</span>
                                             </div>
                                         ) : (
-                                            <span className={`flex items-center gap-1.5 text-[10px] font-medium ${code.status === "active" ? "text-emerald-500" : "text-rose-500"}`}>
-                                                <span className={`w-1.5 h-1.5 rounded-full ${code.status === "active" ? "bg-emerald-500 animate-pulse" : "bg-rose-500"}`} />
+                                            <Badge variant={code.status === "active" ? "success" : "danger"} dot pulse={code.status === "active"}>
                                                 {code.status}
-                                            </span>
+                                            </Badge>
                                         )}
                                     </td>
                                     <td className="px-4 py-2.5">
@@ -233,13 +233,15 @@ export default function RedeemCodesTab() {
                                 <span className="font-medium text-[var(--foreground)]">{formatPrice(code.value)}</span>
                             </div>
                             <div className="flex items-center justify-between">
-                                <span className={`px-2 py-0.5 rounded text-[10px] font-medium ${code.isSeries ? "bg-purple-500/10 text-purple-500" : "bg-blue-500/10 text-blue-500"}`}>
+                                <Badge variant={code.isSeries ? "accent" : "info"}>
                                     {code.isSeries ? "Series" : "Unique"}
-                                </span>
+                                </Badge>
                                 {code.isSeries ? (
                                     <span className="text-[10px] text-[var(--muted)]">{code.claimedBy?.length || 0}/{code.maxUses} uses</span>
                                 ) : (
-                                    <span className={`text-[10px] font-medium ${code.status === "active" ? "text-emerald-500" : "text-rose-500"}`}>{code.status}</span>
+                                    <Badge variant={code.status === "active" ? "success" : "danger"} dot pulse={code.status === "active"}>
+                                        {code.status}
+                                    </Badge>
                                 )}
                                 {(code.status === "active" || code.isSeries) && (
                                     <button onClick={() => handleExpire(code._id)} className="text-[var(--muted)] hover:text-rose-500 transition-colors">
