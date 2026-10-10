@@ -21,6 +21,7 @@ import CopyButton from "@/components/UI/CopyButton";
 import AdminPagination from "@/components/admin/common/AdminPagination";
 import AdminSearchInput from "@/components/admin/common/AdminSearchInput";
 import { ADMIN_ACTIONS, ADMIN_COLUMNS } from "@/utils/strings";
+import { Skeleton, SkeletonRow } from "@/components/UI/Skeleton";
 
 export default function OrdersTab() {
   const [orders, setOrders] = useState([]);
@@ -407,18 +408,14 @@ export default function OrdersTab() {
             {[1, 2, 3, 4, 5, 6].map((i) => (
               <div key={i} className="px-3 py-2.5 flex items-center justify-between border-b border-[var(--border)]/40 gap-4">
                 <div className="flex items-center gap-2">
-                  <div className="w-6 h-6 rounded-md bg-[var(--background)]" />
+                  <Skeleton className="w-6 h-6" rounded="rounded-md" />
                   <div className="space-y-1">
-                    <div className="h-3 w-20 bg-[var(--background)] rounded" />
-                    <div className="h-2 w-12 bg-[var(--background)] rounded" />
+                    <Skeleton className="h-3 w-20" />
+                    <Skeleton className="h-2 w-12" />
                   </div>
                 </div>
-                <div className="h-3 w-16 bg-[var(--background)] rounded" />
-                <div className="h-3 w-28 bg-[var(--background)] rounded" />
-                <div className="h-3 w-24 bg-[var(--background)] rounded" />
-                <div className="h-3 w-16 bg-[var(--background)] rounded" />
-                <div className="h-3 w-12 bg-[var(--background)] rounded" />
-                <div className="h-5 w-16 bg-[var(--background)] rounded-full ml-auto" />
+                <SkeletonRow widths={["w-16", "w-28", "w-24", "w-16", "w-12"]} />
+                <Skeleton className="h-5 w-16 ml-auto" rounded="rounded-full" />
               </div>
             ))}
           </div>
@@ -428,13 +425,13 @@ export default function OrdersTab() {
             {[1, 2, 3, 4].map((i) => (
               <div key={i} className="p-2.5 rounded-xl border border-[var(--border)] bg-[var(--card)] space-y-2">
                 <div className="flex justify-between items-start">
-                  <div className="h-3.5 w-24 bg-[var(--background)] rounded" />
-                  <div className="h-4 w-14 bg-[var(--background)] rounded" />
+                  <Skeleton className="h-3.5 w-24" />
+                  <Skeleton className="h-4 w-14" />
                 </div>
-                <div className="h-9 bg-[var(--background)] rounded-lg" />
+                <Skeleton className="h-9 w-full" rounded="rounded-lg" />
                 <div className="flex justify-between items-center pt-1 border-t border-[var(--border)]/30">
-                  <div className="h-2.5 w-20 bg-[var(--background)] rounded" />
-                  <div className="h-4 w-14 bg-[var(--background)] rounded-full" />
+                  <Skeleton className="h-2.5 w-20" />
+                  <Skeleton className="h-4 w-14" rounded="rounded-full" />
                 </div>
               </div>
             ))}

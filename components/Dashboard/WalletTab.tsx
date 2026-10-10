@@ -23,6 +23,7 @@ import {
 import { formatPrice } from "@/utils/currency";
 import apiClient from "@/utils/apiClient";
 import CopyButton from "@/components/UI/CopyButton";
+import { Skeleton } from "@/components/UI/Skeleton";
 
 
 interface WalletTabProps {
@@ -1144,21 +1145,21 @@ function HistorySkeleton() {
             {skeletonRows.map((_, i) => (
               <tr key={i}>
                 <td className="px-4 py-4">
-                  <div className="h-3 w-24 bg-[var(--border)] rounded animate-pulse"></div>
+                  <Skeleton className="h-3 w-24" />
                 </td>
                 <td className="px-4 py-4">
-                  <div className="h-4 w-16 bg-[var(--border)] rounded animate-pulse mb-2"></div>
-                  <div className="h-3 w-32 bg-[var(--border)] rounded animate-pulse"></div>
+                  <Skeleton className="h-4 w-16 mb-2" />
+                  <Skeleton className="h-3 w-32" />
                 </td>
                 <td className="px-4 py-4">
-                  <div className="h-4 w-12 bg-[var(--border)] rounded animate-pulse"></div>
+                  <Skeleton className="h-4 w-12" />
                 </td>
                 <td className="px-4 py-4">
-                  <div className="h-4 w-10 bg-[var(--border)] rounded animate-pulse"></div>
+                  <Skeleton className="h-4 w-10" />
                 </td>
                 <td className="px-4 py-4 flex flex-col items-end">
-                  <div className="h-4 w-16 bg-[var(--border)] rounded animate-pulse mb-2"></div>
-                  <div className="h-3 w-20 bg-[var(--border)] rounded animate-pulse"></div>
+                  <Skeleton className="h-4 w-16 mb-2" />
+                  <Skeleton className="h-3 w-20" />
                 </td>
               </tr>
             ))}
@@ -1172,17 +1173,17 @@ function HistorySkeleton() {
           <div key={i} className="p-4 rounded-2xl border border-[var(--border)] bg-[var(--card)] space-y-4">
             <div className="flex justify-between">
               <div>
-                <div className="h-4 w-20 bg-[var(--border)] rounded animate-pulse mb-2"></div>
-                <div className="h-3 w-32 bg-[var(--border)] rounded animate-pulse"></div>
+                <Skeleton className="h-4 w-20 mb-2" />
+                <Skeleton className="h-3 w-32" />
               </div>
-              <div className="h-4 w-16 bg-[var(--border)] rounded animate-pulse"></div>
+              <Skeleton className="h-4 w-16" />
             </div>
             <div className="flex justify-between items-end border-t border-[var(--border)]/10 pt-3">
               <div>
-                <div className="h-3 w-24 bg-[var(--border)] rounded animate-pulse mb-1"></div>
-                <div className="h-3 w-16 bg-[var(--border)] rounded animate-pulse"></div>
+                <Skeleton className="h-3 w-24 mb-1" />
+                <Skeleton className="h-3 w-16" />
               </div>
-              <div className="h-5 w-12 bg-[var(--border)] rounded animate-pulse"></div>
+              <Skeleton className="h-5 w-12" />
             </div>
           </div>
         ))}

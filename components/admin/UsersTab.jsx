@@ -11,6 +11,7 @@ import AdminPagination from "@/components/admin/common/AdminPagination";
 import AdminSearchInput from "@/components/admin/common/AdminSearchInput";
 import { formatDate, formatTime, formatDateTime } from "@/utils/dateTime";
 import { ADMIN_ACTIONS, ADMIN_COLUMNS } from "@/utils/strings";
+import { Skeleton } from "@/components/UI/Skeleton";
 
 const ALLOWED_TAGS = ["premium", "rare", "new", "loyal", "vip", "special"];
 
@@ -146,25 +147,25 @@ export default function UsersTab() {
 
       {/* ── TABLE & LIST ── */}
       {loading ? (
-        <div className="space-y-2.5 animate-pulse">
+        <div className="space-y-2.5">
           {/* Desktop skeleton */}
           <div className="hidden lg:block rounded-xl overflow-hidden border border-[var(--border)] bg-[var(--card)]">
             <div className="h-10 bg-[var(--background)] border-b border-[var(--border)]" />
             {[1, 2, 3, 4, 5, 6].map((i) => (
               <div key={i} className="px-4 py-3 flex items-center justify-between border-b border-[var(--border)]/40 gap-4">
                 <div className="flex items-center gap-2.5">
-                  <div className="w-8 h-8 rounded-lg bg-[var(--background)]" />
+                  <Skeleton className="w-8 h-8" rounded="rounded-lg" />
                   <div className="space-y-1">
-                    <div className="h-3 w-28 bg-[var(--background)] rounded" />
-                    <div className="h-2 w-16 bg-[var(--background)] rounded" />
+                    <Skeleton className="h-3 w-28" />
+                    <Skeleton className="h-2 w-16" />
                   </div>
                 </div>
-                <div className="h-3 w-36 bg-[var(--background)] rounded" />
-                <div className="h-3 w-8 bg-[var(--background)] rounded" />
-                <div className="h-5 w-16 bg-[var(--background)] rounded-full" />
-                <div className="h-3 w-20 bg-[var(--background)] rounded" />
-                <div className="h-3 w-20 bg-[var(--background)] rounded" />
-                <div className="h-7 w-24 bg-[var(--background)] rounded-lg" />
+                <Skeleton className="h-3 w-36" />
+                <Skeleton className="h-3 w-8" />
+                <Skeleton className="h-5 w-16" rounded="rounded-full" />
+                <Skeleton className="h-3 w-20" />
+                <Skeleton className="h-3 w-20" />
+                <Skeleton className="h-7 w-24" rounded="rounded-lg" />
               </div>
             ))}
           </div>
@@ -175,18 +176,18 @@ export default function UsersTab() {
               <div key={i} className="p-3.5 rounded-xl border border-[var(--border)] bg-[var(--card)] space-y-2.5">
                 <div className="flex items-start justify-between gap-2">
                   <div className="flex items-center gap-2.5">
-                    <div className="w-8 h-8 rounded-lg bg-[var(--background)]" />
+                    <Skeleton className="w-8 h-8" rounded="rounded-lg" />
                     <div className="space-y-1">
-                      <div className="h-3 w-28 bg-[var(--background)] rounded" />
-                      <div className="h-2.5 w-40 bg-[var(--background)] rounded" />
+                      <Skeleton className="h-3 w-28" />
+                      <Skeleton className="h-2.5 w-40" />
                     </div>
                   </div>
-                  <div className="h-6 w-16 bg-[var(--background)] rounded-lg" />
+                  <Skeleton className="h-6 w-16" rounded="rounded-lg" />
                 </div>
                 <div className="flex justify-between pt-2 border-t border-[var(--border)]/40">
-                  <div className="h-2.5 w-16 bg-[var(--background)] rounded" />
-                  <div className="h-2.5 w-20 bg-[var(--background)] rounded" />
-                  <div className="h-2.5 w-20 bg-[var(--background)] rounded" />
+                  <Skeleton className="h-2.5 w-16" />
+                  <Skeleton className="h-2.5 w-20" />
+                  <Skeleton className="h-2.5 w-20" />
                 </div>
               </div>
             ))}

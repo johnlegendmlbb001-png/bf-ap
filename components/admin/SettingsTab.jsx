@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import apiClient from "@/utils/apiClient";
 import InfoTooltip from "@/components/UI/InfoTooltip";
+import { Skeleton } from "@/components/UI/Skeleton";
 
 const PROVIDER_OPTIONS = [
     {
@@ -178,11 +179,11 @@ const SettingsTab = () => {
 
     if (loading) {
         return (
-            <div className="space-y-6 max-w-2xl animate-pulse">
+            <div className="space-y-6 max-w-2xl">
                 {/* Header Skeleton */}
                 <div className="space-y-2">
-                    <div className="h-5 w-40 bg-[var(--card)] rounded-md" />
-                    <div className="h-3 w-64 bg-[var(--card)]/60 rounded-md" />
+                    <Skeleton className="h-5 w-40" rounded="rounded-md" />
+                    <Skeleton className="h-3 w-64" rounded="rounded-md" />
                 </div>
 
                 {/* Toggles Card Skeleton */}
@@ -190,10 +191,10 @@ const SettingsTab = () => {
                     {[1, 2, 3, 4].map((i) => (
                         <div key={i} className="p-3.5 sm:p-4 flex items-center justify-between gap-4">
                             <div className="flex items-center gap-2">
-                                <div className="h-4 w-32 sm:w-44 bg-[var(--background)] rounded-md" />
-                                <div className="w-4 h-4 rounded-full bg-[var(--background)]" />
+                                <Skeleton className="h-4 w-32 sm:w-44" rounded="rounded-md" />
+                                <Skeleton className="w-4 h-4" rounded="rounded-full" />
                             </div>
-                            <div className="h-5 w-9 rounded-full bg-[var(--background)] shrink-0" />
+                            <Skeleton className="h-5 w-9 shrink-0" rounded="rounded-full" />
                         </div>
                     ))}
                 </div>
@@ -201,17 +202,17 @@ const SettingsTab = () => {
                 {/* Providers Skeleton */}
                 <div className="space-y-3 pt-2">
                     <div className="flex items-center gap-2">
-                        <div className="h-4 w-48 bg-[var(--card)] rounded-md" />
-                        <div className="w-4 h-4 rounded-full bg-[var(--card)]" />
+                        <Skeleton className="h-4 w-48" rounded="rounded-md" />
+                        <Skeleton className="w-4 h-4" rounded="rounded-full" />
                     </div>
                     <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
                         {[1, 2, 3].map((i) => (
                             <div key={i} className="p-3 rounded-xl border border-[var(--border)] bg-[var(--card)] flex items-center justify-between">
                                 <div className="flex items-center gap-2">
-                                    <div className="w-2.5 h-2.5 rounded-full bg-[var(--background)] shrink-0" />
-                                    <div className="h-3.5 w-20 bg-[var(--background)] rounded-md" />
+                                    <Skeleton className="w-2.5 h-2.5 shrink-0" rounded="rounded-full" />
+                                    <Skeleton className="h-3.5 w-20" rounded="rounded-md" />
                                 </div>
-                                <div className="h-4 w-10 bg-[var(--background)] rounded-md" />
+                                <Skeleton className="h-4 w-10" rounded="rounded-md" />
                             </div>
                         ))}
                     </div>

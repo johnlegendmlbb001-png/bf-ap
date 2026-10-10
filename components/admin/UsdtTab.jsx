@@ -7,6 +7,7 @@ import { motion } from "framer-motion";
 import apiClient from "@/utils/apiClient";
 import AdminPagination from "@/components/admin/common/AdminPagination";
 import AdminSearchInput from "@/components/admin/common/AdminSearchInput";
+import { Skeleton } from "@/components/UI/Skeleton";
 
 export default function UsdtTab() {
   const [deposits, setDeposits] = useState([]);
@@ -195,23 +196,23 @@ export default function UsdtTab() {
       </div>
 
       {loading ? (
-        <div className="space-y-2.5 animate-pulse">
+        <div className="space-y-2.5">
           {/* Desktop Skeleton */}
           <div className="hidden md:block rounded-2xl overflow-hidden border border-[var(--border)]/60 bg-[var(--card)]">
             <div className="h-11 bg-[var(--background)] border-b border-[var(--border)]/60" />
             {[1, 2, 3, 4, 5].map((i) => (
               <div key={i} className="px-5 py-4 flex items-center justify-between border-b border-[var(--border)]/40 gap-4">
                 <div className="space-y-1">
-                  <div className="h-3.5 w-32 bg-[var(--background)] rounded" />
-                  <div className="h-2.5 w-24 bg-[var(--background)] rounded" />
+                  <Skeleton className="h-3.5 w-32" />
+                  <Skeleton className="h-2.5 w-24" />
                 </div>
                 <div className="space-y-1">
-                  <div className="h-4 w-20 bg-[var(--background)] rounded" />
-                  <div className="h-2.5 w-14 bg-[var(--background)] rounded" />
+                  <Skeleton className="h-4 w-20" />
+                  <Skeleton className="h-2.5 w-14" />
                 </div>
-                <div className="h-5 w-28 bg-[var(--background)] rounded" />
-                <div className="h-3 w-20 bg-[var(--background)] rounded" />
-                <div className="h-8 w-16 bg-[var(--background)] rounded-lg ml-auto" />
+                <Skeleton className="h-5 w-28" />
+                <Skeleton className="h-3 w-20" />
+                <Skeleton className="h-8 w-16 ml-auto" rounded="rounded-lg" />
               </div>
             ))}
           </div>
@@ -222,13 +223,13 @@ export default function UsdtTab() {
               <div key={i} className="p-3 rounded-xl border border-[var(--border)]/40 bg-[var(--card)] space-y-2.5">
                 <div className="flex justify-between items-start">
                   <div className="space-y-1">
-                    <div className="h-3.5 w-28 bg-[var(--background)] rounded" />
-                    <div className="h-2.5 w-20 bg-[var(--background)] rounded" />
+                    <Skeleton className="h-3.5 w-28" />
+                    <Skeleton className="h-2.5 w-20" />
                   </div>
-                  <div className="h-4 w-16 bg-[var(--background)] rounded" />
+                  <Skeleton className="h-4 w-16" />
                 </div>
-                <div className="h-8 bg-[var(--background)] rounded-lg" />
-                <div className="h-4 w-24 bg-[var(--background)] rounded" />
+                <Skeleton className="h-8 w-full" rounded="rounded-lg" />
+                <Skeleton className="h-4 w-24" />
               </div>
             ))}
           </div>

@@ -16,6 +16,7 @@ import {
 import { formatPrice } from "@/utils/currency";
 import apiClient from "@/utils/apiClient";
 import InfoTooltip from "@/components/UI/InfoTooltip";
+import { Skeleton } from "@/components/UI/Skeleton";
 
 export default function ApiKeysTab() {
     const [keys, setKeys]         = useState([]);
@@ -107,23 +108,23 @@ export default function ApiKeysTab() {
 
             {/* Content */}
             {loading ? (
-                <div className="space-y-3 animate-pulse">
+                <div className="space-y-3">
                     {[1, 2, 3].map((i) => (
                         <div key={i} className="p-4 rounded-xl border border-[var(--border)] bg-[var(--card)] space-y-3">
                             <div className="flex items-center justify-between">
                                 <div className="flex items-center gap-2.5">
-                                    <div className="w-8 h-8 rounded-lg bg-[var(--background)]" />
+                                    <Skeleton className="w-8 h-8" rounded="rounded-lg" />
                                     <div className="space-y-1.5">
-                                        <div className="h-4 w-32 bg-[var(--background)] rounded" />
-                                        <div className="h-3 w-48 bg-[var(--background)] rounded" />
+                                        <Skeleton className="h-4 w-32" />
+                                        <Skeleton className="h-3 w-48" />
                                     </div>
                                 </div>
-                                <div className="h-4 w-14 bg-[var(--background)] rounded-full" />
+                                <Skeleton className="h-4 w-14" rounded="rounded-full" />
                             </div>
-                            <div className="h-2 w-full bg-[var(--background)] rounded-full" />
+                            <Skeleton className="h-2 w-full" rounded="rounded-full" />
                             <div className="flex gap-2 pt-1">
-                                <div className="flex-1 h-8 rounded-lg bg-[var(--background)]" />
-                                <div className="flex-1 h-8 rounded-lg bg-[var(--background)]" />
+                                <Skeleton className="flex-1 h-8" rounded="rounded-lg" />
+                                <Skeleton className="flex-1 h-8" rounded="rounded-lg" />
                             </div>
                         </div>
                     ))}

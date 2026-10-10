@@ -17,6 +17,7 @@ import {
 import { formatPrice } from "@/utils/currency";
 import apiClient from "@/utils/apiClient";
 import dynamic from "next/dynamic";
+import { Skeleton } from "@/components/UI/Skeleton";
 
 const HourlyTrafficHeatmap = dynamic(
     () => import("@/components/Dashboard/AnalyticsCharts").then((mod) => mod.HourlyTrafficHeatmap),
@@ -147,30 +148,30 @@ export default function DashboardTab() {
             </div>
 
             {loading && !data.totalRevenue ? (
-                <div className="space-y-4 animate-pulse">
+                <div className="space-y-4">
                     {/* Top 3 Command Cards Skeleton */}
                     <div className="grid grid-cols-1 lg:grid-cols-3 gap-3">
                         {[1, 2, 3].map((i) => (
                             <div key={i} className="p-4 rounded-xl bg-[var(--card)] border border-[var(--border)] space-y-3.5">
                                 <div className="flex items-center justify-between pb-2.5 border-b border-[var(--border)]/70">
-                                    <div className="h-3.5 w-36 bg-[var(--background)] rounded-md" />
-                                    <div className="h-4 w-16 bg-[var(--background)] rounded-full" />
+                                    <Skeleton className="h-3.5 w-36" rounded="rounded-md" />
+                                    <Skeleton className="h-4 w-16" rounded="rounded-full" />
                                 </div>
                                 <div className="grid grid-cols-2 gap-3 py-1">
                                     <div className="space-y-2">
-                                        <div className="h-2.5 w-16 bg-[var(--background)] rounded" />
-                                        <div className="h-6 w-24 bg-[var(--background)] rounded-md" />
-                                        <div className="h-2.5 w-20 bg-[var(--background)] rounded" />
+                                        <Skeleton className="h-2.5 w-16" />
+                                        <Skeleton className="h-6 w-24" rounded="rounded-md" />
+                                        <Skeleton className="h-2.5 w-20" />
                                     </div>
                                     <div className="space-y-2">
-                                        <div className="h-2.5 w-16 bg-[var(--background)] rounded" />
-                                        <div className="h-6 w-24 bg-[var(--background)] rounded-md" />
-                                        <div className="h-2.5 w-16 bg-[var(--background)] rounded" />
+                                        <Skeleton className="h-2.5 w-16" />
+                                        <Skeleton className="h-6 w-24" rounded="rounded-md" />
+                                        <Skeleton className="h-2.5 w-16" />
                                     </div>
                                 </div>
                                 <div className="grid grid-cols-2 gap-2 pt-2 border-t border-[var(--border)]/70">
-                                    <div className="h-8 bg-[var(--background)] rounded-lg" />
-                                    <div className="h-8 bg-[var(--background)] rounded-lg" />
+                                    <Skeleton className="h-8 w-full" rounded="rounded-lg" />
+                                    <Skeleton className="h-8 w-full" rounded="rounded-lg" />
                                 </div>
                             </div>
                         ))}
@@ -179,12 +180,12 @@ export default function DashboardTab() {
                     {/* Middle Row Skeleton */}
                     <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
                         <div className="p-4 rounded-xl bg-[var(--card)] border border-[var(--border)] space-y-3">
-                            <div className="h-4 w-32 bg-[var(--background)] rounded" />
-                            <div className="h-44 bg-[var(--background)] rounded-xl" />
+                            <Skeleton className="h-4 w-32" />
+                            <Skeleton className="h-44 w-full" rounded="rounded-xl" />
                         </div>
                         <div className="p-4 rounded-xl bg-[var(--card)] border border-[var(--border)] space-y-3">
-                            <div className="h-4 w-32 bg-[var(--background)] rounded" />
-                            <div className="h-44 bg-[var(--background)] rounded-xl" />
+                            <Skeleton className="h-4 w-32" />
+                            <Skeleton className="h-44 w-full" rounded="rounded-xl" />
                         </div>
                     </div>
                 </div>
