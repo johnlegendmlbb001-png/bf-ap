@@ -10,6 +10,7 @@ import CopyButton from "@/components/UI/CopyButton";
 import AdminPagination from "@/components/admin/common/AdminPagination";
 import AdminSearchInput from "@/components/admin/common/AdminSearchInput";
 import { formatDate, formatTime, formatDateTime } from "@/utils/dateTime";
+import { ADMIN_ACTIONS, ADMIN_COLUMNS } from "@/utils/strings";
 
 const ALLOWED_TAGS = ["premium", "rare", "new", "loyal", "vip", "special"];
 
@@ -201,10 +202,10 @@ export default function UsersTab() {
                   <SortTh field="name"        label="User" />
                   <th className="px-4 py-3 font-medium text-[var(--muted)]">Contact</th>
                   <SortTh field="totalOrders" label="Orders" />
-                  <th className="px-4 py-3 font-medium text-[var(--muted)]">Role</th>
+                  <th className="px-4 py-3 font-medium text-[var(--muted)]">{ADMIN_COLUMNS.ROLE}</th>
                   <SortTh field="joinDate"    label="Joined" />
-                  <SortTh field="lastLogin"   label="Last Active" />
-                  <th className="px-4 py-3 font-medium text-[var(--muted)] text-right">Actions</th>
+                  <SortTh field="lastLogin"   label={ADMIN_COLUMNS.LAST_ACTIVE} />
+                  <th className="px-4 py-3 font-medium text-[var(--muted)] text-right">{ADMIN_COLUMNS.ACTIONS}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-[var(--border)] bg-[var(--card)]">
@@ -228,7 +229,7 @@ export default function UsersTab() {
                       <div className="flex items-center gap-1.5">
                         <p className="text-[var(--foreground)] font-medium">{u.email}</p>
                         {u.email && (
-                          <CopyButton text={u.email} variant="icon" iconSize={11} className="p-1 text-[var(--muted)] hover:text-[var(--accent)]" title="Copy Gmail" />
+                          <CopyButton text={u.email} variant="icon" iconSize={11} className="p-1 text-[var(--muted)] hover:text-[var(--accent)]" title={ADMIN_ACTIONS.COPY_GMAIL} />
                         )}
                       </div>
                       <p className="text-[10px] text-[var(--muted)]">{u.phone || "No phone"}</p>
@@ -286,7 +287,7 @@ export default function UsersTab() {
                       <div className="flex items-center gap-1 text-[10px] font-mono text-[var(--muted)]">
                         <span className="truncate">{u.email}</span>
                         {u.email && (
-                          <CopyButton text={u.email} variant="icon" iconSize={10} className="p-0.5 text-[var(--muted)] hover:text-[var(--accent)]" title="Copy Gmail" />
+                          <CopyButton text={u.email} variant="icon" iconSize={10} className="p-0.5 text-[var(--muted)] hover:text-[var(--accent)]" title={ADMIN_ACTIONS.COPY_GMAIL} />
                         )}
                       </div>
                       <p className="text-[10px] text-[var(--muted)] font-mono truncate">ID: {u.userId}</p>

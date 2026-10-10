@@ -2,6 +2,7 @@
 
 import React, { useEffect } from "react";
 import { Search, X, Filter } from "lucide-react";
+import { ADMIN_ACTIONS } from "@/utils/strings";
 
 export default function AdminSearchInput({
   value,
@@ -13,7 +14,7 @@ export default function AdminSearchInput({
   maxWidth = "max-w-md",
   onFilter,
   hasActiveFilter = false,
-  filterTitle = "Filter"
+  filterTitle = ADMIN_ACTIONS.FILTER
 }) {
   // If parent wants debounced updates directly via callback
   useEffect(() => {
@@ -50,8 +51,8 @@ export default function AdminSearchInput({
             type="button"
             onClick={handleClear}
             className="text-[var(--muted)] hover:text-[var(--foreground)] p-1 rounded-full hover:bg-[var(--foreground)]/5 transition-colors"
-            title="Clear search"
-            aria-label="Clear search"
+            title={ADMIN_ACTIONS.CLEAR_SEARCH}
+            aria-label={ADMIN_ACTIONS.CLEAR_SEARCH}
           >
             <X size={12} />
           </button>

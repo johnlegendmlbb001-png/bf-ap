@@ -18,6 +18,7 @@ import apiClient from "@/utils/apiClient";
 import CopyButton from "@/components/UI/CopyButton";
 import AdminPagination from "@/components/admin/common/AdminPagination";
 import AdminSearchInput from "@/components/admin/common/AdminSearchInput";
+import { ADMIN_ACTIONS, ADMIN_COLUMNS } from "@/utils/strings";
 
 export default function TransactionsTab() {
   const [transactions, setTransactions] = useState([]);
@@ -127,13 +128,13 @@ export default function TransactionsTab() {
             <table className="w-full text-left text-xs">
               <thead className="bg-[var(--background)]/80 border-b border-[var(--border)] text-[9px] uppercase font-bold tracking-wider text-[var(--muted)]">
                 <tr>
-                  <th className="px-3 py-2 font-semibold">Time</th>
-                  <th className="px-3 py-2 font-semibold">Order ID</th>
-                  <th className="px-3 py-2 font-semibold">User (Gmail)</th>
+                  <th className="px-3 py-2 font-semibold">{ADMIN_COLUMNS.DATE_AND_TIME}</th>
+                  <th className="px-3 py-2 font-semibold">{ADMIN_COLUMNS.ORDER_ID}</th>
+                  <th className="px-3 py-2 font-semibold">{ADMIN_COLUMNS.USER_GMAIL}</th>
                   <th className="px-3 py-2 font-semibold">Game</th>
-                  <th className="px-3 py-2 font-semibold">Status</th>
+                  <th className="px-3 py-2 font-semibold">{ADMIN_COLUMNS.STATUS}</th>
                   <th className="px-3 py-2 font-semibold">Method</th>
-                  <th className="px-3 py-2 font-semibold text-right">Amount</th>
+                  <th className="px-3 py-2 font-semibold text-right">{ADMIN_COLUMNS.AMOUNT}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-[var(--border)]">
@@ -166,7 +167,7 @@ export default function TransactionsTab() {
                             variant="icon"
                             iconSize={9}
                             className="p-0.5 text-[var(--muted)] hover:text-[var(--accent)]"
-                            title="Copy Order ID"
+                            title={ADMIN_ACTIONS.COPY_ORDER_ID}
                           />
                         </div>
                       </td>
@@ -183,7 +184,7 @@ export default function TransactionsTab() {
                               variant="icon"
                               iconSize={9}
                               className="p-0.5 text-[var(--muted)] hover:text-[var(--accent)]"
-                              title="Copy Gmail"
+                              title={ADMIN_ACTIONS.COPY_GMAIL}
                               copiedLabel="Copied!"
                             />
                           )}
@@ -260,7 +261,7 @@ export default function TransactionsTab() {
                           variant="icon"
                           iconSize={9}
                           className="p-0.5 text-[var(--muted)] hover:text-[var(--accent)]"
-                          title="Copy Order ID"
+                          title={ADMIN_ACTIONS.COPY_ORDER_ID}
                         />
                       </div>
                     </div>
@@ -286,7 +287,7 @@ export default function TransactionsTab() {
                             variant="icon"
                             iconSize={9}
                             className="p-0.5 text-[var(--muted)] hover:text-[var(--accent)]"
-                            title="Copy Gmail"
+                            title={ADMIN_ACTIONS.COPY_GMAIL}
                           />
                         )}
                       </div>
@@ -342,6 +343,7 @@ export default function TransactionsTab() {
               <button
                 onClick={() => setSelectedTx(null)}
                 className="p-1 rounded-md hover:bg-[var(--foreground)]/5 text-[var(--muted)] transition-colors"
+                title={ADMIN_ACTIONS.CLOSE}
               >
                 <X size={15} />
               </button>
@@ -350,7 +352,7 @@ export default function TransactionsTab() {
             <div className="flex-1 overflow-y-auto p-3.5 space-y-3">
               <div className="p-2.5 rounded-lg bg-[var(--background)] border border-[var(--border)] flex items-center justify-between">
                 <div>
-                  <p className="text-[9px] text-[var(--muted)] uppercase font-semibold tracking-wider">Amount</p>
+                  <p className="text-[9px] text-[var(--muted)] uppercase font-semibold tracking-wider">{ADMIN_COLUMNS.AMOUNT}</p>
                   <p className="text-sm font-bold text-emerald-500 font-mono">{formatPrice(selectedTx.price)}</p>
                 </div>
                 {(() => {

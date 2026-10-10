@@ -20,6 +20,7 @@ import apiClient from "@/utils/apiClient";
 import CopyButton from "@/components/UI/CopyButton";
 import AdminPagination from "@/components/admin/common/AdminPagination";
 import AdminSearchInput from "@/components/admin/common/AdminSearchInput";
+import { ADMIN_ACTIONS, ADMIN_COLUMNS } from "@/utils/strings";
 
 export default function OrdersTab() {
   const [orders, setOrders] = useState([]);
@@ -446,13 +447,13 @@ export default function OrdersTab() {
             <table className="w-full text-left text-xs">
               <thead className="bg-[var(--background)]/80 border-b border-[var(--border)] text-[9px] uppercase font-bold tracking-wider text-[var(--muted)]">
                 <tr>
-                  <th className="px-3 py-2 font-semibold">Game & Order</th>
-                  <th className="px-3 py-2 font-semibold">Date & Time</th>
-                  <th className="px-3 py-2 font-semibold">User (Gmail)</th>
-                  <th className="px-3 py-2 font-semibold">Item Name</th>
-                  <th className="px-3 py-2 font-semibold">Payment</th>
-                  <th className="px-3 py-2 font-semibold">Price</th>
-                  <th className="px-3 py-2 font-semibold text-right">Status</th>
+                  <th className="px-3 py-2 font-semibold">{ADMIN_COLUMNS.GAME_AND_ORDER}</th>
+                  <th className="px-3 py-2 font-semibold">{ADMIN_COLUMNS.DATE_AND_TIME}</th>
+                  <th className="px-3 py-2 font-semibold">{ADMIN_COLUMNS.USER_GMAIL}</th>
+                  <th className="px-3 py-2 font-semibold">{ADMIN_COLUMNS.ITEM_NAME}</th>
+                  <th className="px-3 py-2 font-semibold">{ADMIN_COLUMNS.PAYMENT}</th>
+                  <th className="px-3 py-2 font-semibold">{ADMIN_COLUMNS.PRICE}</th>
+                  <th className="px-3 py-2 font-semibold text-right">{ADMIN_COLUMNS.STATUS}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-[var(--border)]">
@@ -481,7 +482,7 @@ export default function OrdersTab() {
                               variant="icon"
                               iconSize={9}
                               className="p-0.5 text-[var(--muted)] hover:text-[var(--accent)]"
-                              title="Copy Order ID"
+                              title={ADMIN_ACTIONS.COPY_ORDER_ID}
                             />
                           </div>
                         </div>
@@ -506,7 +507,7 @@ export default function OrdersTab() {
                             variant="icon"
                             iconSize={9}
                             className="p-0.5 text-[var(--muted)] hover:text-[var(--accent)]"
-                            title="Copy Gmail"
+                            title={ADMIN_ACTIONS.COPY_GMAIL}
                             copiedLabel="Copied!"
                           />
                         )}
@@ -521,7 +522,7 @@ export default function OrdersTab() {
                             variant="icon"
                             iconSize={8}
                             className="p-0.5 text-[var(--muted)] hover:text-[var(--foreground)]"
-                            title="Copy Player ID"
+                            title={ADMIN_ACTIONS.COPY_PLAYER_ID}
                           />
                         )}
                       </div>
@@ -597,7 +598,7 @@ export default function OrdersTab() {
                         variant="icon"
                         iconSize={9}
                         className="p-0.5 text-[var(--muted)] hover:text-[var(--accent)]"
-                        title="Copy Order ID"
+                        title={ADMIN_ACTIONS.COPY_ORDER_ID}
                       />
                     </div>
                   </div>
@@ -631,7 +632,7 @@ export default function OrdersTab() {
                           variant="icon"
                           iconSize={9}
                           className="p-0.5 text-[var(--muted)] hover:text-[var(--accent)]"
-                          title="Copy Gmail"
+                          title={ADMIN_ACTIONS.COPY_GMAIL}
                           copiedLabel="Copied!"
                         />
                       )}
@@ -645,7 +646,7 @@ export default function OrdersTab() {
                           variant="icon"
                           iconSize={8}
                           className="p-0.5 text-[var(--muted)]"
-                          title="Copy Player ID"
+                          title={ADMIN_ACTIONS.COPY_PLAYER_ID}
                         />
                       )}
                     </div>
@@ -697,13 +698,14 @@ export default function OrdersTab() {
               <div>
                 <div className="flex items-center gap-1 font-mono text-[10px] text-[var(--accent)] font-semibold">
                   <span>#{selectedOrder.orderId}</span>
-                  <CopyButton text={selectedOrder.orderId} variant="icon" iconSize={9} title="Copy Order ID" />
+                  <CopyButton text={selectedOrder.orderId} variant="icon" iconSize={9} title={ADMIN_ACTIONS.COPY_ORDER_ID} />
                 </div>
-                <h3 className="text-xs font-bold text-[var(--foreground)]">Order Details</h3>
+                <h3 className="text-xs font-bold text-[var(--foreground)]">{ADMIN_COLUMNS.ORDER_ID} {ADMIN_COLUMNS.DETAILS}</h3>
               </div>
               <button
                 onClick={() => setSelectedOrder(null)}
                 className="p-1 rounded-md hover:bg-[var(--foreground)]/5 text-[var(--muted)] transition-colors"
+                title={ADMIN_ACTIONS.CLOSE}
               >
                 <X size={15} />
               </button>
@@ -712,7 +714,7 @@ export default function OrdersTab() {
             <div className="flex-1 overflow-y-auto p-3.5 space-y-3">
               <div className="p-2.5 rounded-lg bg-[var(--background)] border border-[var(--border)] flex items-center justify-between">
                 <div>
-                  <p className="text-[9px] text-[var(--muted)] uppercase font-semibold tracking-wider">Amount</p>
+                  <p className="text-[9px] text-[var(--muted)] uppercase font-semibold tracking-wider">{ADMIN_COLUMNS.AMOUNT}</p>
                   <p className="text-sm font-bold text-emerald-500 font-mono">{formatPrice(selectedOrder.price)}</p>
                 </div>
                 <StatusDropdown
@@ -728,26 +730,26 @@ export default function OrdersTab() {
               <div className="space-y-2 pt-0.5">
                 {[
                   ["Game", selectedOrder.gameSlug],
-                  ["Item Name", selectedOrder.itemName],
+                  [ADMIN_COLUMNS.ITEM_NAME, selectedOrder.itemName],
                   ["Player Name", selectedOrder.playerName || "N/A"],
-                  ["Player ID", selectedOrder.playerId],
+                  [ADMIN_COLUMNS.PLAYER_ID, selectedOrder.playerId],
                   ["Server/Zone", selectedOrder.zoneId || "GLOBAL"],
                   ["Payment Method", selectedOrder.paymentMethod],
                   ["Payment Status", selectedOrder.paymentStatus],
                   ["Delivery Status", selectedOrder.topupStatus],
                   ["Email", selectedOrder.email || "GUEST"],
                   ["Phone", selectedOrder.phone || "N/A"],
-                  ["Date & Time", formatDateTime(selectedOrder.createdAt)],
+                  [ADMIN_COLUMNS.DATE_AND_TIME, formatDateTime(selectedOrder.createdAt)],
                 ].map(([label, val]) => (
                   <div key={label} className="flex justify-between items-baseline gap-2 pb-1.5 border-b border-[var(--border)]/60 text-xs">
                     <span className="text-[10px] text-[var(--muted)] shrink-0">{label}</span>
                     <div className="flex items-center gap-1 truncate text-right">
                       <span className="text-[11px] font-medium text-[var(--foreground)] truncate">{val}</span>
                       {label === "Email" && selectedOrder.email && (
-                        <CopyButton text={selectedOrder.email} variant="icon" iconSize={9} title="Copy Gmail" />
+                        <CopyButton text={selectedOrder.email} variant="icon" iconSize={9} title={ADMIN_ACTIONS.COPY_GMAIL} />
                       )}
-                      {label === "Player ID" && selectedOrder.playerId && (
-                        <CopyButton text={selectedOrder.playerId} variant="icon" iconSize={9} title="Copy Player ID" />
+                      {label === ADMIN_COLUMNS.PLAYER_ID && selectedOrder.playerId && (
+                        <CopyButton text={selectedOrder.playerId} variant="icon" iconSize={9} title={ADMIN_ACTIONS.COPY_PLAYER_ID} />
                       )}
                     </div>
                   </div>

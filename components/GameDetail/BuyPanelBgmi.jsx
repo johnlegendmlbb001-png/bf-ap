@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { FiArrowRight, FiShield } from "react-icons/fi";
 import { formatPrice } from "@/utils/currency";
+import { CHECKOUT_ACTIONS, CHECKOUT_LABELS } from "@/utils/strings";
 
 export default function BuyPanelBgmi({
   activeItem,
@@ -53,7 +54,7 @@ export default function BuyPanelBgmi({
 
             <div className="flex flex-col min-w-0">
               <div className="flex items-center gap-1.5">
-                <span className="text-[10px] text-[var(--muted)] font-medium hidden xs:inline">Selected:</span>
+                <span className="text-[10px] text-[var(--muted)] font-medium hidden xs:inline">{CHECKOUT_LABELS.SELECTED}</span>
                 <h3 className="text-xs sm:text-sm font-semibold text-[var(--foreground)] truncate leading-tight">
                   {activeItem.itemName}
                 </h3>
@@ -75,7 +76,7 @@ export default function BuyPanelBgmi({
           <div className="flex items-center gap-3 shrink-0">
             <div className="hidden md:flex items-center gap-1 text-[var(--muted)]">
               <FiShield size={11} className="text-emerald-500" />
-              <span className="text-[10px] font-medium">Secure Checkout</span>
+              <span className="text-[10px] font-medium">{CHECKOUT_ACTIONS.SECURE_CHECKOUT}</span>
             </div>
 
             <button
@@ -92,10 +93,10 @@ export default function BuyPanelBgmi({
               {redirecting ? (
                 <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
               ) : isUnavailable ? (
-                <span>{gameAvailablity === false ? "Unavailable" : "Out of Stock"}</span>
+                <span>{gameAvailablity === false ? CHECKOUT_LABELS.UNAVAILABLE : CHECKOUT_LABELS.OUT_OF_STOCK}</span>
               ) : (
                 <>
-                  <span>Order Now</span>
+                  <span>{CHECKOUT_ACTIONS.ORDER_NOW}</span>
                   <FiArrowRight size={14} />
                 </>
               )}

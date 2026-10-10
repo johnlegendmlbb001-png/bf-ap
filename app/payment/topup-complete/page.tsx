@@ -13,6 +13,7 @@ import {
   FaHistory,
 } from "react-icons/fa";
 import { formatPrice } from "@/utils/currency";
+import { CHECKOUT_LABELS } from "@/utils/strings";
 
 
 // --- Types ---
@@ -113,7 +114,7 @@ export default function TopupComplete() {
       if (result.success) {
         if (isMounted) {
           setStatus("success");
-          setMessage("Payment successful!");
+          setMessage(CHECKOUT_LABELS.PAYMENT_SUCCESSFUL);
           localStorage.removeItem("pending_topup_order");
           fetchOrderDetails(orderId);
           // Trigger confetti dynamically!
@@ -145,7 +146,7 @@ export default function TopupComplete() {
       } else {
         if (isMounted) {
           setStatus("failed");
-          setMessage("Verification Timeout");
+          setMessage(CHECKOUT_LABELS.VERIFICATION_TIMEOUT);
         }
       }
     };
@@ -265,7 +266,7 @@ export default function TopupComplete() {
                       <FaCheckCircle className="text-3xl text-white" />
                     </motion.div>
                     <motion.h1 variants={itemVariants} className="text-2xl font-black italic uppercase tracking-tighter text-emerald-500 mb-1">
-                      TOP-UP SUCCESSFUL
+                      {CHECKOUT_LABELS.TOP_UP_SUCCESSFUL}
                     </motion.h1>
                     <motion.p variants={itemVariants} className="text-[var(--muted)] text-xs">
                       Your order has been completed successfully.
@@ -278,13 +279,13 @@ export default function TopupComplete() {
                     className="w-full bg-[var(--muted)]/5 border border-[var(--border)] rounded-xl p-4 mb-6 space-y-3"
                   >
                     <div className="flex justify-between items-center text-[10px]">
-                      <span className="text-[var(--muted)] font-medium uppercase tracking-wider">Transaction Details</span>
+                      <span className="text-[var(--muted)] font-medium uppercase tracking-wider">{CHECKOUT_LABELS.TRANSACTION_DETAILS}</span>
                       <span className="bg-[var(--accent)]/10 text-[var(--accent)] px-2 py-0.5 rounded font-mono">VERIFIED</span>
                     </div>
 
                     <div className="grid grid-cols-2 gap-3">
                       <div className="space-y-0.5">
-                        <p className="text-[9px] text-[var(--muted)] uppercase font-bold tracking-widest">Order ID</p>
+                        <p className="text-[9px] text-[var(--muted)] uppercase font-bold tracking-widest">{CHECKOUT_LABELS.ORDER_ID}</p>
                         <p className="text-xs font-mono truncate">{orderId || "---"}</p>
                       </div>
                       <div className="space-y-0.5">
@@ -292,7 +293,7 @@ export default function TopupComplete() {
                         <p className="text-xs font-bold truncate">{orderData?.itemName || "Digital Product"}</p>
                       </div>
                       <div className="space-y-0.5">
-                        <p className="text-[9px] text-[var(--muted)] uppercase font-bold tracking-widest">Player ID</p>
+                        <p className="text-[9px] text-[var(--muted)] uppercase font-bold tracking-widest">{CHECKOUT_LABELS.PLAYER_ID}</p>
                         <p className="text-xs font-mono">{orderData?.playerId || "---"}</p>
                       </div>
                       <div className="space-y-0.5">
