@@ -171,6 +171,7 @@ export async function GET() {
       "value-pass-ml838",
       "roblox7",
        "mlbbph643",
+       "flash-weekly621"
 
     ];
 
