@@ -1,5 +1,6 @@
 import { FiUser, FiGlobe, FiInfo, FiArrowRight, FiChevronDown, FiUserCheck } from "react-icons/fi";
 import RecentVerifiedPlayers from "../../../../region/RecentVerifiedPlayers";
+import Spinner from "@/components/UI/Spinner";
 
 export default function ValidationStep({
   game,
@@ -126,7 +127,7 @@ export default function ValidationStep({
         >
           {loading ? (
             <span className="flex items-center gap-2">
-              <span className="w-3.5 h-3.5 border-2 border-white border-t-transparent rounded-full animate-spin" />
+              <Spinner size="xs" color="white" />
               <span>Verifying...</span>
             </span>
           ) : (

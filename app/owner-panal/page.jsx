@@ -18,6 +18,7 @@ import { useAuthStore } from "@/store/useAuthStore";
 import ThemeToggle from "@/components/ThemeToggle/ThemeToggle";
 import { useTheme } from "@/hooks/useTheme";
 import { getUsdRate, roundToCents } from "@/utils/currency";
+import Spinner from "@/components/UI/Spinner";
 
 const LoadingFallback = () => (
   <div className="space-y-4 max-w-4xl p-2 animate-pulse">
@@ -235,7 +236,7 @@ export default function AdminPanelPage() {
   if (authLoading) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-[var(--background)]">
-        <div className="w-8 h-8 border-[3px] border-[var(--accent)] border-t-transparent rounded-full animate-spin" />
+        <Spinner size="lg" color="accent" />
       </div>
     );
   }

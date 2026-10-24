@@ -7,6 +7,7 @@ import { FiCreditCard, FiSmartphone, FiCheck, FiShield } from "react-icons/fi";
 import { Wallet } from "lucide-react";
 import { formatPrice } from "@/utils/currency";
 import apiClient from "@/utils/apiClient";
+import Spinner from "@/components/UI/Spinner";
 
 export default function ReviewAndPaymentStep({
   game,
@@ -257,7 +258,7 @@ export default function ReviewAndPaymentStep({
             >
               {isRedirecting ? (
                 <span className="flex items-center gap-2">
-                  <span className="w-3.5 h-3.5 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                  <Spinner size="xs" color="white" />
                   <span>Processing...</span>
                 </span>
               ) : (

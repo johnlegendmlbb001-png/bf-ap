@@ -13,6 +13,7 @@ import {
     Pie,
     Cell
 } from "recharts";
+import Spinner from "@/components/UI/Spinner";
 import {
     ArrowDownLeft, ArrowUpRight, BarChart3, TrendingUp, Flame,
     Sunrise, Sun, Sunset, Moon, Clock
@@ -43,7 +44,7 @@ export function ActivityLineChart({ chartData, loading }) {
     if (loading) {
         return (
             <div className="w-full h-full flex items-center justify-center">
-                <div className="w-6 h-6 border-2 border-[var(--accent)] border-t-transparent rounded-full animate-spin"></div>
+                <Spinner size="md" color="accent" />
             </div>
         );
     }

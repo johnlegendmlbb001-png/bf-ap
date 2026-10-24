@@ -5,6 +5,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import Link from "next/link";
 import AuthGuard from "@/components/AuthGuard";
 import { formatPrice } from "@/utils/currency";
+import Spinner from "@/components/UI/Spinner";
 
 
 export default function SpecialLeaderboard() {
@@ -188,7 +189,7 @@ export default function SpecialLeaderboard() {
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
               >
-                <div className="w-10 h-10 border-2 border-[var(--border)] border-t-rose-500 rounded-full animate-spin mb-4" />
+                <Spinner size="xl" color="rose" className="mb-4" />
                 <span className="text-[10px] font-black tracking-widest text-[var(--muted)] uppercase italic">Counting Roses...</span>
               </motion.div>
             ) : (

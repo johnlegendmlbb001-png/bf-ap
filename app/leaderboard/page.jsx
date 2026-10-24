@@ -5,6 +5,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import AuthGuard from "@/components/AuthGuard";
 import { FiUsers, FiDollarSign } from "react-icons/fi";
 import { formatPrice } from "@/utils/currency";
+import Spinner from "@/components/UI/Spinner";
 
 
 export default function LeaderboardPage() {
@@ -112,7 +113,7 @@ export default function LeaderboardPage() {
                 exit={{ opacity: 0 }}
                 className="flex flex-col items-center justify-center py-24"
               >
-                <div className="w-8 h-8 border-2 border-[var(--border)] border-t-[var(--accent)] rounded-full animate-spin mb-4" />
+                <Spinner size="lg" color="muted" className="mb-4" />
                 <span className="text-[9px] font-black tracking-widest text-[var(--muted)] uppercase opacity-40 italic">Syncing Data...</span>
               </motion.div>
             ) : data.length === 0 ? (

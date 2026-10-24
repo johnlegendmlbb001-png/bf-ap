@@ -11,6 +11,7 @@ import {
   FaCheckCircle,
   FaArrowRight,
 } from "react-icons/fa";
+import Spinner from "@/components/UI/Spinner";
 
 export default function AdminPanalPage() {
   const [role, setRole] = useState("user");
@@ -40,7 +41,7 @@ export default function AdminPanalPage() {
   if (loading) {
     return (
       <div className="min-h-screen flex items-center justify-center">
-        <div className="w-6 h-6 border-2 border-[var(--accent)] border-t-transparent rounded-full animate-spin" />
+        <Spinner size="md" color="accent" />
       </div>
     );
   }

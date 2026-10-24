@@ -4,6 +4,7 @@ import Image from "next/image";
 import { FiArrowRight, FiShield } from "react-icons/fi";
 import { formatPrice } from "@/utils/currency";
 import { CHECKOUT_ACTIONS, CHECKOUT_LABELS } from "@/utils/strings";
+import Spinner from "@/components/UI/Spinner";
 
 export default function BuyPanel({
   activeItem,
@@ -91,7 +92,7 @@ export default function BuyPanel({
               `}
             >
               {redirecting ? (
-                <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                <Spinner size="sm" color="white" />
               ) : isUnavailable ? (
                 <span>{gameAvailablity === false ? CHECKOUT_LABELS.UNAVAILABLE : CHECKOUT_LABELS.OUT_OF_STOCK}</span>
               ) : (

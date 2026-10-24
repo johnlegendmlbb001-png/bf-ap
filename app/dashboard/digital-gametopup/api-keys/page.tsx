@@ -13,6 +13,7 @@ import { useAuthStore } from "../../../../store/useAuthStore";
 import { formatPrice } from "@/utils/currency";
 import apiClient from "@/utils/apiClient";
 import CopyButton from "@/components/UI/CopyButton";
+import Spinner from "@/components/UI/Spinner";
 import { useClipboard } from "@/hooks/useClipboard";
 
 interface ApiKey {
@@ -265,7 +266,7 @@ export default function ApiKeysPage() {
                                     disabled={isCreating || !newKeyName.trim()}
                                     className="px-4 py-2 rounded-xl bg-gradient-to-r from-[var(--accent)] to-purple-600 hover:brightness-110 active:scale-95 text-white font-bold text-xs flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 shadow-md shadow-[var(--accent)]/20 transition-all disabled:opacity-50"
                                 >
-                                    {isCreating ? <div className="w-3.5 h-3.5 border-2 border-white/20 border-t-white rounded-full animate-spin" /> : <Plus size={14} />}
+                                    {isCreating ? <Spinner size="xs" color="white" /> : <Plus size={14} />}
                                     <span>New Key</span>
                                 </button>
                             </form>

@@ -6,6 +6,7 @@ import {
   Tag, Plus, X, UserPlus, RefreshCcw
 } from "lucide-react";
 import apiClient from "@/utils/apiClient";
+import Spinner from "@/components/UI/Spinner";
 import AdminPagination from "@/components/admin/common/AdminPagination";
 import AdminSearchInput from "@/components/admin/common/AdminSearchInput";
 
@@ -253,7 +254,7 @@ export default function PromotionalTab() {
           <div className="h-[420px] overflow-y-auto rounded-xl border border-[var(--border)] bg-[var(--card)] divide-y divide-[var(--border)]">
             {loading ? (
               <div className="h-full flex items-center justify-center">
-                <Loader2 size={20} className="animate-spin text-[var(--accent)]" />
+                <Spinner size="md" color="accent" />
               </div>
             ) : filteredUsers.length === 0 ? (
               <div className="h-full flex items-center justify-center text-xs text-[var(--muted)]">No contacts found</div>

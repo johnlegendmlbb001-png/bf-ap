@@ -15,6 +15,7 @@ import {
 import { motion } from "framer-motion";
 import apiClient from "@/utils/apiClient";
 import CopyButton from "@/components/UI/CopyButton";
+import Spinner from "@/components/UI/Spinner";
 import { useClipboard } from "@/hooks/useClipboard";
 
 interface ReferralTabProps {
@@ -179,7 +180,7 @@ export default function ReferralTab({
                                         className="px-3.5 py-2 rounded-xl bg-accent text-accent-foreground text-xs font-semibold hover:opacity-95 transition-all disabled:opacity-40 disabled:cursor-not-allowed shrink-0 cursor-pointer"
                                     >
                                         {referralLoading ? (
-                                            <div className="w-3.5 h-3.5 border-2 border-current/20 border-t-current rounded-full animate-spin" />
+                                            <Spinner size="xs" color="current" />
                                         ) : (
                                             "Redeem"
                                         )}
@@ -226,7 +227,7 @@ export default function ReferralTab({
 
                 {loadingList && referrals.length === 0 ? (
                     <div className="flex justify-center py-6">
-                        <div className="w-5 h-5 border-2 border-accent border-t-transparent rounded-full animate-spin" />
+                        <Spinner size="md" color="accent" />
                     </div>
                 ) : referrals.length === 0 ? (
                     <div className="text-center py-6 text-xs text-muted-foreground">

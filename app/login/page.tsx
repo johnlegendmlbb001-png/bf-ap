@@ -15,6 +15,7 @@ import { useSearchParams } from "next/navigation";
 
 import { Suspense, useRef } from "react";
 import { useTheme } from "@/hooks/useTheme";
+import Spinner from "@/components/UI/Spinner";
 
 
 function AuthContent() {
@@ -430,7 +431,7 @@ function AuthContent() {
                       className="w-full h-11 relative overflow-hidden bg-gradient-to-r from-[var(--accent)] to-purple-600 hover:brightness-110 active:scale-[0.98] text-white font-bold text-xs uppercase tracking-wider rounded-xl transition-all disabled:opacity-50 flex items-center justify-center gap-2 shadow-md shadow-[var(--accent)]/20"
                     >
                       {loading ? (
-                        <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                        <Spinner size="sm" color="white" />
                       ) : (
                         <div className="flex items-center gap-2">
                           {showOtpField ? <FiLock size={14} /> : <FiZap size={14} />}

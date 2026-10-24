@@ -9,6 +9,7 @@ import GameList from "@/components/Games/GameList";
 import FilterModal from "@/components/Games/FilterModal";
 import ServiceGridSection from "@/components/Games/ServiceGridSection";
 import apiClient from "@/utils/apiClient";
+import Spinner from "@/components/UI/Spinner";
 
 export default function GamesPage() {
   /* ================= STATE ================= */
@@ -199,7 +200,7 @@ export default function GamesPage() {
                 exit={{ opacity: 0 }}
                 className="py-20 text-center flex flex-col items-center justify-center gap-3"
               >
-                <div className="w-8 h-8 border-2 border-[var(--accent)] border-t-transparent rounded-full animate-spin"></div>
+                <Spinner size="lg" color="accent" />
                 <p className="text-xs text-[var(--muted)] font-medium">Loading catalog...</p>
               </motion.div>
             ) : isEmpty ? (

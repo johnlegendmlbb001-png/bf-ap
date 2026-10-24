@@ -16,6 +16,7 @@ import {
   Inbox
 } from "lucide-react";
 import apiClient from "@/utils/apiClient";
+import Spinner from "@/components/UI/Spinner";
 import AdminPagination from "@/components/admin/common/AdminPagination";
 import AdminSearchInput from "@/components/admin/common/AdminSearchInput";
 import { formatDate, formatTime, formatDateTime } from "@/utils/dateTime";
@@ -171,7 +172,7 @@ export default function SupportQueriesTab() {
               exit={{ opacity: 0 }}
               className="py-20 flex flex-col items-center justify-center space-y-3"
             >
-              <Loader2 className="animate-spin text-[var(--accent)]" size={32} />
+              <Spinner size="lg" color="accent" />
               <p className="text-xs font-bold text-[var(--muted)]/40 uppercase tracking-widest">Loading...</p>
             </motion.div>
           ) : (

@@ -9,6 +9,7 @@ import apiClient from "@/utils/apiClient";
 import CopyButton from "@/components/UI/CopyButton";
 import AdminPagination from "@/components/admin/common/AdminPagination";
 import Badge from "@/components/UI/Badge";
+import Spinner from "@/components/UI/Spinner";
 
 const INPUT = "w-full px-3 py-2 rounded-lg bg-[var(--background)] border border-[var(--border)] text-xs text-[var(--foreground)] focus:outline-none focus:border-[var(--accent)]";
 
@@ -165,7 +166,7 @@ export default function RedeemCodesTab() {
                         </thead>
                         <tbody className="divide-y divide-[var(--border)] bg-[var(--card)]">
                             {loading ? (
-                                <tr><td colSpan={6} className="py-10 text-center text-[var(--muted)]"><Loader2 size={16} className="animate-spin mx-auto" /></td></tr>
+                                <tr><td colSpan={6} className="py-10 text-center text-[var(--muted)]"><Spinner size="sm" color="accent" className="mx-auto" /></td></tr>
                             ) : codes.length === 0 ? (
                                 <tr><td colSpan={6} className="py-10 text-center text-[var(--muted)]">No records</td></tr>
                             ) : codes.map(code => (

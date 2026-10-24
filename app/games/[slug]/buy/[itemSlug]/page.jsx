@@ -3,7 +3,8 @@
 import { useEffect, useState, Suspense } from "react";
 import { useParams, useSearchParams } from "next/navigation";
 import { AnimatePresence } from "framer-motion";
-import { FiCheck, FiLoader } from "react-icons/fi";
+import { FiCheck } from "react-icons/fi";
+import Spinner from "@/components/UI/Spinner";
 
 import AuthGuard from "@/components/AuthGuard";
 import ValidationStep from "./ValidationStep";
@@ -389,7 +390,7 @@ export default function BuyFlowPage() {
   return (
     <Suspense fallback={
       <div className="min-h-screen flex items-center justify-center bg-[var(--background)]">
-        <FiLoader className="animate-spin text-3xl text-[var(--accent)]" />
+        <Spinner size="xl" color="accent" />
       </div>
     }>
       <BuyFlowContent />

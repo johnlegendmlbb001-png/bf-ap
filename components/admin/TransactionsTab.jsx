@@ -16,6 +16,7 @@ import { formatPrice } from "@/utils/currency";
 import { formatDate, formatTime, formatDateTime } from "@/utils/dateTime";
 import apiClient from "@/utils/apiClient";
 import CopyButton from "@/components/UI/CopyButton";
+import Spinner from "@/components/UI/Spinner";
 import AdminPagination from "@/components/admin/common/AdminPagination";
 import AdminSearchInput from "@/components/admin/common/AdminSearchInput";
 import AdminDrawer from "@/components/admin/common/AdminDrawer";
@@ -120,7 +121,7 @@ export default function TransactionsTab() {
       {/* ================= CONTENT ================= */}
       {loading ? (
         <div className="py-14 flex flex-col items-center justify-center gap-1.5">
-          <Loader2 className="animate-spin text-[var(--accent)]" size={20} />
+          <Spinner size="md" color="accent" />
           <p className="text-[11px] text-[var(--muted)]">Loading transactions...</p>
         </div>
       ) : (

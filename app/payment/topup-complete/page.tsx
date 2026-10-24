@@ -14,6 +14,7 @@ import {
 } from "react-icons/fa";
 import { formatPrice } from "@/utils/currency";
 import { CHECKOUT_LABELS } from "@/utils/strings";
+import Spinner from "@/components/UI/Spinner";
 
 
 // --- Types ---
@@ -216,7 +217,7 @@ export default function TopupComplete() {
                         transition={{ duration: 2, repeat: Infinity }}
                         className="w-14 h-14 rounded-full bg-[var(--accent)]/10 flex items-center justify-center"
                       >
-                        <FaSpinner className="text-2xl animate-spin text-[var(--accent)]" />
+                        <Spinner size="md" color="accent" />
                       </motion.div>
                     </div>
                   </div>
