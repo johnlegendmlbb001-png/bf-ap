@@ -16,6 +16,7 @@ import { motion } from "framer-motion";
 import apiClient from "@/utils/apiClient";
 import CopyButton from "@/components/UI/CopyButton";
 import Spinner from "@/components/UI/Spinner";
+import EmptyState from "@/components/UI/EmptyState";
 import { useClipboard } from "@/hooks/useClipboard";
 
 interface ReferralTabProps {
@@ -230,10 +231,13 @@ export default function ReferralTab({
                         <Spinner size="md" color="accent" />
                     </div>
                 ) : referrals.length === 0 ? (
-                    <div className="text-center py-6 text-xs text-muted-foreground">
-                        <Users size={18} className="mx-auto mb-1 opacity-30" />
-                        <p className="font-medium text-foreground/80">No referrals yet</p>
-                    </div>
+                    <EmptyState
+                        icon={<Users size={20} />}
+                        title="No referrals yet"
+                        description="Share your referral code to earn bonuses when friends make a top-up."
+                        variant="simple"
+                        size="sm"
+                    />
                 ) : (
                     <div className="space-y-2">
                         <div className="divide-y divide-[var(--border)]">

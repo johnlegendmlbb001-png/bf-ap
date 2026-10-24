@@ -23,6 +23,7 @@ import AdminSearchInput from "@/components/admin/common/AdminSearchInput";
 import AdminDrawer from "@/components/admin/common/AdminDrawer";
 import { ADMIN_ACTIONS, ADMIN_COLUMNS } from "@/utils/strings";
 import { Skeleton, SkeletonRow } from "@/components/UI/Skeleton";
+import EmptyState from "@/components/UI/EmptyState";
 
 export default function OrdersTab() {
   const [orders, setOrders] = useState([]);
@@ -671,10 +672,13 @@ export default function OrdersTab() {
           </div>
 
           {!orders.length && (
-            <div className="py-12 text-center border border-dashed border-[var(--border)] rounded-xl">
-              <ShoppingBag className="mx-auto text-[var(--muted)]/30 mb-1" size={24} />
-              <p className="text-xs text-[var(--muted)]">No orders found.</p>
-            </div>
+            <EmptyState
+              icon={<ShoppingBag size={22} />}
+              title="No orders found"
+              description="No customer orders match the selected filters or search terms."
+              variant="dashed"
+              size="md"
+            />
           )}
 
           {/* ================= COMPACT PAGINATION ================= */}

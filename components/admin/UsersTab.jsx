@@ -13,6 +13,7 @@ import AdminDrawer from "@/components/admin/common/AdminDrawer";
 import { formatDate, formatTime, formatDateTime } from "@/utils/dateTime";
 import { ADMIN_ACTIONS, ADMIN_COLUMNS } from "@/utils/strings";
 import { Skeleton } from "@/components/UI/Skeleton";
+import EmptyState from "@/components/UI/EmptyState";
 
 const ALLOWED_TAGS = ["premium", "rare", "new", "loyal", "vip", "special"];
 
@@ -261,7 +262,17 @@ export default function UsersTab() {
                   </tr>
                 ))}
                 {!users.length && (
-                  <tr><td colSpan={7} className="text-center py-12 text-[var(--muted)]">No users found.</td></tr>
+                  <tr>
+                    <td colSpan={7} className="py-8 text-center">
+                      <EmptyState
+                        icon={<User size={20} />}
+                        title="No users found"
+                        description="No registered users match your search or filter."
+                        variant="simple"
+                        size="sm"
+                      />
+                    </td>
+                  </tr>
                 )}
               </tbody>
             </table>
@@ -269,6 +280,15 @@ export default function UsersTab() {
 
           {/* Mobile */}
           <div className="lg:hidden space-y-2.5">
+            {!users.length && (
+              <EmptyState
+                icon={<User size={20} />}
+                title="No users found"
+                description="No registered users match your search or filter."
+                variant="dashed"
+                size="md"
+              />
+            )}
             {users.map(u => (
               <div key={u._id} className="p-3.5 rounded-xl bg-[var(--card)] border border-[var(--border)] shadow-sm space-y-2.5">
                 {/* Header: Avatar, Name, Email, Role */}

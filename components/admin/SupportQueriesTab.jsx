@@ -17,6 +17,7 @@ import {
 } from "lucide-react";
 import apiClient from "@/utils/apiClient";
 import Spinner from "@/components/UI/Spinner";
+import EmptyState from "@/components/UI/EmptyState";
 import AdminPagination from "@/components/admin/common/AdminPagination";
 import AdminSearchInput from "@/components/admin/common/AdminSearchInput";
 import { formatDate, formatTime, formatDateTime } from "@/utils/dateTime";
@@ -227,10 +228,13 @@ export default function SupportQueriesTab() {
               })}
 
               {!queries.length && (
-                <div className="py-16 text-center border border-dashed border-[var(--border)] rounded-2xl">
-                  <Inbox className="mx-auto text-[var(--muted)]/20 mb-2" size={32} />
-                  <p className="text-[10px] font-bold text-[var(--muted)]/40 uppercase tracking-widest">No queries found</p>
-                </div>
+                <EmptyState
+                  icon={<Inbox size={22} />}
+                  title="No queries found"
+                  description="Customer support messages and tickets will appear here."
+                  variant="dashed"
+                  size="lg"
+                />
               )}
 
               {/* ================= PAGINATION ================= */}

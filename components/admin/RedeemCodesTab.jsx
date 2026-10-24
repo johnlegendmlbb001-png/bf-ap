@@ -10,6 +10,7 @@ import CopyButton from "@/components/UI/CopyButton";
 import AdminPagination from "@/components/admin/common/AdminPagination";
 import Badge from "@/components/UI/Badge";
 import Spinner from "@/components/UI/Spinner";
+import EmptyState from "@/components/UI/EmptyState";
 
 const INPUT = "w-full px-3 py-2 rounded-lg bg-[var(--background)] border border-[var(--border)] text-xs text-[var(--foreground)] focus:outline-none focus:border-[var(--accent)]";
 
@@ -168,7 +169,17 @@ export default function RedeemCodesTab() {
                             {loading ? (
                                 <tr><td colSpan={6} className="py-10 text-center text-[var(--muted)]"><Spinner size="sm" color="accent" className="mx-auto" /></td></tr>
                             ) : codes.length === 0 ? (
-                                <tr><td colSpan={6} className="py-10 text-center text-[var(--muted)]">No records</td></tr>
+                                <tr>
+                                    <td colSpan={6} className="py-8 text-center">
+                                        <EmptyState
+                                            icon={<FiGift size={18} />}
+                                            title="No records"
+                                            description="Generated redeem codes will be listed here."
+                                            variant="simple"
+                                            size="sm"
+                                        />
+                                    </td>
+                                </tr>
                             ) : codes.map(code => (
                                 <tr key={code._id} className="group hover:bg-[var(--foreground)]/[0.01] transition-colors">
                                     <td className="px-4 py-2.5">

@@ -15,6 +15,7 @@ import {
 import OrderItem, { OrderType } from "./OrderItem";
 import apiClient from "@/utils/apiClient";
 import { Skeleton } from "@/components/UI/Skeleton";
+import EmptyState from "@/components/UI/EmptyState";
 
 export default function OrdersTab() {
   const [orders, setOrders] = useState<OrderType[]>([]);
@@ -382,14 +383,14 @@ export default function OrdersTab() {
             ))}
           </div>
         ) : orders.length === 0 ? (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            className="flex flex-col items-center justify-center py-16 border border-dashed border-[var(--border)] rounded-[2rem]"
-          >
-            <FiLayers size={32} className="text-[var(--muted)]/20 mb-4" />
-            <p className="text-[11px] font-bold uppercase tracking-widest text-[var(--muted)]">No orders found</p>
-          </motion.div>
+          <EmptyState
+            icon={<FiLayers size={22} />}
+            title="No orders found"
+            description="You haven't placed any orders matching the current filter."
+            variant="dashed"
+            size="lg"
+            className="rounded-[2rem]"
+          />
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
             <AnimatePresence mode="popLayout">

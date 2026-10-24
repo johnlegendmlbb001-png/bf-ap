@@ -25,6 +25,7 @@ import apiClient from "@/utils/apiClient";
 import CopyButton from "@/components/UI/CopyButton";
 import { Skeleton } from "@/components/UI/Skeleton";
 import Badge from "@/components/UI/Badge";
+import EmptyState from "@/components/UI/EmptyState";
 
 
 interface WalletTabProps {
@@ -950,9 +951,13 @@ function TransactionHistory({ filter, search, type, status, onResumeUsdt }: { fi
 
   if (history.length === 0) {
     return (
-      <div className="text-center py-8 text-[var(--muted)] text-sm">
-        No transactions found.
-      </div>
+      <EmptyState
+        icon={<FiClock size={20} />}
+        title="No transactions found"
+        description="Your wallet transaction history will appear here once you add funds or make a purchase."
+        variant="dashed"
+        size="md"
+      />
     );
   }
 

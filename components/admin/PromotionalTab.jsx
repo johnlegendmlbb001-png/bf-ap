@@ -7,6 +7,7 @@ import {
 } from "lucide-react";
 import apiClient from "@/utils/apiClient";
 import Spinner from "@/components/UI/Spinner";
+import EmptyState from "@/components/UI/EmptyState";
 import AdminPagination from "@/components/admin/common/AdminPagination";
 import AdminSearchInput from "@/components/admin/common/AdminSearchInput";
 
@@ -257,7 +258,15 @@ export default function PromotionalTab() {
                 <Spinner size="md" color="accent" />
               </div>
             ) : filteredUsers.length === 0 ? (
-              <div className="h-full flex items-center justify-center text-xs text-[var(--muted)]">No contacts found</div>
+              <div className="h-full flex items-center justify-center p-4">
+                <EmptyState
+                  icon={<Users size={18} />}
+                  title="No contacts found"
+                  description="No registered users match your search query."
+                  variant="simple"
+                  size="sm"
+                />
+              </div>
             ) : (
               [...filteredUsers]
                 .sort((a,b) => selectedEmails.includes(b.email) - selectedEmails.includes(a.email))

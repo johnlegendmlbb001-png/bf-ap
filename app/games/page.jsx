@@ -10,6 +10,7 @@ import FilterModal from "@/components/Games/FilterModal";
 import ServiceGridSection from "@/components/Games/ServiceGridSection";
 import apiClient from "@/utils/apiClient";
 import Spinner from "@/components/UI/Spinner";
+import EmptyState from "@/components/UI/EmptyState";
 
 export default function GamesPage() {
   /* ================= STATE ================= */
@@ -209,21 +210,22 @@ export default function GamesPage() {
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
-                className="py-16 text-center max-w-sm mx-auto"
               >
-                <div className="w-12 h-12 bg-[var(--card)] border border-[var(--border)] rounded-full flex items-center justify-center mx-auto mb-3 text-[var(--muted)]">
-                  <FiSearch size={20} />
-                </div>
-                <h3 className="text-sm font-semibold text-[var(--foreground)] mb-1">No Games Found</h3>
-                <p className="text-xs text-[var(--muted)] mb-4 leading-relaxed">
-                  Try adjusting your search query or reset your filters to view all catalog items.
-                </p>
-                <button
-                  onClick={clearFilters}
-                  className="px-4 py-2 rounded-lg bg-[var(--accent)] text-white text-xs font-medium hover:opacity-90 transition-opacity"
-                >
-                  Reset Filters
-                </button>
+                <EmptyState
+                  icon={<FiSearch size={20} />}
+                  title="No Games Found"
+                  description="Try adjusting your search query or reset your filters to view all catalog items."
+                  variant="simple"
+                  size="lg"
+                  action={
+                    <button
+                      onClick={clearFilters}
+                      className="px-4 py-2 rounded-lg bg-[var(--accent)] text-white text-xs font-medium hover:opacity-90 transition-opacity"
+                    >
+                      Reset Filters
+                    </button>
+                  }
+                />
               </motion.div>
             ) : (
               <div className="space-y-8">

@@ -21,6 +21,7 @@ import AdminPagination from "@/components/admin/common/AdminPagination";
 import AdminSearchInput from "@/components/admin/common/AdminSearchInput";
 import AdminDrawer from "@/components/admin/common/AdminDrawer";
 import Badge from "@/components/UI/Badge";
+import EmptyState from "@/components/UI/EmptyState";
 import { ADMIN_ACTIONS, ADMIN_COLUMNS } from "@/utils/strings";
 
 export default function TransactionsTab() {
@@ -316,10 +317,13 @@ export default function TransactionsTab() {
           </div>
 
           {!transactions.length && (
-            <div className="py-12 text-center border border-dashed border-[var(--border)] rounded-xl">
-              <Hash className="mx-auto text-[var(--muted)]/30 mb-1" size={24} />
-              <p className="text-xs text-[var(--muted)]">No transactions found.</p>
-            </div>
+            <EmptyState
+              icon={<Hash size={22} />}
+              title="No transactions found"
+              description="No transaction records match the current filter criteria."
+              variant="dashed"
+              size="md"
+            />
           )}
 
           {/* ================= COMPACT PAGINATION ================= */}

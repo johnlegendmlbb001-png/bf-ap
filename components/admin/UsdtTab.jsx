@@ -8,6 +8,7 @@ import apiClient from "@/utils/apiClient";
 import AdminPagination from "@/components/admin/common/AdminPagination";
 import AdminSearchInput from "@/components/admin/common/AdminSearchInput";
 import { Skeleton } from "@/components/UI/Skeleton";
+import EmptyState from "@/components/UI/EmptyState";
 
 export default function UsdtTab() {
   const [deposits, setDeposits] = useState([]);
@@ -235,9 +236,13 @@ export default function UsdtTab() {
           </div>
         </div>
       ) : deposits.length === 0 ? (
-        <div className="text-center py-16 border border-dashed border-[var(--border)]/60 rounded-2xl bg-[var(--card)]/50">
-          <p className="text-[var(--muted)] text-xs uppercase tracking-widest font-black">No {status} deposits found</p>
-        </div>
+        <EmptyState
+          icon={<Wallet size={20} />}
+          title={`No ${status} deposits found`}
+          description="Deposits will show up here once users submit crypto top-up transactions."
+          variant="dashed"
+          size="lg"
+        />
       ) : (
         <>
           {/* MOBILE CARD VIEW */}
