@@ -282,10 +282,10 @@ export default function WalletTab({
     <div className="max-w-5xl mx-auto space-y-4">
       {/* BALANCE HEADER & QUICK DEPOSIT ACTION */}
       <div className="relative overflow-hidden p-4 sm:p-5 rounded-2xl bg-[var(--card)]/90 backdrop-blur-md border border-[var(--border)] hover:border-[var(--accent)]/40 transition-all duration-300 shadow-2xs group flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        {/* Background Curvy Vector Art - Visible in both Dark and Light mode */}
+        {/* Background Curvy Vector Art with Embedded USD Dollar Icon - Visible in both Dark and Light mode */}
         <svg
-          className="absolute right-0 bottom-0 top-0 h-full w-56 sm:w-80 pointer-events-none transition-opacity duration-300 opacity-15 dark:opacity-25 group-hover:opacity-25 dark:group-hover:opacity-35 text-[var(--accent)]"
-          viewBox="0 0 220 100"
+          className="absolute right-0 bottom-0 top-0 h-full w-60 sm:w-84 pointer-events-none transition-opacity duration-300 opacity-20 dark:opacity-30 group-hover:opacity-30 dark:group-hover:opacity-40 text-[var(--accent)]"
+          viewBox="0 0 240 100"
           fill="none"
           xmlns="http://www.w3.org/2000/svg"
         >
@@ -295,39 +295,45 @@ export default function WalletTab({
               <stop offset="100%" stopColor="currentColor" stopOpacity="0.05" />
             </linearGradient>
           </defs>
+
+          {/* Curvy Waves */}
           <path
-            d="M30 100C75 60 130 35 220 15"
+            d="M30 100C80 60 140 35 240 15"
             stroke="currentColor"
             strokeWidth="1.5"
             strokeDasharray="4 4"
           />
           <path
-            d="M10 100C60 50 120 20 220 2"
+            d="M10 100C65 50 130 20 240 2"
             stroke="currentColor"
             strokeWidth="1.5"
           />
-          <circle cx="185" cy="50" r="55" stroke="currentColor" strokeWidth="1.2" strokeDasharray="3 3" />
-          <circle cx="185" cy="50" r="35" stroke="currentColor" strokeWidth="1.2" />
-          <circle cx="185" cy="50" r="18" fill="url(#wallet-card-grad)" />
+
+          {/* Concentric Orbital Rings */}
+          <circle cx="195" cy="50" r="56" stroke="currentColor" strokeWidth="1.2" strokeDasharray="3 3" />
+          <circle cx="195" cy="50" r="36" stroke="currentColor" strokeWidth="1.2" />
+          <circle cx="195" cy="50" r="22" fill="url(#wallet-card-grad)" />
+
+          {/* Embedded Vector USD Dollar Sign */}
+          <g transform="translate(181.2, 36.5) scale(1.15)" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+            <line x1="12" y1="1" x2="12" y2="23" />
+            <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" fill="none" />
+          </g>
         </svg>
 
-        {/* Balance Information */}
-        <div className="relative z-10 flex items-center gap-3.5 min-w-0">
-          <div className="w-11 h-11 rounded-2xl bg-[var(--accent)]/15 flex items-center justify-center text-[var(--accent)] border border-[var(--accent)]/25 shrink-0 shadow-xs">
-            <FiDollarSign size={20} />
-          </div>
-          <div className="space-y-0.5 min-w-0">
-            <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[var(--accent)]">
-              Wallet Balance
-            </p>
-            <div className="flex items-center gap-2 flex-wrap">
-              <span className="text-2xl sm:text-3xl font-extrabold tracking-tight text-[var(--foreground)] font-mono">
-                {formatPrice(walletBalance)}
-              </span>
-              <span className="text-[9.5px] font-bold text-[var(--muted)] uppercase tracking-wider px-2 py-0.5 rounded-full bg-[var(--foreground)]/5 border border-[var(--border)] shrink-0">
-                Available
-              </span>
-            </div>
+        {/* Balance Information (Clean, No Box) */}
+        <div className="relative z-10 space-y-1 min-w-0">
+          <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[var(--accent)] flex items-center gap-1.5">
+            <span className="w-1.5 h-1.5 rounded-full bg-[var(--accent)]" />
+            Wallet Balance
+          </p>
+          <div className="flex items-center gap-2.5 flex-wrap">
+            <span className="text-2xl sm:text-3xl font-extrabold tracking-tight text-[var(--foreground)] font-mono">
+              {formatPrice(walletBalance)}
+            </span>
+            <span className="text-[9.5px] font-bold text-[var(--muted)] uppercase tracking-wider px-2 py-0.5 rounded-full bg-[var(--foreground)]/5 border border-[var(--border)] shrink-0">
+              Available
+            </span>
           </div>
         </div>
 
@@ -963,13 +969,27 @@ function TransactionHistorySection({ onResumeUsdt }: { onResumeUsdt: (txn: any) 
 }
 
 function TransactionHistoryRefresh() {
+  const [spinning, setSpinning] = useState(false);
+
+  const handleRefresh = () => {
+    setSpinning(true);
+    window.dispatchEvent(new Event("refreshTransactionHistory"));
+    setTimeout(() => setSpinning(false), 700);
+  };
+
   return (
     <button
-      onClick={() => window.dispatchEvent(new Event("refreshTransactionHistory"))}
-      className="p-1.5 rounded-lg bg-[var(--card)] border border-[var(--border)] text-[var(--muted)] hover:text-[var(--foreground)] transition-all"
+      onClick={handleRefresh}
+      className="p-2 rounded-xl bg-[var(--card)] hover:bg-[var(--foreground)]/5 text-[var(--muted)] hover:text-[var(--accent)] border border-[var(--border)] hover:border-[var(--accent)]/40 transition-all shadow-2xs active:scale-90 cursor-pointer flex items-center justify-center group"
       title="Refresh History"
+      aria-label="Refresh History"
     >
-      <FiLoader size={13} className="hover:animate-spin" />
+      <FiRefreshCw
+        size={13}
+        className={`transition-all duration-700 ${
+          spinning ? "animate-spin text-[var(--accent)]" : "group-hover:rotate-45"
+        }`}
+      />
     </button>
   );
 }
@@ -1132,63 +1152,143 @@ function TransactionHistory({ filter, search, type, status, onResumeUsdt }: { fi
       </div>
 
       {/* MOBILE CARD VIEW */}
-      <div className="sm:hidden space-y-3">
-        {history.map((txn) => (
-          <div key={txn._id} className="p-4 rounded-2xl border border-[var(--border)] bg-[var(--card)] space-y-3">
-            <div className="flex items-start justify-between gap-3">
-              <div className="flex-1 min-w-0">
-                <div className="flex items-center gap-2 mb-1.5">
-                  <Badge 
-                    variant={txn.type === 'credit' ? 'success' : 'danger'} 
-                    size="xs"
-                    icon={txn.type === 'credit' ? <FiArrowDownLeft size={10} /> : <FiArrowUpRight size={10} />}
-                  >
-                    {txn.type}
-                  </Badge>
-                  <p className="text-[9px] font-mono text-[var(--muted)] uppercase tracking-tighter truncate">
-                    ID: {txn.transactionId || txn._id?.slice(0, 10)}
-                  </p>
+      {/* MOBILE CARD VIEW */}
+      <div className="sm:hidden space-y-2.5">
+        {history.map((txn) => {
+          const svgColor =
+            txn.status === "failed"
+              ? "text-rose-500"
+              : txn.status === "waiting" || txn.status === "pending"
+              ? "text-amber-500"
+              : txn.type === "credit"
+              ? "text-emerald-500"
+              : "text-rose-500";
+
+          return (
+            <div
+              key={txn._id}
+              className="relative overflow-hidden p-3.5 rounded-2xl border border-[var(--border)] bg-[var(--card)]/80 hover:border-[var(--accent)]/40 backdrop-blur-sm transition-all duration-200 shadow-2xs group"
+            >
+              {/* Background Curvy Vector Art - Visible in both Dark and Light mode */}
+              <svg
+                className={`absolute right-0 bottom-0 top-0 h-full w-40 pointer-events-none transition-opacity duration-300 opacity-15 dark:opacity-25 group-hover:opacity-25 dark:group-hover:opacity-35 ${svgColor}`}
+                viewBox="0 0 160 90"
+                fill="none"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <defs>
+                  <linearGradient id={`txn-grad-${txn._id}`} x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stopColor="currentColor" stopOpacity="0.35" />
+                    <stop offset="100%" stopColor="currentColor" stopOpacity="0.05" />
+                  </linearGradient>
+                </defs>
+                <path
+                  d="M25 90C55 55 95 30 160 15"
+                  stroke="currentColor"
+                  strokeWidth="1.5"
+                  strokeDasharray="4 4"
+                />
+                <path
+                  d="M10 90C45 45 90 18 160 2"
+                  stroke="currentColor"
+                  strokeWidth="1.5"
+                />
+                <circle cx="135" cy="45" r="42" stroke="currentColor" strokeWidth="1.2" strokeDasharray="3 3" />
+                <circle cx="135" cy="45" r="26" stroke="currentColor" strokeWidth="1.2" />
+                <circle cx="135" cy="45" r="14" fill={`url(#txn-grad-${txn._id})`} />
+              </svg>
+
+              <div className="relative z-10 flex flex-col gap-2">
+                {/* Row 1: Type Badge, ID, Status & Amount */}
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-1.5 min-w-0">
+                    <span
+                      className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9.5px] font-bold uppercase tracking-wider border shrink-0 ${
+                        txn.type === "credit"
+                          ? "bg-emerald-500/10 text-emerald-500 border-emerald-500/20"
+                          : "bg-rose-500/10 text-rose-500 border-rose-500/20"
+                      }`}
+                    >
+                      {txn.type === "credit" ? <FiArrowDownLeft size={10} /> : <FiArrowUpRight size={10} />}
+                      <span>{txn.type}</span>
+                    </span>
+
+                    <span className="text-[10px] font-mono text-[var(--muted)]/80 truncate">
+                      ID: {txn.transactionId || txn._id?.slice(0, 12)}
+                    </span>
+                  </div>
+
+                  <div className="flex items-center gap-2 shrink-0">
+                    <span
+                      className={`inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider ${
+                        txn.status === "success"
+                          ? "text-emerald-500"
+                          : txn.status === "failed"
+                          ? "text-rose-500"
+                          : "text-amber-500"
+                      }`}
+                    >
+                      {txn.status === "success" ? (
+                        <FiCheckCircle size={11} />
+                      ) : txn.status === "failed" ? (
+                        <FiXCircle size={11} />
+                      ) : (
+                        <FiClock size={11} />
+                      )}
+                      <span>{txn.status}</span>
+                    </span>
+
+                    <span
+                      className={`text-sm font-extrabold font-mono tracking-tight ${
+                        txn.type === "credit" ? "text-emerald-500" : "text-rose-500"
+                      }`}
+                    >
+                      {txn.type === "credit" ? "+" : "-"}
+                      {formatPrice(txn.amount)}
+                    </span>
+                  </div>
                 </div>
-                <p className="text-[12px] font-bold text-[var(--foreground)] leading-snug break-words">
+
+                {/* Row 2: Description */}
+                <p className="text-xs font-bold text-[var(--foreground)] tracking-tight leading-snug break-words">
                   {txn.description}
                 </p>
-              </div>
-              <div className="flex flex-col items-end gap-1.5 flex-shrink-0">
-                <span className={`flex items-center gap-1 text-[10px] font-black uppercase tracking-widest italic ${
-                  txn.status === 'success' ? 'text-green-500'
-                  : txn.status === 'failed' ? 'text-red-500'
-                  : txn.status === 'waiting' ? 'text-amber-500'
-                  : 'text-yellow-500'
-                }`}>
-                  {txn.status === 'success' ? <FiCheckCircle size={12} />
-                   : txn.status === 'failed' ? <FiXCircle size={12} />
-                   : txn.status === 'waiting' ? <FiClock size={12} />
-                   : <FiAlertCircle size={12} />}
-                  {txn.status}
-                </span>
-                {txn.status === 'waiting' && onResumeUsdt && (
-                  <button 
-                    onClick={() => onResumeUsdt(txn)}
-                    className="mt-1 text-[8px] font-black uppercase tracking-[0.2em] bg-green-500 text-black px-2 py-1 rounded-lg"
-                  >
-                    Submit Hash
-                  </button>
-                )}
+
+                {/* Row 3: Meta Footer (Date, Balance After & Action Button) */}
+                <div className="pt-2 border-t border-[var(--border)]/40 flex items-center justify-between gap-2 text-[10.5px] text-[var(--muted)]">
+                  <div className="flex items-center gap-2 min-w-0 flex-wrap">
+                    <span>
+                      {new Date(txn.createdAt).toLocaleDateString("en-GB", {
+                        day: "2-digit",
+                        month: "2-digit",
+                        year: "numeric",
+                      })}{" "}
+                      •{" "}
+                      {new Date(txn.createdAt).toLocaleTimeString([], {
+                        hour: "2-digit",
+                        minute: "2-digit",
+                        hour12: false,
+                      })}
+                    </span>
+                    <span>•</span>
+                    <span className="font-mono text-[var(--foreground)]/80 font-semibold">
+                      After: {txn.balanceAfter !== undefined ? formatPrice(txn.balanceAfter) : "---"}
+                    </span>
+                  </div>
+
+                  {txn.status === "waiting" && onResumeUsdt && (
+                    <button
+                      onClick={() => onResumeUsdt(txn)}
+                      className="px-2.5 py-1 text-[9px] font-bold uppercase tracking-wider bg-amber-500/15 hover:bg-amber-500/25 text-amber-500 border border-amber-500/30 rounded-lg shrink-0 cursor-pointer transition-all"
+                    >
+                      Submit Hash
+                    </button>
+                  )}
+                </div>
               </div>
             </div>
-            <div className="flex items-end justify-between border-t border-[var(--border)]/10 pt-3">
-              <div className="text-[10px] text-[var(--muted)]">
-                {new Date(txn.createdAt).toLocaleDateString()} • {new Date(txn.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
-                <p className="mt-1 font-mono text-[var(--foreground)]/70">
-                  After: {txn.balanceAfter !== undefined ? formatPrice(txn.balanceAfter) : "---"}
-                </p>
-              </div>
-              <div className={`text-sm font-black italic ${txn.type === 'credit' ? 'text-green-500' : 'text-red-500'}`}>
-                {txn.type === 'credit' ? '+' : '-'}{formatPrice(txn.amount)}
-              </div>
-            </div>
-          </div>
-        ))}
+          );
+        })}
       </div>
 
       {/* Simple Pagination */}

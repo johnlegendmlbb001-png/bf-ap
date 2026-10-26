@@ -103,57 +103,83 @@ export default function ReferralTab({
     }, [page]);
 
     return (
-        <div className="w-full max-w-4xl mx-auto space-y-4">
-            {/* UNIFIED REFERRAL & REWARDS HUB (Single flat card) */}
+        <div className="w-full max-w-4xl mx-auto space-y-4 pb-14 md:pb-4">
+            {/* UNIFIED REFERRAL & REWARDS HUB */}
             <motion.div
                 initial={{ opacity: 0, y: 8 }}
                 animate={{ opacity: 1, y: 0 }}
-                className="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-4 sm:p-5 space-y-4 shadow-xs"
+                className="relative overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--card)]/90 hover:border-[var(--accent)]/40 backdrop-blur-md p-4 sm:p-5 space-y-4 shadow-2xs group"
             >
+                {/* Background Curvy Vector Art - Visible in both Dark and Light mode */}
+                <svg
+                    className="absolute right-0 bottom-0 top-0 h-full w-56 sm:w-80 pointer-events-none transition-opacity duration-300 opacity-15 dark:opacity-25 group-hover:opacity-25 dark:group-hover:opacity-35 text-[var(--accent)]"
+                    viewBox="0 0 220 100"
+                    fill="none"
+                    xmlns="http://www.w3.org/2000/svg"
+                >
+                    <defs>
+                        <linearGradient id="refer-card-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" stopColor="currentColor" stopOpacity="0.4" />
+                            <stop offset="100%" stopColor="currentColor" stopOpacity="0.05" />
+                        </linearGradient>
+                    </defs>
+                    <path
+                        d="M30 100C75 60 130 35 220 15"
+                        stroke="currentColor"
+                        strokeWidth="1.5"
+                        strokeDasharray="4 4"
+                    />
+                    <path
+                        d="M10 100C60 50 120 20 220 2"
+                        stroke="currentColor"
+                        strokeWidth="1.5"
+                    />
+                    <circle cx="185" cy="50" r="55" stroke="currentColor" strokeWidth="1.2" strokeDasharray="3 3" />
+                    <circle cx="185" cy="50" r="35" stroke="currentColor" strokeWidth="1.2" />
+                    <circle cx="185" cy="50" r="18" fill="url(#refer-card-grad)" />
+                </svg>
+
                 {/* Header: Title + Total Referrals Badge */}
-                <div className="flex items-center justify-between gap-2.5 pb-3 border-b border-[var(--border)]">
-                    <h2 className="text-sm sm:text-base font-semibold text-foreground flex items-center gap-2">
-                        <Gift className="text-accent" size={16} />
+                <div className="relative z-10 flex items-center justify-between gap-2.5 pb-3 border-b border-[var(--border)]/70">
+                    <h2 className="text-sm sm:text-base font-bold text-foreground flex items-center gap-2">
+                        <Gift className="text-accent" size={17} />
                         <span>Refer &amp; Earn</span>
                     </h2>
 
-                    <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-accent/10 text-accent text-xs font-semibold shrink-0">
+                    <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-accent/10 border border-accent/25 text-accent text-xs font-bold shrink-0">
                         <Users size={12} />
                         <span>{userReferral?.referralCount || 0} Referrals</span>
                     </div>
                 </div>
 
                 {/* 2-Column Controls: Share Code & Redeem Code */}
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="relative z-10 grid grid-cols-1 md:grid-cols-2 gap-4">
                     {/* Column 1: Your Code */}
                     <div className="space-y-1.5">
-                        <label className="text-[11px] font-medium text-muted-foreground uppercase tracking-wider block">
+                        <label className="text-[10.5px] font-bold text-muted-foreground uppercase tracking-wider block">
                             Your Code
                         </label>
-                        <div className="flex items-center gap-2 bg-foreground/5 border border-foreground/10 rounded-xl p-1.5 pl-3">
-                            <span className="text-sm font-mono font-semibold tracking-wider text-accent truncate">
+                        <div className="flex items-center justify-between gap-2 bg-[var(--background)] border border-[var(--border)] rounded-xl py-2 px-3 transition-colors">
+                            <span className="text-sm font-mono font-bold tracking-wider text-accent select-all truncate">
                                 {userReferral?.userId || "..."}
                             </span>
                             <div className="flex items-center gap-1 ml-auto shrink-0">
                                 <CopyButton 
                                     text={userReferral?.userId || ""} 
-                                    label="Copy" 
+                                    variant="icon"
+                                    iconSize={13}
+                                    title="Copy Code"
                                 />
                                 <button
                                     onClick={handleShare}
-                                    className="px-2.5 py-1.5 rounded-lg bg-foreground/5 hover:bg-foreground/10 border border-foreground/10 text-foreground transition-all flex items-center gap-1 text-xs font-medium cursor-pointer"
+                                    className="p-1.5 rounded-lg text-muted-foreground hover:text-accent hover:bg-accent/10 active:scale-95 transition-all flex items-center justify-center shrink-0 cursor-pointer"
                                     title="Share link"
+                                    aria-label="Share referral link"
                                 >
                                     {copiedShare ? (
-                                        <>
-                                            <Check size={12} className="text-emerald-500" />
-                                            <span>Copied!</span>
-                                        </>
+                                        <Check size={13} className="text-emerald-500" />
                                     ) : (
-                                        <>
-                                            <Share2 size={12} />
-                                            <span>Share</span>
-                                        </>
+                                        <Share2 size={13} />
                                     )}
                                 </button>
                             </div>
@@ -162,40 +188,40 @@ export default function ReferralTab({
 
                     {/* Column 2: Redeem Code */}
                     <div className="space-y-1.5">
-                        <label className="text-[11px] font-medium text-muted-foreground uppercase tracking-wider block">
+                        <label className="text-[10.5px] font-bold text-muted-foreground uppercase tracking-wider block">
                             Redeem Code
                         </label>
                         {!userReferral?.referralUsed ? (
                             <div className="space-y-1.5">
-                                <div className="flex items-center gap-1.5">
+                                <div className="flex items-center gap-2">
                                     <input
                                         type="text"
                                         placeholder="e.g. TK1001"
                                         value={referralCodeInput}
                                         onChange={(e) => setReferralCodeInput(e.target.value)}
-                                        className="flex-1 min-w-0 px-3 py-2 rounded-xl bg-foreground/5 border border-foreground/10 text-xs font-mono font-medium tracking-wide text-foreground placeholder:text-muted-foreground/50 outline-none focus:border-accent uppercase transition-all"
+                                        className="flex-1 min-w-0 px-3 py-2 rounded-xl bg-[var(--background)] border border-[var(--border)] text-xs font-mono font-semibold tracking-wide text-foreground placeholder:text-muted-foreground/50 outline-none focus:border-accent uppercase transition-all"
                                     />
                                     <button
                                         onClick={handleRedeemReferral}
                                         disabled={referralLoading || !referralCodeInput.trim()}
-                                        className="px-3.5 py-2 rounded-xl bg-accent text-accent-foreground text-xs font-semibold hover:opacity-95 transition-all disabled:opacity-40 disabled:cursor-not-allowed shrink-0 cursor-pointer"
+                                        className="px-4 py-2 rounded-xl bg-accent text-accent-foreground text-xs font-bold hover:brightness-110 active:scale-95 transition-all disabled:opacity-40 disabled:cursor-not-allowed shrink-0 cursor-pointer shadow-xs"
                                     >
                                         {referralLoading ? (
-                                            <Spinner size="xs" color="current" />
+                                            <Spinner size="xs" color="white" />
                                         ) : (
                                             "Redeem"
                                         )}
                                     </button>
                                 </div>
                                 {referralMessage && (
-                                    <p className={`text-xs font-medium px-1 flex items-center gap-1 ${referralSuccess ? "text-emerald-500" : "text-rose-500"}`}>
+                                    <p className={`text-xs font-semibold px-1 flex items-center gap-1 ${referralSuccess ? "text-emerald-500" : "text-rose-500"}`}>
                                         {referralSuccess ? <CheckCircle2 size={12} /> : <AlertCircle size={12} />}
                                         <span>{referralMessage}</span>
                                     </p>
                                 )}
                             </div>
                         ) : (
-                            <div className="flex items-center gap-2 h-[38px] px-3 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-500 text-xs font-medium">
+                            <div className="flex items-center gap-2 h-[38px] px-3 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-500 text-xs font-bold">
                                 <CheckCircle2 size={14} />
                                 <span>Code already redeemed</span>
                             </div>
@@ -209,20 +235,34 @@ export default function ReferralTab({
                 initial={{ opacity: 0, y: 8 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.1 }}
-                className="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-4 sm:p-5 space-y-3 shadow-xs"
+                className="relative overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--card)]/90 hover:border-[var(--accent)]/40 backdrop-blur-md p-4 sm:p-5 space-y-3 shadow-2xs group"
             >
-                <div className="flex items-center justify-between pb-2 border-b border-[var(--border)]">
-                    <h3 className="text-xs font-semibold text-foreground flex items-center gap-2">
-                        <Users size={14} className="text-accent" />
+                {/* Background Curvy Vector Art */}
+                <svg
+                    className="absolute right-0 bottom-0 top-0 h-full w-48 sm:w-72 pointer-events-none transition-opacity duration-300 opacity-15 dark:opacity-25 group-hover:opacity-25 dark:group-hover:opacity-35 text-[var(--accent)]"
+                    viewBox="0 0 180 90"
+                    fill="none"
+                    xmlns="http://www.w3.org/2000/svg"
+                >
+                    <path d="M20 90C55 55 95 30 180 15" stroke="currentColor" strokeWidth="1.5" strokeDasharray="4 4" />
+                    <path d="M5 90C45 45 90 18 180 2" stroke="currentColor" strokeWidth="1.5" />
+                    <circle cx="150" cy="45" r="42" stroke="currentColor" strokeWidth="1.2" strokeDasharray="3 3" />
+                    <circle cx="150" cy="45" r="26" stroke="currentColor" strokeWidth="1.2" />
+                </svg>
+
+                <div className="relative z-10 flex items-center justify-between pb-2 border-b border-[var(--border)]/70">
+                    <h3 className="text-xs sm:text-sm font-bold text-foreground flex items-center gap-2">
+                        <Users size={15} className="text-accent" />
                         <span>Referral Network</span>
                     </h3>
                     <button
                         onClick={fetchReferrals}
                         disabled={loadingList}
-                        className="p-1 rounded-lg text-muted-foreground hover:text-foreground hover:bg-foreground/5 transition-colors cursor-pointer"
+                        className="p-1.5 rounded-lg text-muted-foreground hover:text-accent hover:bg-accent/10 border border-transparent hover:border-accent/20 transition-all cursor-pointer active:scale-90"
                         title="Refresh list"
+                        aria-label="Refresh list"
                     >
-                        <RotateCw size={12} className={loadingList ? "animate-spin text-accent" : ""} />
+                        <RotateCw size={13} className={loadingList ? "animate-spin text-accent" : ""} />
                     </button>
                 </div>
 
@@ -239,7 +279,7 @@ export default function ReferralTab({
                         size="sm"
                     />
                 ) : (
-                    <div className="space-y-2">
+                    <div className="relative z-10 space-y-2">
                         <div className="divide-y divide-[var(--border)]">
                             {referrals.map((ref) => (
                                 <div key={ref._id} className="py-2.5 flex items-center justify-between gap-3">
@@ -264,18 +304,18 @@ export default function ReferralTab({
                                 <button
                                     onClick={() => setPage(p => Math.max(1, p - 1))}
                                     disabled={page === 1}
-                                    className="p-1.5 rounded-lg bg-foreground/5 hover:bg-foreground/10 border border-foreground/10 text-muted-foreground hover:text-foreground disabled:opacity-30 transition-all"
+                                    className="p-1.5 rounded-lg bg-foreground/5 hover:bg-foreground/10 border border-foreground/10 text-muted-foreground hover:text-foreground disabled:opacity-30 transition-all cursor-pointer"
                                     title="Previous Page"
                                 >
                                     <ChevronLeft size={13} />
                                 </button>
-                                <span className="text-xs text-muted-foreground px-1">
+                                <span className="text-xs text-muted-foreground px-1 font-mono">
                                     Page {page} of {totalPages}
                                 </span>
                                 <button
                                     onClick={() => setPage(p => Math.min(totalPages, p + 1))}
                                     disabled={page === totalPages}
-                                    className="p-1.5 rounded-lg bg-foreground/5 hover:bg-foreground/10 border border-foreground/10 text-muted-foreground hover:text-foreground disabled:opacity-30 transition-all"
+                                    className="p-1.5 rounded-lg bg-foreground/5 hover:bg-foreground/10 border border-foreground/10 text-muted-foreground hover:text-foreground disabled:opacity-30 transition-all cursor-pointer"
                                     title="Next Page"
                                 >
                                     <ChevronRight size={13} />
