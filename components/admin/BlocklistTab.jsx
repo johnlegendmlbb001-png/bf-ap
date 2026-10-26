@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { FiShieldOff, FiTrash2, FiPlus } from "react-icons/fi";
+import { FiShieldOff, FiTrash2, FiPlus, FiFilter } from "react-icons/fi";
 import apiClient from "@/utils/apiClient";
 import { formatDate } from "@/utils/dateTime";
 import Badge from "@/components/UI/Badge";
@@ -15,6 +15,7 @@ const TYPE_VARIANTS = {
 export default function BlocklistTab() {
   const [entries,    setEntries]    = useState([]);
   const [loading,    setLoading]    = useState(true);
+  const [submitting, setSubmitting] = useState(false);
   const [type,       setType]       = useState("email");
   const [value,      setValue]      = useState("");
   const [reason,     setReason]     = useState("");
@@ -37,18 +38,23 @@ export default function BlocklistTab() {
 
   const handleAdd = async (e) => {
     e.preventDefault();
+    if (!value.trim()) return;
     setMsg({ text: "", ok: true });
+    setSubmitting(true);
     try {
-      const res = await apiClient.post("/api/admin/blocklist", { type, value, reason });
+      const res = await apiClient.post("/api/admin/blocklist", { type, value: value.trim(), reason: reason.trim() });
       if (res.data.success) {
-        setMsg({ text: "Added to blocklist.", ok: true });
-        setValue(""); setReason("");
+        setMsg({ text: "Added to blocklist", ok: true });
+        setValue(""); 
+        setReason("");
         fetchBlocklist();
       } else {
         setMsg({ text: res.data.message || "Failed.", ok: false });
       }
     } catch (err) {
       setMsg({ text: err.response?.data?.message || "Something went wrong.", ok: false });
+    } finally {
+      setSubmitting(false);
     }
   };
 
@@ -65,115 +71,136 @@ export default function BlocklistTab() {
 
   return (
     <div className="space-y-4 max-w-4xl pb-8">
-
-      {/* Title */}
-      <div className="flex items-center gap-2">
-        <FiShieldOff size={15} className="text-rose-500" />
-        <h2 className="text-sm font-semibold text-[var(--foreground)]">Blocklist</h2>
-        <span className="text-[10px] text-[var(--muted)] ml-1">
-          Blocks are silent — users see generic error messages.
-        </span>
+      {/* Header */}
+      <div className="flex items-center justify-between flex-wrap gap-2">
+        <div className="flex items-center gap-2">
+          <FiShieldOff size={16} className="text-rose-500 shrink-0" />
+          <h2 className="text-sm sm:text-base font-bold text-[var(--foreground)]">Blocklist</h2>
+          <span className="text-[11px] text-[var(--muted)] hidden sm:inline">
+            — Blocks are silent; users see generic error messages
+          </span>
+        </div>
+        {msg.text && (
+          <span className={`text-xs px-2.5 py-0.5 rounded-full font-medium ${msg.ok ? "bg-emerald-500/10 text-emerald-500" : "bg-rose-500/10 text-rose-500"}`}>
+            {msg.text}
+          </span>
+        )}
       </div>
 
-      {/* Add form */}
-      <div className="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4">
-        <form onSubmit={handleAdd} className="flex flex-wrap gap-2 items-end">
-          <div className="flex flex-col gap-1 min-w-[130px]">
-            <label className="text-[10px] text-[var(--muted)]">Type</label>
+      {/* Unified Single Container: Add Bar + Blocked Entries Table */}
+      <div className="bg-[var(--card)] border border-[var(--border)] rounded-2xl overflow-hidden shadow-xs">
+        {/* Inline Add Bar */}
+        <form onSubmit={handleAdd} className="p-3 sm:p-3.5 bg-[var(--background)]/30 border-b border-[var(--border)]">
+          <div className="grid grid-cols-1 sm:grid-cols-[120px_1fr_1fr_auto] gap-2 items-center">
             <select
               value={type}
               onChange={e => setType(e.target.value)}
-              className="bg-[var(--background)] border border-[var(--border)] rounded-lg px-2.5 py-2 text-xs text-[var(--foreground)] focus:outline-none focus:border-[var(--accent)]"
+              className="w-full bg-[var(--background)] border border-[var(--border)] rounded-lg px-2.5 py-1.5 text-xs font-medium text-[var(--foreground)] focus:outline-none focus:border-[var(--accent)] cursor-pointer"
             >
               <option value="email">Email</option>
               <option value="ip">IP Address</option>
               <option value="gameId">Game ID</option>
             </select>
-          </div>
 
-          <div className="flex flex-col gap-1 flex-1 min-w-[160px]">
-            <label className="text-[10px] text-[var(--muted)]">Value</label>
             <input
-              type="text" required value={value}
+              type="text"
+              required
+              value={value}
               onChange={e => setValue(e.target.value)}
-              placeholder={type === "email" ? "user@gmail.com" : type === "ip" ? "192.168.1.1" : "12345678"}
-              className="bg-[var(--background)] border border-[var(--border)] rounded-lg px-2.5 py-2 text-xs text-[var(--foreground)] focus:outline-none focus:border-[var(--accent)]"
+              placeholder={type === "email" ? "e.g. user@gmail.com" : type === "ip" ? "e.g. 192.168.1.1" : "e.g. 12345678"}
+              className="w-full bg-[var(--background)] border border-[var(--border)] rounded-lg px-2.5 py-1.5 text-xs text-[var(--foreground)] placeholder:text-[var(--muted)]/60 focus:outline-none focus:border-[var(--accent)] font-mono"
             />
-          </div>
 
-          <div className="flex flex-col gap-1 flex-1 min-w-[130px]">
-            <label className="text-[10px] text-[var(--muted)]">Reason (optional)</label>
             <input
-              type="text" value={reason}
+              type="text"
+              value={reason}
               onChange={e => setReason(e.target.value)}
-              placeholder="e.g. Botting"
-              className="bg-[var(--background)] border border-[var(--border)] rounded-lg px-2.5 py-2 text-xs text-[var(--foreground)] focus:outline-none focus:border-[var(--accent)]"
+              placeholder="Reason (optional)"
+              className="w-full bg-[var(--background)] border border-[var(--border)] rounded-lg px-2.5 py-1.5 text-xs text-[var(--foreground)] placeholder:text-[var(--muted)]/60 focus:outline-none focus:border-[var(--accent)]"
             />
-          </div>
 
-          <button
-            type="submit"
-            className="flex items-center gap-1.5 px-4 py-2 rounded-lg bg-rose-500 hover:bg-rose-600 text-white text-xs font-medium transition-colors"
-          >
-            <FiPlus size={13} /> Block
-          </button>
+            <button
+              type="submit"
+              disabled={submitting}
+              className="flex items-center justify-center gap-1.5 px-4 py-1.5 rounded-lg bg-rose-500 hover:bg-rose-600 active:scale-95 text-white text-xs font-semibold transition-all disabled:opacity-50 cursor-pointer shrink-0"
+            >
+              <FiPlus size={13} /> Block
+            </button>
+          </div>
         </form>
 
-        {msg.text && (
-          <p className={`text-[11px] mt-2 ${msg.ok ? "text-emerald-500" : "text-rose-500"}`}>{msg.text}</p>
-        )}
-      </div>
+        {/* Entries Table Toolbar */}
+        <div className="px-3.5 py-2.5 bg-[var(--card)] border-b border-[var(--border)]/60 flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2">
+            <span className="text-xs font-semibold text-[var(--foreground)]">
+              Blocked Entries
+            </span>
+            <span className="text-[10px] font-mono px-1.5 py-0.5 rounded-full bg-[var(--foreground)]/5 text-[var(--muted)] font-medium">
+              {filtered.length}
+            </span>
+          </div>
 
-      {/* Entries table */}
-      <div className="bg-[var(--card)] border border-[var(--border)] rounded-xl overflow-hidden">
-        <div className="px-4 py-3 border-b border-[var(--border)] flex items-center justify-between">
-          <span className="text-xs font-medium text-[var(--foreground)]">
-            Blocked Entries
-            {entries.length > 0 && <span className="ml-1.5 text-[var(--muted)]">({filtered.length})</span>}
-          </span>
-          <select
-            value={filterType}
-            onChange={e => setFilterType(e.target.value)}
-            className="bg-[var(--background)] border border-[var(--border)] rounded-lg px-2.5 py-1 text-xs text-[var(--foreground)] focus:outline-none"
-          >
-            <option value="all">All Types</option>
-            <option value="email">Email</option>
-            <option value="ip">IP</option>
-            <option value="gameId">Game ID</option>
-          </select>
+          <div className="flex items-center gap-1.5">
+            <FiFilter size={12} className="text-[var(--muted)]" />
+            <select
+              value={filterType}
+              onChange={e => setFilterType(e.target.value)}
+              className="bg-[var(--background)] border border-[var(--border)] rounded-md px-2 py-1 text-[11px] font-medium text-[var(--foreground)] focus:outline-none cursor-pointer"
+            >
+              <option value="all">All Types</option>
+              <option value="email">Email</option>
+              <option value="ip">IP</option>
+              <option value="gameId">Game ID</option>
+            </select>
+          </div>
         </div>
 
+        {/* Table */}
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
-            <thead className="border-b border-[var(--border)]">
-              <tr className="text-[var(--muted)]">
-                <th className="px-4 py-2.5 font-medium">Type</th>
-                <th className="px-4 py-2.5 font-medium">Value</th>
-                <th className="px-4 py-2.5 font-medium">Reason</th>
-                <th className="px-4 py-2.5 font-medium">Date</th>
-                <th className="px-4 py-2.5 font-medium text-right">Action</th>
+            <thead className="border-b border-[var(--border)]/60 bg-[var(--background)]/40">
+              <tr className="text-[10px] uppercase tracking-wider text-[var(--muted)] font-semibold">
+                <th className="px-3.5 py-2">Type</th>
+                <th className="px-3.5 py-2">Value</th>
+                <th className="px-3.5 py-2">Reason</th>
+                <th className="px-3.5 py-2">Date</th>
+                <th className="px-3.5 py-2 text-right">Action</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[var(--border)]">
+            <tbody className="divide-y divide-[var(--border)]/50">
               {loading ? (
-                <tr><td colSpan={5} className="px-4 py-8 text-center text-[var(--muted)]">Loading...</td></tr>
+                <tr>
+                  <td colSpan={5} className="px-4 py-8 text-center text-xs text-[var(--muted)]">
+                    Loading entries...
+                  </td>
+                </tr>
               ) : filtered.length === 0 ? (
-                <tr><td colSpan={5} className="px-4 py-8 text-center text-[var(--muted)] italic">No blocked entries found.</td></tr>
+                <tr>
+                  <td colSpan={5} className="px-4 py-8 text-center text-xs text-[var(--muted)]">
+                    No blocked entries found.
+                  </td>
+                </tr>
               ) : (
                 filtered.map(entry => (
-                  <tr key={entry._id} className="hover:bg-[var(--background)]/40 transition-colors">
-                    <td className="px-4 py-2.5">
+                  <tr key={entry._id} className="hover:bg-[var(--foreground)]/[0.02] transition-colors">
+                    <td className="px-3.5 py-2">
                       <Badge variant={TYPE_VARIANTS[entry.type] || "neutral"}>
                         {entry.type}
                       </Badge>
                     </td>
-                    <td className="px-4 py-2.5 font-medium text-[var(--foreground)]">{entry.value}</td>
-                    <td className="px-4 py-2.5 text-[var(--muted)]">{entry.reason || "—"}</td>
-                    <td className="px-4 py-2.5 text-[var(--muted)]">{formatDate(entry.createdAt)}</td>
-                    <td className="px-4 py-2.5 text-right">
+                    <td className="px-3.5 py-2 font-mono font-medium text-[var(--foreground)]">
+                      {entry.value}
+                    </td>
+                    <td className="px-3.5 py-2 text-[var(--muted)] text-[11px]">
+                      {entry.reason || "—"}
+                    </td>
+                    <td className="px-3.5 py-2 text-[var(--muted)] text-[11px] font-mono">
+                      {formatDate(entry.createdAt)}
+                    </td>
+                    <td className="px-3.5 py-2 text-right">
                       <button
                         onClick={() => handleDelete(entry._id)}
-                        className="p-1.5 rounded-lg text-[var(--muted)] hover:text-rose-500 hover:bg-rose-500/10 transition-colors"
+                        className="p-1 rounded-md text-[var(--muted)] hover:text-rose-500 hover:bg-rose-500/10 transition-colors cursor-pointer"
                         title="Remove"
                       >
                         <FiTrash2 size={13} />

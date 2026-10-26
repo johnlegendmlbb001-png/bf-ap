@@ -353,10 +353,12 @@ export default function TransactionsTab() {
         {selectedTx && (
           <div className="space-y-4">
             {/* Flat Hero: Amount + Status Badge */}
-            <div className="relative overflow-hidden pb-3 border-b border-[var(--border)]/60">
-              <svg className="absolute -right-2 -bottom-1 w-32 h-14 opacity-10 pointer-events-none text-emerald-500" viewBox="0 0 144 64" fill="none">
-                <path d="M0 32h30l10-20 15 40 12-30 8 18 10-8h59" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
-              </svg>
+            <div className="relative pb-3 border-b border-[var(--border)]/60 z-20">
+              <div className="absolute inset-0 overflow-hidden pointer-events-none">
+                <svg className="absolute -right-2 -bottom-1 w-32 h-14 opacity-10 text-emerald-500" viewBox="0 0 144 64" fill="none">
+                  <path d="M0 32h30l10-20 15 40 12-30 8 18 10-8h59" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+              </div>
               
               <div className="relative flex items-center justify-between gap-3">
                 <div>

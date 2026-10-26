@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   RefreshCcw,
@@ -13,6 +13,7 @@ import {
   Loader2,
   X,
   ChevronRight,
+  ChevronDown,
   Inbox
 } from "lucide-react";
 import apiClient from "@/utils/apiClient";
@@ -20,6 +21,8 @@ import Spinner from "@/components/UI/Spinner";
 import EmptyState from "@/components/UI/EmptyState";
 import AdminPagination from "@/components/admin/common/AdminPagination";
 import AdminSearchInput from "@/components/admin/common/AdminSearchInput";
+import AdminDrawer from "@/components/admin/common/AdminDrawer";
+import CopyButton from "@/components/UI/CopyButton";
 import { formatDate, formatTime, formatDateTime } from "@/utils/dateTime";
 
 export default function SupportQueriesTab() {
@@ -249,126 +252,181 @@ export default function SupportQueriesTab() {
         </AnimatePresence>
       </div>
 
-      {/* ================= MODAL ================= */}
-      <AnimatePresence>
+      {/* ================= COMPACT BOTTOM SHEET / DRAWER ================= */}
+      <AdminDrawer
+        isOpen={Boolean(activeQuery)}
+        onClose={() => setActiveQuery(null)}
+        title="Query Details"
+        subtitle={
+          activeQuery?.orderId && activeQuery.orderId !== "N/A" ? (
+            <>
+              <span>#{activeQuery.orderId}</span>
+              <CopyButton text={activeQuery.orderId} variant="icon" iconSize={9} title="Copy Order ID" />
+            </>
+          ) : null
+        }
+      >
         {activeQuery && (
-          <div className="fixed inset-0 z-[1100] flex items-center justify-center p-4">
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              onClick={() => setActiveQuery(null)}
-              className="absolute inset-0 bg-black/90 backdrop-blur-sm"
-            />
-
-            <motion.div
-              initial={{ opacity: 0, scale: 0.95, y: 10 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.95, y: 10 }}
-              className="relative w-full max-w-md bg-[var(--card)] border border-[var(--border)] rounded-2xl shadow-2xl overflow-hidden"
-            >
-              {/* Header */}
-              <div className="px-5 py-3.5 border-b border-[var(--border)] flex items-center justify-between">
-                <div className="flex items-center gap-2">
-                  <h3 className="text-sm font-semibold text-[var(--foreground)]">Query Details</h3>
-                  <span className="text-[10px] px-2 py-0.5 rounded-full bg-[var(--accent)]/10 text-[var(--accent)] font-medium capitalize">
+          <div className="space-y-4">
+            {/* Top Flat Hero: Category Type Badge + Status Dropdown */}
+            <div className="relative pb-3 border-b border-[var(--border)]/60 z-30">
+              <div className="flex items-center justify-between gap-3">
+                <div>
+                  <span className="text-[9px] text-[var(--muted)] uppercase font-semibold tracking-wider block">
+                    Category Type
+                  </span>
+                  <span className="inline-block mt-0.5 text-xs font-bold uppercase tracking-wider px-2 py-0.5 rounded-md bg-[var(--accent)]/10 text-[var(--accent)] border border-[var(--accent)]/20">
                     {activeQuery.type || "General"}
                   </span>
                 </div>
-                <button
-                  onClick={() => setActiveQuery(null)}
-                  className="w-7 h-7 rounded-lg bg-[var(--foreground)]/[0.04] flex items-center justify-center text-[var(--muted)] hover:text-[var(--foreground)] hover:bg-[var(--foreground)]/10 transition-all"
-                >
-                  <X size={14} />
-                </button>
+                <div className="flex flex-col items-end gap-1">
+                  <span className="text-[9px] text-[var(--muted)] uppercase font-semibold tracking-wider">
+                    Query Status
+                  </span>
+                  <QueryStatusDropdown
+                    value={activeQuery.status}
+                    disabled={updating}
+                    onChange={(v) => {
+                      updateQueryStatus(activeQuery._id, v);
+                      setActiveQuery((prev) => (prev ? { ...prev, status: v } : null));
+                    }}
+                  />
+                </div>
               </div>
+            </div>
 
-              <div className="p-5 space-y-4 max-h-[75vh] overflow-y-auto">
-                {/* Contact & Meta rows */}
-                <div className="space-y-2 rounded-xl bg-[var(--background)] p-3 border border-[var(--border)]/60 text-xs">
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="text-[10px] text-[var(--muted)] flex items-center gap-1.5">
-                      <Mail size={11} className="text-[var(--accent)]" /> Email
-                    </span>
-                    <span className="font-medium text-[var(--foreground)] truncate max-w-[220px]">
+            {/* Flat Contact & Meta Details (No card inside card) */}
+            <div className="space-y-1.5">
+              <span className="text-[9px] font-semibold text-[var(--muted)]/80 uppercase tracking-widest block">
+                Contact Details
+              </span>
+              <div className="space-y-1 text-xs">
+                <div className="flex items-center justify-between py-1 border-b border-[var(--border)]/40">
+                  <span className="text-[11px] text-[var(--muted)] flex items-center gap-1.5">
+                    <Mail size={12} className="text-[var(--accent)]" /> Email
+                  </span>
+                  <div className="flex items-center gap-1.5 truncate max-w-[210px]">
+                    <span className="text-xs font-medium text-[var(--foreground)] truncate">
                       {activeQuery.email || "N/A"}
                     </span>
+                    {activeQuery.email && activeQuery.email !== "N/A" && (
+                      <CopyButton text={activeQuery.email} variant="icon" iconSize={10} title="Copy Email" />
+                    )}
                   </div>
+                </div>
 
-                  <div className="flex items-center justify-between gap-2 pt-1.5 border-t border-[var(--border)]/40">
-                    <span className="text-[10px] text-[var(--muted)] flex items-center gap-1.5">
-                      <Phone size={11} className="text-[var(--accent)]" /> Phone
-                    </span>
-                    <span className="font-mono text-[var(--foreground)]">
-                      {activeQuery.phone || "N/A"}
-                    </span>
+                <div className="flex items-center justify-between py-1 border-b border-[var(--border)]/40">
+                  <span className="text-[11px] text-[var(--muted)] flex items-center gap-1.5">
+                    <Phone size={12} className="text-[var(--accent)]" /> Phone
+                  </span>
+                  <div className="flex items-center gap-1.5 font-mono text-xs text-[var(--foreground)]">
+                    <span>{activeQuery.phone || "N/A"}</span>
+                    {activeQuery.phone && activeQuery.phone !== "N/A" && (
+                      <CopyButton text={activeQuery.phone} variant="icon" iconSize={10} title="Copy Phone" />
+                    )}
                   </div>
+                </div>
 
-                  {activeQuery.orderId && activeQuery.orderId !== "N/A" && (
-                    <div className="flex items-center justify-between gap-2 pt-1.5 border-t border-[var(--border)]/40">
-                      <span className="text-[10px] text-[var(--muted)] flex items-center gap-1.5">
-                        <MessageSquare size={11} className="text-[var(--accent)]" /> Order ID
-                      </span>
-                      <span className="font-mono text-[var(--accent)] font-semibold">
-                        {activeQuery.orderId}
-                      </span>
+                {activeQuery.orderId && activeQuery.orderId !== "N/A" && (
+                  <div className="flex items-center justify-between py-1 border-b border-[var(--border)]/40">
+                    <span className="text-[11px] text-[var(--muted)] flex items-center gap-1.5">
+                      <MessageSquare size={12} className="text-[var(--accent)]" /> Order ID
+                    </span>
+                    <div className="flex items-center gap-1.5 font-mono text-xs font-bold text-[var(--accent)]">
+                      <span>{activeQuery.orderId}</span>
+                      <CopyButton text={activeQuery.orderId} variant="icon" iconSize={10} title="Copy Order ID" />
                     </div>
-                  )}
-
-                  <div className="flex items-center justify-between gap-2 pt-1.5 border-t border-[var(--border)]/40">
-                    <span className="text-[10px] text-[var(--muted)] flex items-center gap-1.5">
-                      <Clock size={11} className="text-[var(--accent)]" /> Date & Time
-                    </span>
-                    <span className="font-mono text-[11px] text-[var(--muted)]">
-                      {formatDateTime(activeQuery.createdAt)}
-                    </span>
                   </div>
-                </div>
+                )}
 
-                {/* Message */}
-                <div className="space-y-1.5">
-                  <p className="text-[10px] font-semibold text-[var(--muted)] uppercase tracking-wider">Message</p>
-                  <div className="p-3 rounded-xl bg-[var(--background)] border border-[var(--border)]/60 text-xs text-[var(--foreground)] leading-relaxed whitespace-pre-wrap">
-                    {activeQuery.message}
-                  </div>
-                </div>
-
-                {/* Status selector */}
-                <div className="space-y-1.5 pt-2 border-t border-[var(--border)]">
-                  <p className="text-[10px] font-semibold text-[var(--muted)] uppercase tracking-wider">Status</p>
-                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
-                    {[
-                      { value: "open", label: "Open", color: "hover:border-amber-500/50 hover:bg-amber-500/10 text-amber-500" },
-                      { value: "in_progress", label: "In Progress", color: "hover:border-blue-500/50 hover:bg-blue-500/10 text-blue-500" },
-                      { value: "resolved", label: "Resolved", color: "hover:border-emerald-500/50 hover:bg-emerald-500/10 text-emerald-500" },
-                      { value: "closed", label: "Closed", color: "hover:border-[var(--muted)] hover:bg-[var(--foreground)]/5 text-[var(--muted)]" },
-                    ].map((opt) => {
-                      const isCurrent = getStatus(activeQuery.status) === opt.value;
-                      return (
-                        <button
-                          key={opt.value}
-                          disabled={updating}
-                          onClick={() => {
-                            updateQueryStatus(activeQuery._id, opt.value);
-                            setActiveQuery(null);
-                          }}
-                          className={`py-2 px-2.5 rounded-lg text-xs font-semibold border transition-all text-center ${
-                            isCurrent
-                              ? "bg-[var(--foreground)]/10 border-[var(--foreground)]/40 shadow-sm"
-                              : `border-[var(--border)] bg-[var(--background)] ${opt.color}`
-                          }`}
-                        >
-                          <span className={opt.color.split(" ").pop()}>{opt.label}</span>
-                        </button>
-                      );
-                    })}
-                  </div>
+                <div className="flex items-center justify-between py-1 border-b border-[var(--border)]/40">
+                  <span className="text-[11px] text-[var(--muted)] flex items-center gap-1.5">
+                    <Clock size={12} className="text-[var(--accent)]" /> Received
+                  </span>
+                  <span className="font-mono text-[11px] text-[var(--muted)]">
+                    {formatDateTime(activeQuery.createdAt)}
+                  </span>
                 </div>
               </div>
-            </motion.div>
+            </div>
+
+            {/* Message Body (No card inside card) */}
+            <div className="space-y-1.5">
+              <span className="text-[9px] font-semibold text-[var(--muted)]/80 uppercase tracking-widest block">
+                Customer Message
+              </span>
+              <div className="p-3 rounded-xl bg-[var(--foreground)]/[0.03] border border-[var(--border)]/40 text-xs text-[var(--foreground)] leading-relaxed whitespace-pre-wrap font-sans">
+                {activeQuery.message}
+              </div>
+            </div>
           </div>
         )}
-      </AnimatePresence>
+      </AdminDrawer>
+    </div>
+  );
+}
+
+/* ================= QUERY STATUS DROPDOWN ================= */
+function QueryStatusDropdown({ value, onChange, disabled }) {
+  const [isOpen, setIsOpen] = useState(false);
+  const containerRef = useRef(null);
+
+  const options = [
+    { value: "open", label: "Open", dot: "bg-amber-500", text: "text-amber-500" },
+    { value: "in_progress", label: "In Progress", dot: "bg-blue-500", text: "text-blue-500" },
+    { value: "resolved", label: "Resolved", dot: "bg-emerald-500", text: "text-emerald-500" },
+    { value: "closed", label: "Closed", dot: "bg-neutral-500", text: "text-[var(--muted)]" },
+  ];
+
+  const current = options.find((o) => o.value === value?.toLowerCase()) || options[0];
+
+  useEffect(() => {
+    const handleClickOutside = (event) => {
+      if (containerRef.current && !containerRef.current.contains(event.target)) {
+        setIsOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, []);
+
+  return (
+    <div className="relative" ref={containerRef}>
+      <button
+        onClick={() => !disabled && setIsOpen(!isOpen)}
+        disabled={disabled}
+        className={`flex items-center justify-between gap-1.5 px-2.5 py-1 rounded-md border border-[var(--border)] bg-[var(--background)] text-xs font-semibold transition-all min-w-[110px] ${
+          disabled ? "opacity-40 cursor-not-allowed" : "hover:border-[var(--accent)]/40 cursor-pointer"
+        } ${isOpen ? "border-[var(--accent)]" : ""}`}
+      >
+        <div className="flex items-center gap-1.5">
+          <span className={`w-1.5 h-1.5 rounded-full ${current.dot}`} />
+          <span className={current.text}>{current.label}</span>
+        </div>
+        <ChevronDown size={11} className={`text-[var(--muted)] transition-transform ${isOpen ? "rotate-180" : ""}`} />
+      </button>
+
+      {isOpen && (
+        <div className="absolute z-[1300] right-0 mt-1 w-full min-w-[120px] rounded-lg border border-[var(--border)] bg-[var(--card)] shadow-xl p-0.5">
+          {options.map((opt) => (
+            <button
+              key={opt.value}
+              onClick={() => {
+                onChange(opt.value);
+                setIsOpen(false);
+              }}
+              className={`w-full flex items-center gap-1.5 px-2 py-1.5 rounded text-xs font-semibold transition-colors cursor-pointer ${
+                opt.value === value?.toLowerCase()
+                  ? "bg-[var(--accent)] text-white"
+                  : "text-[var(--muted)] hover:text-[var(--foreground)] hover:bg-[var(--foreground)]/5"
+              }`}
+            >
+              <span className={`w-1.5 h-1.5 rounded-full ${opt.value === value?.toLowerCase() ? "bg-white" : opt.dot}`} />
+              <span>{opt.label}</span>
+            </button>
+          ))}
+        </div>
+      )}
     </div>
   );
 }
