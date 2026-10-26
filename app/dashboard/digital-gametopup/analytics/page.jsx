@@ -174,10 +174,8 @@ export default function AnalyticsPage() {
       {/* ── TOP BAR: Clean Minimal Header ── */}
       <div className="flex items-center justify-between bg-[var(--card)]/70 backdrop-blur-md p-3 sm:px-4 sm:py-2.5 rounded-2xl border border-[var(--border)] shadow-xs">
         {/* Left: Page Title + Refresh + Last Updated (Outside!) */}
-        <div className="flex items-center gap-2.5 min-w-0">
-          <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-[var(--accent)]/20 to-[var(--accent)]/5 text-[var(--accent)] border border-[var(--accent)]/20 flex items-center justify-center shrink-0 shadow-xs">
-            <BarChart3 size={15} />
-          </div>
+        <div className="flex items-center gap-2 min-w-0">
+          <BarChart3 size={18} className="text-[var(--accent)] shrink-0" />
           <div className="min-w-0">
             <div className="flex items-center gap-1.5">
               <h1 className="text-sm font-bold text-[var(--foreground)] tracking-tight leading-none">Analytics</h1>
@@ -399,135 +397,168 @@ export default function AnalyticsPage() {
         <AnalyticsSkeleton />
       ) : (
         <>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
-            {/* 1. FINANCIAL & CASH FLOW CARD */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+            {/* 1. FINANCIAL FLOW CARD (Ultra-compact & Space-efficient) */}
             <motion.div
               initial={{ opacity: 0, y: 8 }}
               animate={{ opacity: 1, y: 0 }}
-              className="p-4 sm:p-5 rounded-2xl bg-[var(--card)]/70 backdrop-blur-md border border-[var(--border)] shadow-xs flex flex-col justify-between"
+              className="relative overflow-hidden p-2.5 sm:p-3 rounded-2xl bg-[var(--card)]/80 hover:border-[var(--accent)]/40 backdrop-blur-md border border-[var(--border)] shadow-2xs group transition-all"
             >
+              {/* Distinct SVG: Cyber Hex Mesh & Orbitals */}
+              <svg
+                className="absolute right-0 top-0 h-full w-44 pointer-events-none transition-opacity duration-300 opacity-20 dark:opacity-30 group-hover:opacity-30 dark:group-hover:opacity-40 text-[var(--accent)]"
+                viewBox="0 0 160 110"
+                fill="none"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <polygon points="120,12 150,28 150,62 120,78 90,62 90,28" stroke="currentColor" strokeWidth="1.2" strokeDasharray="3 3" />
+                <polygon points="120,20 142,32 142,56 120,68 98,56 98,32" stroke="currentColor" strokeWidth="1.5" />
+                <circle cx="120" cy="44" r="3" fill="currentColor" />
+                <circle cx="90" cy="28" r="2" fill="currentColor" />
+                <circle cx="150" cy="62" r="2" fill="currentColor" />
+                <line x1="90" y1="62" x2="40" y2="92" stroke="currentColor" strokeWidth="1" strokeDasharray="4 4" strokeOpacity="0.6" />
+                <path d="M10 110C40 82 85 64 160 45" stroke="currentColor" strokeWidth="1.2" strokeOpacity="0.5" />
+              </svg>
+
               {/* Header */}
-              <div className="flex items-center justify-between mb-3">
-                <div className="flex items-center gap-2.5">
-                  <div className="w-8 h-8 rounded-xl bg-purple-500/10 text-purple-400 border border-purple-500/20 flex items-center justify-center shrink-0">
-                    <Wallet size={15} />
-                  </div>
-                  <div>
-                    <h3 className="text-xs font-bold text-[var(--foreground)] tracking-tight">Financial Flow</h3>
-                    <p className="text-[10px] text-[var(--muted)]">Wallet balance &amp; transaction volume</p>
-                  </div>
+              <div className="relative z-10 flex items-center justify-between pb-1.5 border-b border-[var(--border)]/50">
+                <div className="flex items-center gap-1.5">
+                  <Wallet size={14} className="text-purple-400 shrink-0" />
+                  <h3 className="text-xs font-bold text-[var(--foreground)] tracking-tight">Financial Flow</h3>
                 </div>
-                <span className="text-[10px] font-mono font-bold text-[var(--accent)] bg-[var(--accent)]/10 px-2.5 py-1 rounded-full border border-[var(--accent)]/20">
+                <span className="text-[9px] font-mono font-bold text-[var(--accent)] bg-[var(--accent)]/10 px-2 py-0.5 rounded-full border border-[var(--accent)]/20">
                   Active
                 </span>
               </div>
 
-              {/* Main Stat: Active Balance + Net Flow */}
-              <div className="my-2 p-3 sm:p-3.5 rounded-xl bg-[var(--background)]/60 border border-[var(--border)]/60 flex items-center justify-between">
+              {/* 4-Metric Balanced Grid for Complete Space Utilization */}
+              <div className="relative z-10 pt-1.5 grid grid-cols-2 gap-x-3 gap-y-1.5">
+                {/* Metric 1: Wallet Balance */}
                 <div>
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--muted)] block">Wallet Balance</span>
-                  <p className="text-xl sm:text-2xl font-black font-mono text-[var(--foreground)] tracking-tight mt-0.5">
+                  <span className="text-[9px] font-bold uppercase tracking-[0.14em] text-[var(--muted)] block">
+                    Wallet Balance
+                  </span>
+                  <p className="text-lg sm:text-xl font-black font-mono text-[var(--foreground)] tracking-tight leading-tight mt-0.5">
                     {formatPrice(walletBalance)}
                   </p>
                 </div>
+
+                {/* Metric 2: Net Flow */}
                 <div className="text-right">
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--muted)] block">Net Flow</span>
-                  <p className={`text-xs sm:text-sm font-black font-mono mt-0.5 ${
+                  <span className="text-[9px] font-bold uppercase tracking-[0.14em] text-[var(--muted)] block">
+                    Net Flow
+                  </span>
+                  <p className={`text-sm sm:text-base font-black font-mono tracking-tight leading-tight mt-0.5 ${
                     netCashFlow > 0 ? "text-emerald-500" : netCashFlow < 0 ? "text-rose-500" : "text-[var(--muted)]"
                   }`}>
                     {netCashFlow > 0 ? `+${formatPrice(netCashFlow)}` : netCashFlow < 0 ? `-${formatPrice(Math.abs(netCashFlow))}` : formatPrice(0)}
                   </p>
                 </div>
-              </div>
 
-              {/* Combined Sub-stats: Credit In & Debit Out */}
-              <div className="grid grid-cols-2 gap-2 mt-1">
-                <div className="p-2.5 sm:p-3 rounded-xl bg-[var(--background)]/40 border border-[var(--border)]/50">
-                  <div className="flex items-center justify-between gap-1 mb-1">
-                    <span className="text-[10px] font-bold text-[var(--muted)] flex items-center gap-1">
-                      <ArrowDownLeft size={11} className="text-emerald-500" /> Credit In
-                    </span>
-                  </div>
-                  <p className="text-sm sm:text-base font-bold font-mono text-emerald-500">
+                {/* Metric 3: Credit In */}
+                <div className="pt-1.5 border-t border-[var(--border)]/40">
+                  <span className="text-[9px] font-bold text-[var(--muted)] flex items-center gap-1">
+                    <ArrowDownLeft size={9} className="text-emerald-500" /> Total Credit
+                  </span>
+                  <p className="text-xs sm:text-sm font-black font-mono text-emerald-500 mt-0.5">
                     +{formatPrice(data.totalCredit)}
                   </p>
                 </div>
 
-                <div className="p-2.5 sm:p-3 rounded-xl bg-[var(--background)]/40 border border-[var(--border)]/50">
-                  <div className="flex items-center justify-between gap-1 mb-1">
-                    <span className="text-[10px] font-bold text-[var(--muted)] flex items-center gap-1">
-                      <ArrowUpRight size={11} className="text-rose-500" /> {selectedGame !== "all" ? "Game Spend" : "Debit Out"}
-                    </span>
-                  </div>
-                  <p className="text-sm sm:text-base font-bold font-mono text-rose-500">
+                {/* Metric 4: Debit Out */}
+                <div className="pt-1.5 border-t border-[var(--border)]/40 text-right">
+                  <span className="text-[9px] font-bold text-[var(--muted)] flex items-center justify-end gap-1">
+                    <ArrowUpRight size={9} className="text-rose-500" /> {selectedGame !== "all" ? "Game Spend" : "Total Debit"}
+                  </span>
+                  <p className="text-xs sm:text-sm font-black font-mono text-rose-500 mt-0.5">
                     -{formatPrice(effectiveSpend)}
                   </p>
                 </div>
               </div>
             </motion.div>
 
-            {/* 2. ORDERS & EXECUTION PERFORMANCE CARD */}
+            {/* 2. ORDER PERFORMANCE CARD (Ultra-compact & Space-efficient) */}
             <motion.div
               initial={{ opacity: 0, y: 8 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.05 }}
-              className="p-4 sm:p-5 rounded-2xl bg-[var(--card)]/70 backdrop-blur-md border border-[var(--border)] shadow-xs flex flex-col justify-between"
+              className="relative overflow-hidden p-2.5 sm:p-3 rounded-2xl bg-[var(--card)]/80 hover:border-[var(--accent)]/40 backdrop-blur-md border border-[var(--border)] shadow-2xs group transition-all"
             >
+              {/* Distinct SVG: Telemetry Pulse Waves & Radar Nodes */}
+              <svg
+                className="absolute right-0 top-0 h-full w-44 pointer-events-none transition-opacity duration-300 opacity-20 dark:opacity-30 group-hover:opacity-30 dark:group-hover:opacity-40 text-blue-500"
+                viewBox="0 0 160 110"
+                fill="none"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                {/* Telemetry Pulse Wave */}
+                <path
+                  d="M10 58 L40 58 L55 30 L70 85 L85 45 L100 58 L160 58"
+                  stroke="currentColor"
+                  strokeWidth="1.3"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+                <circle cx="55" cy="30" r="2.5" fill="currentColor" />
+                <circle cx="70" cy="85" r="2.5" fill="currentColor" />
+                <circle cx="85" cy="45" r="2.5" fill="currentColor" />
+                {/* Concentric Radar Echoes */}
+                <circle cx="120" cy="58" r="32" stroke="currentColor" strokeWidth="1" strokeDasharray="3 3" strokeOpacity="0.6" />
+                <circle cx="120" cy="58" r="18" stroke="currentColor" strokeWidth="1" strokeOpacity="0.4" />
+              </svg>
+
               {/* Header */}
-              <div className="flex items-center justify-between mb-3">
-                <div className="flex items-center gap-2.5">
-                  <div className="w-8 h-8 rounded-xl bg-blue-500/10 text-blue-400 border border-blue-500/20 flex items-center justify-center shrink-0">
-                    <ShoppingBag size={15} />
-                  </div>
-                  <div>
-                    <h3 className="text-xs font-bold text-[var(--foreground)] tracking-tight">Order Performance</h3>
-                    <p className="text-[10px] text-[var(--muted)]">Fulfillment rate &amp; purchase value</p>
-                  </div>
+              <div className="relative z-10 flex items-center justify-between pb-1.5 border-b border-[var(--border)]/50">
+                <div className="flex items-center gap-1.5">
+                  <ShoppingBag size={14} className="text-blue-400 shrink-0" />
+                  <h3 className="text-xs font-bold text-[var(--foreground)] tracking-tight">Order Performance</h3>
                 </div>
-                <span className="text-[10px] font-mono font-bold text-cyan-400 bg-cyan-500/10 px-2.5 py-1 rounded-full border border-cyan-500/20 flex items-center gap-1">
-                  <Check size={11} /> {data.totalOrders > 0 ? "100% Success" : "No Orders"}
+                <span className="text-[9px] font-mono font-bold text-cyan-400 bg-cyan-500/10 px-2 py-0.5 rounded-full border border-cyan-500/20 flex items-center gap-1">
+                  <Check size={9} /> {data.totalOrders > 0 ? "100%" : "No Orders"}
                 </span>
               </div>
 
-              {/* Main Stat: Total Orders & Total Order Spend */}
-              <div className="my-2 p-3 sm:p-3.5 rounded-xl bg-[var(--background)]/60 border border-[var(--border)]/60 flex items-center justify-between">
+              {/* 4-Metric Balanced Grid for Complete Space Utilization */}
+              <div className="relative z-10 pt-1.5 grid grid-cols-2 gap-x-3 gap-y-1.5">
+                {/* Metric 1: Total Orders */}
                 <div>
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--muted)] block">Total Orders</span>
-                  <div className="flex items-baseline gap-1.5 mt-0.5">
-                    <p className="text-xl sm:text-2xl font-black font-mono text-blue-400 tracking-tight">
+                  <span className="text-[9px] font-bold uppercase tracking-[0.14em] text-[var(--muted)] block">
+                    Total Orders
+                  </span>
+                  <div className="flex items-baseline gap-1 mt-0.5">
+                    <p className="text-lg sm:text-xl font-black font-mono text-blue-400 tracking-tight leading-tight">
                       {data.totalOrders}
                     </p>
-                    <span className="text-[10px] text-[var(--muted)] font-medium">orders placed</span>
+                    <span className="text-[9px] text-[var(--muted)] font-medium">orders</span>
                   </div>
                 </div>
+
+                {/* Metric 2: Total Spent */}
                 <div className="text-right">
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--muted)] block">Total Spent</span>
-                  <p className="text-xl sm:text-2xl font-black font-mono text-emerald-400 tracking-tight mt-0.5">
+                  <span className="text-[9px] font-bold uppercase tracking-[0.14em] text-[var(--muted)] block">
+                    Total Spent
+                  </span>
+                  <p className="text-lg sm:text-xl font-black font-mono text-emerald-400 tracking-tight leading-tight mt-0.5">
                     {formatPrice(effectiveSpend)}
                   </p>
                 </div>
-              </div>
 
-              {/* Combined Sub-stats: Avg Order Value & Peak Hour */}
-              <div className="grid grid-cols-2 gap-2 mt-1">
-                <div className="p-2.5 sm:p-3 rounded-xl bg-[var(--background)]/40 border border-[var(--border)]/50">
-                  <div className="flex items-center justify-between gap-1 mb-1">
-                    <span className="text-[10px] font-bold text-[var(--muted)] flex items-center gap-1">
-                      <Activity size={11} className="text-amber-500" /> Avg Order
-                    </span>
-                  </div>
-                  <p className="text-sm sm:text-base font-bold font-mono text-amber-500">
+                {/* Metric 3: Avg Order Value */}
+                <div className="pt-1.5 border-t border-[var(--border)]/40">
+                  <span className="text-[9px] font-bold text-[var(--muted)] flex items-center gap-1">
+                    <Activity size={9} className="text-amber-500" /> Avg Order
+                  </span>
+                  <p className="text-xs sm:text-sm font-black font-mono text-amber-500 mt-0.5">
                     {formatPrice(aovValue)}
                   </p>
                 </div>
 
-                <div className="p-2.5 sm:p-3 rounded-xl bg-[var(--background)]/40 border border-[var(--border)]/50">
-                  <div className="flex items-center justify-between gap-1 mb-1">
-                    <span className="text-[10px] font-bold text-[var(--muted)] flex items-center gap-1">
-                      <Clock size={11} className="text-purple-400" /> Peak Hour
-                    </span>
-                  </div>
-                  <p className="text-sm sm:text-base font-bold font-mono text-[var(--foreground)] truncate">
+                {/* Metric 4: Peak Hour */}
+                <div className="pt-1.5 border-t border-[var(--border)]/40 text-right">
+                  <span className="text-[9px] font-bold text-[var(--muted)] flex items-center justify-end gap-1">
+                    <Clock size={9} className="text-purple-400" /> Peak Hour
+                  </span>
+                  <p className="text-xs sm:text-sm font-black font-mono text-[var(--foreground)] mt-0.5 truncate">
                     {data.peakHourInfo?.peakOrders > 0 ? `${data.peakHourInfo.peakHour}:00 IST` : "—"}
                   </p>
                 </div>
@@ -572,10 +603,8 @@ export default function AnalyticsPage() {
               className="p-4 sm:p-5 rounded-2xl bg-[var(--card)]/60 backdrop-blur-sm border border-[var(--border)] shadow-xs flex flex-col justify-between"
             >
               <div className="flex items-center justify-between mb-3">
-                <div className="flex items-center gap-2">
-                  <div className="w-7 h-7 rounded-xl bg-amber-500/10 text-amber-400 flex items-center justify-center shrink-0">
-                    <ShoppingBag size={14} />
-                  </div>
+                <div className="flex items-center gap-1.5">
+                  <ShoppingBag size={15} className="text-amber-400 shrink-0" />
                   <div>
                     <h3 className="text-xs font-bold text-[var(--foreground)] tracking-tight">Top Products</h3>
                     <p className="text-[10px] text-[var(--muted)]">Highest volume items</p>

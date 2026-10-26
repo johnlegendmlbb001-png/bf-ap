@@ -191,169 +191,210 @@ export default function DashboardTab() {
                 </div>
             ) : (
                 <>
-                    {/* REORGANIZED HIGH-DENSITY COMMAND CARDS (3 DOMAIN GROUPS) */}
-                    <div className="grid grid-cols-1 lg:grid-cols-3 gap-3">
+                    {/* REORGANIZED HIGH-DENSITY COMMAND CARDS (3 DOMAIN GROUPS, ULTRA-COMPACT) */}
+                    <div className="grid grid-cols-1 lg:grid-cols-3 gap-2.5">
                         {/* 1. REVENUE & ORDER PERFORMANCE */}
-                        <div className="p-3.5 sm:p-4 rounded-xl bg-[var(--card)] border border-[var(--border)] flex flex-col justify-between shadow-xs hover:border-[var(--accent)]/30 transition-colors">
-                            <div className="flex items-center justify-between pb-2.5 border-b border-[var(--border)]/70">
-                                <span className="text-[11px] font-bold text-[var(--foreground)] uppercase tracking-wider flex items-center gap-1.5">
+                        <div className="relative overflow-hidden p-2.5 sm:p-3 rounded-2xl bg-[var(--card)]/80 hover:border-[var(--accent)]/40 backdrop-blur-md border border-[var(--border)] flex flex-col justify-between shadow-2xs group transition-all">
+                            {/* Background Tech Wave SVG */}
+                            <svg
+                                className="absolute right-0 top-0 h-full w-36 pointer-events-none transition-opacity duration-300 opacity-15 dark:opacity-25 group-hover:opacity-25 dark:group-hover:opacity-35 text-[var(--accent)]"
+                                viewBox="0 0 160 100"
+                                fill="none"
+                                xmlns="http://www.w3.org/2000/svg"
+                            >
+                                <path d="M10 50 L35 50 L50 20 L65 75 L80 35 L95 50 L160 50" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" />
+                                <circle cx="50" cy="20" r="2.5" fill="currentColor" />
+                                <circle cx="65" cy="75" r="2.5" fill="currentColor" />
+                                <circle cx="80" cy="35" r="2.5" fill="currentColor" />
+                                <circle cx="120" cy="50" r="26" stroke="currentColor" strokeWidth="1" strokeDasharray="3 3" strokeOpacity="0.5" />
+                            </svg>
+
+                            <div className="relative z-10 flex items-center justify-between pb-1.5 border-b border-[var(--border)]/50">
+                                <span className="text-[10px] font-bold text-[var(--foreground)] uppercase tracking-wider flex items-center gap-1.5">
                                     <Package size={13} className="text-[var(--accent)]" /> Revenue & Orders ({timeframeLabel})
                                 </span>
-                                <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-[var(--accent)]/10 text-[var(--accent)] font-semibold">
+                                <span className="text-[9px] font-mono px-2 py-0.5 rounded-full bg-[var(--accent)]/10 text-[var(--accent)] font-bold border border-[var(--accent)]/20">
                                     {data.overallOrders || 0} Total TX
                                 </span>
                             </div>
 
-                            <div className="grid grid-cols-2 gap-3 py-3">
+                            <div className="relative z-10 grid grid-cols-2 gap-2.5 py-1.5">
                                 <div>
-                                    <span className="text-[10px] text-[var(--muted)] block">Total GMV</span>
-                                    <span className="text-base sm:text-lg font-bold font-mono text-[var(--foreground)]">
+                                    <span className="text-[9px] font-bold uppercase tracking-[0.14em] text-[var(--muted)] block">Total GMV</span>
+                                    <span className="text-base sm:text-lg font-black font-mono text-[var(--foreground)] leading-tight">
                                         {formatPrice(data.overallRevenue || 0)}
                                     </span>
                                     <div className="flex items-center gap-1 mt-0.5">
-                                        <span className="text-[10px] font-bold text-emerald-500 font-mono flex items-center gap-0.5">
-                                            <CheckCircle2 size={10} /> {data.successRate ?? 100}%
+                                        <span className="text-[9.5px] font-bold text-emerald-500 font-mono flex items-center gap-0.5">
+                                            <CheckCircle2 size={9} /> {data.successRate ?? 100}%
                                         </span>
-                                        <span className="text-[9px] text-[var(--muted)] font-mono">
+                                        <span className="text-[8.5px] text-[var(--muted)] font-mono">
                                             ({data.failedOrders || 0} fail)
                                         </span>
                                     </div>
                                 </div>
 
-                                <div>
-                                    <span className="text-[10px] text-[var(--muted)] block">Success Sales</span>
-                                    <span className="text-base sm:text-lg font-bold font-mono text-emerald-400">
+                                <div className="text-right">
+                                    <span className="text-[9px] font-bold uppercase tracking-[0.14em] text-[var(--muted)] block">Success Sales</span>
+                                    <span className="text-base sm:text-lg font-black font-mono text-emerald-400 leading-tight">
                                         {formatPrice(data.totalRevenue || 0)}
                                     </span>
-                                    <span className="text-[10px] text-[var(--muted)] font-mono block mt-0.5">
+                                    <span className="text-[9px] text-[var(--muted)] font-mono block mt-0.5">
                                         {data.totalOrders || 0} fulfilled
                                     </span>
                                 </div>
                             </div>
 
-                            <div className="grid grid-cols-2 gap-2 pt-2.5 border-t border-[var(--border)]/70 text-[11px]">
-                                <div className="flex items-center justify-between px-2.5 py-1.5 rounded-lg bg-[var(--background)] border border-[var(--border)]">
-                                    <span className="text-[10px] text-[var(--muted)] flex items-center gap-1">
-                                        <Activity size={10} className="text-[var(--accent)]" /> Avg Order
+                            <div className="relative z-10 grid grid-cols-2 gap-2.5 pt-1.5 border-t border-[var(--border)]/50 text-xs">
+                                <div>
+                                    <span className="text-[9px] font-bold text-[var(--muted)] flex items-center gap-1">
+                                        <Activity size={9} className="text-[var(--accent)]" /> Avg Order
                                     </span>
-                                    <span className="font-mono font-bold text-[var(--foreground)]">
+                                    <p className="font-mono font-bold text-[var(--foreground)] mt-0.5 text-xs sm:text-sm">
                                         {formatPrice(data.aov || 0)}
-                                    </span>
+                                    </p>
                                 </div>
-                                <div className="flex items-center justify-between px-2.5 py-1.5 rounded-lg bg-[var(--background)] border border-[var(--border)]">
-                                    <span className="text-[10px] text-[var(--muted)] flex items-center gap-1">
-                                        <Clock size={10} className="text-amber-500" /> Peak Hour
+                                <div className="text-right">
+                                    <span className="text-[9px] font-bold text-[var(--muted)] flex items-center justify-end gap-1">
+                                        <Clock size={9} className="text-amber-500" /> Peak Hour
                                     </span>
-                                    <span className="font-mono font-bold text-amber-500 truncate">
+                                    <p className="font-mono font-bold text-amber-500 mt-0.5 truncate text-xs sm:text-sm">
                                         {data.peakHour?.label ? data.peakHour.label.split("(")[0].trim() : "None"}
-                                    </span>
+                                    </p>
                                 </div>
                             </div>
                         </div>
 
                         {/* 2. PROVIDER & LIQUIDITY VAULT */}
-                        <div className="p-3.5 sm:p-4 rounded-xl bg-[var(--card)] border border-[var(--border)] flex flex-col justify-between shadow-xs hover:border-[var(--accent)]/30 transition-colors">
-                            <div className="flex items-center justify-between pb-2.5 border-b border-[var(--border)]/70">
-                                <span className="text-[11px] font-bold text-[var(--foreground)] uppercase tracking-wider flex items-center gap-1.5">
-                                    <Wallet size={13} className="text-[var(--accent)]" /> Liquidity & Providers
+                        <div className="relative overflow-hidden p-2.5 sm:p-3 rounded-2xl bg-[var(--card)]/80 hover:border-[var(--accent)]/40 backdrop-blur-md border border-[var(--border)] flex flex-col justify-between shadow-2xs group transition-all">
+                            {/* Background Hex Mesh SVG */}
+                            <svg
+                                className="absolute right-0 top-0 h-full w-36 pointer-events-none transition-opacity duration-300 opacity-20 dark:opacity-30 group-hover:opacity-30 dark:group-hover:opacity-40 text-cyan-400"
+                                viewBox="0 0 160 100"
+                                fill="none"
+                                xmlns="http://www.w3.org/2000/svg"
+                            >
+                                <polygon points="120,10 150,25 150,58 120,74 90,58 90,25" stroke="currentColor" strokeWidth="1.2" strokeDasharray="3 3" />
+                                <polygon points="120,18 142,30 142,52 120,64 98,52 98,30" stroke="currentColor" strokeWidth="1.5" />
+                                <circle cx="120" cy="41" r="2.5" fill="currentColor" />
+                                <circle cx="90" cy="25" r="2" fill="currentColor" />
+                                <line x1="90" y1="58" x2="40" y2="86" stroke="currentColor" strokeWidth="1" strokeDasharray="4 4" strokeOpacity="0.5" />
+                            </svg>
+
+                            <div className="relative z-10 flex items-center justify-between pb-1.5 border-b border-[var(--border)]/50">
+                                <span className="text-[10px] font-bold text-[var(--foreground)] uppercase tracking-wider flex items-center gap-1.5">
+                                    <Wallet size={13} className="text-cyan-400" /> Liquidity & Providers
                                 </span>
-                                <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 font-semibold flex items-center gap-1">
+                                <span className="text-[9px] font-mono px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 font-bold border border-emerald-500/20 flex items-center gap-1">
                                     <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" /> Live Vault
                                 </span>
                             </div>
 
-                            <div className="grid grid-cols-2 gap-3 py-3">
+                            <div className="relative z-10 grid grid-cols-2 gap-2.5 py-1.5">
                                 <div>
-                                    <span className="text-[10px] text-[var(--muted)] block">User Wallets Total</span>
-                                    <span className="text-base sm:text-lg font-bold font-mono text-[var(--foreground)]">
+                                    <span className="text-[9px] font-bold uppercase tracking-[0.14em] text-[var(--muted)] block">User Wallets Total</span>
+                                    <span className="text-base sm:text-lg font-black font-mono text-[var(--foreground)] leading-tight">
                                         {typeof data.walletTotalUsers === "number" ? formatPrice(data.walletTotalUsers) : (data.walletTotalUsers || "₹0.00")}
                                     </span>
-                                    <span className="text-[10px] text-[var(--muted)] font-mono block mt-0.5">
+                                    <span className="text-[9px] text-[var(--muted)] font-mono block mt-0.5">
                                         {data.activeWalletsCount || 0} active wallets
                                     </span>
                                 </div>
 
-                                <div>
-                                    <span className="text-[10px] text-[var(--muted)] block">1Game Balance</span>
-                                    <span className="text-base sm:text-lg font-bold font-mono text-cyan-400">
+                                <div className="text-right">
+                                    <span className="text-[9px] font-bold uppercase tracking-[0.14em] text-[var(--muted)] block">1Game Balance</span>
+                                    <span className="text-base sm:text-lg font-black font-mono text-cyan-400 leading-tight">
                                         {providerBalances.oneGame !== null
                                             ? (typeof providerBalances.oneGame === 'number' ? `$${providerBalances.oneGame.toFixed(2)}` : String(providerBalances.oneGame))
                                             : (apiBalance !== null ? (typeof apiBalance === 'number' ? `$${apiBalance.toFixed(2)}` : String(apiBalance)) : "—")}
                                     </span>
-                                    <span className="text-[10px] text-[var(--muted)] font-mono block mt-0.5">
+                                    <span className="text-[9px] text-[var(--muted)] font-mono block mt-0.5">
                                         USD API Vault
                                     </span>
                                 </div>
                             </div>
 
-                            <div className="grid grid-cols-2 gap-2 pt-2.5 border-t border-[var(--border)]/70 text-[11px]">
-                                <div className="flex items-center justify-between px-2.5 py-1.5 rounded-lg bg-[var(--background)] border border-[var(--border)]">
-                                    <span className="text-[10px] text-[var(--muted)]">Topzy Balance</span>
-                                    <span className="font-mono font-bold text-[var(--foreground)]">
+                            <div className="relative z-10 grid grid-cols-2 gap-2.5 pt-1.5 border-t border-[var(--border)]/50 text-xs">
+                                <div>
+                                    <span className="text-[9px] font-bold text-[var(--muted)] block">Topzy Balance</span>
+                                    <p className="font-mono font-bold text-[var(--foreground)] mt-0.5 text-xs sm:text-sm">
                                         {providerBalances.topzy !== null
                                             ? (typeof providerBalances.topzy === 'number' ? `$${providerBalances.topzy.toFixed(2)}` : String(providerBalances.topzy))
                                             : "—"}
-                                    </span>
+                                    </p>
                                 </div>
-                                <div className="flex items-center justify-between px-2.5 py-1.5 rounded-lg bg-[var(--background)] border border-[var(--border)]">
-                                    <span className="text-[10px] text-[var(--muted)]">Smile One</span>
-                                    <span className={`text-[10px] font-mono font-semibold ${providerBalances.smileOne !== null ? "text-emerald-400" : "text-[var(--muted)]"}`}>
+                                <div className="text-right">
+                                    <span className="text-[9px] font-bold text-[var(--muted)] block">Smile One</span>
+                                    <p className={`font-mono font-bold mt-0.5 text-xs sm:text-sm ${providerBalances.smileOne !== null ? "text-emerald-400" : "text-[var(--muted)]"}`}>
                                         {providerBalances.smileOne !== null ? "✓ Connected" : "Not Linked"}
-                                    </span>
+                                    </p>
                                 </div>
                             </div>
                         </div>
 
                         {/* 3. PLATFORM OPERATIONS & USERS */}
-                        <div className="p-3.5 sm:p-4 rounded-xl bg-[var(--card)] border border-[var(--border)] flex flex-col justify-between shadow-xs hover:border-[var(--accent)]/30 transition-colors">
-                            <div className="flex items-center justify-between pb-2.5 border-b border-[var(--border)]/70">
-                                <span className="text-[11px] font-bold text-[var(--foreground)] uppercase tracking-wider flex items-center gap-1.5">
-                                    <Users size={13} className="text-[var(--accent)]" /> Users & Operations
+                        <div className="relative overflow-hidden p-2.5 sm:p-3 rounded-2xl bg-[var(--card)]/80 hover:border-[var(--accent)]/40 backdrop-blur-md border border-[var(--border)] flex flex-col justify-between shadow-2xs group transition-all">
+                            {/* Background Orbitals SVG */}
+                            <svg
+                                className="absolute right-0 top-0 h-full w-36 pointer-events-none transition-opacity duration-300 opacity-20 dark:opacity-30 group-hover:opacity-30 dark:group-hover:opacity-40 text-purple-400"
+                                viewBox="0 0 160 100"
+                                fill="none"
+                                xmlns="http://www.w3.org/2000/svg"
+                            >
+                                <circle cx="125" cy="40" r="32" stroke="currentColor" strokeWidth="1.2" strokeDasharray="3 3" />
+                                <circle cx="125" cy="40" r="18" stroke="currentColor" strokeWidth="1.2" />
+                                <circle cx="125" cy="40" r="2.5" fill="currentColor" />
+                                <path d="M15 100C50 68 90 48 160 30" stroke="currentColor" strokeWidth="1.2" strokeOpacity="0.5" />
+                            </svg>
+
+                            <div className="relative z-10 flex items-center justify-between pb-1.5 border-b border-[var(--border)]/50">
+                                <span className="text-[10px] font-bold text-[var(--foreground)] uppercase tracking-wider flex items-center gap-1.5">
+                                    <Users size={13} className="text-purple-400" /> Users & Operations
                                 </span>
-                                <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-purple-500/10 text-purple-400 font-semibold">
+                                <span className="text-[9px] font-mono px-2 py-0.5 rounded-full bg-purple-500/10 text-purple-400 font-bold border border-purple-500/20">
                                     Platform
                                 </span>
                             </div>
 
-                            <div className="grid grid-cols-2 gap-3 py-3">
+                            <div className="relative z-10 grid grid-cols-2 gap-2.5 py-1.5">
                                 <div>
-                                    <span className="text-[10px] text-[var(--muted)] block">Registered Users</span>
-                                    <span className="text-base sm:text-lg font-bold font-mono text-[var(--foreground)]">
+                                    <span className="text-[9px] font-bold uppercase tracking-[0.14em] text-[var(--muted)] block">Registered Users</span>
+                                    <span className="text-base sm:text-lg font-black font-mono text-[var(--foreground)] leading-tight">
                                         {data.totalUsers?.toString() || "0"}
                                     </span>
-                                    <span className="text-[10px] text-[var(--accent)] font-mono block mt-0.5">
+                                    <span className="text-[9px] text-[var(--accent)] font-mono block mt-0.5">
                                         +{data.newUsers || 0} new ({timeframeLabel})
                                     </span>
                                 </div>
 
-                                <div>
-                                    <span className="text-[10px] text-[var(--muted)] block">Active Logged-in</span>
-                                    <span className="text-base sm:text-lg font-bold font-mono text-emerald-400 flex items-center gap-1.5">
-                                        <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+                                <div className="text-right">
+                                    <span className="text-[9px] font-bold uppercase tracking-[0.14em] text-[var(--muted)] block">Active Logged-in</span>
+                                    <span className="text-base sm:text-lg font-black font-mono text-emerald-400 flex items-center justify-end gap-1.5 leading-tight">
+                                        <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
                                         {data.activeUsers?.toString() || "0"}
                                     </span>
-                                    <span className="text-[10px] text-[var(--muted)] font-mono block mt-0.5">
+                                    <span className="text-[9px] text-[var(--muted)] font-mono block mt-0.5">
                                         Live sessions
                                     </span>
                                 </div>
                             </div>
 
-                            <div className="grid grid-cols-2 gap-2 pt-2.5 border-t border-[var(--border)]/70 text-[11px]">
-                                <div className="flex items-center justify-between px-2.5 py-1.5 rounded-lg bg-[var(--background)] border border-[var(--border)]">
-                                    <span className="text-[10px] text-[var(--muted)] flex items-center gap-1">
-                                        <Key size={10} className="text-[var(--accent)]" /> Developers
+                            <div className="relative z-10 grid grid-cols-2 gap-2.5 pt-1.5 border-t border-[var(--border)]/50 text-xs">
+                                <div>
+                                    <span className="text-[9px] font-bold text-[var(--muted)] flex items-center gap-1">
+                                        <Key size={9} className="text-[var(--accent)]" /> Developers
                                     </span>
-                                    <span className="font-mono font-bold text-[var(--foreground)]">
+                                    <p className="font-mono font-bold text-[var(--foreground)] mt-0.5 text-xs sm:text-sm">
                                         {data.apiUsers || 0} Keys
-                                    </span>
+                                    </p>
                                 </div>
-                                <div className="flex items-center justify-between px-2.5 py-1.5 rounded-lg bg-[var(--background)] border border-[var(--border)]">
-                                    <span className="text-[10px] text-[var(--muted)] flex items-center gap-1">
-                                        <MessageSquare size={10} className="text-[var(--accent)]" /> Queries
+                                <div className="text-right">
+                                    <span className="text-[9px] font-bold text-[var(--muted)] flex items-center justify-end gap-1">
+                                        <MessageSquare size={9} className="text-[var(--accent)]" /> Queries
                                     </span>
-                                    <span className={`font-mono font-bold ${(data.pendingQueries || 0) > 0 ? "text-amber-400" : "text-emerald-400"}`}>
+                                    <p className={`font-mono font-bold mt-0.5 text-xs sm:text-sm ${(data.pendingQueries || 0) > 0 ? "text-amber-400" : "text-emerald-400"}`}>
                                         {data.pendingQueries || 0} Open
-                                    </span>
+                                    </p>
                                 </div>
                             </div>
                         </div>
@@ -367,30 +408,28 @@ export default function DashboardTab() {
                         />
                     )}
 
-                    {/* BREAKDOWN ROW: Top Games & Payment Methods */}
+                    {/* BREAKDOWN ROW: Top Games & Payment Methods (Flat Divided Rows, No Sub-Cards) */}
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                         {/* TOP GAMES */}
-                        <div className="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 sm:p-3.5 space-y-3">
-                            <div className="flex items-center gap-2 pb-2 border-b border-[var(--border)]">
-                                <div className="w-5 h-5 rounded-md bg-[var(--accent)]/10 text-[var(--accent)] flex items-center justify-center shrink-0">
-                                    <Gamepad2 size={12} />
-                                </div>
-                                <h3 className="text-xs font-semibold text-[var(--foreground)] truncate">Top Games / Revenue ({timeframeLabel})</h3>
+                        <div className="bg-[var(--card)]/80 backdrop-blur-md border border-[var(--border)] rounded-2xl p-3 sm:p-3.5 space-y-2.5 shadow-2xs">
+                            <div className="flex items-center gap-2 pb-2 border-b border-[var(--border)]/60">
+                                <Gamepad2 size={15} className="text-[var(--accent)] shrink-0" />
+                                <h3 className="text-xs font-bold text-[var(--foreground)] truncate">Top Games / Revenue ({timeframeLabel})</h3>
                             </div>
-                            <div className="space-y-2">
+                            <div className="divide-y divide-[var(--border)]/50">
                                 {(!data.topGames || data.topGames.length === 0) ? (
-                                    <p className="text-xs text-[var(--muted)] py-4 text-center">No game data for this period.</p>
+                                    <p className="text-xs text-[var(--muted)] py-4 text-center font-medium">No game data for this period.</p>
                                 ) : (
                                     data.topGames.map((g, i) => (
-                                        <div key={g.gameSlug} className="flex items-center justify-between p-2 rounded-lg bg-[var(--background)] border border-[var(--border)] gap-2">
-                                             <div className="flex items-center gap-2 min-w-0">
-                                                <span className="text-[10px] font-mono text-[var(--muted)] w-4 text-center shrink-0">#{i + 1}</span>
+                                        <div key={g.gameSlug} className="flex items-center justify-between py-2 gap-2 group hover:bg-[var(--foreground)]/[0.02] px-1 rounded-lg transition-colors">
+                                            <div className="flex items-center gap-2 min-w-0">
+                                                <span className="text-[10px] font-mono font-bold text-[var(--muted)] w-5 shrink-0">#{i + 1}</span>
                                                 <div className="min-w-0">
-                                                    <p className="text-xs font-medium text-[var(--foreground)] truncate uppercase">{g.gameSlug}</p>
+                                                    <p className="text-xs font-semibold text-[var(--foreground)] truncate uppercase">{g.gameSlug}</p>
                                                     <p className="text-[10px] text-[var(--muted)] truncate">{g.ordersCount} orders</p>
                                                 </div>
                                             </div>
-                                            <span className="text-xs font-semibold font-mono text-emerald-500 shrink-0 ml-2">
+                                            <span className="text-xs font-bold font-mono text-emerald-500 shrink-0 ml-2">
                                                 {formatPrice(g.revenue)}
                                             </span>
                                         </div>
@@ -400,24 +439,22 @@ export default function DashboardTab() {
                         </div>
 
                         {/* PAYMENT METHODS */}
-                        <div className="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 sm:p-3.5 space-y-3">
-                            <div className="flex items-center gap-2 pb-2 border-b border-[var(--border)]">
-                                <div className="w-5 h-5 rounded-md bg-[var(--accent)]/10 text-[var(--accent)] flex items-center justify-center shrink-0">
-                                    <CreditCard size={12} />
-                                </div>
-                                <h3 className="text-xs font-semibold text-[var(--foreground)] truncate">Payment Methods ({timeframeLabel})</h3>
+                        <div className="bg-[var(--card)]/80 backdrop-blur-md border border-[var(--border)] rounded-2xl p-3 sm:p-3.5 space-y-2.5 shadow-2xs">
+                            <div className="flex items-center gap-2 pb-2 border-b border-[var(--border)]/60">
+                                <CreditCard size={15} className="text-[var(--accent)] shrink-0" />
+                                <h3 className="text-xs font-bold text-[var(--foreground)] truncate">Payment Methods ({timeframeLabel})</h3>
                             </div>
-                            <div className="space-y-2">
+                            <div className="divide-y divide-[var(--border)]/50">
                                 {(!data.paymentMethods || data.paymentMethods.length === 0) ? (
-                                    <p className="text-xs text-[var(--muted)] py-4 text-center">No payment method data.</p>
+                                    <p className="text-xs text-[var(--muted)] py-4 text-center font-medium">No payment method data.</p>
                                 ) : (
                                     data.paymentMethods.map((m) => (
-                                        <div key={m.method} className="flex items-center justify-between p-2 rounded-lg bg-[var(--background)] border border-[var(--border)] gap-2">
+                                        <div key={m.method} className="flex items-center justify-between py-2 gap-2 group hover:bg-[var(--foreground)]/[0.02] px-1 rounded-lg transition-colors">
                                             <div className="min-w-0 pr-1">
-                                                <p className="text-xs font-medium text-[var(--foreground)] uppercase truncate">{m.method}</p>
+                                                <p className="text-xs font-semibold text-[var(--foreground)] uppercase truncate">{m.method}</p>
                                                 <p className="text-[10px] text-[var(--muted)] truncate">{m.count} transactions</p>
                                             </div>
-                                            <span className="text-xs font-semibold font-mono text-[var(--foreground)] shrink-0 ml-2">
+                                            <span className="text-xs font-bold font-mono text-[var(--foreground)] shrink-0 ml-2">
                                                 {formatPrice(m.revenue)}
                                             </span>
                                         </div>
@@ -427,33 +464,31 @@ export default function DashboardTab() {
                         </div>
                     </div>
 
-                    {/* TOP CUSTOMERS & TOP PRODUCTS */}
+                    {/* TOP CUSTOMERS & TOP PRODUCTS (Flat Divided Rows, No Sub-Cards) */}
                     <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
                         {/* TOP CUSTOMERS */}
-                        <div className="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5 space-y-3">
-                            <div className="flex items-center gap-2 pb-2 border-b border-[var(--border)]">
-                                <div className="w-5 h-5 rounded-md bg-[var(--accent)]/10 text-[var(--accent)] flex items-center justify-center">
-                                    <Users size={12} />
-                                </div>
-                                <h3 className="text-xs font-semibold text-[var(--foreground)]">Top Customers ({timeframe}d)</h3>
+                        <div className="bg-[var(--card)]/80 backdrop-blur-md border border-[var(--border)] rounded-2xl p-3 sm:p-3.5 space-y-2.5 shadow-2xs">
+                            <div className="flex items-center gap-2 pb-2 border-b border-[var(--border)]/60">
+                                <Users size={15} className="text-[var(--accent)] shrink-0" />
+                                <h3 className="text-xs font-bold text-[var(--foreground)]">Top Customers ({timeframe}d)</h3>
                             </div>
                             
-                            <div className="space-y-1">
+                            <div className="divide-y divide-[var(--border)]/50">
                                 {data.topCustomers.length === 0 ? (
-                                    <p className="text-xs text-[var(--muted)] py-4 text-center">No sales data in this period.</p>
+                                    <p className="text-xs text-[var(--muted)] py-4 text-center font-medium">No sales data in this period.</p>
                                 ) : (
                                     data.topCustomers.map((c, i) => (
-                                        <div key={c.email} className="flex items-center justify-between p-2 rounded-lg hover:bg-[var(--foreground)]/[0.02] transition-colors gap-2">
+                                        <div key={c.email} className="flex items-center justify-between py-2 gap-2 group hover:bg-[var(--foreground)]/[0.02] px-1 rounded-lg transition-colors">
                                             <div className="flex items-center gap-2 min-w-0 pr-1">
-                                                <span className="text-[10px] font-mono text-[var(--muted)] w-4 text-center shrink-0">
+                                                <span className="text-[10px] font-mono font-bold text-[var(--muted)] w-5 shrink-0">
                                                     #{i + 1}
                                                 </span>
                                                 <div className="min-w-0">
-                                                    <p className="text-xs font-medium text-[var(--foreground)] truncate">{c.email}</p>
+                                                    <p className="text-xs font-semibold text-[var(--foreground)] truncate">{c.email}</p>
                                                     <p className="text-[10px] text-[var(--muted)] truncate">{c.ordersCount} orders</p>
                                                 </div>
                                             </div>
-                                            <div className="text-xs font-semibold font-mono text-emerald-500 shrink-0 ml-1">
+                                            <div className="text-xs font-bold font-mono text-emerald-500 shrink-0 ml-1">
                                                 {formatPrice(c.totalSpent)}
                                             </div>
                                         </div>
@@ -463,36 +498,34 @@ export default function DashboardTab() {
                         </div>
 
                         {/* HIGHEST SOLD ITEMS */}
-                        <div className="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 sm:p-3.5 space-y-3">
-                            <div className="flex items-center justify-between pb-2 border-b border-[var(--border)]">
+                        <div className="bg-[var(--card)]/80 backdrop-blur-md border border-[var(--border)] rounded-2xl p-3 sm:p-3.5 space-y-2.5 shadow-2xs">
+                            <div className="flex items-center justify-between pb-2 border-b border-[var(--border)]/60">
                                 <div className="flex items-center gap-2 min-w-0">
-                                    <div className="w-5 h-5 rounded-md bg-[var(--accent)]/10 text-[var(--accent)] flex items-center justify-center shrink-0">
-                                        <Package size={12} />
-                                    </div>
-                                    <h3 className="text-xs font-semibold text-[var(--foreground)] truncate">
+                                    <Package size={15} className="text-[var(--accent)] shrink-0" />
+                                    <h3 className="text-xs font-bold text-[var(--foreground)] truncate">
                                         Top Selling Products ({timeframe}d)
                                     </h3>
                                 </div>
                                 {data.topProducts?.length > 0 && (
-                                    <span className="text-[10px] text-[var(--muted)] shrink-0">
+                                    <span className="text-[10px] font-mono font-bold text-[var(--accent)] bg-[var(--accent)]/10 px-2 py-0.5 rounded-full border border-[var(--accent)]/20 shrink-0">
                                         {data.topProducts.length} items
                                     </span>
                                 )}
                             </div>
                             
-                            <div className="space-y-2">
+                            <div className="divide-y divide-[var(--border)]/50">
                                 {data.topProducts.length === 0 ? (
-                                    <p className="text-xs text-[var(--muted)] py-4 text-center">No sales data in this period.</p>
+                                    <p className="text-xs text-[var(--muted)] py-4 text-center font-medium">No sales data in this period.</p>
                                 ) : (
                                     data.topProducts.map((p, i) => (
-                                        <div key={`${p.gameSlug}-${p.itemName}`} className="p-2 rounded-lg bg-[var(--background)] border border-[var(--border)] space-y-1.5">
+                                        <div key={`${p.gameSlug}-${p.itemName}`} className="py-2 space-y-1.5 group hover:bg-[var(--foreground)]/[0.02] px-1 rounded-lg transition-colors">
                                             <div className="flex items-center justify-between gap-2">
                                                 <div className="flex items-center gap-2 min-w-0 pr-1">
-                                                    <span className="text-[10px] font-mono text-[var(--muted)] w-4 text-center shrink-0">
+                                                    <span className="text-[10px] font-mono font-bold text-[var(--muted)] w-5 shrink-0">
                                                         #{i + 1}
                                                     </span>
                                                     <div className="min-w-0">
-                                                        <p className="text-xs font-medium text-[var(--foreground)] truncate" title={p.itemName}>
+                                                        <p className="text-xs font-semibold text-[var(--foreground)] truncate" title={p.itemName}>
                                                             {p.itemName}
                                                         </p>
                                                         <p className="text-[9px] uppercase font-mono text-[var(--muted)] truncate">
@@ -501,7 +534,7 @@ export default function DashboardTab() {
                                                     </div>
                                                 </div>
                                                 <div className="text-right shrink-0">
-                                                    <p className="text-xs font-semibold font-mono text-emerald-500">
+                                                    <p className="text-xs font-bold font-mono text-emerald-500">
                                                         {formatPrice(p.totalRevenue)}
                                                     </p>
                                                     <p className="text-[9px] text-[var(--muted)] font-mono">
@@ -511,7 +544,7 @@ export default function DashboardTab() {
                                             </div>
 
                                             {/* Progress share bar */}
-                                            <div className="w-full bg-[var(--card)] rounded-full h-1 overflow-hidden border border-[var(--border)]">
+                                            <div className="w-full bg-[var(--foreground)]/5 rounded-full h-1 overflow-hidden">
                                                 <div 
                                                     className="bg-[var(--accent)] h-full rounded-full"
                                                     style={{ width: `${Math.max(p.sharePct || 10, 5)}%` }}

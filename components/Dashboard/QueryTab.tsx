@@ -9,25 +9,26 @@ import {
   MessageCircle,
   ChevronDown,
   Send,
-  Clock,
   CheckCircle2,
   AlertCircle,
-  RotateCw
+  Headphones,
+  LifeBuoy
 } from "lucide-react";
+import { FiLoader } from "react-icons/fi";
 import apiClient from "@/utils/apiClient";
 import { useAuthStore } from "@/store/useAuthStore";
 
 const CONTACT_CHANNELS = [
   {
     id: "phone",
-    title: "Phone Support",
+    title: "Phone",
     value: "+91 9178521537",
     href: "tel:+919178521537",
     icon: Phone,
   },
   {
     id: "whatsapp",
-    title: "WhatsApp Chat",
+    title: "WhatsApp",
     value: "Chat on WhatsApp",
     href: "https://whatsapp.com/channel/0029Vb87jgR17En1n5PKy129",
     icon: MessageCircle,
@@ -113,26 +114,26 @@ export default function QueryTab() {
   };
 
   return (
-    <div className="w-full max-w-2xl mx-auto space-y-4">
-      {/* UNIFIED SUPPORT & TICKET CARD */}
+    <div className="w-full max-w-2xl mx-auto space-y-4 pb-14 md:pb-4">
+      {/* SEAMLESS, CARDLESS SUPPORT VIEW */}
       <motion.div
         initial={{ opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
-        className="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-4 sm:p-6 space-y-5 shadow-xs"
+        className="relative space-y-4"
       >
-        {/* HEADER STRIP */}
-        <div className="flex items-center justify-between gap-3 pb-3 border-b border-[var(--border)]">
-          <div>
-            <h1 className="text-sm sm:text-base font-semibold text-foreground">
+        {/* HEADER STRIP - FLAT, NO OUTER CARD */}
+        <div className="flex items-center justify-between gap-3 pb-3 border-b border-[var(--border)]/60">
+          <div className="flex items-center gap-2.5">
+            <div className="w-8 h-8 rounded-lg bg-[var(--accent)]/10 text-[var(--accent)] flex items-center justify-center shrink-0">
+              <Headphones size={16} />
+            </div>
+            <h1 className="text-base sm:text-lg font-bold text-[var(--foreground)] tracking-tight">
               Support
             </h1>
-            <p className="text-xs text-muted-foreground mt-0.5">
-              How can we help you today?
-            </p>
           </div>
 
-          <div className="flex items-center gap-1.5 text-xs text-emerald-500 font-medium shrink-0">
-            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+          <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-500 text-[11px] font-bold shrink-0">
+            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
             <span>Online</span>
           </div>
         </div>
@@ -144,9 +145,9 @@ export default function QueryTab() {
               initial={{ height: 0, opacity: 0 }}
               animate={{ height: "auto", opacity: 1 }}
               exit={{ height: 0, opacity: 0 }}
-              className="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-500 text-xs font-medium flex items-center gap-2"
+              className="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-500 text-xs font-semibold flex items-center gap-2"
             >
-              <CheckCircle2 size={15} className="shrink-0" />
+              <CheckCircle2 size={16} className="shrink-0" />
               <span>{querySuccess}</span>
             </motion.div>
           )}
@@ -155,24 +156,24 @@ export default function QueryTab() {
               initial={{ height: 0, opacity: 0 }}
               animate={{ height: "auto", opacity: 1 }}
               exit={{ height: 0, opacity: 0 }}
-              className="p-3 rounded-xl bg-rose-500/10 border border-rose-500/20 text-rose-500 text-xs font-medium flex items-center gap-2"
+              className="p-3 rounded-xl bg-rose-500/10 border border-rose-500/20 text-rose-500 text-xs font-semibold flex items-center gap-2"
             >
-              <AlertCircle size={15} className="shrink-0" />
+              <AlertCircle size={16} className="shrink-0" />
               <span>{queryError}</span>
             </motion.div>
           )}
         </AnimatePresence>
 
-        {/* SEND MESSAGE FORM (FRONT & CENTER AT TOP) */}
-        <form onSubmit={handleSubmit} className="space-y-3.5">
+        {/* SEND MESSAGE FORM */}
+        <form onSubmit={handleSubmit} className="space-y-3">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div className="space-y-1.5">
-              <label className="text-[11px] font-medium text-muted-foreground uppercase tracking-wider block">
-                Phone Number *
+            <div className="space-y-1">
+              <label className="text-[10px] font-bold uppercase tracking-[0.18em] text-[var(--muted)] block">
+                Phone Number <span className="text-[var(--accent)]">*</span>
               </label>
               <input
                 type="tel"
-                className="w-full px-3 py-2 rounded-xl bg-foreground/5 border border-foreground/10 text-xs font-mono font-medium text-foreground outline-none focus:border-accent placeholder:text-muted-foreground/40 transition-all"
+                className="w-full px-3 py-2.5 rounded-xl bg-[var(--background)] border border-[var(--border)] text-xs font-mono font-semibold text-[var(--foreground)] outline-none focus:border-[var(--accent)] focus:ring-1 focus:ring-[var(--accent)]/20 placeholder:text-[var(--muted)]/40 transition-all"
                 placeholder="+91 9876543210"
                 value={queryPhone}
                 onChange={(e) => setQueryPhone(e.target.value)}
@@ -181,13 +182,13 @@ export default function QueryTab() {
               />
             </div>
 
-            <div className="space-y-1.5">
-              <label className="text-[11px] font-medium text-muted-foreground uppercase tracking-wider block">
-                Order ID (Optional)
+            <div className="space-y-1">
+              <label className="text-[10px] font-bold uppercase tracking-[0.18em] text-[var(--muted)] block">
+                Order ID <span className="text-[10px] font-normal lowercase tracking-normal text-[var(--muted)]/60">(optional)</span>
               </label>
               <input
                 type="text"
-                className="w-full px-3 py-2 rounded-xl bg-foreground/5 border border-foreground/10 text-xs font-mono font-medium text-foreground outline-none focus:border-accent placeholder:text-muted-foreground/40 transition-all"
+                className="w-full px-3 py-2.5 rounded-xl bg-[var(--background)] border border-[var(--border)] text-xs font-mono font-semibold text-[var(--foreground)] outline-none focus:border-[var(--accent)] focus:ring-1 focus:ring-[var(--accent)]/20 placeholder:text-[var(--muted)]/40 transition-all uppercase"
                 placeholder="e.g. ORD-12345"
                 value={queryOrderId}
                 onChange={(e) => setQueryOrderId(e.target.value)}
@@ -196,35 +197,35 @@ export default function QueryTab() {
             </div>
           </div>
 
-          <div className="space-y-1.5">
-            <label className="text-[11px] font-medium text-muted-foreground uppercase tracking-wider block">
-              Issue Category *
+          <div className="space-y-1">
+            <label className="text-[10px] font-bold uppercase tracking-[0.18em] text-[var(--muted)] block">
+              Issue Category <span className="text-[var(--accent)]">*</span>
             </label>
             <div className="relative">
               <select
                 value={queryType}
                 onChange={(e) => setQueryType(e.target.value)}
-                className="w-full px-3 py-2 pr-8 rounded-xl bg-foreground/5 border border-foreground/10 text-xs font-medium text-foreground outline-none focus:border-accent appearance-none cursor-pointer transition-all"
+                className="w-full px-3 py-2.5 pr-8 rounded-xl bg-[var(--background)] border border-[var(--border)] text-xs font-semibold text-[var(--foreground)] outline-none focus:border-[var(--accent)] focus:ring-1 focus:ring-[var(--accent)]/20 appearance-none cursor-pointer transition-all"
                 disabled={isSubmitting}
                 required
               >
-                <option value="" className="bg-[var(--card)] text-muted-foreground">Select a category...</option>
+                <option value="" className="bg-[var(--card)] text-[var(--muted)]">Select a category...</option>
                 {QUERY_TYPES.map((type) => (
-                  <option key={type} value={type} className="bg-[var(--card)] text-foreground">
+                  <option key={type} value={type} className="bg-[var(--card)] text-[var(--foreground)]">
                     {type}
                   </option>
                 ))}
               </select>
-              <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none text-muted-foreground" size={14} />
+              <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none text-[var(--muted)]" size={14} />
             </div>
           </div>
 
-          <div className="space-y-1.5">
-            <label className="text-[11px] font-medium text-muted-foreground uppercase tracking-wider block">
-              Message *
+          <div className="space-y-1">
+            <label className="text-[10px] font-bold uppercase tracking-[0.18em] text-[var(--muted)] block">
+              Message <span className="text-[var(--accent)]">*</span>
             </label>
             <textarea
-              className="w-full p-3 rounded-xl h-24 bg-foreground/5 border border-foreground/10 text-xs font-medium text-foreground outline-none focus:border-accent resize-none transition-all placeholder:text-muted-foreground/40 leading-relaxed"
+              className="w-full p-3 rounded-xl h-24 bg-[var(--background)] border border-[var(--border)] text-xs font-medium text-[var(--foreground)] outline-none focus:border-[var(--accent)] focus:ring-1 focus:ring-[var(--accent)]/20 resize-none transition-all placeholder:text-[var(--muted)]/40 leading-relaxed"
               placeholder="Describe your issue or question in detail..."
               value={queryMessage}
               onChange={(e) => setQueryMessage(e.target.value)}
@@ -236,11 +237,11 @@ export default function QueryTab() {
           <button
             type="submit"
             disabled={!canSubmit || isSubmitting}
-            className="w-full py-2.5 rounded-xl bg-accent text-accent-foreground text-xs font-semibold hover:opacity-95 active:scale-[0.98] transition-all disabled:opacity-40 disabled:cursor-not-allowed flex items-center justify-center gap-2 shadow-xs cursor-pointer"
+            className="w-full py-2.5 rounded-xl bg-gradient-to-r from-[var(--accent)] to-purple-600 hover:brightness-110 active:scale-[0.98] transition-all disabled:opacity-40 disabled:cursor-not-allowed disabled:grayscale text-white text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-2 shadow-md shadow-[var(--accent)]/20 cursor-pointer"
           >
             {isSubmitting ? (
               <>
-                <RotateCw className="animate-spin" size={13} />
+                <FiLoader className="animate-spin" size={14} />
                 <span>Sending Ticket...</span>
               </>
             ) : (
@@ -252,30 +253,24 @@ export default function QueryTab() {
           </button>
         </form>
 
-        {/* DIRECT CONTACT CHANNELS (Clean integrated strip at bottom) */}
-        <div className="pt-4 border-t border-[var(--border)] space-y-2.5">
-          <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground/80">
-            Or Contact Us Directly
-          </p>
+        {/* DIRECT CONTACT CHANNELS - STRICT SINGLE ROW */}
+        <div className="pt-3 border-t border-[var(--border)]/60 flex items-center justify-between gap-2 overflow-x-auto scrollbar-none">
+          <span className="text-[10px] font-bold uppercase tracking-[0.18em] text-[var(--muted)] shrink-0">
+            Direct:
+          </span>
 
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+          <div className="flex items-center gap-1 sm:gap-2 shrink-0">
             {CONTACT_CHANNELS.map((item) => (
               <a
                 key={item.id}
                 href={item.href}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex items-center gap-2 p-2 rounded-xl bg-foreground/5 hover:bg-foreground/10 border border-foreground/10 hover:border-accent/40 text-foreground transition-all group"
+                title={`${item.title}: ${item.value}`}
+                className="inline-flex items-center gap-1.5 px-2 py-1 sm:px-2.5 sm:py-1.5 rounded-lg text-xs font-semibold text-[var(--muted)] hover:text-[var(--foreground)] hover:bg-[var(--accent)]/10 active:scale-95 transition-all group shrink-0 cursor-pointer whitespace-nowrap"
               >
-                <div className="w-6 h-6 rounded-lg bg-accent/10 text-accent flex items-center justify-center shrink-0 group-hover:bg-accent group-hover:text-accent-foreground transition-colors">
-                  <item.icon size={12} />
-                </div>
-                <div className="min-w-0 flex-1">
-                  <p className="text-xs font-medium truncate">{item.title}</p>
-                  <p className="text-[10px] text-muted-foreground truncate group-hover:text-accent font-mono transition-colors">
-                    {item.value}
-                  </p>
-                </div>
+                <item.icon size={13} className="text-[var(--accent)] group-hover:scale-110 transition-transform shrink-0" />
+                <span className="text-xs">{item.title}</span>
               </a>
             ))}
           </div>
