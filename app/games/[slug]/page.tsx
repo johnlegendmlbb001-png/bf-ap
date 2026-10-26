@@ -6,8 +6,6 @@ import { useParams, useRouter, useSearchParams } from "next/navigation";
 import GameSkeleton from "@/components/Skeleton/GameSkeleton";
 import MLBBPurchaseGuide from "@/components/HelpImage/MLBBPurchaseGuide";
 
-import GameSwitcher from "@/components/GameDetail/GameSwitcher";
-
 import GameHeader from "@/components/GameDetail/GameHeader";
 import PackageSelector from "@/components/GameDetail/PackageSelector";
 import BuyPanel from "@/components/GameDetail/BuyPanel";
@@ -189,8 +187,6 @@ function GameDetailContent() {
   return (
     <section className="min-h-screen bg-[var(--background)] text-[var(--foreground)] px-4 sm:px-6 md:px-8 pb-16 pt-3">
       <div className="max-w-5xl mx-auto w-full space-y-3">
-        <GameSwitcher />
-
         {/* ================= HEADER ================= */}
         <GameHeader game={game} />
 
