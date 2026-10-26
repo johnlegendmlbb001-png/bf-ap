@@ -322,7 +322,7 @@ export default function AdminPanelPage() {
             <div className="hidden sm:flex items-center gap-1.5 flex-wrap">
               <BalancePill label="1Game" value={fmtBalance(providerBalances.oneGame)} color="blue" />
               <BalancePill label="Smile One" value="Connected" color="purple" isStatus={true} />
-              <BalancePill label="Topzy" value={fmtBalance(providerBalances.topzy, "₹")} color="emerald" />
+              <BalancePill label="Topzy" value={fmtBalance(providerBalances.topzy)} color="emerald" />
             </div>
 
             <Link
@@ -402,7 +402,7 @@ export default function AdminPanelPage() {
                       <div className="grid grid-cols-1 gap-1.5">
                         <BalancePill label="1Game" value={fmtBalance(providerBalances.oneGame)} color="blue" />
                         <BalancePill label="Smile One" value="Connected" color="purple" isStatus={true} />
-                        <BalancePill label="Topzy" value={fmtBalance(providerBalances.topzy, "₹")} color="emerald" />
+                        <BalancePill label="Topzy" value={fmtBalance(providerBalances.topzy)} color="emerald" />
                       </div>
                     </div>
                   </div>

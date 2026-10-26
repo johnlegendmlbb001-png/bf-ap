@@ -291,7 +291,7 @@ export default function DashboardTab() {
                                     <span className="text-[10px] text-[var(--muted)]">Topzy Balance</span>
                                     <span className="font-mono font-bold text-[var(--foreground)]">
                                         {providerBalances.topzy !== null
-                                            ? (typeof providerBalances.topzy === 'number' ? `₹${providerBalances.topzy.toFixed(2)}` : String(providerBalances.topzy))
+                                            ? (typeof providerBalances.topzy === 'number' ? `$${providerBalances.topzy.toFixed(2)}` : String(providerBalances.topzy))
                                             : "—"}
                                     </span>
                                 </div>

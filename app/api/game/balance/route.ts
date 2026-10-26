@@ -54,7 +54,7 @@ export async function GET() {
     if (topzyRes.status === "fulfilled") {
       const data = topzyRes.value as any;
       topzyBalance = data?.balance !== undefined ? data.balance : null;
-      topzyCurrency = data?.currency || "INR";
+      topzyCurrency = data?.currency || "USD";
       topzySuccess = data?.success === true;
     }
 
