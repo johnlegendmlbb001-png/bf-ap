@@ -227,7 +227,7 @@ const SettingsTab = () => {
             title: "Maintenance Mode",
             info: "When enabled, users will see a maintenance message and won't be able to access the site. Admin and owner panels remain accessible for you.",
             icon: ShieldAlert,
-            iconBg: "text-rose-400 bg-rose-500/10 border-rose-500/20",
+            iconColor: "text-rose-400",
             active: settings.maintenanceMode,
             onToggle: toggleMaintenance,
             activeColor: "bg-rose-500",
@@ -239,7 +239,7 @@ const SettingsTab = () => {
             title: "B2B API Service",
             info: "When disabled, new external API orders will be instantly rejected without deducting wallet balances. Frontend website orders will still work normally.",
             icon: KeyRound,
-            iconBg: "text-emerald-400 bg-emerald-500/10 border-emerald-500/20",
+            iconColor: "text-emerald-400",
             active: settings.apiServiceEnabled,
             onToggle: toggleApiService,
             activeColor: "bg-emerald-500",
@@ -251,7 +251,7 @@ const SettingsTab = () => {
             title: "Website Direct Checkout",
             info: "When disabled, new orders from your direct website checkout will be instantly rejected without deducting wallet balances.",
             icon: Globe,
-            iconBg: "text-blue-400 bg-blue-500/10 border-blue-500/20",
+            iconColor: "text-blue-400",
             active: settings.websiteOrdersEnabled,
             onToggle: toggleWebsiteOrders,
             activeColor: "bg-blue-500",
@@ -263,7 +263,7 @@ const SettingsTab = () => {
             title: "Members Only Orders",
             info: "When enabled, only logged in users with member/reseller access can place orders. Normal users will be rejected.",
             icon: Users,
-            iconBg: "text-purple-400 bg-purple-500/10 border-purple-500/20",
+            iconColor: "text-purple-400",
             active: settings.memberOnlyOrdersEnabled,
             onToggle: toggleMemberOnlyOrders,
             activeColor: "bg-purple-500",
@@ -308,9 +308,7 @@ const SettingsTab = () => {
                         >
                             {/* Icon + Title + Info Tooltip */}
                             <div className="flex items-center gap-2.5 min-w-0">
-                                <div className={`w-7 h-7 rounded-lg border flex items-center justify-center shrink-0 ${item.iconBg}`}>
-                                    <IconComponent size={13} />
-                                </div>
+                                <IconComponent size={16} className={`shrink-0 ${item.iconColor}`} />
                                 <div className="flex items-center gap-2 min-w-0">
                                     <span className="font-semibold text-xs sm:text-sm text-[var(--foreground)] truncate">
                                         {item.title}
@@ -347,9 +345,7 @@ const SettingsTab = () => {
             {/* ── MLBB WEEKLY PASS PROVIDER ROUTING ── */}
             <div className="space-y-3 pt-2">
                 <div className="flex items-center gap-2">
-                    <div className="w-5 h-5 rounded-md bg-[var(--accent)]/10 text-[var(--accent)] flex items-center justify-center shrink-0">
-                        <Gamepad2 size={12} />
-                    </div>
+                    <Gamepad2 size={16} className="text-[var(--accent)] shrink-0" />
                     <h3 className="font-bold text-xs sm:text-sm text-[var(--foreground)]">
                         MLBB Weekly Pass Routing
                     </h3>

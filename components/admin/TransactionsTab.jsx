@@ -341,46 +341,175 @@ export default function TransactionsTab() {
         isOpen={Boolean(selectedTx)}
         onClose={() => setSelectedTx(null)}
         title="Transaction Summary"
-        subtitle={selectedTx ? `#${selectedTx.orderId}` : null}
+        subtitle={
+          selectedTx ? (
+            <>
+              <span>#{selectedTx.orderId}</span>
+              <CopyButton text={selectedTx.orderId} variant="icon" iconSize={9} title="Copy Order ID" />
+            </>
+          ) : null
+        }
       >
         {selectedTx && (
-          <>
-            <div className="p-2.5 rounded-lg bg-[var(--background)] border border-[var(--border)] flex items-center justify-between">
-              <div>
-                <p className="text-[9px] text-[var(--muted)] uppercase font-semibold tracking-wider">{ADMIN_COLUMNS.AMOUNT}</p>
-                <p className="text-sm font-bold text-emerald-500 font-mono">{formatPrice(selectedTx.price)}</p>
+          <div className="space-y-4">
+            {/* Flat Hero: Amount + Status Badge */}
+            <div className="relative overflow-hidden pb-3 border-b border-[var(--border)]/60">
+              <svg className="absolute -right-2 -bottom-1 w-32 h-14 opacity-10 pointer-events-none text-emerald-500" viewBox="0 0 144 64" fill="none">
+                <path d="M0 32h30l10-20 15 40 12-30 8 18 10-8h59" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+              
+              <div className="relative flex items-center justify-between gap-3">
+                <div>
+                  <span className="text-[9px] text-[var(--muted)] uppercase font-semibold tracking-wider block">
+                    {ADMIN_COLUMNS.AMOUNT}
+                  </span>
+                  <p className="text-2xl font-bold text-emerald-500 font-mono tracking-tight mt-0.5">
+                    {formatPrice(selectedTx.price)}
+                  </p>
+                </div>
+                <div className="flex flex-col items-end gap-1">
+                  <span className="text-[9px] text-[var(--muted)] uppercase font-semibold tracking-wider">
+                    Status
+                  </span>
+                  {(() => {
+                    const meta = statusMeta[selectedTx.status] || statusMeta.pending;
+                    return (
+                      <Badge variant={meta.variant} icon={meta.icon}>
+                        {meta.label}
+                      </Badge>
+                    );
+                  })()}
+                </div>
               </div>
-              {(() => {
-                const meta = statusMeta[selectedTx.status] || statusMeta.pending;
-                return (
-                  <Badge variant={meta.variant} icon={meta.icon}>
-                    {meta.label}
-                  </Badge>
-                );
-              })()}
             </div>
 
-            <div className="space-y-2 pt-0.5">
-              {[
-                ["Game", selectedTx.gameSlug],
-                ["Item Name", selectedTx.itemName],
-                ["Item Code", selectedTx.itemSlug],
-                ["Player ID", selectedTx.playerId],
-                ["Server/Zone", selectedTx.zoneId || "GLOBAL"],
-                ["Payment Method", selectedTx.paymentMethod],
-                ["Payment Status", selectedTx.paymentStatus],
-                ["Delivery Status", selectedTx.topupStatus],
-                ["Email", selectedTx.email || "GUEST"],
-                ["Phone", selectedTx.phone || "N/A"],
-                ["Date & Time", formatDateTime(selectedTx.createdAt)],
-              ].map(([label, val]) => (
-                <div key={label} className="flex justify-between items-baseline gap-2 pb-1.5 border-b border-[var(--border)]/60 text-xs">
-                  <span className="text-[10px] text-[var(--muted)] shrink-0">{label}</span>
-                  <span className="text-[11px] font-medium text-[var(--foreground)] text-right truncate">{val}</span>
+            {/* Section 1: Item & Game */}
+            <div className="space-y-1.5">
+              <span className="text-[9px] font-semibold text-[var(--muted)]/80 uppercase tracking-widest block">
+                Product Details
+              </span>
+              <div className="space-y-1">
+                <div className="flex items-center justify-between py-1 border-b border-[var(--border)]/40 text-xs">
+                  <span className="text-[11px] text-[var(--muted)]">Game</span>
+                  <span className="text-xs font-semibold text-[var(--foreground)] truncate max-w-[210px] uppercase tracking-wide">
+                    {selectedTx.gameSlug?.replace(/-/g, " ")}
+                  </span>
                 </div>
-              ))}
+                <div className="flex items-center justify-between py-1 border-b border-[var(--border)]/40 text-xs">
+                  <span className="text-[11px] text-[var(--muted)]">Item Name</span>
+                  <span className="text-xs font-medium text-[var(--foreground)] truncate max-w-[210px]">
+                    {selectedTx.itemName}
+                  </span>
+                </div>
+                {selectedTx.itemSlug && (
+                  <div className="flex items-center justify-between py-1 border-b border-[var(--border)]/40 text-xs">
+                    <span className="text-[11px] text-[var(--muted)]">Item Code</span>
+                    <span className="text-xs font-mono text-[var(--muted)] truncate max-w-[210px]">
+                      {selectedTx.itemSlug}
+                    </span>
+                  </div>
+                )}
+                <div className="flex items-center justify-between py-1 border-b border-[var(--border)]/40 text-xs">
+                  <span className="text-[11px] text-[var(--muted)]">Date & Time</span>
+                  <span className="text-[11px] font-mono text-[var(--muted)]">
+                    {formatDateTime(selectedTx.createdAt)}
+                  </span>
+                </div>
+              </div>
             </div>
-          </>
+
+            {/* Section 2: Player Information */}
+            <div className="space-y-1.5">
+              <span className="text-[9px] font-semibold text-[var(--muted)]/80 uppercase tracking-widest block">
+                Player Target
+              </span>
+              <div className="space-y-1">
+                <div className="flex items-center justify-between py-1 border-b border-[var(--border)]/40 text-xs">
+                  <span className="text-[11px] text-[var(--muted)]">Player ID</span>
+                  <div className="flex items-center gap-1.5 font-mono text-xs font-bold text-[var(--foreground)]">
+                    <span>{selectedTx.playerId}</span>
+                    {selectedTx.playerId && (
+                      <CopyButton text={selectedTx.playerId} variant="icon" iconSize={10} title="Copy Player ID" />
+                    )}
+                  </div>
+                </div>
+                <div className="flex items-center justify-between py-1 border-b border-[var(--border)]/40 text-xs">
+                  <span className="text-[11px] text-[var(--muted)]">Server / Zone</span>
+                  <span className="text-xs font-mono font-medium text-[var(--foreground)]">
+                    {selectedTx.zoneId || "GLOBAL"}
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            {/* Section 3: Fulfillment & Payment */}
+            <div className="space-y-1.5">
+              <span className="text-[9px] font-semibold text-[var(--muted)]/80 uppercase tracking-widest block">
+                Payment & Fulfillment
+              </span>
+              <div className="space-y-1">
+                <div className="flex items-center justify-between py-1 border-b border-[var(--border)]/40 text-xs">
+                  <span className="text-[11px] text-[var(--muted)]">Payment Method</span>
+                  <span className="text-xs font-medium text-[var(--foreground)] uppercase font-mono">
+                    {selectedTx.paymentMethod || "N/A"}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between py-1 border-b border-[var(--border)]/40 text-xs">
+                  <span className="text-[11px] text-[var(--muted)]">Payment Status</span>
+                  <span className={`px-1.5 py-0.5 rounded text-[10px] font-semibold uppercase tracking-wider ${
+                    ["success", "paid", "completed"].includes(String(selectedTx.paymentStatus).toLowerCase())
+                      ? "bg-emerald-500/10 text-emerald-500 border border-emerald-500/20"
+                      : ["pending", "processing"].includes(String(selectedTx.paymentStatus).toLowerCase())
+                      ? "bg-amber-500/10 text-amber-500 border border-amber-500/20"
+                      : "bg-rose-500/10 text-rose-500 border border-rose-500/20"
+                  }`}>
+                    {selectedTx.paymentStatus || "PENDING"}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between py-1 border-b border-[var(--border)]/40 text-xs">
+                  <span className="text-[11px] text-[var(--muted)]">Delivery Status</span>
+                  <span className={`px-1.5 py-0.5 rounded text-[10px] font-semibold uppercase tracking-wider ${
+                    ["success", "completed", "delivered"].includes(String(selectedTx.topupStatus).toLowerCase())
+                      ? "bg-emerald-500/10 text-emerald-500 border border-emerald-500/20"
+                      : ["pending", "processing", "in_progress"].includes(String(selectedTx.topupStatus).toLowerCase())
+                      ? "bg-amber-500/10 text-amber-500 border border-amber-500/20"
+                      : "bg-rose-500/10 text-rose-500 border border-rose-500/20"
+                  }`}>
+                    {selectedTx.topupStatus || "PENDING"}
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            {/* Section 4: Customer Details */}
+            <div className="space-y-1.5">
+              <span className="text-[9px] font-semibold text-[var(--muted)]/80 uppercase tracking-widest block">
+                Customer Contact
+              </span>
+              <div className="space-y-1">
+                <div className="flex items-center justify-between py-1 border-b border-[var(--border)]/40 text-xs">
+                  <span className="text-[11px] text-[var(--muted)]">Email</span>
+                  <div className="flex items-center gap-1.5 truncate max-w-[210px]">
+                    <span className="text-xs font-medium text-[var(--foreground)] truncate">
+                      {selectedTx.email || "GUEST"}
+                    </span>
+                    {selectedTx.email && (
+                      <CopyButton text={selectedTx.email} variant="icon" iconSize={10} title="Copy Email" />
+                    )}
+                  </div>
+                </div>
+                <div className="flex items-center justify-between py-1 border-b border-[var(--border)]/40 text-xs">
+                  <span className="text-[11px] text-[var(--muted)]">Phone</span>
+                  <div className="flex items-center gap-1.5 font-mono text-xs text-[var(--foreground)]">
+                    <span>{selectedTx.phone || "N/A"}</span>
+                    {selectedTx.phone && selectedTx.phone !== "N/A" && (
+                      <CopyButton text={selectedTx.phone} variant="icon" iconSize={10} title="Copy Phone" />
+                    )}
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
         )}
       </AdminDrawer>
     </div>

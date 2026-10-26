@@ -363,13 +363,13 @@ export default function UsersTab() {
         maxWidth="max-w-sm"
       >
         {selectedUser && (
-          <>
-            {/* Profile Card */}
-            <div className="flex items-center gap-3 p-3 rounded-xl bg-[var(--background)] border border-[var(--border)]/60">
+          <div className="space-y-4">
+            {/* Flat Profile Header */}
+            <div className="flex items-center gap-3 pb-3 border-b border-[var(--border)]/60">
               <Avatar user={selectedUser} size="lg" />
               <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-1.5 flex-wrap">
-                  <p className="text-xs font-bold text-[var(--foreground)] truncate">{selectedUser.name}</p>
+                  <p className="text-sm font-bold text-[var(--foreground)] truncate">{selectedUser.name}</p>
                   <span className={`px-1.5 py-0.2 rounded text-[9px] font-medium uppercase tracking-wider ${ROLE_STYLES[selectedUser.userType] || ROLE_STYLES.user}`}>
                     {selectedUser.userType}
                   </span>
@@ -378,15 +378,15 @@ export default function UsersTab() {
               </div>
             </div>
 
-            {/* Tags */}
+            {/* Category Tags */}
             <div className="space-y-1.5">
-              <p className="text-[10px] font-semibold text-[var(--muted)] uppercase tracking-wider">Category Tag</p>
+              <p className="text-[9px] font-semibold text-[var(--muted)] uppercase tracking-wider">Category Tag</p>
               <div className="flex flex-wrap gap-1.5">
                 {ALLOWED_TAGS.map(tag => {
                   const active = selectedUser.tags?.includes(tag);
                   return (
                     <button key={tag} onClick={() => active ? removeTag(selectedUser, tag) : addTag(selectedUser, tag)}
-                      className={`px-2 py-1 rounded-md text-[10px] font-medium transition-all ${active ? tagColor(tag) + " ring-1 ring-current font-semibold" : "bg-[var(--background)] border border-[var(--border)] text-[var(--muted)] hover:text-[var(--foreground)]"}`}>
+                      className={`px-2 py-1 rounded-md text-[10px] font-medium transition-all ${active ? tagColor(tag) + " ring-1 ring-current font-semibold" : "bg-[var(--foreground)]/5 border border-[var(--border)] text-[var(--muted)] hover:text-[var(--foreground)]"}`}>
                       {active ? `✓ ${tag}` : `+ ${tag}`}
                     </button>
                   );
@@ -396,7 +396,7 @@ export default function UsersTab() {
 
             {/* Role change */}
             <div className="space-y-1.5">
-              <p className="text-[10px] font-semibold text-[var(--muted)] uppercase tracking-wider">Change Role</p>
+              <p className="text-[9px] font-semibold text-[var(--muted)] uppercase tracking-wider">Change Role</p>
               <RoleDropdown
                 value={selectedUser.userType}
                 disabled={updatingUserId === selectedUser.userId || selectedUser.userType === "owner"}
@@ -405,36 +405,39 @@ export default function UsersTab() {
               {selectedUser.userType === "owner" && <p className="text-[10px] text-rose-500">Owner role cannot be changed.</p>}
             </div>
 
-            {/* Info Group */}
-            <div className="space-y-2 rounded-xl bg-[var(--background)] p-3 border border-[var(--border)]/60 text-xs">
-              <div className="flex items-center justify-between gap-2">
-                <span className="text-[10px] text-[var(--muted)]">Email</span>
-                <span className="font-medium text-[var(--foreground)] truncate max-w-[200px]">{selectedUser.email}</span>
-              </div>
-              <div className="flex items-center justify-between gap-2 pt-1.5 border-t border-[var(--border)]/40">
-                <span className="text-[10px] text-[var(--muted)]">Phone</span>
-                <span className="font-mono text-[var(--foreground)]">{selectedUser.phone || "Not provided"}</span>
-              </div>
-              <div className="flex items-center justify-between gap-2 pt-1.5 border-t border-[var(--border)]/40">
-                <span className="text-[10px] text-[var(--muted)]">Total Orders</span>
-                <span className="font-semibold text-[var(--accent)]">{selectedUser.totalOrders || 0}</span>
-              </div>
-              <div className="flex items-center justify-between gap-2 pt-1.5 border-t border-[var(--border)]/40">
-                <span className="text-[10px] text-[var(--muted)]">Joined</span>
-                <span className="text-[11px] text-[var(--muted)]">{formatDate(selectedUser.createdAt, true)}</span>
-              </div>
-              <div className="flex items-center justify-between gap-2 pt-1.5 border-t border-[var(--border)]/40">
-                <span className="text-[10px] text-[var(--muted)]">Last Active</span>
-                <span className="font-mono text-[11px] text-[var(--foreground)]">{selectedUser.lastLogin ? formatDateTime(selectedUser.lastLogin) : "Never"}</span>
-              </div>
-              {selectedUser.lastLoginIp && (
-                <div className="flex items-center justify-between gap-2 pt-1.5 border-t border-[var(--border)]/40">
-                  <span className="text-[10px] text-[var(--muted)]">Last IP</span>
-                  <span className="font-mono text-[10px] text-[var(--muted)]">{selectedUser.lastLoginIp.split(",")[0]}</span>
+            {/* Account Activity & Details */}
+            <div className="space-y-1.5">
+              <p className="text-[9px] font-semibold text-[var(--muted)] uppercase tracking-wider">Account Metrics</p>
+              <div className="space-y-1 text-xs">
+                <div className="flex items-center justify-between py-1 border-b border-[var(--border)]/40">
+                  <span className="text-[11px] text-[var(--muted)]">Email</span>
+                  <span className="font-medium text-[var(--foreground)] truncate max-w-[200px]">{selectedUser.email}</span>
                 </div>
-              )}
+                <div className="flex items-center justify-between py-1 border-b border-[var(--border)]/40">
+                  <span className="text-[11px] text-[var(--muted)]">Phone</span>
+                  <span className="font-mono text-[var(--foreground)]">{selectedUser.phone || "Not provided"}</span>
+                </div>
+                <div className="flex items-center justify-between py-1 border-b border-[var(--border)]/40">
+                  <span className="text-[11px] text-[var(--muted)]">Total Orders</span>
+                  <span className="font-semibold font-mono text-[var(--accent)]">{selectedUser.totalOrders || 0}</span>
+                </div>
+                <div className="flex items-center justify-between py-1 border-b border-[var(--border)]/40">
+                  <span className="text-[11px] text-[var(--muted)]">Joined</span>
+                  <span className="text-[11px] text-[var(--muted)]">{formatDate(selectedUser.createdAt, true)}</span>
+                </div>
+                <div className="flex items-center justify-between py-1 border-b border-[var(--border)]/40">
+                  <span className="text-[11px] text-[var(--muted)]">Last Active</span>
+                  <span className="font-mono text-[11px] text-[var(--foreground)]">{selectedUser.lastLogin ? formatDateTime(selectedUser.lastLogin) : "Never"}</span>
+                </div>
+                {selectedUser.lastLoginIp && (
+                  <div className="flex items-center justify-between py-1 border-b border-[var(--border)]/40">
+                    <span className="text-[11px] text-[var(--muted)]">Last IP</span>
+                    <span className="font-mono text-[10px] text-[var(--muted)]">{selectedUser.lastLoginIp.split(",")[0]}</span>
+                  </div>
+                )}
+              </div>
             </div>
-          </>
+          </div>
         )}
       </AdminDrawer>
 
