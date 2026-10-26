@@ -1,5 +1,7 @@
 import { NextResponse } from "next/server";
 import { validateApiKey } from "@/lib/apiKeyAuth";
+import { connectDB } from "@/lib/mongodb";
+import AppSettings from "@/models/AppSettings";
 
 export async function GET(req) {
     try {
@@ -7,6 +9,10 @@ export async function GET(req) {
         if (!auth.success) {
             return NextResponse.json({ success: false, message: auth.message }, { status: 401 });
         }
+
+        await connectDB();
+        const settings = await AppSettings.findOne({}).lean();
+        const disabledGames = new Set(settings?.disabledGames || []);
 
         // Fetching games directly from the external source as requested
         const response = await fetch("https://game-off-ten.vercel.app/api/v1/game", {
@@ -28,7 +34,7 @@ export async function GET(req) {
             name: g.gameName,
             slug: g.gameSlug,
             publisher: g.gameFrom,
-            available: g.gameAvailablity
+            available: disabledGames.has(g.gameSlug) ? false : g.gameAvailablity
         }));
 
 

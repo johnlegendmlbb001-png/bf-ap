@@ -3,6 +3,7 @@ import { validateApiKey } from "@/lib/apiKeyAuth";
 import { calculateItemPrice } from "@/lib/pricingUtils";
 import { connectDB } from "@/lib/mongodb";
 import User from "@/models/User";
+import AppSettings from "@/models/AppSettings";
 
 export async function GET(req, { params }) {
     try {
@@ -14,6 +15,9 @@ export async function GET(req, { params }) {
 
         await connectDB();
         const user = await User.findById(auth.user.id);
+        const settings = await AppSettings.findOne({}).lean();
+        const disabledGames = new Set(settings?.disabledGames || []);
+        const disabledItems = new Set(settings?.disabledItems || []);
 
         // Fetch game details from external source
         const response = await fetch(`https://game-off-ten.vercel.app/api/v1/game/${slug}`, {
@@ -29,6 +33,9 @@ export async function GET(req, { params }) {
         if (!data.success) {
             return NextResponse.json({ success: false, message: "Game not found" }, { status: 404 });
         }
+
+        const gameSlug = data.data.gameSlug || slug;
+        const isGameDisabled = disabledGames.has(slug) || disabledGames.has(gameSlug);
 
         // Apply membership pricing to each item so the API user knows what they pay
         const itemsWithPricing = await Promise.all(data.data.itemId.map(async (item) => {
@@ -46,15 +53,19 @@ export async function GET(req, { params }) {
             success: true,
             game: {
                 name: data.data.gameName,
-                slug: data.data.gameSlug,
+                slug: gameSlug,
                 publisher: data.data.gameFrom,
                 currency: "USD",
-                items: itemsWithPricing.map(i => ({
-                    name: i.itemName,
-                    slug: i.itemSlug,
-                    price: Number((i.sellingPrice / rate).toFixed(2)),
-                    available: i.itemAvailablity
-                }))
+                available: isGameDisabled ? false : data.data.gameAvailablity,
+                items: itemsWithPricing.map(i => {
+                    const isItemDisabled = isGameDisabled || disabledItems.has(`${gameSlug}_${i.itemSlug}`);
+                    return {
+                        name: i.itemName,
+                        slug: i.itemSlug,
+                        price: Number((i.sellingPrice / rate).toFixed(2)),
+                        available: isItemDisabled ? false : i.itemAvailablity
+                    };
+                })
             }
         });
 

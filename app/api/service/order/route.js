@@ -4,6 +4,7 @@ import Order from "@/models/Order";
 import User from "@/models/User";
 import ApiKey from "@/models/ApiKey";
 import WalletTransaction from "@/models/WalletTransaction";
+import AppSettings from "@/models/AppSettings";
 import { validateApiKey } from "@/lib/apiKeyAuth";
 import { ensureDailyReset } from "@/lib/apiKeyUtils";
 import { calculateItemPrice } from "@/lib/pricingUtils";
@@ -44,6 +45,28 @@ export async function POST(req) {
 
         if (!isSafeString(gameSlug) || !isSafeString(itemSlug) || !isSafeString(playerId)) {
             return NextResponse.json({ success: false, status: "failed", message: "Missing or invalid required fields (gameSlug, itemSlug, playerId)" }, { status: 400 });
+        }
+
+        // 🔒 DISABLED ITEM & GAME CHECK — block immediately before player checks or deductions
+        await connectDB();
+        let appSettingsDoc = null;
+        try {
+            appSettingsDoc = await AppSettings.findOne({}).lean();
+        } catch (e) {
+            console.error("AppSettings fetch error in service order:", e);
+        }
+        const disabledItems = appSettingsDoc?.disabledItems || settings?.disabledItems || [];
+        const disabledGames = appSettingsDoc?.disabledGames || settings?.disabledGames || [];
+        const itemKey = `${gameSlug}_${itemSlug}`;
+
+        if (disabledGames.includes(gameSlug) || disabledItems.includes(itemKey)) {
+            return NextResponse.json({
+                success: false,
+                status: "failed",
+                message: disabledGames.includes(gameSlug)
+                    ? "This game is currently out of stock. API orders are disabled."
+                    : "This item is currently out of stock. API orders are disabled.",
+            }, { status: 503 });
         }
 
         // ⚡ PLAYER VALIDATION CHECK (Dual check: namecheck + region check)

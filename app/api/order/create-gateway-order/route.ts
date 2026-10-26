@@ -6,6 +6,7 @@ import { getCachedPricingConfig } from "@/lib/pricingUtils";
 import Order from "@/models/Order";
 import User from "@/models/User";
 import PricingConfig from "@/models/PricingConfig";
+import AppSettings from "@/models/AppSettings";
 import crypto from "crypto";
 import { hasNoSqlInjection, isSafeString } from "@/lib/mongoSanitize";
 
@@ -236,6 +237,24 @@ export async function POST(req: Request) {
         success: false,
         message: "Only @gmail.com emails are allowed to place orders.",
       });
+    }
+
+    // 🔒 DISABLED ITEM & GAME CHECK
+    let appSettingsDoc = null;
+    try {
+      appSettingsDoc = await AppSettings.findOne({}).lean();
+    } catch {}
+    const disabledItems: string[] = appSettingsDoc?.disabledItems || settings?.disabledItems || [];
+    const disabledGames: string[] = appSettingsDoc?.disabledGames || settings?.disabledGames || [];
+    const orderedKey = `${gameSlug}_${itemSlug}`;
+
+    if (disabledGames.includes(gameSlug) || disabledItems.includes(orderedKey)) {
+      return NextResponse.json({
+        success: false,
+        message: disabledGames.includes(gameSlug)
+          ? "This game is currently out of stock. Orders cannot be placed."
+          : "This item is currently out of stock. Orders cannot be placed.",
+      }, { status: 400 });
     }
 
     // Allow UPI only for regular users and owners

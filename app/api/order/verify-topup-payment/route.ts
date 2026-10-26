@@ -3,6 +3,7 @@ import jwt from "jsonwebtoken";
 import { connectDB } from "@/lib/mongodb";
 import Order from "@/models/Order";
 import User from "@/models/User";
+import AppSettings from "@/models/AppSettings";
 import { getAppSettings } from "@/lib/settings";
 import { placeSmileOrder, canFulfillWithSmile } from "@/lib/smileOne";
 import { placeTopzyOrder, canFulfillWithTopzy } from "@/lib/topzy";
@@ -191,9 +192,13 @@ export async function POST(req: Request) {
     }
 
     // DISABLED ITEM & GAME CHECK
+    let appSettingsDoc = null;
+    try {
+      appSettingsDoc = await AppSettings.findOne({}).lean();
+    } catch {}
     const settings = await getAppSettings();
-    const disabledItems: string[] = settings.disabledItems || [];
-    const disabledGames: string[] = settings.disabledGames || [];
+    const disabledItems: string[] = appSettingsDoc?.disabledItems || settings.disabledItems || [];
+    const disabledGames: string[] = appSettingsDoc?.disabledGames || settings.disabledGames || [];
     const orderedKey = `${order.gameSlug}_${order.itemSlug}`;
     if (disabledGames.includes(order.gameSlug) || disabledItems.includes(orderedKey)) {
       order.status = "failed";
