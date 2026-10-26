@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, useRef } from "react";
+import { createPortal } from "react-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   FiPlusCircle,
@@ -280,46 +281,73 @@ export default function WalletTab({
   return (
     <div className="max-w-5xl mx-auto space-y-4">
       {/* BALANCE HEADER & QUICK DEPOSIT ACTION */}
-      <div className="p-4 sm:p-5 rounded-2xl bg-[var(--card)] border border-[var(--border)] flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-sm relative overflow-hidden">
-        <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-[var(--accent)]/10 flex items-center justify-center text-[var(--accent)] border border-[var(--accent)]/20 shrink-0">
-            <FiDollarSign size={18} />
+      <div className="relative overflow-hidden p-4 sm:p-5 rounded-2xl bg-[var(--card)]/90 backdrop-blur-md border border-[var(--border)] hover:border-[var(--accent)]/40 transition-all duration-300 shadow-2xs group flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        {/* Background Curvy Vector Art - Visible in both Dark and Light mode */}
+        <svg
+          className="absolute right-0 bottom-0 top-0 h-full w-56 sm:w-80 pointer-events-none transition-opacity duration-300 opacity-15 dark:opacity-25 group-hover:opacity-25 dark:group-hover:opacity-35 text-[var(--accent)]"
+          viewBox="0 0 220 100"
+          fill="none"
+          xmlns="http://www.w3.org/2000/svg"
+        >
+          <defs>
+            <linearGradient id="wallet-card-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stopColor="currentColor" stopOpacity="0.4" />
+              <stop offset="100%" stopColor="currentColor" stopOpacity="0.05" />
+            </linearGradient>
+          </defs>
+          <path
+            d="M30 100C75 60 130 35 220 15"
+            stroke="currentColor"
+            strokeWidth="1.5"
+            strokeDasharray="4 4"
+          />
+          <path
+            d="M10 100C60 50 120 20 220 2"
+            stroke="currentColor"
+            strokeWidth="1.5"
+          />
+          <circle cx="185" cy="50" r="55" stroke="currentColor" strokeWidth="1.2" strokeDasharray="3 3" />
+          <circle cx="185" cy="50" r="35" stroke="currentColor" strokeWidth="1.2" />
+          <circle cx="185" cy="50" r="18" fill="url(#wallet-card-grad)" />
+        </svg>
+
+        {/* Balance Information */}
+        <div className="relative z-10 flex items-center gap-3.5 min-w-0">
+          <div className="w-11 h-11 rounded-2xl bg-[var(--accent)]/15 flex items-center justify-center text-[var(--accent)] border border-[var(--accent)]/25 shrink-0 shadow-xs">
+            <FiDollarSign size={20} />
           </div>
-          <div>
-            <p className="text-[10px] font-black uppercase tracking-[0.25em] text-[var(--accent)]">
+          <div className="space-y-0.5 min-w-0">
+            <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[var(--accent)]">
               Wallet Balance
             </p>
-            <div className="flex items-baseline gap-2">
-              <span className="text-2xl sm:text-3xl font-black italic tracking-tighter uppercase text-[var(--foreground)]">
+            <div className="flex items-center gap-2 flex-wrap">
+              <span className="text-2xl sm:text-3xl font-extrabold tracking-tight text-[var(--foreground)] font-mono">
                 {formatPrice(walletBalance)}
               </span>
-              <span className="text-[10px] font-bold text-[var(--muted)]/60 uppercase tracking-widest leading-none">
+              <span className="text-[9.5px] font-bold text-[var(--muted)] uppercase tracking-wider px-2 py-0.5 rounded-full bg-[var(--foreground)]/5 border border-[var(--border)] shrink-0">
                 Available
               </span>
             </div>
           </div>
         </div>
 
+        {/* Action Button */}
         <button
           onClick={() => setShowAddFunds(!showAddFunds)}
-          className="px-5 py-2.5 rounded-xl font-black uppercase tracking-widest text-xs text-white overflow-hidden transition-all active:scale-[0.98] flex items-center justify-center gap-2 shadow-sm shrink-0"
-          style={{
-            background: showAddFunds 
-              ? "var(--background)" 
-              : "linear-gradient(135deg, #c084fc 0%, #a855f7 50%, #7c3aed 100%)",
-            color: showAddFunds ? "var(--foreground)" : "#ffffff",
-            border: showAddFunds ? "1px solid var(--border)" : "none",
-            boxShadow: showAddFunds ? "none" : "0 4px 16px rgba(168,85,247,0.25)"
-          }}
+          className={`relative z-10 px-5 py-2.5 rounded-xl font-bold uppercase tracking-wider text-xs transition-all active:scale-[0.98] flex items-center justify-center gap-2 shrink-0 cursor-pointer shadow-sm ${
+            showAddFunds
+              ? "bg-[var(--card)] hover:bg-[var(--foreground)]/5 text-[var(--foreground)] border border-[var(--border)]"
+              : "bg-gradient-to-r from-[var(--accent)] to-purple-600 hover:brightness-110 text-white shadow-md shadow-[var(--accent)]/20"
+          }`}
         >
           {showAddFunds ? (
             <>
-              <FiXCircle size={14} />
+              <FiXCircle size={15} />
               <span>Hide Deposit</span>
             </>
           ) : (
             <>
-              <FiPlusCircle size={14} />
+              <FiPlusCircle size={15} />
               <span>Add Funds to Wallet</span>
             </>
           )}
@@ -696,7 +724,26 @@ function TransactionHistorySection({ onResumeUsdt }: { onResumeUsdt: (txn: any) 
   const [type, setType] = useState("all");
   const [status, setStatus] = useState("all");
   const [showFilters, setShowFilters] = useState(false);
-  const hasActiveFilters = type !== "all" || status !== "all";
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  // Lock body scroll when filters bottom sheet is open
+  useEffect(() => {
+    if (showFilters) {
+      document.body.style.overflow = "hidden";
+    } else {
+      document.body.style.overflow = "";
+    }
+    return () => {
+      document.body.style.overflow = "";
+    };
+  }, [showFilters]);
+
+  const activeFiltersCount = (type !== "all" ? 1 : 0) + (status !== "all" ? 1 : 0);
+  const hasActiveFilters = activeFiltersCount > 0;
 
   useEffect(() => {
     const handler = setTimeout(() => {
@@ -714,144 +761,199 @@ function TransactionHistorySection({ onResumeUsdt }: { onResumeUsdt: (txn: any) 
         </h3>
         <TransactionHistoryRefresh />
       </div>
-        <motion.div
-          initial={{ opacity: 0, y: 8 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.2 }}
-        >
-          <div className="flex gap-2 items-center mb-3">
-             <div className="relative flex-1">
-               <FiSearch className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--muted)]/60" size={13} />
-               <input 
-                 type="text" 
-                 placeholder="Search ID or description..." 
-                 value={search} 
-                 onChange={(e) => setSearch(e.target.value)} 
-                 className="w-full pl-9 pr-3 py-2 rounded-xl border border-[var(--border)] bg-[var(--card)] focus:border-[var(--accent)]/40 text-xs font-medium text-[var(--foreground)] placeholder:text-[var(--muted)]/50 outline-none transition-all"
-               />
-             </div>
 
-             <div className="flex gap-1.5 shrink-0">
-               <button
-                 type="button"
-                 onClick={() => setShowFilters(true)}
-                 className={`px-3 py-2 rounded-xl border text-xs font-semibold flex items-center gap-1.5 transition-all ${
-                   hasActiveFilters
-                     ? "bg-[var(--accent)] text-white border-[var(--accent)] shadow-sm"
-                     : "bg-[var(--card)] border-[var(--border)] text-[var(--muted)] hover:text-[var(--foreground)]"
-                 }`}
-                 title="Filter History"
-               >
-                 <FiFilter size={12} />
-                 <span>Filter</span>
-                 {hasActiveFilters && (
-                   <span className="w-1.5 h-1.5 rounded-full bg-white ml-0.5" />
-                 )}
-               </button>
-
-               {hasActiveFilters && (
-                 <button
-                   type="button"
-                   onClick={() => {
-                     setType("all");
-                     setStatus("all");
-                   }}
-                   className="px-3 py-2 rounded-xl border border-rose-500/20 text-rose-500 hover:bg-rose-500/10 text-xs font-semibold transition-colors"
-                 >
-                   Clear
-                 </button>
-               )}
-             </div>
+      <motion.div
+        initial={{ opacity: 0, y: 8 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.2 }}
+      >
+        {/* COMBINED SEARCH AND FILTER BAR */}
+        <div className="relative flex items-center w-full rounded-2xl bg-[var(--card)]/70 backdrop-blur-sm border border-[var(--border)] focus-within:border-[var(--accent)] focus-within:ring-2 focus-within:ring-[var(--accent)]/20 transition-all shadow-xs group p-1 sm:p-1.5 mb-3">
+          {/* Visible Search Icon */}
+          <div className="pl-3 pr-2 text-[var(--muted)] group-focus-within:text-[var(--accent)] transition-colors shrink-0 pointer-events-none flex items-center justify-center">
+            <FiSearch size={15} />
           </div>
 
-          {/* FILTER DRAWER */}
-          {showFilters && (
-            <div className="fixed inset-0 z-[1200] flex justify-end">
-              <div className="absolute inset-0 bg-black/50 backdrop-blur-sm" onClick={() => setShowFilters(false)} />
-              <div className="relative w-full max-w-xs bg-[var(--card)] border-l border-[var(--border)] shadow-2xl p-5 space-y-5 flex flex-col justify-between">
-                <div className="space-y-4">
-                  <div className="flex items-center justify-between pb-2 border-b border-[var(--border)]">
-                    <span className="text-sm font-semibold text-[var(--foreground)]">Filter Transactions</span>
-                    <button onClick={() => setShowFilters(false)} className="p-1.5 rounded-lg hover:bg-[var(--foreground)]/5 text-[var(--muted)]">
-                      <FiXCircle size={15} />
-                    </button>
-                  </div>
+          {/* Input */}
+          <input
+            type="text"
+            placeholder="Search ID or description..."
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            className="flex-1 min-w-0 py-1.5 sm:py-2 px-1 bg-transparent text-xs font-semibold outline-none text-[var(--foreground)] placeholder:text-[var(--muted)]/50"
+          />
 
-                  {/* Type Filter */}
-                  <div>
-                    <p className="text-[10px] text-[var(--muted)] font-semibold uppercase tracking-wider mb-2">Type</p>
-                    <div className="grid grid-cols-3 gap-1.5">
-                      {[
-                        { val: "all", label: "All" },
-                        { val: "credit", label: "Credit" },
-                        { val: "debit", label: "Debit" },
-                      ].map((opt) => (
-                        <button
-                          key={opt.val}
-                          type="button"
-                          onClick={() => setType(opt.val)}
-                          className={`py-2 px-1 rounded-xl text-xs font-medium text-center transition-all ${
-                            type === opt.val
-                              ? "bg-[var(--accent)] text-white font-semibold shadow-sm"
-                              : "border border-[var(--border)] text-[var(--muted)] hover:text-[var(--foreground)] bg-[var(--background)]"
-                          }`}
-                        >
-                          {opt.label}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
+          {/* Clear Search */}
+          {search && (
+            <button
+              type="button"
+              onClick={() => setSearch("")}
+              className="px-2 py-1 text-[var(--muted)] hover:text-[var(--foreground)] text-xs font-bold transition-colors cursor-pointer mr-1"
+              title="Clear search"
+            >
+              ✕
+            </button>
+          )}
 
-                  {/* Status Filter */}
-                  <div>
-                    <p className="text-[10px] text-[var(--muted)] font-semibold uppercase tracking-wider mb-2">Status</p>
-                    <div className="grid grid-cols-2 gap-1.5">
-                      {[
-                        { val: "all", label: "All Statuses" },
-                        { val: "success", label: "Success" },
-                        { val: "pending", label: "Pending" },
-                        { val: "failed", label: "Failed" },
-                        { val: "waiting", label: "Waiting" },
-                        { val: "expired", label: "Expired" },
-                      ].map((opt) => (
-                        <button
-                          key={opt.val}
-                          type="button"
-                          onClick={() => setStatus(opt.val)}
-                          className={`py-2 px-2 rounded-xl text-xs font-medium text-center capitalize transition-all ${
-                            status === opt.val
-                              ? "bg-[var(--accent)] text-white font-semibold shadow-sm"
-                              : "border border-[var(--border)] text-[var(--muted)] hover:text-[var(--foreground)] bg-[var(--background)]"
-                          }`}
-                        >
-                          {opt.label}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                </div>
+          {/* Integrated Filter Trigger - Rounded Pill with Distinct Accent Color */}
+          <button
+            type="button"
+            onClick={() => setShowFilters(true)}
+            className={`px-3 py-1.5 sm:px-3.5 sm:py-1.5 rounded-xl flex items-center gap-1.5 text-xs font-bold transition-all shrink-0 cursor-pointer ${
+              hasActiveFilters
+                ? "bg-[var(--accent)] text-white shadow-xs border border-[var(--accent)]"
+                : "bg-[var(--accent)]/15 text-[var(--accent)] border border-[var(--accent)]/30 hover:bg-[var(--accent)] hover:text-white"
+            }`}
+            title="Filter Transactions"
+            aria-label="Filter Transactions"
+          >
+            <FiFilter size={13} className="shrink-0" />
+            <span className="text-[11px] sm:text-xs"></span>
+            {hasActiveFilters && (
+              <span className="w-4 h-4 rounded-full bg-white text-[var(--accent)] text-[9.5px] font-mono font-extrabold flex items-center justify-center">
+                {activeFiltersCount}
+              </span>
+            )}
+          </button>
+        </div>
 
-                <div className="flex gap-2 pt-4 border-t border-[var(--border)]">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setType("all");
-                      setStatus("all");
-                    }}
-                    className="flex-1 py-2 rounded-xl border border-[var(--border)] text-xs font-medium text-[var(--muted)] hover:text-[var(--foreground)] transition-colors"
-                  >
-                    Reset
-                  </button>
-                  <button
-                    type="button"
+        {/* FILTER BOTTOM SHEET (PORTALED TO ROOT) */}
+        {mounted &&
+          createPortal(
+            <AnimatePresence>
+              {showFilters && (
+                <div className="fixed inset-0 z-[9999] flex flex-col justify-end">
+                  {/* Backdrop */}
+                  <motion.div
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    exit={{ opacity: 0 }}
+                    className="fixed inset-0 bg-black/60 backdrop-blur-sm"
                     onClick={() => setShowFilters(false)}
-                    className="flex-1 py-2 rounded-xl bg-[var(--accent)] text-white text-xs font-semibold hover:brightness-110 transition-colors"
+                  />
+
+                  {/* Bottom Sheet Container */}
+                  <motion.div
+                    initial={{ y: "100%" }}
+                    animate={{ y: 0 }}
+                    exit={{ y: "100%" }}
+                    transition={{ type: "spring", damping: 28, stiffness: 320 }}
+                    className="relative z-10 w-full max-w-lg mx-auto bg-[var(--card)] border-t border-x border-[var(--border)] rounded-t-[1.75rem] shadow-2xl flex flex-col max-h-[85vh] overflow-hidden"
                   >
-                    Apply
-                  </button>
+                    {/* Drag Pill Handle */}
+                    <div
+                      className="pt-3 pb-1 flex justify-center cursor-pointer select-none"
+                      onClick={() => setShowFilters(false)}
+                    >
+                      <div className="w-10 h-1 rounded-full bg-[var(--muted)]/30 hover:bg-[var(--muted)]/50 transition-colors" />
+                    </div>
+
+                    {/* Sheet Header */}
+                    <div className="px-5 py-3 flex items-center justify-between border-b border-[var(--border)]/70">
+                      <div className="flex items-center gap-2">
+                        <span className="text-sm font-bold text-[var(--foreground)]">Filter Transactions</span>
+                        {hasActiveFilters && (
+                          <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[var(--accent)]/15 text-[var(--accent)] border border-[var(--accent)]/30">
+                            {activeFiltersCount} active
+                          </span>
+                        )}
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => setShowFilters(false)}
+                        className="p-1 rounded-lg hover:bg-[var(--foreground)]/5 text-[var(--muted)] hover:text-[var(--foreground)] transition-colors cursor-pointer"
+                        title="Close"
+                        aria-label="Close"
+                      >
+                        <FiXCircle size={18} />
+                      </button>
+                    </div>
+
+                    {/* Sheet Content Body */}
+                    <div className="p-4 sm:p-5 space-y-4 overflow-y-auto no-scrollbar flex-1">
+                      {/* Type Filter */}
+                      <div>
+                        <p className="text-[10.5px] text-[var(--muted)] font-bold uppercase tracking-wider mb-2">
+                          Transaction Type
+                        </p>
+                        <div className="grid grid-cols-3 gap-2">
+                          {[
+                            { val: "all", label: "All Types" },
+                            { val: "credit", label: "Credit" },
+                            { val: "debit", label: "Debit" },
+                          ].map((opt) => (
+                            <button
+                              key={opt.val}
+                              type="button"
+                              onClick={() => setType(opt.val)}
+                              className={`py-2 px-2 rounded-xl text-xs font-semibold text-center transition-all cursor-pointer flex items-center justify-center ${
+                                type === opt.val
+                                  ? "bg-[var(--accent)] text-white shadow-xs font-bold border border-[var(--accent)]"
+                                  : "border border-[var(--border)] text-[var(--foreground)]/75 hover:text-[var(--foreground)] bg-[var(--card)] hover:border-[var(--accent)]/40 hover:bg-[var(--accent)]/5"
+                              }`}
+                            >
+                              {opt.label}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+
+                      {/* Status Filter */}
+                      <div>
+                        <p className="text-[10.5px] text-[var(--muted)] font-bold uppercase tracking-wider mb-2">
+                          Transaction Status
+                        </p>
+                        <div className="grid grid-cols-3 gap-2">
+                          {[
+                            { val: "all", label: "All" },
+                            { val: "success", label: "Success" },
+                            { val: "pending", label: "Pending" },
+                            { val: "failed", label: "Failed" },
+                            { val: "waiting", label: "Waiting" },
+                            { val: "expired", label: "Expired" },
+                          ].map((opt) => (
+                            <button
+                              key={opt.val}
+                              type="button"
+                              onClick={() => setStatus(opt.val)}
+                              className={`py-2 px-2 rounded-xl text-xs font-semibold text-center capitalize transition-all cursor-pointer flex items-center justify-center ${
+                                status === opt.val
+                                  ? "bg-[var(--accent)] text-white shadow-xs font-bold border border-[var(--accent)]"
+                                  : "border border-[var(--border)] text-[var(--foreground)]/75 hover:text-[var(--foreground)] bg-[var(--card)] hover:border-[var(--accent)]/40 hover:bg-[var(--accent)]/5"
+                              }`}
+                            >
+                              {opt.label}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Sheet Action Footer with Safe Bottom Clearance */}
+                    <div className="p-4 sm:p-5 pb-8 sm:pb-5 border-t border-[var(--border)]/70 flex gap-3 shrink-0 bg-[var(--card)]">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setType("all");
+                          setStatus("all");
+                        }}
+                        className="flex-1 py-2.5 rounded-xl border border-[var(--border)] text-xs font-bold text-[var(--muted)] hover:text-[var(--foreground)] hover:bg-[var(--foreground)]/5 transition-all cursor-pointer"
+                      >
+                        Reset All
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setShowFilters(false)}
+                        className="flex-1 py-2.5 rounded-xl bg-[var(--accent)] text-white text-xs font-bold hover:brightness-110 active:scale-[0.98] transition-all shadow-sm cursor-pointer"
+                      >
+                        Apply Filters {hasActiveFilters && `(${activeFiltersCount})`}
+                      </button>
+                    </div>
+                  </motion.div>
                 </div>
-              </div>
-            </div>
+              )}
+            </AnimatePresence>,
+            document.body
           )}
 
           <TransactionHistoryWrapper filter={filter} search={debouncedSearch} type={type} status={status} onResumeUsdt={onResumeUsdt} />

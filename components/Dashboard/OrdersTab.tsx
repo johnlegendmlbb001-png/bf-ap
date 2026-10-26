@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   FiSearch,
@@ -26,10 +27,27 @@ export default function OrdersTab() {
   const [dateRange, setDateRange] = useState("all");
   const [sortBy, setSortBy] = useState("newest");
   const [showFilters, setShowFilters] = useState(false);
+  const [mounted, setMounted] = useState(false);
   const [page, setPage] = useState(1);
   const [limit] = useState(10);
   const [totalCount, setTotalCount] = useState(0);
   const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  // Lock body scroll when filters bottom sheet is open
+  useEffect(() => {
+    if (showFilters) {
+      document.body.style.overflow = "hidden";
+    } else {
+      document.body.style.overflow = "";
+    }
+    return () => {
+      document.body.style.overflow = "";
+    };
+  }, [showFilters]);
 
   const activeFiltersCount =
     (status !== "all" ? 1 : 0) +
@@ -101,51 +119,57 @@ export default function OrdersTab() {
     <div className="space-y-4">
       {/* SEARCH AND QUICK FILTER CONTROLS */}
       <div className="space-y-3 border-b border-[var(--border)]/70 pb-3 mb-2">
-        <div className="flex items-center gap-2">
-          <div className="relative flex-1 group">
-            <FiSearch className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--muted)] group-focus-within:text-[var(--accent)] transition-colors" size={14} />
-            <input
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search by order ID, game name, or player ID..."
-              className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-[var(--card)]/60 backdrop-blur-sm border border-[var(--border)] focus:border-[var(--accent)] text-xs font-semibold outline-none transition-all placeholder:text-[var(--muted)]/50 text-[var(--foreground)] shadow-xs"
-            />
-            {search && (
-              <button
-                onClick={() => setSearch("")}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-[var(--muted)] hover:text-[var(--foreground)] text-xs font-bold"
-              >
-                ✕
-              </button>
-            )}
+        {/* COMBINED SEARCH AND FILTER BAR */}
+        <div className="relative flex items-center w-full rounded-2xl bg-[var(--card)]/70 backdrop-blur-sm border border-[var(--border)] focus-within:border-[var(--accent)] focus-within:ring-2 focus-within:ring-[var(--accent)]/20 transition-all shadow-xs group p-1 sm:p-1.5">
+          {/* Visible Search Icon */}
+          <div className="pl-3 pr-2 text-[var(--muted)] group-focus-within:text-[var(--accent)] transition-colors shrink-0 pointer-events-none flex items-center justify-center">
+            <FiSearch size={15} />
           </div>
 
-          <div className="flex items-center gap-1.5 shrink-0">
+          {/* Input */}
+          <input
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="Search by order ID, game name, or player ID..."
+            className="flex-1 min-w-0 py-1.5 sm:py-2 px-1 bg-transparent text-xs font-semibold outline-none text-[var(--foreground)] placeholder:text-[var(--muted)]/50"
+          />
+
+          {/* Clear Search */}
+          {search && (
             <button
-              onClick={() => setShowFilters(true)}
-              className={`h-10 px-3 rounded-xl border flex items-center gap-1.5 text-xs font-semibold transition-all relative ${
-                hasActiveFilters
-                  ? "bg-[var(--accent)] text-white border-[var(--accent)] shadow-sm"
-                  : "bg-[var(--card)]/60 backdrop-blur-sm border border-[var(--border)] text-[var(--muted)] hover:text-[var(--foreground)] hover:border-[var(--accent)]/40 shadow-xs"
-              }`}
-              title="Filter Orders"
-              aria-label="Filter Orders"
+              onClick={() => setSearch("")}
+              className="px-2 py-1 text-[var(--muted)] hover:text-[var(--foreground)] text-xs font-bold transition-colors cursor-pointer mr-1"
+              title="Clear search"
             >
-              <FiFilter size={13} />
-              <span className="hidden sm:inline">Filters</span>
-              {hasActiveFilters && (
-                <span className="w-4 h-4 rounded-full bg-white/20 text-white text-[9.5px] font-mono font-bold flex items-center justify-center">
-                  {activeFiltersCount}
-                </span>
-              )}
+              ✕
             </button>
-          </div>
+          )}
+
+          {/* Integrated Filter Trigger - Rounded Pill with Distinct Color */}
+          <button
+            onClick={() => setShowFilters(true)}
+            className={`px-3 py-1.5 sm:px-3.5 sm:py-1.5 rounded-xl flex items-center gap-1.5 text-xs font-bold transition-all shrink-0 cursor-pointer ${
+              hasActiveFilters
+                ? "bg-[var(--accent)] text-white shadow-xs border border-[var(--accent)]"
+                : "bg-[var(--accent)]/15 text-[var(--accent)] border border-[var(--accent)]/30 hover:bg-[var(--accent)] hover:text-white"
+            }`}
+            title="Filter Orders"
+            aria-label="Filter Orders"
+          >
+            <FiFilter size={13} className="shrink-0" />
+            <span className="text-[11px] sm:text-xs"></span>
+            {hasActiveFilters && (
+              <span className="w-4 h-4 rounded-full bg-white text-[var(--accent)] text-[9.5px] font-mono font-extrabold flex items-center justify-center">
+                {activeFiltersCount}
+              </span>
+            )}
+          </button>
         </div>
 
-        {/* QUICK STATUS PILLS (Horizontal Scroll on Mobile) */}
-        <div className="flex items-center gap-2 overflow-x-auto no-scrollbar py-0.5 px-0.5 text-xs">
+        {/* QUICK STATUS PILLS (Compact & Scrollable) */}
+        <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5 px-0.5">
           {[
-            { val: "all", label: "All Orders", count: totalCount },
+            { val: "all", label: "All", count: totalCount },
             { val: "success", label: "Success" },
             { val: "pending", label: "Pending" },
             { val: "processing", label: "Processing" },
@@ -156,15 +180,15 @@ export default function OrdersTab() {
               <button
                 key={pill.val}
                 onClick={() => setStatus(pill.val)}
-                className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-all shrink-0 flex items-center gap-1.5 active:scale-95 ${
+                className={`px-2.5 py-1 sm:px-3 sm:py-1 rounded-xl text-[11px] sm:text-xs font-semibold whitespace-nowrap transition-all shrink-0 flex items-center gap-1.5 active:scale-95 cursor-pointer ${
                   active
                     ? "bg-[var(--accent)] text-white shadow-xs"
-                    : "bg-[var(--card)]/60 hover:bg-[var(--card)] border border-[var(--border)] text-[var(--muted)] hover:text-[var(--foreground)] shadow-xs"
+                    : "bg-[var(--card)]/70 hover:bg-[var(--card)] border border-[var(--border)] text-[var(--muted)] hover:text-[var(--foreground)]"
                 }`}
               >
                 <span>{pill.label}</span>
                 {pill.count !== undefined && (
-                  <span className={`text-[10px] px-1.5 py-0.2 rounded-full font-mono font-bold ${
+                  <span className={`text-[9.5px] px-1.5 py-0.2 rounded-full font-mono font-bold ${
                     active ? "bg-white/20 text-white" : "bg-[var(--foreground)]/10 text-[var(--muted)]"
                   }`}>
                     {loading ? "..." : pill.count}
@@ -185,182 +209,191 @@ export default function OrdersTab() {
         </div>
       </div>
 
-      {/* FILTER BOTTOM SHEET */}
-      <AnimatePresence>
-        {showFilters && (
-          <div className="fixed inset-0 z-[1200] flex flex-col justify-end">
-            {/* Backdrop */}
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              className="fixed inset-0 bg-black/60 backdrop-blur-sm"
-              onClick={() => setShowFilters(false)}
-            />
-
-            {/* Bottom Sheet Container */}
-            <motion.div
-              initial={{ y: "100%" }}
-              animate={{ y: 0 }}
-              exit={{ y: "100%" }}
-              transition={{ type: "spring", damping: 28, stiffness: 320 }}
-              className="relative z-10 w-full max-w-lg mx-auto bg-[var(--card)] border-t border-x border-[var(--border)] rounded-t-[1.75rem] shadow-2xl flex flex-col max-h-[85vh] overflow-hidden"
-            >
-              {/* Drag Pill Handle */}
-              <div className="pt-2.5 pb-1 flex justify-center cursor-pointer select-none" onClick={() => setShowFilters(false)}>
-                <div className="w-10 h-1 rounded-full bg-[var(--muted)]/30 hover:bg-[var(--muted)]/50 transition-colors" />
-              </div>
-
-              {/* Sheet Header */}
-              <div className="px-5 py-2.5 flex items-center justify-between border-b border-[var(--border)]/70">
-                <div className="flex items-center gap-2">
-                  <span className="text-sm font-bold text-[var(--foreground)]">Filter Orders</span>
-                  {hasActiveFilters && (
-                    <span className="text-[9.5px] font-bold px-2 py-0.5 rounded-full bg-[var(--accent)]/15 text-[var(--accent)] border border-[var(--accent)]/30">
-                      {activeFiltersCount} active
-                    </span>
-                  )}
-                </div>
-                <button
+      {/* FILTER BOTTOM SHEET (PORTALED TO ROOT TO PREVENT ANY OVERLAPPING) */}
+      {mounted &&
+        createPortal(
+          <AnimatePresence>
+            {showFilters && (
+              <div className="fixed inset-0 z-[9999] flex flex-col justify-end">
+                {/* Backdrop */}
+                <motion.div
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0 }}
+                  className="fixed inset-0 bg-black/60 backdrop-blur-sm"
                   onClick={() => setShowFilters(false)}
-                  className="p-1 rounded-lg hover:bg-[var(--foreground)]/5 text-[var(--muted)] hover:text-[var(--foreground)] transition-colors"
+                />
+
+                {/* Bottom Sheet Container */}
+                <motion.div
+                  initial={{ y: "100%" }}
+                  animate={{ y: 0 }}
+                  exit={{ y: "100%" }}
+                  transition={{ type: "spring", damping: 28, stiffness: 320 }}
+                  className="relative z-10 w-full max-w-lg mx-auto bg-[var(--card)] border-t border-x border-[var(--border)] rounded-t-[1.75rem] shadow-2xl flex flex-col max-h-[85vh] overflow-hidden"
                 >
-                  <FiXCircle size={17} />
-                </button>
+                  {/* Drag Pill Handle */}
+                  <div
+                    className="pt-3 pb-1 flex justify-center cursor-pointer select-none"
+                    onClick={() => setShowFilters(false)}
+                  >
+                    <div className="w-10 h-1 rounded-full bg-[var(--muted)]/30 hover:bg-[var(--muted)]/50 transition-colors" />
+                  </div>
+
+                  {/* Sheet Header */}
+                  <div className="px-5 py-3 flex items-center justify-between border-b border-[var(--border)]/70">
+                    <div className="flex items-center gap-2">
+                      <span className="text-sm font-bold text-[var(--foreground)]">Filter Orders</span>
+                      {hasActiveFilters && (
+                        <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[var(--accent)]/15 text-[var(--accent)] border border-[var(--accent)]/30">
+                          {activeFiltersCount} active
+                        </span>
+                      )}
+                    </div>
+                    <button
+                      onClick={() => setShowFilters(false)}
+                      className="p-1 rounded-lg hover:bg-[var(--foreground)]/5 text-[var(--muted)] hover:text-[var(--foreground)] transition-colors cursor-pointer"
+                      title="Close"
+                      aria-label="Close"
+                    >
+                      <FiXCircle size={18} />
+                    </button>
+                  </div>
+
+                  {/* Sheet Content Body */}
+                  <div className="p-4 sm:p-5 space-y-4 overflow-y-auto no-scrollbar flex-1">
+                    {/* 1. STATUS FILTER */}
+                    <div>
+                      <p className="text-[10.5px] text-[var(--muted)] font-bold uppercase tracking-wider mb-2">
+                        Order Status
+                      </p>
+                      <div className="grid grid-cols-3 gap-2">
+                        {[
+                          { val: "all", label: "All" },
+                          { val: "success", label: "Success" },
+                          { val: "pending", label: "Pending" },
+                          { val: "processing", label: "Processing" },
+                          { val: "failed", label: "Failed" },
+                          { val: "cancelled", label: "Cancelled" },
+                        ].map((opt) => (
+                          <button
+                            key={opt.val}
+                            onClick={() => setStatus(opt.val)}
+                            className={`py-2 px-2 rounded-xl text-xs font-semibold text-center transition-all cursor-pointer flex items-center justify-center ${
+                              status === opt.val
+                                ? "bg-[var(--accent)] text-white shadow-xs font-bold border border-[var(--accent)]"
+                                : "border border-[var(--border)] text-[var(--foreground)]/75 hover:text-[var(--foreground)] bg-[var(--card)] hover:border-[var(--accent)]/40 hover:bg-[var(--accent)]/5"
+                            }`}
+                          >
+                            {opt.label}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+
+                    {/* 2. TIMEFRAME */}
+                    <div>
+                      <p className="text-[10.5px] text-[var(--muted)] font-bold uppercase tracking-wider mb-2">
+                        Timeframe
+                      </p>
+                      <div className="grid grid-cols-4 gap-2">
+                        {[
+                          { val: "all", label: "All" },
+                          { val: "today", label: "Today" },
+                          { val: "7d", label: "7 Days" },
+                          { val: "30d", label: "30 Days" },
+                        ].map((opt) => (
+                          <button
+                            key={opt.val}
+                            onClick={() => setDateRange(opt.val)}
+                            className={`py-2 px-1.5 rounded-xl text-xs font-semibold text-center transition-all cursor-pointer flex items-center justify-center ${
+                              dateRange === opt.val
+                                ? "bg-[var(--accent)] text-white shadow-xs font-bold border border-[var(--accent)]"
+                                : "border border-[var(--border)] text-[var(--foreground)]/75 hover:text-[var(--foreground)] bg-[var(--card)] hover:border-[var(--accent)]/40 hover:bg-[var(--accent)]/5"
+                            }`}
+                          >
+                            {opt.label}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+
+                    {/* 3. PAYMENT METHOD */}
+                    <div>
+                      <p className="text-[10.5px] text-[var(--muted)] font-bold uppercase tracking-wider mb-2">
+                        Payment Method
+                      </p>
+                      <div className="grid grid-cols-4 gap-2">
+                        {[
+                          { val: "all", label: "All" },
+                          { val: "upi", label: "UPI" },
+                          { val: "wallet", label: "Wallet" },
+                          { val: "gateway", label: "Card/Net" },
+                        ].map((opt) => (
+                          <button
+                            key={opt.val}
+                            onClick={() => setPaymentMethod(opt.val)}
+                            className={`py-2 px-1.5 rounded-xl text-xs font-semibold text-center transition-all cursor-pointer flex items-center justify-center ${
+                              paymentMethod === opt.val
+                                ? "bg-[var(--accent)] text-white shadow-xs font-bold border border-[var(--accent)]"
+                                : "border border-[var(--border)] text-[var(--foreground)]/75 hover:text-[var(--foreground)] bg-[var(--card)] hover:border-[var(--accent)]/40 hover:bg-[var(--accent)]/5"
+                            }`}
+                          >
+                            {opt.label}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+
+                    {/* 4. SORT BY */}
+                    <div>
+                      <p className="text-[10.5px] text-[var(--muted)] font-bold uppercase tracking-wider mb-2">
+                        Sort Order
+                      </p>
+                      <div className="grid grid-cols-2 gap-2">
+                        {[
+                          { val: "newest", label: "Newest First" },
+                          { val: "oldest", label: "Oldest First" },
+                          { val: "price_desc", label: "Price: High → Low" },
+                          { val: "price_asc", label: "Price: Low → High" },
+                        ].map((opt) => (
+                          <button
+                            key={opt.val}
+                            onClick={() => setSortBy(opt.val)}
+                            className={`py-2 px-2.5 rounded-xl text-xs font-semibold text-center transition-all cursor-pointer flex items-center justify-center ${
+                              sortBy === opt.val
+                                ? "bg-[var(--accent)] text-white shadow-xs font-bold border border-[var(--accent)]"
+                                : "border border-[var(--border)] text-[var(--foreground)]/75 hover:text-[var(--foreground)] bg-[var(--card)] hover:border-[var(--accent)]/40 hover:bg-[var(--accent)]/5"
+                            }`}
+                          >
+                            {opt.label}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Sheet Action Footer with Safe Mobile Bottom Clearance */}
+                  <div className="p-4 sm:p-5 pb-8 sm:pb-5 border-t border-[var(--border)]/70 flex gap-3 shrink-0 bg-[var(--card)]">
+                    <button
+                      onClick={resetFilters}
+                      className="flex-1 py-2.5 rounded-xl border border-[var(--border)] text-xs font-bold text-[var(--muted)] hover:text-[var(--foreground)] hover:bg-[var(--foreground)]/5 transition-all cursor-pointer"
+                    >
+                      Reset All
+                    </button>
+                    <button
+                      onClick={() => setShowFilters(false)}
+                      className="flex-1 py-2.5 rounded-xl bg-[var(--accent)] text-white text-xs font-bold hover:brightness-110 active:scale-[0.98] transition-all shadow-sm cursor-pointer"
+                    >
+                      Apply Filters {hasActiveFilters && `(${activeFiltersCount})`}
+                    </button>
+                  </div>
+                </motion.div>
               </div>
-
-              {/* Sheet Content Body */}
-              <div className="p-4 space-y-3.5 overflow-y-auto no-scrollbar flex-1">
-                {/* 1. STATUS FILTER */}
-                <div className="space-y-1.5">
-                  <p className="text-[10px] text-[var(--muted)] font-bold uppercase tracking-wider px-0.5">
-                    Order Status
-                  </p>
-                  <div className="grid grid-cols-3 gap-1.5">
-                    {[
-                      { val: "all", label: "All Statuses" },
-                      { val: "success", label: "Success" },
-                      { val: "pending", label: "Pending" },
-                      { val: "processing", label: "Processing" },
-                      { val: "failed", label: "Failed" },
-                      { val: "cancelled", label: "Cancelled" },
-                    ].map((opt) => (
-                      <button
-                        key={opt.val}
-                        onClick={() => setStatus(opt.val)}
-                        className={`py-1.5 px-2 rounded-xl text-xs font-medium text-center capitalize transition-all ${
-                          status === opt.val
-                            ? "bg-[var(--accent)] text-white font-semibold shadow-xs"
-                            : "border border-[var(--border)] text-[var(--muted)] hover:text-[var(--foreground)] bg-[var(--background)] hover:border-[var(--accent)]/40"
-                        }`}
-                      >
-                        {opt.label}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-
-                {/* 2. TIMEFRAME */}
-                <div className="space-y-1.5">
-                  <p className="text-[10px] text-[var(--muted)] font-bold uppercase tracking-wider px-0.5">
-                    Timeframe
-                  </p>
-                  <div className="grid grid-cols-4 gap-1.5">
-                    {[
-                      { val: "all", label: "All Time" },
-                      { val: "today", label: "Today" },
-                      { val: "7d", label: "7 Days" },
-                      { val: "30d", label: "30 Days" },
-                    ].map((opt) => (
-                      <button
-                        key={opt.val}
-                        onClick={() => setDateRange(opt.val)}
-                        className={`py-1.5 px-1.5 rounded-xl text-xs font-medium text-center transition-all ${
-                          dateRange === opt.val
-                            ? "bg-[var(--accent)] text-white font-semibold shadow-xs"
-                            : "border border-[var(--border)] text-[var(--muted)] hover:text-[var(--foreground)] bg-[var(--background)] hover:border-[var(--accent)]/40"
-                        }`}
-                      >
-                        {opt.label}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-
-                {/* 3. PAYMENT METHOD */}
-                <div className="space-y-1.5">
-                  <p className="text-[10px] text-[var(--muted)] font-bold uppercase tracking-wider px-0.5">
-                    Payment Method
-                  </p>
-                  <div className="grid grid-cols-4 gap-1.5">
-                    {[
-                      { val: "all", label: "All" },
-                      { val: "upi", label: "UPI" },
-                      { val: "wallet", label: "Wallet" },
-                      { val: "gateway", label: "Card/Gate" },
-                    ].map((opt) => (
-                      <button
-                        key={opt.val}
-                        onClick={() => setPaymentMethod(opt.val)}
-                        className={`py-1.5 px-1.5 rounded-xl text-xs font-medium text-center transition-all ${
-                          paymentMethod === opt.val
-                            ? "bg-[var(--accent)] text-white font-semibold shadow-xs"
-                            : "border border-[var(--border)] text-[var(--muted)] hover:text-[var(--foreground)] bg-[var(--background)] hover:border-[var(--accent)]/40"
-                        }`}
-                      >
-                        {opt.label}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-
-                {/* 4. SORT BY */}
-                <div className="space-y-1.5">
-                  <p className="text-[10px] text-[var(--muted)] font-bold uppercase tracking-wider px-0.5">
-                    Sort Order
-                  </p>
-                  <div className="grid grid-cols-2 gap-1.5">
-                    {[
-                      { val: "newest", label: "Newest First" },
-                      { val: "oldest", label: "Oldest First" },
-                      { val: "price_desc", label: "Price: High → Low" },
-                      { val: "price_asc", label: "Price: Low → High" },
-                    ].map((opt) => (
-                      <button
-                        key={opt.val}
-                        onClick={() => setSortBy(opt.val)}
-                        className={`py-1.5 px-2 rounded-xl text-xs font-medium text-center transition-all ${
-                          sortBy === opt.val
-                            ? "bg-[var(--accent)] text-white font-semibold shadow-xs"
-                            : "border border-[var(--border)] text-[var(--muted)] hover:text-[var(--foreground)] bg-[var(--background)] hover:border-[var(--accent)]/40"
-                        }`}
-                      >
-                        {opt.label}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              </div>
-
-              {/* Sheet Action Footer */}
-              <div className="p-4 border-t border-[var(--border)]/70 flex gap-2 shrink-0 bg-[var(--card)]">
-                <button
-                  onClick={resetFilters}
-                  className="flex-1 py-2.5 rounded-xl border border-[var(--border)] text-xs font-semibold text-[var(--muted)] hover:text-[var(--foreground)] hover:bg-[var(--background)] transition-all"
-                >
-                  Reset All
-                </button>
-                <button
-                  onClick={() => setShowFilters(false)}
-                  className="flex-1 py-2.5 rounded-xl bg-[var(--accent)] text-white text-xs font-semibold hover:brightness-110 active:scale-95 transition-all shadow-sm"
-                >
-                  Apply Filters {hasActiveFilters && `(${activeFiltersCount})`}
-                </button>
-              </div>
-            </motion.div>
-          </div>
+            )}
+          </AnimatePresence>,
+          document.body
         )}
-      </AnimatePresence>
 
       {/* ORDERS LIST */}
       <div className="min-h-[400px] relative">

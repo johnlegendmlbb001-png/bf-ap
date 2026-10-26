@@ -63,13 +63,10 @@ export default function DashboardLayout({
                             animate={{ opacity: 1, y: 0 }}
                             className="mb-5 flex flex-col md:flex-row md:items-end justify-between gap-3"
                         >
-                            <div className="space-y-0.5">
+                            <div>
                                 <h1 className="text-xl sm:text-2xl md:text-3xl font-bold tracking-tight text-[var(--foreground)]">
                                     My <span className="text-[var(--accent)]">{tabCards.find(t => t.key === activeTab)?.value || "Dashboard"}</span>
                                 </h1>
-                                <p className="text-[var(--muted)] text-xs font-medium">
-                                    {userDetails.name ? `Account: ${userDetails.name}` : "Manage your orders and account activity"}
-                                </p>
                             </div>
                         </motion.div>
 

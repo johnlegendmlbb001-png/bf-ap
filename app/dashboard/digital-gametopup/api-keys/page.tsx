@@ -5,7 +5,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import {
     KeyRound, Plus, ShieldCheck, Globe, Activity,
     Settings2, RotateCw, Trash2, Copy, Check, X,
-    AlertCircle, FileCode, Lock, Save, ExternalLink, Info,
+    AlertCircle, Lock, Save, ExternalLink, Info,
     Sparkles
 } from "lucide-react";
 import Link from "next/link";
@@ -232,10 +232,10 @@ export default function ApiKeysPage() {
                 )}
             </AnimatePresence>
 
-            {/* Top Bar: Compact Action Bar */}
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-[var(--card)]/70 backdrop-blur-md p-3.5 sm:px-4 sm:py-3.5 rounded-2xl border border-[var(--border)] shadow-xs">
+            {/* Top Bar: Compact Action Bar (Flat, No Nested Card) */}
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-[var(--border)]/70">
                 <div className="flex items-center gap-3">
-                    <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-[var(--accent)]/20 to-[var(--accent)]/5 text-[var(--accent)] border border-[var(--accent)]/20 flex items-center justify-center shrink-0 shadow-xs">
+                    <div className="w-9 h-9 rounded-xl bg-[var(--accent)]/10 text-[var(--accent)] border border-[var(--accent)]/20 flex items-center justify-center shrink-0">
                         <KeyRound size={17} />
                     </div>
                     <div>
@@ -358,9 +358,9 @@ export default function ApiKeysPage() {
                                     layout
                                     initial={{ opacity: 0, y: 8 }}
                                     animate={{ opacity: 1, y: 0 }}
-                                    className="group rounded-2xl border border-[var(--border)] hover:border-[var(--accent)]/40 transition-all bg-[var(--card)]/60 hover:bg-[var(--card)] backdrop-blur-sm p-4 space-y-3 shadow-xs"
+                                    className="group rounded-2xl border border-[var(--border)] hover:border-[var(--accent)]/40 transition-all bg-[var(--card)]/80 hover:bg-[var(--card)] backdrop-blur-sm p-3.5 sm:p-4 space-y-2.5 shadow-2xs"
                                 >
-                                    {/* Top Line: Key Name + Status Pill + Compact Action Icons */}
+                                    {/* Row 1: Key Name + Status Pill + Compact Action Icons */}
                                     <div className="flex items-center justify-between gap-2">
                                         <div className="flex items-center gap-2 min-w-0">
                                             <h3 className="font-bold text-sm text-[var(--foreground)] truncate">{key.name}</h3>
@@ -379,7 +379,7 @@ export default function ApiKeysPage() {
                                         <div className="flex items-center gap-1 shrink-0">
                                             <button
                                                 onClick={() => editingId === key._id ? setEditingId(null) : startEditing(key)}
-                                                className={`p-1.5 rounded-lg text-xs transition-colors ${
+                                                className={`p-1.5 rounded-lg text-xs transition-colors cursor-pointer ${
                                                     editingId === key._id
                                                         ? 'bg-[var(--accent)]/15 text-[var(--accent)]'
                                                         : 'text-[var(--muted)] hover:text-[var(--foreground)] hover:bg-[var(--foreground)]/5'
@@ -390,14 +390,14 @@ export default function ApiKeysPage() {
                                             </button>
                                             <button
                                                 onClick={() => setConfirmAction({ id: key._id, type: 'regenerate' })}
-                                                className="p-1.5 rounded-lg text-xs text-amber-500 hover:bg-amber-500/10 transition-colors"
+                                                className="p-1.5 rounded-lg text-xs text-amber-500 hover:bg-amber-500/10 transition-colors cursor-pointer"
                                                 title="Regenerate key"
                                             >
                                                 <RotateCw size={14} />
                                             </button>
                                             <button
                                                 onClick={() => setConfirmAction({ id: key._id, type: 'revoke' })}
-                                                className="p-1.5 rounded-lg text-xs text-rose-500 hover:bg-rose-500/10 transition-colors"
+                                                className="p-1.5 rounded-lg text-xs text-rose-500 hover:bg-rose-500/10 transition-colors cursor-pointer"
                                                 title="Revoke key"
                                             >
                                                 <Trash2 size={14} />
@@ -405,30 +405,32 @@ export default function ApiKeysPage() {
                                         </div>
                                     </div>
 
-                                    {/* Middle Unified Stats Strip */}
-                                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 p-3 rounded-xl bg-[var(--background)] border border-[var(--border)] text-xs">
-                                        {/* Left: Masked Key Identifier with instant copy + Last IP */}
-                                        <div className="flex items-center gap-2 flex-wrap">
-                                            <button
-                                                onClick={() => {
-                                                    copyText(`TK_${key.lastFour}`);
-                                                    setCopiedKeyId(key._id);
-                                                    setTimeout(() => setCopiedKeyId(null), 2000);
-                                                }}
-                                                className="font-mono text-[11px] bg-[var(--card)] hover:bg-[var(--foreground)]/5 border border-[var(--border)] px-2.5 py-1 rounded-lg text-[var(--foreground)] font-semibold flex items-center gap-1.5 transition-colors shadow-xs active:scale-95"
-                                                title="Click to copy key identifier"
-                                            >
+                                    {/* Row 2: Unified Metadata Strip (Flat, No Nested Card Box) */}
+                                    <div className="pt-2.5 border-t border-[var(--border)]/50 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-xs">
+                                        {/* Left: Masked Key Identifier with 1-click copy + Why Hidden + Last Used IP */}
+                                        <div className="flex items-center gap-2.5 flex-wrap">
+                                            <div className="flex items-center gap-1 font-mono text-[11.5px] font-semibold text-[var(--foreground)]">
                                                 <span>TK_••••{key.lastFour}</span>
-                                                {copiedKeyId === key._id ? (
-                                                    <Check size={11} className="text-emerald-500" />
-                                                ) : (
-                                                    <Copy size={11} className="text-[var(--muted)]" />
-                                                )}
-                                            </button>
+                                                <button
+                                                    onClick={() => {
+                                                        copyText(`TK_${key.lastFour}`);
+                                                        setCopiedKeyId(key._id);
+                                                        setTimeout(() => setCopiedKeyId(null), 2000);
+                                                    }}
+                                                    className="p-1 text-[var(--muted)] hover:text-[var(--foreground)] transition-colors cursor-pointer rounded"
+                                                    title="Copy key identifier"
+                                                >
+                                                    {copiedKeyId === key._id ? (
+                                                        <Check size={12} className="text-emerald-500" />
+                                                    ) : (
+                                                        <Copy size={12} />
+                                                    )}
+                                                </button>
+                                            </div>
 
                                             <button
                                                 onClick={() => setRevealedInfoId(revealedInfoId === key._id ? null : key._id)}
-                                                className="text-[10px] text-[var(--muted)] hover:text-[var(--accent)] transition-colors flex items-center gap-1 font-medium"
+                                                className="text-[10.5px] text-[var(--muted)] hover:text-[var(--accent)] transition-colors flex items-center gap-1 font-medium cursor-pointer"
                                                 title="Why is the full key masked?"
                                             >
                                                 <Info size={11} />
@@ -437,7 +439,7 @@ export default function ApiKeysPage() {
 
                                             <span className="text-[var(--border)] hidden sm:inline">•</span>
 
-                                            <span className="text-[11px] text-[var(--muted)] flex items-center gap-1 font-mono">
+                                            <span className="text-[11px] text-[var(--muted)] flex items-center gap-1.5 font-mono">
                                                 <Globe size={11} className="text-[var(--accent)]" />
                                                 {key.lastUsedIp || "Never used"}
                                             </span>
@@ -596,42 +598,33 @@ export default function ApiKeysPage() {
                 )}
             </div>
 
-            {/* Bottom Helper Micro-Cards */}
-            <div className="grid sm:grid-cols-2 gap-2.5 pt-1">
-                {/* Security Card */}
-                <div className="p-3.5 rounded-2xl bg-amber-500/5 border border-amber-500/15 space-y-1.5">
-                    <h4 className="text-amber-500 text-xs font-semibold flex items-center gap-1.5">
-                        <ShieldCheck size={14} /> Security Guard Active
-                    </h4>
-                    <p className="text-[11px] text-muted-foreground leading-relaxed">
-                        • <strong>IP Whitelisting:</strong> Limit calls strictly to your servers.<br />
-                        • <strong>Budget Guard:</strong> Halts processing once daily limit is reached.
-                    </p>
+            {/* Bottom Helper Info Strip (Flat, No Bulky Nested Cards) */}
+            <div className="pt-3 border-t border-[var(--border)]/60 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-[var(--muted)]">
+                <div className="flex items-center gap-2">
+                    <ShieldCheck size={16} className="text-amber-500 shrink-0" />
+                    <span className="text-[11.5px]">
+                        <strong className="text-[var(--foreground)] font-semibold">Security Guard Active:</strong> IP whitelisting &amp; daily budget limits actively protect your API credentials.
+                    </span>
                 </div>
 
-                {/* Developer Resources Card */}
-                <div className="p-3.5 rounded-2xl bg-[var(--card)] border border-[var(--border)] space-y-2">
-                    <h4 className="text-foreground text-xs font-semibold flex items-center gap-1.5">
-                        <FileCode size={14} className="text-accent" /> Developer Resources
-                    </h4>
-                    <div className="flex items-center gap-2 text-xs">
-                        <button
-                            onClick={() => setIsRequestModalOpen(true)}
-                            className="flex-1 px-2.5 py-1.5 rounded-xl bg-foreground/5 hover:bg-foreground/10 text-muted-foreground hover:text-foreground text-[11px] font-medium transition-colors flex items-center justify-between"
-                        >
-                            <span>Production API</span>
-                            <Lock size={11} className="text-amber-500" />
-                        </button>
-                        <a
-                            href="/api-docs.html"
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="flex-1 px-2.5 py-1.5 rounded-xl bg-foreground/5 hover:bg-foreground/10 text-accent text-[11px] font-medium transition-colors flex items-center justify-between"
-                        >
-                            <span>Docs (v1.0)</span>
-                            <ExternalLink size={11} />
-                        </a>
-                    </div>
+                <div className="flex items-center gap-3 shrink-0">
+                    <button
+                        onClick={() => setIsRequestModalOpen(true)}
+                        className="text-[11.5px] font-semibold text-[var(--muted)] hover:text-[var(--foreground)] transition-colors flex items-center gap-1.5 cursor-pointer"
+                    >
+                        <span>Production API</span>
+                        <Lock size={12} className="text-amber-500" />
+                    </button>
+                    <span className="text-[var(--border)]">•</span>
+                    <a
+                        href="/api-docs.html"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-[11.5px] font-bold text-[var(--accent)] hover:underline flex items-center gap-1"
+                    >
+                        <span>Docs (v1.0)</span>
+                        <ExternalLink size={12} />
+                    </a>
                 </div>
             </div>
 

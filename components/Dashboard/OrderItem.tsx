@@ -1,14 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
 import {
-  FiChevronDown,
-  FiCalendar,
   FiUser,
-  FiGrid,
-  FiCreditCard,
-  FiHash,
   FiCheckCircle,
   FiAlertCircle,
   FiLoader,
@@ -46,7 +40,6 @@ const getGameName = (slug: string) => {
 /* ================= MAIN ITEM COMPONENT ================= */
 
 export default function OrderItem({ order }: { order: OrderType }) {
-  const [open, setOpen] = useState(false);
   const [verifyLoading, setVerifyLoading] = useState(false);
   const [localStatus, setLocalStatus] = useState(order.status);
   const [localTopupStatus, setLocalTopupStatus] = useState(order.topupStatus);
@@ -90,7 +83,8 @@ export default function OrderItem({ order }: { order: OrderType }) {
         border: "border-emerald-500/20", 
         text: "text-emerald-500", 
         icon: FiCheckCircle, 
-        label: "SUCCESS" 
+        label: "SUCCESS",
+        svgColor: "text-emerald-500"
       };
     }
     if (s.includes("failed") || s.includes("cancelled") || s.includes("error")) {
@@ -99,7 +93,8 @@ export default function OrderItem({ order }: { order: OrderType }) {
         border: "border-rose-500/20", 
         text: "text-rose-500", 
         icon: FiAlertCircle, 
-        label: "FAILED" 
+        label: "FAILED",
+        svgColor: "text-rose-500"
       };
     }
     if (s.includes("refund")) {
@@ -108,7 +103,8 @@ export default function OrderItem({ order }: { order: OrderType }) {
         border: "border-blue-500/20", 
         text: "text-blue-500", 
         icon: FiCheckCircle, 
-        label: "REFUNDED" 
+        label: "REFUNDED",
+        svgColor: "text-blue-500"
       };
     }
     if (s.includes("processing")) {
@@ -117,7 +113,8 @@ export default function OrderItem({ order }: { order: OrderType }) {
         border: "border-blue-500/20", 
         text: "text-blue-500", 
         icon: FiLoader, 
-        label: "PROCESSING" 
+        label: "PROCESSING",
+        svgColor: "text-blue-500"
       };
     }
     return { 
@@ -125,118 +122,123 @@ export default function OrderItem({ order }: { order: OrderType }) {
       border: "border-amber-500/20", 
       text: "text-amber-500", 
       icon: FiLoader, 
-      label: "PENDING" 
+      label: "PENDING",
+      svgColor: "text-amber-500"
     };
   };
 
   const config = getStatusConfig(rawStatus);
 
-  return (
-    <div className="relative overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--card)]/60 hover:bg-[var(--card)] hover:border-[var(--accent)]/40 backdrop-blur-sm transition-all duration-300 shadow-xs group">
-      {/* CARD MAIN BODY */}
-      <div className="p-3.5 cursor-pointer select-none" onClick={() => setOpen(!open)}>
-        <div className="flex items-start justify-between gap-3">
-          {/* LEFT: Game title, product tag & Player ID */}
-          <div className="min-w-0 flex-1 space-y-1.5">
-            <div className="flex items-center gap-2 flex-wrap">
-              <h3 className="text-xs sm:text-sm font-extrabold text-[var(--foreground)] tracking-tight truncate">
-                {getGameName(order.gameSlug)}
-              </h3>
-              <span className="text-[10px] font-bold text-[var(--accent)] bg-[var(--accent)]/10 px-2 py-0.5 rounded-md border border-[var(--accent)]/20 truncate">
-                {order.itemName}
-              </span>
-            </div>
+  const formattedDate = new Date(order.createdAt).toLocaleDateString("en-GB", {
+    day: "2-digit",
+    month: "short",
+  });
+  const formattedTime = new Date(order.createdAt).toLocaleTimeString([], {
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: false,
+  });
 
-            <div className="flex items-center gap-2 text-[10.5px] font-mono text-[var(--muted)] flex-wrap sm:flex-nowrap">
-              <div className="flex items-center gap-1.5 shrink-0 bg-[var(--background)] px-2 py-0.5 rounded-md border border-[var(--border)]/60">
-                <FiUser size={11} className="text-[var(--accent)]" />
-                <span className="font-semibold text-[var(--foreground)]">{order.playerId}</span>
-                {order.zoneId && <span className="opacity-60 font-normal">({order.zoneId})</span>}
-              </div>
-              <span className="text-[var(--border)] hidden sm:inline">•</span>
-              <span className="text-[10px] opacity-75 whitespace-nowrap shrink-0">
-                {new Date(order.createdAt).toLocaleDateString("en-GB", { day: '2-digit', month: 'short' })}, {new Date(order.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false })}
-              </span>
-            </div>
+  return (
+    <div className="relative overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--card)]/80 hover:border-[var(--accent)]/40 backdrop-blur-sm transition-all duration-200 shadow-2xs group p-3 sm:p-3.5">
+      {/* Background Curvy Vector Art - Visible in both Dark and Light mode */}
+      <svg
+        className={`absolute right-0 bottom-0 top-0 h-full w-44 pointer-events-none transition-opacity duration-300 opacity-15 dark:opacity-25 group-hover:opacity-25 dark:group-hover:opacity-35 ${config.svgColor}`}
+        viewBox="0 0 160 90"
+        fill="none"
+        xmlns="http://www.w3.org/2000/svg"
+      >
+        <defs>
+          <linearGradient id={`order-grad-${order.orderId}`} x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stopColor="currentColor" stopOpacity="0.35" />
+            <stop offset="100%" stopColor="currentColor" stopOpacity="0.05" />
+          </linearGradient>
+        </defs>
+        <path
+          d="M25 90C55 55 95 30 160 15"
+          stroke="currentColor"
+          strokeWidth="1.5"
+          strokeDasharray="4 4"
+        />
+        <path
+          d="M10 90C45 45 90 18 160 2"
+          stroke="currentColor"
+          strokeWidth="1.5"
+        />
+        <circle cx="135" cy="45" r="42" stroke="currentColor" strokeWidth="1.2" strokeDasharray="3 3" />
+        <circle cx="135" cy="45" r="26" stroke="currentColor" strokeWidth="1.2" />
+        <circle cx="135" cy="45" r="14" fill={`url(#order-grad-${order.orderId})`} />
+      </svg>
+
+      <div className="relative z-10 flex flex-col gap-2">
+        {/* ROW 1: Game Title, Package Tag, Status & Price */}
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex items-center gap-1.5 min-w-0">
+            <h3 className="text-xs sm:text-sm font-bold text-[var(--foreground)] tracking-tight truncate">
+              {getGameName(order.gameSlug)}
+            </h3>
+            <span className="text-[10px] font-bold text-[var(--accent)] bg-[var(--accent)]/10 px-1.5 py-0.2 rounded border border-[var(--accent)]/20 truncate">
+              {order.itemName}
+            </span>
           </div>
 
-          {/* RIGHT: Status Badge & Price */}
-          <div className="flex flex-col items-end shrink-0 space-y-1.5">
-            <div className="flex items-center gap-1.5">
-              <div className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full border text-[9px] font-bold uppercase tracking-wider shadow-xs ${config.bg} ${config.border} ${config.text}`}>
-                <config.icon size={10} className={config.label === 'PENDING' || config.label === 'PROCESSING' ? 'animate-spin' : ''} />
-                <span>{config.label}</span>
-              </div>
-              <motion.div animate={{ rotate: open ? 180 : 0 }} className="w-5 h-5 rounded-md bg-[var(--background)] border border-[var(--border)] flex items-center justify-center text-[var(--muted)] group-hover:text-[var(--foreground)] transition-colors">
-                <FiChevronDown size={12} />
-              </motion.div>
+          <div className="flex items-center gap-2 shrink-0">
+            <div className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full border text-[9px] font-bold uppercase tracking-wider ${config.bg} ${config.border} ${config.text}`}>
+              <config.icon size={9.5} className={config.label === 'PENDING' || config.label === 'PROCESSING' ? 'animate-spin' : ''} />
+              <span>{config.label}</span>
             </div>
-
-            <span className="text-sm font-black font-mono tracking-tight text-[var(--foreground)]">
+            <span className="text-xs sm:text-sm font-extrabold font-mono text-[var(--foreground)]">
               {formatPrice(order.price)}
             </span>
           </div>
         </div>
-      </div>
 
-      {/* EXPANDED DATA */}
-      <AnimatePresence>
-        {open && (
-          <motion.div
-            initial={{ height: 0, opacity: 0 }}
-            animate={{ height: "auto", opacity: 1 }}
-            exit={{ height: 0, opacity: 0 }}
-            className="px-3.5 pb-3.5 overflow-hidden"
-          >
-            <div className="border-t border-[var(--border)]/60 pt-3 space-y-2.5">
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
-                <InfoNode label="Player Name" value={order.playerName} icon={FiUser} mono />
-                <InfoNode label="Player ID" value={order.playerId} icon={FiUser} mono />
-                <InfoNode label="Zone ID" value={order.zoneId} icon={FiGrid} mono />
-                <InfoNode label="Payment" value={order.paymentMethod?.toUpperCase()} icon={FiCreditCard} />
-              </div>
+        {/* ROW 2: Player Details & Player Name */}
+        <div className="flex items-center gap-2 text-[11px] font-mono text-[var(--foreground)]">
+          <div className="flex items-center gap-1.5 font-semibold min-w-0">
+            <FiUser size={12} className="text-[var(--accent)] shrink-0" />
+            <span className="truncate">{order.playerId}</span>
+            {order.zoneId && (
+              <span className="text-[var(--muted)] font-normal">({order.zoneId})</span>
+            )}
+          </div>
+          {order.playerName && (
+            <span className="text-[10.5px] font-bold text-[var(--accent)] truncate pl-2 border-l border-[var(--border)]">
+              {order.playerName}
+            </span>
+          )}
+        </div>
 
-              {/* ORDER ID ROW WITH 1-TAP COPY */}
-              <div className="flex items-center justify-between p-2.5 rounded-xl bg-[var(--background)] border border-[var(--border)] text-[10.5px]">
-                <div className="flex items-center gap-2 text-[var(--muted)] font-mono min-w-0">
-                  <span className="text-[10px] uppercase font-bold text-[var(--muted)] shrink-0">Order ID:</span>
-                  <span className="text-[var(--foreground)] font-bold truncate select-all">{order.orderId}</span>
-                </div>
-                <CopyButton text={order.orderId} variant="icon" iconSize={12} title="Copy Order ID" />
-              </div>
+        {/* ROW 3: Meta Footer (Date, Payment method, Order ID + Copy, and UPI Verify if pending) */}
+        <div className="pt-2 border-t border-[var(--border)]/50 flex flex-wrap sm:flex-nowrap items-center justify-between gap-2 text-[10.5px] text-[var(--muted)]">
+          <div className="flex items-center gap-2 shrink-0">
+            <span>{formattedDate}, {formattedTime}</span>
+            <span>•</span>
+            <span className="uppercase font-semibold tracking-wide text-[var(--foreground)]/80">
+              {order.paymentMethod || "WALLET"}
+            </span>
+          </div>
 
-              {/* UPI CHECK NOW FOR PENDING */}
-              {config.label === 'PENDING' && order.paymentMethod?.toLowerCase() === 'upi' && (
-                <div className="flex items-center justify-between p-2.5 rounded-xl bg-amber-500/10 border border-amber-500/20">
-                  <p className="text-[10px] text-amber-600 dark:text-amber-400 font-medium">
-                    Paid via UPI? Check payment confirmation:
-                  </p>
-                  <button
-                    onClick={handleVerify}
-                    disabled={verifyLoading}
-                    className="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-white text-[10px] font-bold uppercase tracking-wider transition-all flex items-center gap-1.5 shrink-0 shadow-xs"
-                  >
-                    {verifyLoading ? <FiLoader className="animate-spin" size={10} /> : "Verify Now"}
-                  </button>
-                </div>
-              )}
+          <div className="flex items-center gap-2 min-w-0">
+            <div className="flex items-center gap-1 min-w-0 font-mono">
+              <span className="text-[9px] font-bold uppercase tracking-wider text-[var(--muted)]/70 shrink-0">ID:</span>
+              <span className="text-[var(--foreground)] font-semibold truncate select-all text-[10.5px] max-w-[140px] sm:max-w-[200px]">
+                {order.orderId}
+              </span>
+              <CopyButton text={order.orderId} variant="icon" iconSize={11} title="Copy Order ID" />
             </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
-    </div>
-  );
-}
 
-function InfoNode({ label, value, icon: Icon, mono }: any) {
-  return (
-    <div className="flex flex-col p-2.5 rounded-xl bg-[var(--background)] border border-[var(--border)]">
-      <div className="flex items-center gap-1.5 text-[var(--muted)] font-bold uppercase text-[9px] tracking-wider">
-        <Icon size={11} className="text-[var(--accent)]" />
-        <span>{label}</span>
-      </div>
-      <div className={`text-[var(--foreground)] uppercase font-extrabold text-[11px] mt-1 truncate ${mono ? 'font-mono' : ''}`}>
-        {value || 'N/A'}
+            {config.label === 'PENDING' && order.paymentMethod?.toLowerCase() === 'upi' && (
+              <button
+                onClick={handleVerify}
+                disabled={verifyLoading}
+                className="px-2 py-0.5 rounded bg-amber-500/15 hover:bg-amber-500/25 text-amber-500 border border-amber-500/30 text-[9px] font-bold uppercase tracking-wider transition-all flex items-center gap-1 shrink-0 cursor-pointer"
+              >
+                {verifyLoading ? <FiLoader className="animate-spin" size={9} /> : "Verify UPI"}
+              </button>
+            )}
+          </div>
+        </div>
       </div>
     </div>
   );
