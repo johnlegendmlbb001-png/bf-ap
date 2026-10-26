@@ -2,7 +2,8 @@
 
 import { useEffect, useMemo, useState, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { FiFilter, FiX, FiSearch, FiGrid, FiList, FiTrendingUp, FiZap, FiPackage, FiTv } from "react-icons/fi";
+import { FiX } from "react-icons/fi";
+import { Flame, Gamepad2, Globe2, Tv2, Crown, Search, SlidersHorizontal } from "lucide-react";
 
 import GameGrid from "@/components/Games/GameGrid";
 import GameList from "@/components/Games/GameList";
@@ -159,12 +160,10 @@ export default function GamesPage() {
   };
 
   /* ================= RENDER COMPONENTS ================= */
-  const SectionHeader = ({ title, icon: Icon, count }) => (
+  const SectionHeader = ({ title, icon: Icon, iconColor = "text-[var(--accent)]", count }) => (
     <div className="flex items-center justify-between gap-3 mb-4 pb-2 border-b border-[var(--border)]">
-      <div className="flex items-center gap-2.5">
-        <div className="w-7 h-7 rounded-lg bg-[var(--accent)]/10 text-[var(--accent)] flex items-center justify-center shrink-0">
-          <Icon size={14} />
-        </div>
+      <div className="flex items-center gap-2">
+        {Icon && <Icon size={18} className={`shrink-0 ${iconColor}`} />}
         <h2 className="text-sm sm:text-base font-semibold text-[var(--foreground)]">
           {title}
         </h2>
@@ -182,16 +181,16 @@ export default function GamesPage() {
       <div className="max-w-7xl mx-auto">
         {/* ================= UNIFIED SEARCH & FILTER BAR ================= */}
         <div className="mb-6 w-full">
-          <div className="relative w-full group/search bg-[var(--card)] rounded-xl border border-[var(--border)] shadow-xs flex items-center transition-all focus-within:border-[var(--accent)] pr-2">
-            <FiSearch className="absolute left-3.5 sm:left-4 text-[var(--muted)] group-focus-within/search:text-[var(--foreground)] transition-colors pointer-events-none" size={16} />
+          <div className="relative w-full group/search bg-[var(--card)] rounded-2xl border border-[var(--border)] shadow-xs flex items-center transition-all focus-within:border-[var(--accent)] p-1.5 pl-3.5 sm:pl-4">
+            <Search className="text-[var(--muted)] group-focus-within/search:text-[var(--foreground)] transition-colors pointer-events-none shrink-0" size={16} />
             <input
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search games, titles, and items..."
-              className="w-full pl-10 sm:pl-11 pr-3 py-2.5 sm:py-2.5 rounded-xl bg-transparent border-none focus:ring-0 outline-none text-xs sm:text-sm font-normal transition-all placeholder:text-[var(--muted)] text-[var(--foreground)]"
+              className="w-full pl-2.5 sm:pl-3 pr-2 py-1.5 sm:py-2 bg-transparent border-none focus:ring-0 outline-none text-xs sm:text-sm font-normal transition-all placeholder:text-[var(--muted)] text-[var(--foreground)]"
             />
             
-            <div className="flex items-center gap-1.5 flex-shrink-0">
+            <div className="flex items-center gap-1 flex-shrink-0 pr-0.5">
               <AnimatePresence>
                 {searchQuery && (
                   <motion.button
@@ -200,26 +199,28 @@ export default function GamesPage() {
                     exit={{ opacity: 0, scale: 0.8 }}
                     onClick={() => setSearchQuery("")}
                     aria-label="Clear search"
-                    className="p-1.5 rounded-lg hover:bg-[var(--border)] text-[var(--muted)] hover:text-[var(--foreground)] transition-colors"
+                    className="w-7 h-7 rounded-lg hover:bg-[var(--foreground)]/5 text-[var(--muted)] hover:text-[var(--foreground)] flex items-center justify-center transition-colors"
                   >
                     <FiX size={14} />
                   </motion.button>
                 )}
               </AnimatePresence>
 
+              <div className="w-px h-5 bg-[var(--border)]/60 mx-1" />
+
               {/* INTEGRATED FILTER ICON BUTTON */}
               <button
                 onClick={() => setShowFilter(true)}
                 aria-label="Filter games"
-                className={`relative p-2 rounded-lg border transition-all flex items-center justify-center ${
+                className={`relative w-8 h-8 rounded-xl transition-all flex items-center justify-center ${
                   activeFilterCount > 0
-                    ? "bg-[var(--accent)] text-white border-[var(--accent)] shadow-xs"
-                    : "border-[var(--border)] bg-[var(--background)] text-[var(--muted)] hover:text-[var(--foreground)] hover:bg-[var(--card)]"
+                    ? "bg-[var(--accent)] text-white shadow-xs"
+                    : "text-[var(--muted)] hover:text-[var(--foreground)] hover:bg-[var(--foreground)]/5"
                 }`}
               >
-                <FiFilter size={15} />
+                <SlidersHorizontal size={15} />
                 {activeFilterCount > 0 && (
-                  <span className="absolute -top-1 -right-1 w-4 h-4 flex items-center justify-center bg-[var(--accent)] text-white rounded-full text-[9px] font-semibold border-2 border-[var(--card)]">
+                  <span className="absolute -top-1 -right-1 w-4 h-4 flex items-center justify-center bg-[var(--accent)] text-white rounded-full text-[9px] font-bold border-2 border-[var(--card)]">
                     {activeFilterCount}
                   </span>
                 )}
@@ -272,7 +273,8 @@ export default function GamesPage() {
                   <div>
                     <SectionHeader
                       title="MLBB India Special"
-                      icon={FiZap}
+                      icon={Flame}
+                      iconColor="text-amber-500 fill-amber-500/20"
                       count={mlbbIndiaSpecialGames.length}
                     />
                     {viewMode === "grid"
@@ -287,7 +289,8 @@ export default function GamesPage() {
                   <div>
                     <SectionHeader
                       title="More MLBB Regions & Servers"
-                      icon={FiPackage}
+                      icon={Globe2}
+                      iconColor="text-blue-500"
                       count={otherMlbbGames.length}
                     />
                     {viewMode === "grid"
@@ -304,7 +307,8 @@ export default function GamesPage() {
                   <div>
                     <SectionHeader
                       title={activeTab === "others" ? "Other Games" : "All Games"}
-                      icon={FiPackage}
+                      icon={Gamepad2}
+                      iconColor="text-[var(--accent)]"
                       count={processedGames.filter(g => activeTab === "others" ? !isMlbbGame(g) : !MLBB_SPECIAL_SLUGS.includes(g.gameSlug)).length}
                     />
                     {viewMode === "grid"
@@ -319,7 +323,8 @@ export default function GamesPage() {
                   <div className="pt-2">
                     <SectionHeader
                       title="Streaming Apps"
-                      icon={FiTv}
+                      icon={Tv2}
+                      iconColor="text-purple-500"
                       count={otts.items.length}
                     />
                     <ServiceGridSection
@@ -336,7 +341,8 @@ export default function GamesPage() {
                   <div className="pt-2">
                     <SectionHeader
                       title="Memberships"
-                      icon={FiPackage}
+                      icon={Crown}
+                      iconColor="text-amber-500 fill-amber-500/20"
                       count={memberships.items.length}
                     />
                     <ServiceGridSection
