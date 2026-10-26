@@ -1,6 +1,6 @@
 "use client";
 
-import { FiCheckCircle } from "react-icons/fi";
+import { FiCheck } from "react-icons/fi";
 import Image from "next/image";
 import { formatPrice } from "@/utils/currency";
 
@@ -31,13 +31,13 @@ export default function PackageSelectorBgmi({
 
       {/* ================= CONTENT ================= */}
       <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-2 sm:gap-2.5 pb-2">
-        {items.map((item) => {
+        {items.map((item, idx) => {
           const discount = calculateDiscount(item.sellingPrice, item.dummyPrice);
           const isActive = activeItem?.itemSlug === item.itemSlug;
 
           return (
             <div
-              key={item.itemSlug}
+              key={item.itemSlug || idx}
               onClick={() => {
                 setActiveItem(item);
                 buyPanelRef.current?.scrollIntoView({
@@ -45,36 +45,91 @@ export default function PackageSelectorBgmi({
                   block: "center",
                 });
               }}
-              className={`relative group rounded-xl p-2.5 sm:p-3 cursor-pointer border transition-all duration-150 overflow-hidden active:scale-[0.98] flex flex-col justify-between ${
+              className={`relative group rounded-xl p-2.5 sm:p-3 cursor-pointer border transition-all duration-150 overflow-hidden active:scale-[0.98] flex flex-col justify-between min-h-[74px] sm:min-h-[78px] ${
                 isActive
-                  ? "border-[var(--accent)] bg-[var(--accent)]/[0.04] shadow-xs ring-1 ring-[var(--accent)]"
-                  : "border-[var(--border)] bg-[var(--card)] hover:border-[var(--muted)]/50"
+                  ? "border-[var(--accent)] bg-[var(--accent)]/[0.05] shadow-xs ring-1 ring-[var(--accent)]"
+                  : "border-[var(--border)] bg-[var(--card)] hover:border-[var(--muted)]/50 hover:bg-[var(--card)]/90"
               }`}
             >
-              {/* Top Row: Icon + Name + Selection */}
-              <div className="flex items-center gap-2 mb-2">
-                <div className={`relative w-7 h-7 rounded-lg overflow-hidden shrink-0 border transition-all ${
-                  isActive ? "border-[var(--accent)]/50 ring-1 ring-[var(--accent)]/30" : "border-[var(--border)] bg-[var(--background)]"
-                }`}>
+              {/* Subtle Modern Square Vector Art in Background */}
+              <svg
+                className={`absolute right-0 bottom-0 w-20 h-20 sm:w-24 sm:h-24 pointer-events-none transition-opacity duration-300 ${
+                  isActive
+                    ? "text-[var(--accent)] opacity-20"
+                    : "text-[var(--foreground)] opacity-[0.035] group-hover:opacity-[0.07]"
+                }`}
+                viewBox="0 0 100 100"
+                fill="none"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <rect
+                  x="45"
+                  y="45"
+                  width="45"
+                  height="45"
+                  rx="8"
+                  stroke="currentColor"
+                  strokeWidth="1"
+                  strokeDasharray="3 3"
+                />
+                <rect
+                  x="58"
+                  y="58"
+                  width="36"
+                  height="36"
+                  rx="6"
+                  stroke="currentColor"
+                  strokeWidth="1.2"
+                />
+                <rect
+                  x="70"
+                  y="70"
+                  width="26"
+                  height="26"
+                  rx="4"
+                  fill="currentColor"
+                  fillOpacity="0.08"
+                  stroke="currentColor"
+                  strokeWidth="1"
+                />
+                <circle cx="85" cy="85" r="2.5" fill="currentColor" />
+              </svg>
+
+              {/* Top Row: Square Icon + Item Name + Active Check Badge */}
+              <div className="relative z-10 flex items-center gap-2 mb-1.5">
+                {/* Square Icon Container */}
+                <div
+                  className={`relative w-8 h-8 rounded-lg overflow-hidden shrink-0 transition-all flex items-center justify-center ${
+                    isActive
+                      ? "bg-[var(--accent)]/15 border border-[var(--accent)]/30 ring-1 ring-[var(--accent)]/20"
+                      : "bg-[var(--background)]/80 border border-[var(--border)]/70 group-hover:border-[var(--border)]"
+                  }`}
+                >
                   <Image
                     src={item?.itemImageId?.image || item?.image || "/bb-api-logo.png"}
                     alt={item.itemName}
                     fill
                     unoptimized
-                    className={`object-cover ${item.itemAvailablity === false ? "grayscale opacity-50" : ""}`}
+                    className={`object-contain p-0.5 ${
+                      item.itemAvailablity === false ? "grayscale opacity-50" : ""
+                    }`}
                   />
                 </div>
 
-                <p className={`text-xs font-semibold tracking-tight line-clamp-1 flex-1 leading-snug ${
-                  isActive ? "text-[var(--accent)]" : "text-[var(--foreground)]"
-                }`}>
+                {/* Package Name */}
+                <p
+                  className={`text-xs font-semibold tracking-tight line-clamp-1 flex-1 leading-snug ${
+                    isActive ? "text-[var(--accent)] font-bold" : "text-[var(--foreground)]"
+                  }`}
+                >
                   {item.itemName}
                 </p>
 
+                {/* Modern Active Check Badge */}
                 {isActive && (
-                  <span className="text-[var(--accent)] shrink-0">
-                    <FiCheckCircle size={13} />
-                  </span>
+                  <div className="w-4 h-4 rounded-full bg-[var(--accent)] text-white flex items-center justify-center shrink-0 shadow-2xs">
+                    <FiCheck size={10} strokeWidth={3} />
+                  </div>
                 )}
               </div>
 
@@ -87,25 +142,29 @@ export default function PackageSelectorBgmi({
                 </div>
               )}
 
-              {/* Price & Discount Row */}
-              <div className={`pt-2 border-t border-[var(--border)]/70 flex items-baseline justify-between gap-1 ${
-                item.itemAvailablity === false ? "opacity-30" : ""
-              }`}>
-                <div className="flex items-baseline gap-1.5">
-                  <span className={`text-sm sm:text-base font-bold tracking-tight leading-none ${
-                    isActive ? "text-[var(--accent)]" : "text-[var(--foreground)]"
-                  }`}>
+              {/* Bottom Row: Price & Discount Row */}
+              <div
+                className={`relative z-10 pt-1.5 border-t border-[var(--border)]/40 flex items-baseline justify-between gap-1 mt-auto ${
+                  item.itemAvailablity === false ? "opacity-30" : ""
+                }`}
+              >
+                <div className="flex items-baseline gap-1.5 min-w-0">
+                  <span
+                    className={`text-xs sm:text-sm font-bold tracking-tight leading-none ${
+                      isActive ? "text-[var(--accent)]" : "text-[var(--foreground)]"
+                    }`}
+                  >
                     {formatPrice(item.sellingPrice)}
                   </span>
                   {item.dummyPrice && (
-                    <span className="text-[10px] font-normal text-[var(--muted)] line-through">
+                    <span className="text-[10px] font-normal text-[var(--muted)] line-through truncate leading-none">
                       {formatPrice(item.dummyPrice)}
                     </span>
                   )}
                 </div>
 
                 {discount > 0 && (
-                  <span className="px-1.5 py-0.5 rounded-full bg-rose-500/10 text-rose-500 text-[9px] font-bold">
+                  <span className="px-1.5 py-0.5 rounded bg-rose-500/10 text-rose-500 text-[9px] font-bold tracking-tight shrink-0 leading-none">
                     -{discount}%
                   </span>
                 )}

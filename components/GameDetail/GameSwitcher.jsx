@@ -77,7 +77,7 @@ export default function GameSwitcher() {
         <div className="w-full flex gap-2 overflow-hidden mb-3">
             {[1, 2, 3, 4, 5, 6, 7].map(i => (
                 <div key={i} className="flex-shrink-0 flex flex-col items-center gap-1 w-[58px] sm:w-[62px]">
-                    <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-lg bg-[var(--card)] border border-[var(--border)] animate-pulse" />
+                    <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-[var(--card)] border border-[var(--border)] animate-pulse" />
                     <div className="w-9 h-2 rounded bg-[var(--card)] animate-pulse" />
                 </div>
             ))}
@@ -130,7 +130,7 @@ function SwitcherItem({ game, idx, isActive, handleSwitch }) {
             <button
                 onClick={() => handleSwitch(game)}
                 className={`
-                    relative w-10 h-10 sm:w-11 sm:h-11 rounded-lg transition-all duration-150 overflow-hidden border
+                    relative w-10 h-10 sm:w-11 sm:h-11 rounded-xl transition-all duration-150 overflow-hidden border
                     ${isActive
                         ? "border-[var(--accent)] ring-1 ring-[var(--accent)] shadow-xs"
                         : "border-[var(--border)] bg-[var(--card)] opacity-70 hover:opacity-100 hover:border-[var(--muted)]/50"
