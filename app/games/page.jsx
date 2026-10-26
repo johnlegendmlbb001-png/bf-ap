@@ -107,11 +107,47 @@ export default function GamesPage() {
     return result;
   }, [searchQuery, hideOOS, sort, isOutOfStock]);
 
+  const MLBB_SPECIAL_SLUGS = useMemo(() => [
+    "mobile-legends114",
+    "mlbb-double332",
+    "weeklymonthly-bundle646",
+  ], []);
+
+  const isMlbbGame = useCallback((game) => {
+    const slug = game?.gameSlug?.toLowerCase() || "";
+    const name = game?.gameName?.toLowerCase() || "";
+    return (
+      slug.includes("mlbb") ||
+      name.includes("mlbb") ||
+      slug.includes("legends") ||
+      name.includes("mobile legends") ||
+      slug.includes("weeklymonthly-bundle")
+    );
+  }, []);
+
+  const mlbbIndiaSpecialGames = useMemo(() => {
+    const list = MLBB_SPECIAL_SLUGS
+      .map((slug) => games.find((g) => g.gameSlug === slug))
+      .filter(Boolean);
+    return processList(list);
+  }, [games, MLBB_SPECIAL_SLUGS, processList]);
+
+  const otherMlbbGames = useMemo(() => {
+    const list = games.filter(
+      (g) => isMlbbGame(g) && !MLBB_SPECIAL_SLUGS.includes(g.gameSlug)
+    );
+    return processList(list);
+  }, [games, isMlbbGame, MLBB_SPECIAL_SLUGS, processList]);
+
   const processedGames = useMemo(() => processList(games), [games, processList]);
   const processedFeaturedGames = useMemo(() => processList(featuredGames), [featuredGames, processList]);
-  const processedMlbbGames = useMemo(() => processList(mlbbVeriant), [mlbbVeriant, processList]);
 
-  const isEmpty = processedGames.length === 0 && processedFeaturedGames.length === 0 && processedMlbbGames.length === 0;
+  const isEmpty =
+    activeTab === "all"
+      ? mlbbIndiaSpecialGames.length === 0 && processedGames.length === 0
+      : activeTab === "mlbb"
+      ? mlbbIndiaSpecialGames.length === 0 && otherMlbbGames.length === 0
+      : processedGames.filter((g) => !isMlbbGame(g)).length === 0;
 
   /* ================= HANDLERS ================= */
   const clearFilters = () => {
@@ -120,12 +156,6 @@ export default function GamesPage() {
     setActiveTab("all");
     setViewMode("grid");
     setSearchQuery("");
-  };
-
-  const isMlbbGame = (game) => {
-    const slug = game.gameSlug?.toLowerCase() || "";
-    const name = game.gameName?.toLowerCase() || "";
-    return slug.includes("mlbb") || name.includes("mlbb") || slug.includes("legends988") || slug.includes("weeklymonthly-bundle");
   };
 
   /* ================= RENDER COMPONENTS ================= */
@@ -237,17 +267,49 @@ export default function GamesPage() {
               </motion.div>
             ) : (
               <div className="space-y-8">
-                {/* 3. ALL GAMES */}
-                {(activeTab === "all" || activeTab === "others") && (processedGames.filter(g => activeTab !== "others" || !isMlbbGame(g)).length > 0) && (
+                {/* 1. MLBB INDIA SPECIAL */}
+                {(activeTab === "all" || activeTab === "mlbb") && mlbbIndiaSpecialGames.length > 0 && (
                   <div>
                     <SectionHeader
-                      title="All Games"
-                      icon={FiPackage}
-                      count={processedGames.filter(g => activeTab !== "others" || !isMlbbGame(g)).length}
+                      title="MLBB India Special"
+                      icon={FiZap}
+                      count={mlbbIndiaSpecialGames.length}
                     />
                     {viewMode === "grid"
-                      ? <GameGrid games={processedGames.filter(g => activeTab !== "others" || !isMlbbGame(g))} isOutOfStock={isOutOfStock} />
-                      : <GameList games={processedGames.filter(g => activeTab !== "others" || !isMlbbGame(g))} isOutOfStock={isOutOfStock} />
+                      ? <GameGrid games={mlbbIndiaSpecialGames} isOutOfStock={isOutOfStock} />
+                      : <GameList games={mlbbIndiaSpecialGames} isOutOfStock={isOutOfStock} />
+                    }
+                  </div>
+                )}
+
+                {/* 2. MORE MLBB REGIONS & SERVERS (shown under MLBB tab) */}
+                {activeTab === "mlbb" && otherMlbbGames.length > 0 && (
+                  <div>
+                    <SectionHeader
+                      title="More MLBB Regions & Servers"
+                      icon={FiPackage}
+                      count={otherMlbbGames.length}
+                    />
+                    {viewMode === "grid"
+                      ? <GameGrid games={otherMlbbGames} isOutOfStock={isOutOfStock} />
+                      : <GameList games={otherMlbbGames} isOutOfStock={isOutOfStock} />
+                    }
+                  </div>
+                )}
+
+                {/* 3. ALL GAMES */}
+                {(activeTab === "all" || activeTab === "others") && (
+                  processedGames.filter(g => activeTab === "others" ? !isMlbbGame(g) : !MLBB_SPECIAL_SLUGS.includes(g.gameSlug)).length > 0
+                ) && (
+                  <div>
+                    <SectionHeader
+                      title={activeTab === "others" ? "Other Games" : "All Games"}
+                      icon={FiPackage}
+                      count={processedGames.filter(g => activeTab === "others" ? !isMlbbGame(g) : !MLBB_SPECIAL_SLUGS.includes(g.gameSlug)).length}
+                    />
+                    {viewMode === "grid"
+                      ? <GameGrid games={processedGames.filter(g => activeTab === "others" ? !isMlbbGame(g) : !MLBB_SPECIAL_SLUGS.includes(g.gameSlug))} isOutOfStock={isOutOfStock} />
+                      : <GameList games={processedGames.filter(g => activeTab === "others" ? !isMlbbGame(g) : !MLBB_SPECIAL_SLUGS.includes(g.gameSlug))} isOutOfStock={isOutOfStock} />
                     }
                   </div>
                 )}

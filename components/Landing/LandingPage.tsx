@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import Link from "next/link";
 import {
   FiArrowRight,
@@ -17,6 +17,13 @@ import HowItWorks from "./HowItWorks";
 import IntegrationShowcase from "./IntegrationShowcase";
 import HolographicController from "./HolographicController";
 import LandingFAQ from "./LandingFAQ";
+
+/* --- Priority MLBB India Special slugs --- */
+const MLBB_SPECIAL_SLUGS = [
+  "mobile-legends114",
+  "mlbb-double332",
+  "weeklymonthly-bundle646",
+];
 
 /* --- Priority games for top shelf --- */
 const PRIORITY_SLUGS = [
@@ -113,6 +120,13 @@ export default function LandingPage() {
     }
     return [...inStock, ...outOfStock];
   };
+
+  const mlbbSpecialGames = useMemo(() => {
+    const list = MLBB_SPECIAL_SLUGS.map((slug) =>
+      allGames.find((g: any) => g.gameSlug === slug)
+    ).filter(Boolean);
+    return sortByAvailability(list);
+  }, [allGames]);
 
   useEffect(() => {
     (async () => {
@@ -292,6 +306,46 @@ export default function LandingPage() {
 
       {/* ── HOW IT WORKS IN 3 STEPS ── */}
       <HowItWorks />
+
+      {/* ── MLBB INDIA SPECIAL ── */}
+      {mlbbSpecialGames.length > 0 && (
+        <section className="py-8 sm:py-12 border-b border-[var(--border)] bg-[var(--card)]/30">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 md:px-10">
+            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-5">
+              <div>
+                <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-600 dark:text-emerald-400 text-[11px] font-semibold uppercase tracking-wider mb-2">
+                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                  Featured Exclusive
+                </div>
+                <h2 className="text-xl sm:text-2xl md:text-3xl font-extrabold tracking-tight text-[var(--foreground)]">
+                  MLBB India Special
+                </h2>
+                <p className="text-xs sm:text-sm text-[var(--muted)] mt-1 max-w-xl">
+                  Direct top-ups, double diamonds, and weekly passes with instant player ID verification.
+                </p>
+              </div>
+              <Link
+                href="/games"
+                className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--accent)] hover:underline whitespace-nowrap self-start sm:self-end"
+              >
+                <span>View Full Catalog</span>
+                <FiArrowRight size={12} />
+              </Link>
+            </div>
+
+            <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 gap-2.5 sm:gap-3.5">
+              {mlbbSpecialGames.map((game, i) => (
+                <GameCardGrid
+                  key={game?.gameSlug || i}
+                  game={game}
+                  isOutOfStock={() => false}
+                  index={i}
+                />
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
 
       {/* ── GAME TOP-UP CATALOG ── */}
       <section className="py-10 sm:py-16 border-b border-[var(--border)]">
