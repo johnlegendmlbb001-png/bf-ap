@@ -192,7 +192,13 @@ export async function GET(req, { params }) {
 
     if (!isOwner) {
       const appSettings = await AppSettings.findOne({}).lean();
+      const disabledGamesSet = new Set(appSettings?.disabledGames || []);
       const disabledSet = new Set((appSettings?.disabledItems) || []);
+
+      if (disabledGamesSet.has(slug) || disabledGamesSet.has(gameSlug)) {
+        data.data.gameAvailablity = false;
+      }
+
       if (disabledSet.size > 0) {
         data.data.itemId = data.data.itemId.filter(
           (item) => !disabledSet.has(`${gameSlug}_${item.itemSlug}`)

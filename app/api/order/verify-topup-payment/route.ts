@@ -190,11 +190,12 @@ export async function POST(req: Request) {
       });
     }
 
-    // DISABLED ITEM CHECK
+    // DISABLED ITEM & GAME CHECK
     const settings = await getAppSettings();
     const disabledItems: string[] = settings.disabledItems || [];
+    const disabledGames: string[] = settings.disabledGames || [];
     const orderedKey = `${order.gameSlug}_${order.itemSlug}`;
-    if (disabledItems.includes(orderedKey)) {
+    if (disabledGames.includes(order.gameSlug) || disabledItems.includes(orderedKey)) {
       order.status = "failed";
       order.paymentStatus = order.paymentStatus || "success";
       order.topupStatus = "failed";
@@ -202,7 +203,9 @@ export async function POST(req: Request) {
 
       return NextResponse.json({
         success: false,
-        message: "This item is currently out of service. Please contact support for a refund.",
+        message: disabledGames.includes(order.gameSlug)
+          ? "This game is currently out of stock. Please contact support for a refund."
+          : "This item is currently out of service. Please contact support for a refund.",
         paymentStatus: order.paymentStatus,
         topupStatus: "failed",
       });

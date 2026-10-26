@@ -53,9 +53,11 @@ export default function PricingTab({
   const [allGamesHydrated, setAllGamesHydrated] = useState(false);
   const [displayLimit, setDisplayLimit] = useState(60);
 
-  /* ===== DISABLED ITEMS STATE ===== */
+  /* ===== DISABLED ITEMS & GAMES STATE ===== */
   const [disabledKeys, setDisabledKeys] = useState(new Set());
+  const [disabledGameSlugs, setDisabledGameSlugs] = useState(new Set());
   const [toggling, setToggling] = useState(new Set());
+  const [togglingGames, setTogglingGames] = useState(new Set());
 
   useEffect(() => {
     (async () => {
@@ -70,11 +72,12 @@ export default function PricingTab({
   }, []);
 
   useEffect(() => {
-    // Fetch disabled keys on mount
+    // Fetch disabled keys and disabled games on mount
     apiClient.get("/api/admin/disabled-items")
       .then(res => {
         if (res.data?.success) {
           setDisabledKeys(new Set(res.data.data || []));
+          setDisabledGameSlugs(new Set(res.data.disabledGames || []));
         }
       })
       .catch(() => {});
@@ -99,10 +102,15 @@ export default function PricingTab({
     return games.filter((g) => (g.gameName || g.gameSlug).toLowerCase().includes(q));
   }, [games, gameSearchQuery]);
 
+  const selectedGameObj = useMemo(() => {
+    if (!fixedGameFilter) return null;
+    return games.find((g) => g.gameSlug === fixedGameFilter) || { gameSlug: fixedGameFilter, gameName: fixedGameFilter };
+  }, [games, fixedGameFilter]);
+
   const selectedGameName = useMemo(() => {
     if (!fixedGameFilter) return `All Games (${overrides.length} items configured)`;
-    return games.find((g) => g.gameSlug === fixedGameFilter)?.gameName || fixedGameFilter;
-  }, [games, fixedGameFilter, overrides.length]);
+    return selectedGameObj?.gameName || fixedGameFilter;
+  }, [selectedGameObj, fixedGameFilter, overrides.length]);
 
   const toggleItem = async (gameSlug, itemSlug) => {
     const key = `${gameSlug}_${itemSlug}`;
@@ -126,6 +134,35 @@ export default function PricingTab({
       console.error("Failed to toggle item", err);
     } finally {
       setToggling(prev => { const n = new Set(prev); n.delete(key); return n; });
+    }
+  };
+
+  const toggleGameStock = async (gameSlug) => {
+    if (!gameSlug) return;
+    const willDisable = !disabledGameSlugs.has(gameSlug);
+
+    setTogglingGames(prev => new Set([...prev, gameSlug]));
+    try {
+      const res = await apiClient.patch("/api/admin/disabled-items", {
+        gameSlug,
+        disabled: willDisable,
+      });
+
+      if (res.data?.success) {
+        setDisabledGameSlugs(prev => {
+          const next = new Set(prev);
+          willDisable ? next.add(gameSlug) : next.delete(gameSlug);
+          return next;
+        });
+      }
+    } catch (err) {
+      console.error("Failed to toggle game stock", err);
+    } finally {
+      setTogglingGames(prev => {
+        const next = new Set(prev);
+        next.delete(gameSlug);
+        return next;
+      });
     }
   };
 
@@ -287,7 +324,7 @@ export default function PricingTab({
 
     for (const o of gameOverrides) {
       if (o.useOverride) overrideCount++;
-      const isDisabled = disabledKeys.has(`${o.gameSlug}_${o.itemSlug}`);
+      const isDisabled = disabledKeys.has(`${o.gameSlug}_${o.itemSlug}`) || disabledGameSlugs.has(o.gameSlug);
       if (isDisabled) {
         disabledCount++;
       } else {
@@ -296,13 +333,14 @@ export default function PricingTab({
     }
 
     return { all, overrideCount, activeCount, disabledCount };
-  }, [gameOverrides, disabledKeys]);
+  }, [gameOverrides, disabledKeys, disabledGameSlugs]);
 
   const visibleOverrides = useMemo(() => {
     return gameOverrides.filter((o) => {
+      const isDisabled = disabledKeys.has(`${o.gameSlug}_${o.itemSlug}`) || disabledGameSlugs.has(o.gameSlug);
       if (itemFilterStatus === "override" && !o.useOverride) return false;
-      if (itemFilterStatus === "active" && disabledKeys.has(`${o.gameSlug}_${o.itemSlug}`)) return false;
-      if (itemFilterStatus === "disabled" && !disabledKeys.has(`${o.gameSlug}_${o.itemSlug}`)) return false;
+      if (itemFilterStatus === "active" && isDisabled) return false;
+      if (itemFilterStatus === "disabled" && !isDisabled) return false;
 
       if (itemSearchText.trim()) {
         const q = itemSearchText.toLowerCase();
@@ -315,7 +353,7 @@ export default function PricingTab({
 
       return true;
     });
-  }, [gameOverrides, itemFilterStatus, disabledKeys, itemSearchText, games]);
+  }, [gameOverrides, itemFilterStatus, disabledKeys, disabledGameSlugs, itemSearchText, games]);
 
   useEffect(() => {
     setDisplayLimit(60);
@@ -543,17 +581,27 @@ export default function PricingTab({
                 {/* GAME SELECTOR & SEARCH TOOLBAR */}
                 <div className="flex flex-col sm:flex-row sm:items-center gap-2">
                   {/* Searchable Game Selector Dropdown */}
-                  <div className="relative sm:w-72 shrink-0" ref={gameDropdownRef}>
+                  <div className="relative sm:w-80 shrink-0" ref={gameDropdownRef}>
                     <button
                       type="button"
                       onClick={() => setGameDropdownOpen((prev) => !prev)}
                       className="w-full h-10 px-3 rounded-xl border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--foreground)]/[0.03] text-[var(--foreground)] font-bold text-xs flex items-center justify-between gap-2 transition-all focus:border-[var(--accent)] shadow-xs text-left"
                     >
-                      <div className="flex items-center gap-2 min-w-0">
+                      <div className="flex items-center gap-2 min-w-0 flex-1">
                         <Gamepad2 className="text-[var(--accent)] shrink-0" size={14} />
                         <span className={`truncate ${fixedGameFilter ? "text-[var(--foreground)] font-bold" : "text-[var(--muted)]"}`}>
                           {selectedGameName || "All Games"}
                         </span>
+                        {fixedGameFilter && (
+                          <span className="text-[9.5px] font-mono text-[var(--muted)] shrink-0 px-1.5 py-0.5 rounded bg-[var(--foreground)]/5 border border-[var(--border)]/50">
+                            {fixedGameFilter}
+                          </span>
+                        )}
+                        {fixedGameFilter && disabledGameSlugs.has(fixedGameFilter) && (
+                          <span className="text-[8px] font-black uppercase tracking-wider px-1.5 py-0.5 rounded bg-red-500 text-white shrink-0">
+                            Out of Stock
+                          </span>
+                        )}
                       </div>
                       <ChevronDown
                         className={`text-[var(--muted)] shrink-0 transition-transform duration-200 pointer-events-none ${gameDropdownOpen ? "rotate-180 text-[var(--accent)]" : ""}`}
@@ -563,7 +611,7 @@ export default function PricingTab({
 
                     {/* Dropdown Menu */}
                     {gameDropdownOpen && (
-                      <div className="absolute z-50 left-0 right-0 top-full mt-1.5 bg-[var(--card)] border border-[var(--border)] rounded-xl shadow-2xl overflow-hidden flex flex-col max-h-72">
+                      <div className="absolute z-50 left-0 right-0 sm:w-96 top-full mt-1.5 bg-[var(--card)] border border-[var(--border)] rounded-xl shadow-2xl overflow-hidden flex flex-col max-h-80">
                         {/* Search Input */}
                         <div className="p-2 border-b border-[var(--border)] bg-[var(--background)]/70 sticky top-0 z-10 backdrop-blur-sm">
                           <div className="relative">
@@ -572,7 +620,7 @@ export default function PricingTab({
                               type="text"
                               value={gameSearchQuery}
                               onChange={(e) => setGameSearchQuery(e.target.value)}
-                              placeholder="Search game..."
+                              placeholder="Search game name or ID..."
                               autoFocus
                               className="w-full h-8 pl-8 pr-7 rounded-lg bg-[var(--card)] border border-[var(--border)] text-xs text-[var(--foreground)] placeholder:text-[var(--muted)]/60 font-medium outline-none focus:border-[var(--accent)] transition-all"
                             />
@@ -618,24 +666,71 @@ export default function PricingTab({
                           ) : (
                             filteredGames.map((g) => {
                               const isSelected = fixedGameFilter === g.gameSlug;
+                              const isGameOutOfStock = disabledGameSlugs.has(g.gameSlug);
+                              const isTogglingThisGame = togglingGames.has(g.gameSlug);
+
                               return (
-                                <button
+                                <div
                                   key={g.gameSlug}
-                                  type="button"
                                   onClick={() => {
                                     setFixedGameFilter(g.gameSlug);
                                     setGameDropdownOpen(false);
                                     setGameSearchQuery("");
                                   }}
-                                  className={`w-full px-3.5 py-2.5 text-xs text-left flex items-center justify-between gap-2 transition-colors ${
+                                  className={`w-full px-3 py-2 text-xs text-left flex items-center justify-between gap-2 transition-colors cursor-pointer border-b border-[var(--border)]/15 last:border-0 ${
                                     isSelected
-                                      ? "bg-[var(--accent)]/15 text-[var(--accent)] font-bold"
+                                      ? "bg-[var(--accent)]/15 font-bold"
                                       : "text-[var(--foreground)] hover:bg-[var(--foreground)]/5 font-medium"
                                   }`}
                                 >
-                                  <span className="truncate">{g.gameName || g.gameSlug}</span>
-                                  {isSelected && <Check size={14} className="text-[var(--accent)] shrink-0" />}
-                                </button>
+                                  <div className="flex flex-col min-w-0 pr-1 flex-1">
+                                    <div className="flex items-center gap-1.5 min-w-0">
+                                      <span className={`truncate text-xs ${isSelected ? "text-[var(--accent)] font-bold" : "text-[var(--foreground)] font-semibold"}`}>
+                                        {g.gameName || g.gameSlug}
+                                      </span>
+                                      {isSelected && <Check size={13} className="text-[var(--accent)] shrink-0" />}
+                                    </div>
+                                    <div className="flex items-center gap-1.5 mt-0.5">
+                                      <span className="text-[9.5px] font-mono text-[var(--muted)] truncate tracking-tight">
+                                        ID: <span className="font-semibold text-[var(--foreground)]/70">{g.gameSlug}</span>
+                                      </span>
+                                    </div>
+                                  </div>
+
+                                  {/* Out of Stock Quick Toggle */}
+                                  <div
+                                    className="flex items-center gap-1.5 shrink-0 pl-1"
+                                    onClick={(e) => e.stopPropagation()}
+                                  >
+                                    <button
+                                      type="button"
+                                      onClick={(e) => {
+                                        e.stopPropagation();
+                                        toggleGameStock(g.gameSlug);
+                                      }}
+                                      disabled={isTogglingThisGame}
+                                      className={`w-7 h-4 rounded-full flex items-center p-0.5 transition-colors ${
+                                        isGameOutOfStock
+                                          ? "bg-red-500 shadow-[0_0_8px_rgba(239,68,68,0.4)]"
+                                          : "bg-green-500 shadow-[0_0_8px_rgba(34,197,94,0.4)]"
+                                      } disabled:opacity-50 cursor-pointer`}
+                                      title={isGameOutOfStock ? "Game is Out of Stock (Click to make Active)" : "Game is Active (Click to make Out of Stock)"}
+                                    >
+                                      <div
+                                        className={`w-3 h-3 rounded-full bg-white transition-transform ${
+                                          isGameOutOfStock ? "translate-x-3" : "translate-x-0"
+                                        }`}
+                                      />
+                                    </button>
+                                    <span
+                                      className={`text-[7.5px] font-black uppercase tracking-wider min-w-[50px] text-right ${
+                                        isGameOutOfStock ? "text-red-500" : "text-green-500"
+                                      }`}
+                                    >
+                                      {isGameOutOfStock ? "Out Stock" : "Active"}
+                                    </span>
+                                  </div>
+                                </div>
                               );
                             })
                           )}
@@ -771,23 +866,81 @@ export default function PricingTab({
                 )}
                 </div>
 
+                {/* Dedicated Game Stock Banner when a game is selected */}
+                {fixedGameFilter && (
+                  <div className={`p-3 sm:p-3.5 rounded-xl border flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition-colors ${
+                    disabledGameSlugs.has(fixedGameFilter)
+                      ? "bg-red-500/10 border-red-500/30"
+                      : "bg-[var(--card)] border-[var(--border)]/70"
+                  }`}>
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <div className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${
+                        disabledGameSlugs.has(fixedGameFilter)
+                          ? "bg-red-500/20 text-red-500"
+                          : "bg-emerald-500/10 text-emerald-500"
+                      }`}>
+                        <Gamepad2 size={16} />
+                      </div>
+                      <div className="min-w-0">
+                        <div className="flex items-center gap-2 flex-wrap">
+                          <span className="text-xs font-black text-[var(--foreground)] truncate">
+                            {selectedGameName}
+                          </span>
+                          <span className="text-[10px] font-mono font-semibold px-1.5 py-0.5 rounded bg-[var(--foreground)]/5 text-[var(--muted)] border border-[var(--border)]">
+                            ID: {fixedGameFilter}
+                          </span>
+                          <span className={`text-[9px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full ${
+                            disabledGameSlugs.has(fixedGameFilter)
+                              ? "bg-red-500 text-white"
+                              : "bg-emerald-500 text-white"
+                          }`}>
+                            {disabledGameSlugs.has(fixedGameFilter) ? "Entire Game Out of Stock" : "Game In Stock (Active)"}
+                          </span>
+                        </div>
+                        <p className="text-[10px] text-[var(--muted)] mt-0.5">
+                          {disabledGameSlugs.has(fixedGameFilter)
+                            ? "This entire game is currently marked Out of Stock. Checkout and API orders for this game are disabled."
+                            : "This game is active. You can make the entire game out of stock at once or manage individual items below."}
+                        </p>
+                      </div>
+                    </div>
+
+                    <div className="flex items-center gap-2 shrink-0">
+                      <button
+                        type="button"
+                        onClick={() => toggleGameStock(fixedGameFilter)}
+                        disabled={togglingGames.has(fixedGameFilter)}
+                        className={`px-3.5 py-1.5 rounded-lg text-xs font-bold uppercase tracking-wider flex items-center gap-1.5 transition-all cursor-pointer ${
+                          disabledGameSlugs.has(fixedGameFilter)
+                            ? "bg-emerald-600 hover:bg-emerald-500 text-white shadow-xs"
+                            : "bg-red-600 hover:bg-red-500 text-white shadow-xs"
+                        } disabled:opacity-50`}
+                      >
+                        {disabledGameSlugs.has(fixedGameFilter)
+                          ? "Set Game In Stock (Active)"
+                          : "Make Entire Game Out of Stock"}
+                      </button>
+                    </div>
+                  </div>
+                )}
+
                 {/* ITEMS GRID */}
                 {loadingFixedPrices ? (
                   <div className="space-y-4">
-                    <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-2">
-                      {Array.from({ length: 6 }).map((_, i) => (
+                    <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2 sm:gap-2.5">
+                      {Array.from({ length: 8 }).map((_, i) => (
                         <div
                           key={`pricing-skel-${i}`}
-                          className="p-2.5 sm:p-3 rounded-xl border border-[var(--border)]/60 bg-[var(--card)]/60 flex flex-col gap-2 relative overflow-hidden animate-pulse"
+                          className="p-2 sm:p-3 rounded-xl border border-[var(--border)]/60 bg-[var(--card)]/60 flex flex-col gap-2 relative overflow-hidden animate-pulse"
                         >
                           <div className="flex items-center justify-between gap-2">
-                            <div className="h-4 w-32 bg-[var(--foreground)]/10 rounded" />
-                            <div className="h-4 w-12 bg-[var(--foreground)]/10 rounded-full" />
+                            <div className="h-4 w-24 sm:w-32 bg-[var(--foreground)]/10 rounded" />
+                            <div className="h-4 w-10 sm:w-12 bg-[var(--foreground)]/10 rounded-full" />
                           </div>
-                          <div className="h-3 w-20 bg-[var(--foreground)]/5 rounded" />
-                          <div className="flex items-center justify-between gap-3 mt-1 pt-2 border-t border-[var(--border)]/30">
-                            <div className="h-7 w-28 bg-[var(--foreground)]/10 rounded-lg" />
-                            <div className="h-7 w-16 bg-[var(--foreground)]/10 rounded-lg" />
+                          <div className="h-3 w-16 sm:w-20 bg-[var(--foreground)]/5 rounded" />
+                          <div className="flex items-center justify-between gap-2 sm:gap-3 mt-1 pt-2 border-t border-[var(--border)]/30">
+                            <div className="h-7 w-20 sm:w-28 bg-[var(--foreground)]/10 rounded-lg" />
+                            <div className="h-7 w-14 sm:w-16 bg-[var(--foreground)]/10 rounded-lg" />
                           </div>
                         </div>
                       ))}
@@ -819,7 +972,7 @@ export default function PricingTab({
                   </div>
                 ) : (
                   <div className="space-y-4">
-                    <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-2">
+                    <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2 sm:gap-2.5">
                       {renderedOverrides.map((o) => {
                         const gameInfo = games.find((g) => g.gameSlug === o.gameSlug);
                         const gameDisplayName = gameInfo?.gameName || o.gameSlug;
@@ -830,60 +983,70 @@ export default function PricingTab({
                         return (
                           <div
                             key={itemKey}
-                            className="p-2.5 sm:p-3 rounded-xl border border-[var(--border)]/60 bg-[var(--card)] shadow-sm hover:shadow-md transition-all flex flex-col gap-2 relative overflow-hidden"
+                            className="p-2 sm:p-3 rounded-xl border border-[var(--border)]/60 bg-[var(--card)] shadow-sm hover:shadow-md transition-all flex flex-col gap-2 relative overflow-hidden"
                           >
-                            <div className="flex items-start justify-between gap-2">
-                              <div className="flex flex-col min-w-0 pr-2">
-                                <p className="text-[11px] font-bold text-[var(--foreground)] truncate leading-tight" title={o.itemName || o.itemSlug}>
+                            <div className="flex items-start justify-between gap-1.5 sm:gap-2">
+                              <div className="flex flex-col min-w-0 pr-1 sm:pr-2">
+                                <p className="text-[10.5px] sm:text-[11px] font-bold text-[var(--foreground)] truncate leading-tight" title={o.itemName || o.itemSlug}>
                                   {o.itemName || o.itemSlug}
                                 </p>
-                                <p className="text-[9px] font-bold text-[var(--accent)] uppercase tracking-wider truncate leading-tight mt-0.5" title={gameDisplayName}>
-                                  {gameDisplayName}
-                                </p>
+                                <div className="flex items-center gap-1 sm:gap-1.5 flex-wrap mt-0.5">
+                                  <p className="text-[8.5px] sm:text-[9px] font-bold text-[var(--accent)] uppercase tracking-wider truncate leading-tight" title={gameDisplayName}>
+                                    {gameDisplayName}
+                                  </p>
+                                  <span className="text-[7.5px] sm:text-[8px] font-mono text-[var(--muted)]/80 px-1 py-0.2 rounded bg-[var(--foreground)]/[0.04] border border-[var(--border)]/40">
+                                    {o.gameSlug}
+                                  </span>
+                                  {disabledGameSlugs.has(o.gameSlug) && (
+                                    <span className="text-[7px] sm:text-[7.5px] font-bold uppercase tracking-wider text-red-500 bg-red-500/10 px-1 py-0.2 rounded border border-red-500/20">
+                                      Game Out of Stock
+                                    </span>
+                                  )}
+                                </div>
                               </div>
                               
-                              <div className="flex items-center gap-1.5 shrink-0">
+                              <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
                                 {/* OVERRIDE TOGGLE */}
                                 <div className="flex flex-col items-center gap-0.5">
                                   <button
                                     onClick={() => toggleOverride(o.itemSlug, o.gameSlug)}
-                                    className={`w-7 h-4 rounded-full flex items-center p-0.5 transition-colors ${o.useOverride ? 'bg-[var(--accent)] shadow-[0_0_8px_rgba(var(--accent-rgb),0.4)]' : 'bg-[var(--foreground)]/10'}`}
+                                    className={`w-6 sm:w-7 h-3.5 sm:h-4 rounded-full flex items-center p-0.5 transition-colors ${o.useOverride ? 'bg-[var(--accent)] shadow-[0_0_8px_rgba(var(--accent-rgb),0.4)]' : 'bg-[var(--foreground)]/10'}`}
                                   >
-                                    <div className={`w-3 h-3 rounded-full bg-white transition-transform ${o.useOverride ? 'translate-x-3' : 'translate-x-0'}`} />
+                                    <div className={`w-2.5 sm:w-3 h-2.5 sm:h-3 rounded-full bg-white transition-transform ${o.useOverride ? 'translate-x-2.5 sm:translate-x-3' : 'translate-x-0'}`} />
                                   </button>
-                                  <span className={`text-[7px] font-black uppercase tracking-widest ${o.useOverride ? 'text-[var(--accent)]' : 'text-[var(--muted)]/40'}`}>Override</span>
+                                  <span className={`text-[6.5px] sm:text-[7px] font-black uppercase tracking-widest ${o.useOverride ? 'text-[var(--accent)]' : 'text-[var(--muted)]/40'}`}>Override</span>
                                 </div>
                                 
-                                <div className="w-px h-6 bg-[var(--border)]/60 mx-0.5" />
+                                <div className="w-px h-5 sm:h-6 bg-[var(--border)]/60 mx-0.5" />
                                 
                                 {/* OUT OF SERVICE TOGGLE */}
                                 <div className="flex flex-col items-center gap-0.5">
                                   <button
                                     onClick={() => toggleItem(o.gameSlug, o.itemSlug)}
                                     disabled={isTogglingItem}
-                                    className={`w-7 h-4 rounded-full flex items-center p-0.5 transition-colors ${isItemDisabled ? 'bg-red-500 shadow-[0_0_8px_rgba(239,68,68,0.4)]' : 'bg-green-500 shadow-[0_0_8px_rgba(34,197,94,0.4)]'} disabled:opacity-50`}
+                                    className={`w-6 sm:w-7 h-3.5 sm:h-4 rounded-full flex items-center p-0.5 transition-colors ${isItemDisabled ? 'bg-red-500 shadow-[0_0_8px_rgba(239,68,68,0.4)]' : 'bg-green-500 shadow-[0_0_8px_rgba(34,197,94,0.4)]'} disabled:opacity-50`}
                                     title={isItemDisabled ? "Currently Out of Service" : "Currently Active"}
                                   >
-                                    <div className={`w-3 h-3 rounded-full bg-white flex items-center justify-center transition-transform ${isItemDisabled ? 'translate-x-3' : 'translate-x-0'}`} />
+                                    <div className={`w-2.5 sm:w-3 h-2.5 sm:h-3 rounded-full bg-white flex items-center justify-center transition-transform ${isItemDisabled ? 'translate-x-2.5 sm:translate-x-3' : 'translate-x-0'}`} />
                                   </button>
-                                  <span className={`text-[7px] font-black uppercase tracking-widest ${isItemDisabled ? 'text-red-500' : 'text-green-500'}`}>
+                                  <span className={`text-[6.5px] sm:text-[7px] font-black uppercase tracking-widest ${isItemDisabled ? 'text-red-500' : 'text-green-500'}`}>
                                     {isItemDisabled ? 'Disabled' : 'Active'}
                                   </span>
                                 </div>
                               </div>
                             </div>
                             
-                            <div className="flex items-center justify-between gap-3 pt-1.5 border-t border-[var(--border)]/30 mt-auto">
-                              <label className="text-[9px] font-bold text-[var(--muted)]/60 uppercase tracking-widest shrink-0">Selling Price</label>
-                              <div className="relative flex-1 opacity-100 transition-opacity max-w-[120px]" style={{ opacity: o.useOverride ? 1 : 0.4 }}>
-                                <DollarSign size={12} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-[var(--accent)]" />
+                            <div className="flex items-center justify-between gap-2 sm:gap-3 pt-1.5 border-t border-[var(--border)]/30 mt-auto">
+                              <label className="text-[8px] sm:text-[9px] font-bold text-[var(--muted)]/60 uppercase tracking-widest shrink-0">Selling Price</label>
+                              <div className="relative flex-1 opacity-100 transition-opacity max-w-[85px] sm:max-w-[120px]" style={{ opacity: o.useOverride ? 1 : 0.4 }}>
+                                <DollarSign size={11} className="absolute left-2 sm:left-2.5 top-1/2 -translate-y-1/2 text-[var(--accent)]" />
                                 <input
                                   type="number"
                                   value={o.fixedPrice}
                                   onChange={(e) =>
                                     updateOverridePrice(o.itemSlug, o.gameSlug, e.target.value)
                                   }
-                                  className="w-full h-7 pl-7 pr-2 rounded-lg bg-[var(--foreground)]/[0.02] border border-[var(--border)]/60 text-[var(--foreground)] font-bold text-[11px] tabular-nums outline-none focus:border-[var(--accent)] focus:ring-1 focus:ring-[var(--accent)]/20 transition-all font-mono shadow-sm"
+                                  className="w-full h-6 sm:h-7 pl-5 sm:pl-7 pr-1.5 sm:pr-2 rounded-lg bg-[var(--foreground)]/[0.02] border border-[var(--border)]/60 text-[var(--foreground)] font-bold text-[10.5px] sm:text-[11px] tabular-nums outline-none focus:border-[var(--accent)] focus:ring-1 focus:ring-[var(--accent)]/20 transition-all font-mono shadow-sm"
                                   placeholder="0.00"
                                   disabled={!o.useOverride}
                                 />

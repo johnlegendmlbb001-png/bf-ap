@@ -10,7 +10,7 @@ export default function GameCardList({ game, isOutOfStock, index = 0 }) {
   const [imgError, setImgError] = useState(false);
   
   if (!game) return null;
-  const disabled = isOutOfStock(game.gameName);
+  const disabled = (typeof isOutOfStock === "function" && isOutOfStock(game.gameName)) || game.gameAvailablity === false;
 
   const getFallbackLetter = (name) => {
     return name ? name.charAt(0).toUpperCase() : "?";

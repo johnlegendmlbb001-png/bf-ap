@@ -2,21 +2,13 @@ import { NextResponse } from "next/server";
 
 /* ================= IMAGES ================= */
 const MLBB_MAIN_IMAGE = "/game-assets/mlbbindia.jpg";
-
 const MLBB_SMALL_IMAGE = "/game-assets/mlbb-ph-small.jpg";
-
 const MLBB_DOUBLE_IMAGE = "/game-assets/double-dias.jpg";
-
 const MLBB_MY_IMAGE = "/game-assets/all-region.jpg";
-
 const MLBB_RUSSIA_IMAGE = "/game-assets/mlbb-russia.jpg";
 const MLBB_INDO_IMAGE = "/game-assets/mlbb-indo.jpg";
-
 const MAGIC_IMAGE = "/game-assets/magicchess.jpg";
-
 const HOK_IMAGE = "/game-assets/hok.jpg";
-
-
 const GENSIN_IMAGE = "/game-assets/genshin.jpg";
 const COC_IMAGE = "/game-assets/coc_logo.png";
 const STARLIGHT_IMAGE = "/game-assets/starkight.webp";

@@ -38,7 +38,8 @@ export async function GET(req) {
 
         return NextResponse.json({
             success: true,
-            data: settings.disabledItems,
+            data: settings.disabledItems || [],
+            disabledGames: settings.disabledGames || [],
         });
     } catch (err) {
         console.error("GET disabled-items error:", err);
@@ -63,14 +64,7 @@ export async function PATCH(req) {
         }
 
         const body = await req.json();
-        const { itemKey, disabled } = body;
-
-        if (!itemKey || typeof itemKey !== "string") {
-            return NextResponse.json(
-                { success: false, message: "itemKey is required and must be a string" },
-                { status: 400 }
-            );
-        }
+        const { itemKey, gameSlug, disabled } = body;
 
         if (typeof disabled !== "boolean") {
             return NextResponse.json(
@@ -82,6 +76,41 @@ export async function PATCH(req) {
         let settings = await AppSettings.findOne({});
         if (!settings) {
             settings = new AppSettings({});
+        }
+
+        // Toggle entire game stock
+        if (gameSlug) {
+            if (typeof gameSlug !== "string") {
+                return NextResponse.json(
+                    { success: false, message: "gameSlug must be a string" },
+                    { status: 400 }
+                );
+            }
+
+            if (disabled) {
+                if (!settings.disabledGames.includes(gameSlug)) {
+                    settings.disabledGames.push(gameSlug);
+                }
+            } else {
+                settings.disabledGames = settings.disabledGames.filter((slug) => slug !== gameSlug);
+            }
+
+            await settings.save();
+            revalidateTag("app-settings");
+
+            return NextResponse.json({
+                success: true,
+                message: `Game ${disabled ? 'marked out of stock' : 'marked in stock'} successfully`,
+                data: settings.disabledItems,
+                disabledGames: settings.disabledGames,
+            });
+        }
+
+        if (!itemKey || typeof itemKey !== "string") {
+            return NextResponse.json(
+                { success: false, message: "itemKey or gameSlug is required" },
+                { status: 400 }
+            );
         }
 
         if (disabled) {
@@ -101,6 +130,7 @@ export async function PATCH(req) {
             success: true,
             message: "Disabled items updated successfully",
             data: settings.disabledItems,
+            disabledGames: settings.disabledGames,
         });
     } catch (err) {
         console.error("PATCH disabled-items error:", err);

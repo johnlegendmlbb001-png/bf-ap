@@ -27,6 +27,10 @@ const AppSettingsSchema = new mongoose.Schema(
             type: [String],
             default: [],
         },
+        disabledGames: {
+            type: [String],
+            default: [],
+        },
         // We can add more settings here in the future
     },
     { timestamps: true }

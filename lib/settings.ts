@@ -14,7 +14,8 @@ export const getAppSettings = unstable_cache(
                     apiServiceEnabled: true,
                     websiteOrdersEnabled: true,
                     memberOnlyOrdersEnabled: false,
-                    disabledItems: []
+                    disabledItems: [],
+                    disabledGames: []
                 };
             }
             return {
@@ -23,7 +24,8 @@ export const getAppSettings = unstable_cache(
                 apiServiceEnabled: settings.apiServiceEnabled ?? true,
                 websiteOrdersEnabled: settings.websiteOrdersEnabled ?? true,
                 memberOnlyOrdersEnabled: settings.memberOnlyOrdersEnabled ?? false,
-                disabledItems: settings.disabledItems || []
+                disabledItems: settings.disabledItems || [],
+                disabledGames: settings.disabledGames || []
             };
         } catch (error) {
             console.error("Error fetching app settings:", error);
@@ -33,7 +35,8 @@ export const getAppSettings = unstable_cache(
                 apiServiceEnabled: true,
                 websiteOrdersEnabled: true,
                 memberOnlyOrdersEnabled: false,
-                disabledItems: []
+                disabledItems: [],
+                disabledGames: []
             };
         }
     },

@@ -147,13 +147,16 @@ export async function POST(req) {
             }, { status: 400 });
         }
 
-        // 🔒 DISABLED ITEM CHECK — block before any wallet deduction
+        // 🔒 DISABLED ITEM & GAME CHECK — block before any wallet deduction
         const disabledItems = settings.disabledItems || [];
-        if (disabledItems.includes(`${gameSlug}_${itemSlug}`)) {
+        const disabledGames = settings.disabledGames || [];
+        if (disabledGames.includes(gameSlug) || disabledItems.includes(`${gameSlug}_${itemSlug}`)) {
             return NextResponse.json({
                 success: false,
                 status: "failed",
-                message: "This item is currently out of service. Please try again later.",
+                message: disabledGames.includes(gameSlug)
+                    ? "This game is currently out of stock. Please try again later."
+                    : "This item is currently out of service. Please try again later.",
             }, { status: 503 });
         }
 
