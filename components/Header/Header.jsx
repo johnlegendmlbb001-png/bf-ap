@@ -291,22 +291,51 @@ export default function Header() {
                       {user ? (
                         <>
                           {/* 1. WALLET BALANCE COMPACT CARD */}
-                          <div className="px-3 py-2.5 rounded-xl bg-gradient-to-br from-[var(--card)] via-[var(--card)] to-[var(--card)]/60 border border-[var(--border)] relative overflow-hidden group shadow-xs">
-                            <div className="absolute -top-10 -right-10 w-20 h-20 bg-emerald-500/10 rounded-full blur-xl pointer-events-none group-hover:bg-emerald-500/15 transition-all" />
-                            <div className="relative z-10 flex items-center justify-between">
-                              <div className="space-y-0.5">
-                                <div className="flex items-center gap-1.5 text-[9.5px] font-mono uppercase tracking-wider text-[var(--muted)]">
-                                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                                  <span>Wallet Balance</span>
+                          <div className="px-3.5 py-2 rounded-xl bg-gradient-to-r from-[var(--card)] via-[var(--card)] to-emerald-500/[0.04] border border-[var(--border)]/70 relative overflow-hidden group shadow-xs hover:border-emerald-500/25 transition-all">
+                            {/* Elegant Vector SVG Background */}
+                            <svg
+                              className="absolute -right-2 -top-2 -bottom-2 h-[calc(100%+16px)] w-44 pointer-events-none text-emerald-500 opacity-20 dark:opacity-25"
+                              viewBox="0 0 160 70"
+                              fill="none"
+                              xmlns="http://www.w3.org/2000/svg"
+                            >
+                              <defs>
+                                <linearGradient id="wallet-card-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+                                  <stop offset="0%" stopColor="currentColor" stopOpacity="0.4" />
+                                  <stop offset="100%" stopColor="currentColor" stopOpacity="0" />
+                                </linearGradient>
+                              </defs>
+                              <path
+                                d="M30 70C60 40 100 20 160 12"
+                                stroke="currentColor"
+                                strokeWidth="1.2"
+                                opacity="0.6"
+                              />
+                              <path
+                                d="M10 70C45 35 90 12 160 2"
+                                stroke="currentColor"
+                                strokeWidth="1"
+                                opacity="0.35"
+                              />
+                              <circle cx="135" cy="35" r="45" stroke="currentColor" strokeWidth="1" strokeDasharray="3 3" opacity="0.45" />
+                              <circle cx="135" cy="35" r="32" stroke="currentColor" strokeWidth="1" opacity="0.6" />
+                              <circle cx="135" cy="35" r="20" fill="url(#wallet-card-grad)" />
+                            </svg>
+
+                            <div className="relative z-10 flex items-center justify-between gap-2">
+                              <div className="space-y-0.5 min-w-0">
+                                <div className="flex items-center gap-1.5 text-[9px] font-mono uppercase tracking-wider text-[var(--muted)] font-medium">
+                                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse shrink-0" />
+                                  <span className="truncate">Wallet Balance</span>
                                 </div>
-                                <p className="text-lg font-bold font-mono tracking-tight text-[var(--foreground)]">
+                                <p className="text-[17px] font-bold font-mono tracking-tight text-[var(--foreground)] leading-tight">
                                   {formatPrice(walletBalance)}
                                 </p>
                               </div>
                               <Link
                                 href="/dashboard/digital-gametopup/wallet"
                                 onClick={() => setUserMenuOpen(false)}
-                                className="px-2.5 py-1 rounded-lg bg-emerald-500 hover:bg-emerald-600 text-white text-[10.5px] font-semibold transition-all flex items-center gap-1 shadow-sm active:scale-95"
+                                className="h-7 px-3 rounded-lg bg-emerald-500 hover:bg-emerald-600 active:scale-95 text-white text-[10.5px] font-bold transition-all flex items-center gap-1 shadow-xs shrink-0"
                               >
                                 <span>+ Top Up</span>
                                 <FiChevronRight size={11} />
@@ -314,51 +343,51 @@ export default function Header() {
                             </div>
                           </div>
 
-                          {/* 2. TOP QUICK NAVIGATION PILLS (Horizontal Compact) */}
-                          <div className="grid grid-cols-3 gap-1.5">
+                          {/* 2. TOP QUICK NAVIGATION (Sleek Segmented Bar) */}
+                          <div className="grid grid-cols-3 gap-1.5 p-1 rounded-xl bg-[var(--foreground)]/[0.03]">
                             {[
-                              { label: "Top-Up", href: "/games", icon: <FiShoppingBag size={13} />, bg: "bg-purple-500/5 hover:bg-purple-500/10 border-purple-500/20 text-purple-600 dark:text-purple-400" },
-                              { label: "Services", href: "/services", icon: <FiGrid size={13} />, bg: "bg-blue-500/5 hover:bg-blue-500/10 border-blue-500/20 text-blue-600 dark:text-blue-400" },
-                              { label: "Products", href: "/ourproducts", icon: <FiGlobe size={13} />, bg: "bg-emerald-500/5 hover:bg-emerald-500/10 border-emerald-500/20 text-emerald-600 dark:text-emerald-400" },
+                              { label: "Top-Up", href: "/games", icon: <FiShoppingBag size={12} /> },
+                              { label: "Services", href: "/services", icon: <FiGrid size={12} /> },
+                              { label: "Products", href: "/ourproducts", icon: <FiGlobe size={12} /> },
                             ].map((pill) => (
                               <Link
                                 key={pill.label}
                                 href={pill.href}
                                 onClick={() => setUserMenuOpen(false)}
-                                className={`flex items-center justify-center gap-1.5 py-1.5 px-2 rounded-lg border transition-all text-center group ${pill.bg}`}
+                                className="flex items-center justify-center gap-1.5 py-1.5 px-2 rounded-lg text-[var(--foreground)] hover:bg-[var(--card)] hover:shadow-xs transition-all text-center group active:scale-95"
                               >
-                                <span className="group-hover:scale-105 transition-transform shrink-0">
+                                <span className="text-[var(--accent)] group-hover:scale-105 transition-transform shrink-0">
                                   {pill.icon}
                                 </span>
-                                <span className="text-[11px] font-semibold text-[var(--foreground)] truncate">
+                                <span className="text-[11px] font-semibold truncate">
                                   {pill.label}
                                 </span>
                               </Link>
                             ))}
                           </div>
 
-                          {/* 3. PLATFORM & ORDERS (Grouped List) */}
+                          {/* 3. PLATFORM & ORDERS (Clean Flat List) */}
                           <div className="space-y-0.5">
-                            <p className="text-[9px] font-mono uppercase tracking-wider text-[var(--muted)]/80 px-1 font-semibold">
+                            <p className="text-[9.5px] font-mono uppercase tracking-wider text-[var(--muted)]/70 px-2 py-0.5 font-semibold">
                               Platform
                             </p>
-                            <div className="rounded-xl border border-[var(--border)] bg-[var(--card)]/40 overflow-hidden divide-y divide-[var(--border)]/60">
+                            <div className="space-y-0.5">
                               {[
-                                { label: "My Orders", href: "/dashboard/digital-gametopup/orders", icon: <FiShoppingBag size={12} />, badge: null, iconBg: "bg-blue-500/10 text-blue-500" },
-                                { label: "API Keys", href: "/dashboard/digital-gametopup/api-keys", icon: <FiKey size={12} />, badge: "REST", iconBg: "bg-amber-500/10 text-amber-500" },
-                                { label: "Analytics", href: "/dashboard/digital-gametopup/analytics", icon: <FiBarChart2 size={12} />, badge: null, iconBg: "bg-purple-500/10 text-purple-500" },
+                                { label: "My Orders", href: "/dashboard/digital-gametopup/orders", icon: <FiShoppingBag size={16} />, badge: null, iconColor: "text-blue-500" },
+                                { label: "API Keys", href: "/dashboard/digital-gametopup/api-keys", icon: <FiKey size={16} />, badge: "REST", iconColor: "text-amber-500" },
+                                { label: "Analytics", href: "/dashboard/digital-gametopup/analytics", icon: <FiBarChart2 size={16} />, badge: null, iconColor: "text-purple-500" },
                               ].map((item) => (
                                 <Link
                                   key={item.label}
                                   href={item.href}
                                   onClick={() => setUserMenuOpen(false)}
-                                  className="flex items-center justify-between px-3 py-2 hover:bg-[var(--card)] transition-colors group"
+                                  className="flex items-center justify-between px-2.5 py-2 rounded-xl hover:bg-[var(--foreground)]/[0.04] active:bg-[var(--foreground)]/[0.07] transition-colors group"
                                 >
-                                  <div className="flex items-center gap-2">
-                                    <div className={`w-5.5 h-5.5 rounded-md flex items-center justify-center shrink-0 ${item.iconBg}`}>
+                                  <div className="flex items-center gap-2.5">
+                                    <span className={`shrink-0 ${item.iconColor}`}>
                                       {item.icon}
-                                    </div>
-                                    <span className="text-[11.5px] font-medium text-[var(--foreground)]">{item.label}</span>
+                                    </span>
+                                    <span className="text-[12px] font-medium text-[var(--foreground)]">{item.label}</span>
                                   </div>
                                   <div className="flex items-center gap-1.5">
                                     {item.badge && (
@@ -366,36 +395,39 @@ export default function Header() {
                                         {item.badge}
                                       </span>
                                     )}
-                                    <FiChevronRight size={12} className="text-[var(--muted)] group-hover:text-[var(--foreground)] group-hover:translate-x-0.5 transition-all" />
+                                    <FiChevronRight size={13} className="text-[var(--muted)]/60 group-hover:text-[var(--foreground)] group-hover:translate-x-0.5 transition-all" />
                                   </div>
                                 </Link>
                               ))}
                             </div>
                           </div>
 
-                          {/* 4. ACCOUNT & REWARDS (Grouped List) */}
+                          {/* Subtle Divider */}
+                          <div className="h-px bg-[var(--border)]/40 my-1" />
+
+                          {/* 4. ACCOUNT & REWARDS (Clean Flat List) */}
                           <div className="space-y-0.5">
-                            <p className="text-[9px] font-mono uppercase tracking-wider text-[var(--muted)]/80 px-1 font-semibold">
-                              Account & Rewards
+                            <p className="text-[9.5px] font-mono uppercase tracking-wider text-[var(--muted)]/70 px-2 py-0.5 font-semibold">
+                              Account &amp; Rewards
                             </p>
-                            <div className="rounded-xl border border-[var(--border)] bg-[var(--card)]/40 overflow-hidden divide-y divide-[var(--border)]/60">
+                            <div className="space-y-0.5">
                               {[
-                                { label: "Refer & Earn", href: "/dashboard/earning/referral", icon: <FiUsers size={12} />, badge: "Bonus", iconBg: "bg-emerald-500/10 text-emerald-500" },
-                                { label: "Redeem Code", href: "/dashboard/earning/redeem", icon: <FiGift size={12} />, badge: null, iconBg: "bg-rose-500/10 text-rose-500" },
-                                { label: "Account Profile", href: "/dashboard/account", icon: <FiUser size={12} />, badge: null, iconBg: "bg-indigo-500/10 text-indigo-500" },
-                                { label: "Support Desk", href: "/dashboard/support", icon: <FiMessageSquare size={12} />, badge: "24/7", iconBg: "bg-sky-500/10 text-sky-500" },
+                                { label: "Refer & Earn", href: "/dashboard/earning/referral", icon: <FiUsers size={16} />, badge: "Bonus", iconColor: "text-emerald-500" },
+                                { label: "Redeem Code", href: "/dashboard/earning/redeem", icon: <FiGift size={16} />, badge: null, iconColor: "text-rose-500" },
+                                { label: "Account Profile", href: "/dashboard/account", icon: <FiUser size={16} />, badge: null, iconColor: "text-indigo-500" },
+                                { label: "Support Desk", href: "/dashboard/support", icon: <FiMessageSquare size={16} />, badge: "24/7", iconColor: "text-sky-500" },
                               ].map((item) => (
                                 <Link
                                   key={item.label}
                                   href={item.href}
                                   onClick={() => setUserMenuOpen(false)}
-                                  className="flex items-center justify-between px-3 py-2 hover:bg-[var(--card)] transition-colors group"
+                                  className="flex items-center justify-between px-2.5 py-2 rounded-xl hover:bg-[var(--foreground)]/[0.04] active:bg-[var(--foreground)]/[0.07] transition-colors group"
                                 >
-                                  <div className="flex items-center gap-2">
-                                    <div className={`w-5.5 h-5.5 rounded-md flex items-center justify-center shrink-0 ${item.iconBg}`}>
+                                  <div className="flex items-center gap-2.5">
+                                    <span className={`shrink-0 ${item.iconColor}`}>
                                       {item.icon}
-                                    </div>
-                                    <span className="text-[11.5px] font-medium text-[var(--foreground)]">{item.label}</span>
+                                    </span>
+                                    <span className="text-[12px] font-medium text-[var(--foreground)]">{item.label}</span>
                                   </div>
                                   <div className="flex items-center gap-1.5">
                                     {item.badge && (
@@ -403,36 +435,39 @@ export default function Header() {
                                         {item.badge}
                                       </span>
                                     )}
-                                    <FiChevronRight size={12} className="text-[var(--muted)] group-hover:text-[var(--foreground)] group-hover:translate-x-0.5 transition-all" />
+                                    <FiChevronRight size={13} className="text-[var(--muted)]/60 group-hover:text-[var(--foreground)] group-hover:translate-x-0.5 transition-all" />
                                   </div>
                                 </Link>
                               ))}
                             </div>
                           </div>
 
-                          {/* 5. ADMIN CONSOLE (Owner Special) */}
+                          {/* 5. ADMIN CONSOLE (Owner Special - Clean Row) */}
                           {user?.userType === "owner" && (
-                            <Link
-                              href="/owner-panal"
-                              onClick={() => setUserMenuOpen(false)}
-                              className="flex items-center justify-between px-3 py-2 rounded-xl bg-purple-500/5 hover:bg-purple-500/10 border border-purple-500/25 hover:border-purple-500/50 transition-all group"
-                            >
-                              <div className="flex items-center gap-2">
-                                <div className="w-6 h-6 rounded-md bg-purple-600 text-white flex items-center justify-center shadow-xs">
-                                  <FiZap size={12} />
-                                </div>
-                                <div className="text-left">
-                                  <div className="flex items-center gap-1.5">
-                                    <span className="text-xs font-semibold text-[var(--foreground)]">Admin Console</span>
-                                    <span className="text-[7.5px] font-mono uppercase font-bold text-purple-600 dark:text-purple-400 bg-purple-500/15 px-1 py-0.2 rounded border border-purple-500/20">
-                                      OWNER
-                                    </span>
+                            <>
+                              <div className="h-px bg-[var(--border)]/40 my-1" />
+                              <Link
+                                href="/owner-panal"
+                                onClick={() => setUserMenuOpen(false)}
+                                className="flex items-center justify-between px-2.5 py-2.5 rounded-xl hover:bg-purple-500/10 transition-all group"
+                              >
+                                <div className="flex items-center gap-2.5">
+                                  <span className="shrink-0 text-purple-600 dark:text-purple-400">
+                                    <FiZap size={16} />
+                                  </span>
+                                  <div className="text-left">
+                                    <div className="flex items-center gap-1.5">
+                                      <span className="text-xs font-semibold text-[var(--foreground)]">Admin Console</span>
+                                      <span className="text-[7.5px] font-mono uppercase font-bold text-purple-600 dark:text-purple-400 bg-purple-500/15 px-1 py-0.2 rounded border border-purple-500/20">
+                                        OWNER
+                                      </span>
+                                    </div>
+                                    <p className="text-[9.5px] text-[var(--muted)]">Manage products, users & API</p>
                                   </div>
-                                  <p className="text-[9.5px] text-[var(--muted)]">Manage products, users & API</p>
                                 </div>
-                              </div>
-                              <FiChevronRight size={12} className="text-[var(--muted)] group-hover:text-purple-500 group-hover:translate-x-0.5 transition-all" />
-                            </Link>
+                                <FiChevronRight size={13} className="text-[var(--muted)]/60 group-hover:text-purple-500 group-hover:translate-x-0.5 transition-all" />
+                              </Link>
+                            </>
                           )}
                         </>
                       ) : (
@@ -471,46 +506,46 @@ export default function Header() {
                             </div>
                           </div>
 
-                          {/* QUICK ACCESS (COMPACT PILLS) */}
-                          <div className="grid grid-cols-3 gap-1.5">
+                          {/* QUICK ACCESS (Sleek Segmented Bar) */}
+                          <div className="grid grid-cols-3 gap-1.5 p-1 rounded-xl bg-[var(--foreground)]/[0.03]">
                             {[
-                              { label: "Top-Up", href: "/games", icon: <FiShoppingBag size={13} />, bg: "bg-purple-500/5 hover:bg-purple-500/10 border-purple-500/20 text-purple-600 dark:text-purple-400" },
-                              { label: "Services", href: "/services", icon: <FiGrid size={13} />, bg: "bg-blue-500/5 hover:bg-blue-500/10 border-blue-500/20 text-blue-600 dark:text-blue-400" },
-                              { label: "Products", href: "/ourproducts", icon: <FiGlobe size={13} />, bg: "bg-emerald-500/5 hover:bg-emerald-500/10 border-emerald-500/20 text-emerald-600 dark:text-emerald-400" },
+                              { label: "Top-Up", href: "/games", icon: <FiShoppingBag size={12} /> },
+                              { label: "Services", href: "/services", icon: <FiGrid size={12} /> },
+                              { label: "Products", href: "/ourproducts", icon: <FiGlobe size={12} /> },
                             ].map((pill) => (
                               <Link
                                 key={pill.label}
                                 href={pill.href}
                                 onClick={() => setUserMenuOpen(false)}
-                                className={`flex items-center justify-center gap-1.5 py-1.5 px-2 rounded-lg border transition-all text-center group active:scale-95 ${pill.bg}`}
+                                className="flex items-center justify-center gap-1.5 py-1.5 px-2 rounded-lg text-[var(--foreground)] hover:bg-[var(--card)] hover:shadow-xs transition-all text-center group active:scale-95"
                               >
-                                <span className="group-hover:scale-105 transition-transform shrink-0">
+                                <span className="text-[var(--accent)] group-hover:scale-105 transition-transform shrink-0">
                                   {pill.icon}
                                 </span>
-                                <span className="text-[11px] font-semibold text-[var(--foreground)] truncate">
+                                <span className="text-[11px] font-semibold truncate">
                                   {pill.label}
                                 </span>
                               </Link>
                             ))}
                           </div>
 
-                          {/* EXPLORE / UTILITY LIST */}
-                          <div className="space-y-1.5">
-                            <p className="text-[10px] font-mono uppercase tracking-wider text-[var(--muted)]/80 px-1 font-semibold">
-                              Resources & Help
+                          {/* EXPLORE / UTILITY LIST (Clean Flat List) */}
+                          <div className="space-y-0.5">
+                            <p className="text-[9.5px] font-mono uppercase tracking-wider text-[var(--muted)]/70 px-2 py-0.5 font-semibold">
+                              Resources &amp; Help
                             </p>
-                            <div className="rounded-xl border border-[var(--border)] bg-[var(--card)]/40 overflow-hidden divide-y divide-[var(--border)]/60">
+                            <div className="space-y-0.5">
                               <Link
                                 href="/dashboard/support"
                                 onClick={() => setUserMenuOpen(false)}
-                                className="flex items-center justify-between px-3 py-2.5 hover:bg-[var(--card)] transition-colors group"
+                                className="flex items-center justify-between px-2.5 py-2 rounded-xl hover:bg-[var(--foreground)]/[0.04] active:bg-[var(--foreground)]/[0.07] transition-colors group"
                               >
                                 <div className="flex items-center gap-2.5">
-                                  <div className="w-6 h-6 rounded-lg bg-sky-500/10 text-sky-500 flex items-center justify-center shrink-0">
-                                    <FiMessageSquare size={13} />
-                                  </div>
+                                  <span className="shrink-0 text-sky-500">
+                                    <FiMessageSquare size={16} />
+                                  </span>
                                   <div>
-                                    <p className="text-[11.5px] font-semibold text-[var(--foreground)]">Support Desk</p>
+                                    <p className="text-[12px] font-medium text-[var(--foreground)]">Support Desk</p>
                                     <p className="text-[9.5px] text-[var(--muted)]">Get help 24/7 via live tickets</p>
                                   </div>
                                 </div>
@@ -518,25 +553,25 @@ export default function Header() {
                                   <span className="text-[8.5px] font-mono uppercase text-sky-500 bg-sky-500/10 px-1.5 py-0.5 rounded font-semibold">
                                     24/7
                                   </span>
-                                  <FiChevronRight size={13} className="text-[var(--muted)] group-hover:text-[var(--foreground)] group-hover:translate-x-0.5 transition-all" />
+                                  <FiChevronRight size={13} className="text-[var(--muted)]/60 group-hover:text-[var(--foreground)] group-hover:translate-x-0.5 transition-all" />
                                 </div>
                               </Link>
 
                               <Link
                                 href="/services"
                                 onClick={() => setUserMenuOpen(false)}
-                                className="flex items-center justify-between px-3 py-2.5 hover:bg-[var(--card)] transition-colors group"
+                                className="flex items-center justify-between px-2.5 py-2 rounded-xl hover:bg-[var(--foreground)]/[0.04] active:bg-[var(--foreground)]/[0.07] transition-colors group"
                               >
                                 <div className="flex items-center gap-2.5">
-                                  <div className="w-6 h-6 rounded-lg bg-amber-500/10 text-amber-500 flex items-center justify-center shrink-0">
-                                    <FiKey size={13} />
-                                  </div>
+                                  <span className="shrink-0 text-amber-500">
+                                    <FiKey size={16} />
+                                  </span>
                                   <div>
-                                    <p className="text-[11.5px] font-semibold text-[var(--foreground)]">Developer API</p>
+                                    <p className="text-[12px] font-medium text-[var(--foreground)]">Developer API</p>
                                     <p className="text-[9.5px] text-[var(--muted)]">Documentation & integration</p>
                                   </div>
                                 </div>
-                                <FiChevronRight size={13} className="text-[var(--muted)] group-hover:text-[var(--foreground)] group-hover:translate-x-0.5 transition-all" />
+                                <FiChevronRight size={13} className="text-[var(--muted)]/60 group-hover:text-[var(--foreground)] group-hover:translate-x-0.5 transition-all" />
                               </Link>
                             </div>
                           </div>

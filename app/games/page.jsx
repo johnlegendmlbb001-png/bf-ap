@@ -89,13 +89,21 @@ export default function GamesPage() {
       result = result.filter((g) => g.gameName.toLowerCase().includes(q));
     }
     if (hideOOS) {
-      result = result.filter((g) => !isOutOfStock(g.gameName));
+      result = result.filter((g) => !isOutOfStock(g.gameName) && g.gameAvailablity !== false);
     }
-    if (sort === "az") {
-      result.sort((a, b) => a.gameName.localeCompare(b.gameName));
-    } else if (sort === "za") {
-      result.sort((a, b) => b.gameName.localeCompare(a.gameName));
-    }
+
+    result.sort((a, b) => {
+      const aOOS = isOutOfStock(a.gameName) || a.gameAvailablity === false ? 1 : 0;
+      const bOOS = isOutOfStock(b.gameName) || b.gameAvailablity === false ? 1 : 0;
+      if (aOOS !== bOOS) return aOOS - bOOS; // In-stock first, out of stock below
+      if (sort === "az") {
+        return a.gameName.localeCompare(b.gameName);
+      } else if (sort === "za") {
+        return b.gameName.localeCompare(a.gameName);
+      }
+      return 0;
+    });
+
     return result;
   }, [searchQuery, hideOOS, sort, isOutOfStock]);
 

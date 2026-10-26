@@ -51,23 +51,49 @@ export default function GameCardGrid({ game, isOutOfStock, index = 0 }) {
               alt={game.gameName}
               fill
               sizes="(max-width: 640px) 33vw, (max-width: 1024px) 25vw, 16vw"
-              className={`object-cover group-hover:scale-105 transition-transform duration-300 ${disabled ? "grayscale opacity-70" : ""}`}
+              className={`object-cover group-hover:scale-105 transition-transform duration-300 ${disabled ? "grayscale opacity-50 contrast-75" : ""}`}
               onError={() => setImgError(true)}
             />
           ) : (
-            <div className="absolute inset-0 flex items-center justify-center bg-[var(--accent)]/5">
-              <span className="text-xl font-medium tracking-tight text-[var(--accent)] opacity-40">
-                {getFallbackLetter(game.gameName)}
-              </span>
+            <div className={`absolute inset-0 flex flex-col items-center justify-center bg-gradient-to-br from-[var(--card)] via-[var(--card)] to-[var(--accent)]/10 overflow-hidden ${disabled ? "grayscale opacity-60" : ""}`}>
+              {/* Subtle Gaming Vector Mesh Background */}
+              <svg
+                className="absolute inset-0 w-full h-full text-[var(--accent)]/10 pointer-events-none"
+                viewBox="0 0 100 100"
+                fill="none"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <circle cx="50" cy="50" r="38" stroke="currentColor" strokeWidth="1" strokeDasharray="3 3" />
+                <path d="M28 42H38M33 37V47M63 43A2.5 2.5 0 1 1 63 38A2.5 2.5 0 0 1 63 43ZM70 50A2.5 2.5 0 1 1 70 45A2.5 2.5 0 0 1 70 50Z" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+              </svg>
+              <div className="relative w-9 h-9 rounded-xl bg-[var(--accent)]/15 border border-[var(--accent)]/30 flex items-center justify-center shadow-xs">
+                <span className="text-sm font-black tracking-tight text-[var(--accent)]">
+                  {getFallbackLetter(game.gameName)}
+                </span>
+              </div>
             </div>
           )}
           
-          {/* Out of Stock Overlay */}
+          {/* Out of Stock Overlay with Premium SVG Badge */}
           {disabled && (
-            <div className="absolute inset-0 flex items-center justify-center bg-black/60 backdrop-blur-xs z-30">
-              <span className="px-1.5 py-0.5 rounded border border-white/20 bg-black/80 text-white text-[8.5px] sm:text-[9px] font-medium tracking-wide">
-                Sold Out
-              </span>
+            <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/65 backdrop-blur-[2px] z-30 p-1.5 transition-all">
+              <div className="flex items-center gap-1 px-2 py-0.5 rounded-full bg-black/85 border border-white/20 text-white shadow-lg backdrop-blur-md">
+                <svg
+                  className="w-2.5 h-2.5 text-rose-400 shrink-0"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2.5"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
+                  <circle cx="12" cy="12" r="10" />
+                  <line x1="4.93" y1="4.93" x2="19.07" y2="19.07" />
+                </svg>
+                <span className="text-[8px] sm:text-[9px] font-bold uppercase tracking-wider text-rose-100">
+                  Sold Out
+                </span>
+              </div>
             </div>
           )}
         </div>

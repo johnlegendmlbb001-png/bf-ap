@@ -100,6 +100,20 @@ export default function LandingPage() {
   const [selectedCategory, setSelectedCategory] = useState("all");
   const [loading, setLoading] = useState(true);
 
+  // Push out-of-stock games below in-stock games
+  const sortByAvailability = (gamesList: any[]) => {
+    const inStock: any[] = [];
+    const outOfStock: any[] = [];
+    for (const g of gamesList) {
+      if (g.gameAvailablity === false) {
+        outOfStock.push(g);
+      } else {
+        inStock.push(g);
+      }
+    }
+    return [...inStock, ...outOfStock];
+  };
+
   useEffect(() => {
     (async () => {
       try {
@@ -114,8 +128,8 @@ export default function LandingPage() {
         const remainder = all.filter(
           (g: any) => !priority.some((p: any) => p.gameSlug === g.gameSlug)
         );
-        const combined = [...priority, ...remainder];
-        setDisplayedGames(combined.slice(0, 12));
+        const sorted = sortByAvailability([...priority, ...remainder]);
+        setDisplayedGames(sorted.slice(0, 12));
       } catch {
       } finally {
         setLoading(false);
@@ -132,7 +146,8 @@ export default function LandingPage() {
       const remainder = allGames.filter(
         (g: any) => !priority.some((p: any) => p.gameSlug === g.gameSlug)
       );
-      setDisplayedGames([...priority, ...remainder].slice(0, 12));
+      const sorted = sortByAvailability([...priority, ...remainder]);
+      setDisplayedGames(sorted.slice(0, 12));
       return;
     }
 
@@ -158,7 +173,7 @@ export default function LandingPage() {
         );
       return true;
     });
-    setDisplayedGames(filtered.slice(0, 12));
+    setDisplayedGames(sortByAvailability(filtered).slice(0, 12));
   };
 
   return (

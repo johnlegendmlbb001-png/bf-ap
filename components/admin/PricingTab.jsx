@@ -336,7 +336,7 @@ export default function PricingTab({
   }, [gameOverrides, disabledKeys, disabledGameSlugs]);
 
   const visibleOverrides = useMemo(() => {
-    return gameOverrides.filter((o) => {
+    const list = gameOverrides.filter((o) => {
       const isDisabled = disabledKeys.has(`${o.gameSlug}_${o.itemSlug}`) || disabledGameSlugs.has(o.gameSlug);
       if (itemFilterStatus === "override" && !o.useOverride) return false;
       if (itemFilterStatus === "active" && isDisabled) return false;
@@ -352,6 +352,13 @@ export default function PricingTab({
       }
 
       return true;
+    });
+
+    // Sort: In-stock items first, disabled / out-of-stock items at the bottom
+    return list.sort((a, b) => {
+      const aDisabled = disabledKeys.has(`${a.gameSlug}_${a.itemSlug}`) || disabledGameSlugs.has(a.gameSlug) ? 1 : 0;
+      const bDisabled = disabledKeys.has(`${b.gameSlug}_${b.itemSlug}`) || disabledGameSlugs.has(b.gameSlug) ? 1 : 0;
+      return aDisabled - bDisabled;
     });
   }, [gameOverrides, itemFilterStatus, disabledKeys, disabledGameSlugs, itemSearchText, games]);
 
