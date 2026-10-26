@@ -126,21 +126,45 @@ export default function ReviewAndPaymentStep({
               </button>
             </div>
 
-            <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
-              <div>
-                <span className="text-[10px] text-[var(--muted)] block">{(isManual && !slug?.includes('bgmi')) ? "Order Note" : "Username"}</span>
-                <span className="text-xs font-semibold text-[var(--foreground)] truncate block">{reviewData.userName || "Player"}</span>
-              </div>
-              <div>
-                <span className="text-[10px] text-[var(--muted)] block">{fieldOneLabel}</span>
-                <span className="text-xs font-semibold text-[var(--foreground)] truncate block">{reviewData.playerId}</span>
-              </div>
-              {reviewData.zoneId && (
+            <div className="space-y-2.5">
+              {/* Top: User ID & Server ID */}
+              <div className="flex items-center gap-6 sm:gap-8">
                 <div>
-                  <span className="text-[10px] text-[var(--muted)] block">{fieldTwoLabel || "Secondary ID"}</span>
-                  <span className="text-xs font-semibold text-[var(--foreground)] truncate block">{reviewData.zoneId}</span>
+                  <span className="text-[10px] font-medium text-[var(--muted)] block uppercase tracking-wide">
+                    {fieldOneLabel}
+                  </span>
+                  <span className="text-xs sm:text-sm font-bold text-[var(--foreground)]">
+                    {reviewData.playerId}
+                  </span>
                 </div>
-              )}
+                {reviewData.zoneId && (
+                  <div>
+                    <span className="text-[10px] font-medium text-[var(--muted)] block uppercase tracking-wide">
+                      {fieldTwoLabel || "Server ID"}
+                    </span>
+                    <span className="text-xs sm:text-sm font-bold text-[var(--foreground)]">
+                      {reviewData.zoneId}
+                    </span>
+                  </div>
+                )}
+              </div>
+
+              {/* Below: Username in Highlighted Color */}
+              <div>
+                <span className="text-[10px] font-medium text-[var(--muted)] block uppercase tracking-wide">
+                  {(isManual && !slug?.includes('bgmi')) ? "Order Note" : "Username"}
+                </span>
+                <div className="flex items-center gap-2 mt-0.5">
+                  <span className="text-sm sm:text-base font-bold text-[var(--accent)] tracking-tight">
+                    {reviewData.userName || "Player"}
+                  </span>
+                  {reviewData.userName && reviewData.userName !== "Player" && (
+                    <span className="inline-flex items-center px-1.5 py-0.2 rounded text-[9px] font-bold bg-emerald-500/10 text-emerald-500 tracking-wide">
+                      VERIFIED
+                    </span>
+                  )}
+                </div>
+              </div>
             </div>
           </div>
 

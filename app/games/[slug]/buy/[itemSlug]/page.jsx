@@ -227,10 +227,10 @@ function BuyFlowContent() {
 
           {/* ================= HEADER & PROGRESS ================= */}
           <div className="mb-4 sm:mb-6 relative">
-            <div className="max-w-xs mx-auto">
+            <div className="max-w-[210px] sm:max-w-[230px] mx-auto">
               <div className="flex items-center justify-between relative">
                 {/* Connecting Line */}
-                <div className="absolute top-3 left-6 right-6 h-[1px] bg-[var(--border)] -z-0" />
+                <div className="absolute top-3 left-4 right-4 h-[1px] bg-[var(--border)] -z-0" />
 
                 {/* Steps */}
                 {[
@@ -267,117 +267,103 @@ function BuyFlowContent() {
             </div>
           </div>
 
-          <div className="flex flex-col md:flex-row gap-3 sm:gap-4 md:gap-5 items-start">
+          <div className="max-w-lg mx-auto w-full">
 
-            {/* ================= MAIN FORM STEPS ================= */}
-            <div className="w-full md:w-2/3 order-2 md:order-1">
-              <AnimatePresence mode="wait">
-                {showSuccess ? (
-                  <div
-                    key="success"
-                    className="bg-[var(--card)] border border-[var(--border)] p-8 rounded-xl text-center shadow-xs"
-                  >
-                    <div className="w-12 h-12 bg-emerald-500/10 text-emerald-500 rounded-full flex items-center justify-center mx-auto mb-3">
-                      <FiCheck size={22} />
-                    </div>
-                    <h2 className="text-base font-semibold text-[var(--foreground)] mb-1">Payment Successful</h2>
-                    <p className="text-xs text-[var(--muted)] max-w-sm mx-auto mb-6">
-                      Your order has been placed successfully and is being processed.
-                    </p>
-                    <button
-                      onClick={() => window.location.href = "/"}
-                      className="px-5 py-2.5 bg-[var(--accent)] text-white rounded-lg text-xs font-medium hover:opacity-90 transition-opacity"
-                    >
-                      Return to Home
-                    </button>
-                  </div>
-                ) : (
-                  step === 1 ? (
-                    <div
-                      key="step1"
-                      className="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5 sm:p-5 shadow-xs"
-                    >
-                      <ValidationStep
-                        game={gameWithOptions}
-                        playerId={playerId}
-                        setPlayerId={setPlayerId}
-                        zoneId={zoneId}
-                        setZoneId={setZoneId}
-                        onValidate={handleValidate}
-                        loading={loading}
-                        error={error}
-                        setError={setError}
-                      />
-                    </div>
-                  ) : (
-                    <div
-                      key="step2"
-                      className="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5 sm:p-5 shadow-xs"
-                    >
-                      {(step === 2 || step === 3) && reviewData && (
-                        <ReviewAndPaymentStep
-                          game={gameWithOptions}
-                          step={step}
-                          setStep={setStep}
-                          itemName={item?.itemName || fallbackName}
-                          itemImage={item?.itemImageId?.image || fallbackImage}
-                          price={price}
-                          discount={discount}
-                          totalPrice={totalPrice}
-                          userEmail={userEmail}
-                          userPhone={userPhone}
-                          reviewData={reviewData}
-                          walletBalance={walletBalance}
-                          userType={userDetails?.userType}
-                          paymentMethod={paymentMethod}
-                          setPaymentMethod={setPaymentMethod}
-                          onPaymentComplete={handlePayment}
-                          slug={slug}
-                          itemSlug={itemSlug}
-                        />
-                      )}
-                    </div>
-                  )
-                )}
-              </AnimatePresence>
-            </div>
-
-            {/* ================= COMPACT ITEM SUMMARY CARD ================= */}
+            {/* Selected Item Header */}
             {(item || fallbackName) && (
-              <div className="w-full md:w-1/3 order-1 md:order-2">
-                <div className="sticky top-20 bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 sm:p-3.5 shadow-2xs">
-                  <div className="flex items-center gap-3">
-                    <div className="relative w-10 h-10 sm:w-11 sm:h-11 rounded-lg overflow-hidden border border-[var(--border)] bg-[var(--background)] shrink-0">
-                      {(item?.itemImageId?.image || fallbackImage) && (
-                        <img
-                          src={item?.itemImageId?.image || fallbackImage || ""}
-                          alt={item?.itemName || fallbackName}
-                          className="object-cover w-full h-full"
-                        />
-                      )}
-                    </div>
+              <div className="flex items-center gap-3 pb-3.5 mb-5 border-b-2 border-[var(--border)]">
+                <div className="relative w-11 h-11 sm:w-12 sm:h-12 rounded-xl overflow-hidden border border-[var(--border)] bg-[var(--card)] shrink-0 shadow-2xs">
+                  {(item?.itemImageId?.image || fallbackImage) && (
+                    <img
+                      src={item?.itemImageId?.image || fallbackImage || ""}
+                      alt={item?.itemName || fallbackName}
+                      className="object-cover w-full h-full"
+                    />
+                  )}
+                </div>
 
-                    <div className="flex-1 min-w-0">
-                      <span className="text-[10px] font-medium text-[var(--muted)] block">Selected Item</span>
-                      <h4 className="font-semibold text-xs sm:text-sm text-[var(--foreground)] truncate">
-                        {item?.itemName || fallbackName}
-                      </h4>
-                    </div>
+                <div className="flex-1 min-w-0">
+                  <span className="text-[10px] font-medium text-[var(--muted)] block">Selected Item</span>
+                  <h4 className="font-bold text-sm sm:text-base text-[var(--foreground)] truncate">
+                    {item?.itemName || fallbackName}
+                  </h4>
+                </div>
 
-                    <div className="text-right shrink-0">
-                      <div className="text-sm sm:text-base font-bold text-[var(--foreground)] leading-none">
-                        {formatPrice(totalPrice)}
-                      </div>
-                      {discount > 0 && (
-                        <span className="text-[10px] text-[var(--muted)] line-through block mt-0.5">
-                          {formatPrice(price + discount)}
-                        </span>
-                      )}
-                    </div>
+                <div className="text-right shrink-0">
+                  <div className="text-sm sm:text-base font-bold text-[var(--foreground)] leading-none">
+                    {formatPrice(totalPrice)}
                   </div>
+                  {discount > 0 && (
+                    <span className="text-[10px] text-[var(--muted)] line-through block mt-0.5">
+                      {formatPrice(price + discount)}
+                    </span>
+                  )}
                 </div>
               </div>
             )}
+
+            {/* Form Steps */}
+            <AnimatePresence mode="wait">
+              {showSuccess ? (
+                <div
+                  key="success"
+                  className="p-4 sm:p-8 text-center"
+                >
+                  <div className="w-12 h-12 bg-emerald-500/10 text-emerald-500 rounded-full flex items-center justify-center mx-auto mb-3">
+                    <FiCheck size={22} />
+                  </div>
+                  <h2 className="text-base font-semibold text-[var(--foreground)] mb-1">Payment Successful</h2>
+                  <p className="text-xs text-[var(--muted)] max-w-sm mx-auto mb-6">
+                    Your order has been placed successfully and is being processed.
+                  </p>
+                  <button
+                    onClick={() => window.location.href = "/"}
+                    className="px-5 py-2.5 bg-[var(--accent)] text-white rounded-lg text-xs font-medium hover:opacity-90 transition-opacity"
+                  >
+                    Return to Home
+                  </button>
+                </div>
+              ) : step === 1 ? (
+                <div key="step1">
+                  <ValidationStep
+                    game={gameWithOptions}
+                    playerId={playerId}
+                    setPlayerId={setPlayerId}
+                    zoneId={zoneId}
+                    setZoneId={setZoneId}
+                    onValidate={handleValidate}
+                    loading={loading}
+                    error={error}
+                    setError={setError}
+                  />
+                </div>
+              ) : (
+                <div key="step2">
+                  {(step === 2 || step === 3) && reviewData && (
+                    <ReviewAndPaymentStep
+                      game={gameWithOptions}
+                      step={step}
+                      setStep={setStep}
+                      itemName={item?.itemName || fallbackName}
+                      itemImage={item?.itemImageId?.image || fallbackImage}
+                      price={price}
+                      discount={discount}
+                      totalPrice={totalPrice}
+                      userEmail={userEmail}
+                      userPhone={userPhone}
+                      reviewData={reviewData}
+                      walletBalance={walletBalance}
+                      userType={userDetails?.userType}
+                      paymentMethod={paymentMethod}
+                      setPaymentMethod={setPaymentMethod}
+                      onPaymentComplete={handlePayment}
+                      slug={slug}
+                      itemSlug={itemSlug}
+                    />
+                  )}
+                </div>
+              )}
+            </AnimatePresence>
 
           </div>
         </div>

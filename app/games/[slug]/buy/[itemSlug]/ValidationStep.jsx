@@ -21,10 +21,8 @@ export default function ValidationStep({
   return (
     <div className="space-y-4">
       {/* Header */}
-      <div className="flex items-center gap-2.5">
-        <div className="w-8 h-8 rounded-lg bg-[var(--accent)]/10 text-[var(--accent)] flex items-center justify-center shrink-0">
-          <FiUserCheck size={16} />
-        </div>
+      <div className="flex items-center gap-2">
+        <FiUserCheck size={18} className="text-[var(--accent)] shrink-0" />
         <h2 className="text-sm sm:text-base font-semibold text-[var(--foreground)]">
           Account Verification
         </h2>
@@ -55,7 +53,7 @@ export default function ValidationStep({
                 if (error && setError) setError("");
               }}
               placeholder={`Enter ${fieldOneLabel}`}
-              className={`w-full pl-9 pr-3 py-2 rounded-lg bg-[var(--background)] border text-xs sm:text-sm text-[var(--foreground)] placeholder:text-[var(--muted)] outline-none transition-colors
+              className={`w-full pl-9 pr-3.5 py-2.5 rounded-xl bg-[var(--card)] border text-xs sm:text-sm text-[var(--foreground)] placeholder:text-[var(--muted)] outline-none transition-colors
                 ${error ? "border-rose-500 focus:border-rose-500" : "border-[var(--border)] focus:border-[var(--accent)]"}
               `}
               disabled={loading}
@@ -85,7 +83,7 @@ export default function ValidationStep({
                       if (error && setError) setError("");
                     }}
                     disabled={loading}
-                    className="w-full pl-9 pr-8 py-2 rounded-lg bg-[var(--background)] border border-[var(--border)] text-xs sm:text-sm text-[var(--foreground)] focus:border-[var(--accent)] outline-none transition-colors appearance-none cursor-pointer"
+                    className="w-full pl-9 pr-8 py-2.5 rounded-xl bg-[var(--card)] border border-[var(--border)] text-xs sm:text-sm text-[var(--foreground)] focus:border-[var(--accent)] outline-none transition-colors appearance-none cursor-pointer"
                   >
                     <option value="" disabled>Select {fieldTwoLabel}</option>
                     {game.inputFieldTwoOptions.map((opt) => (
@@ -103,7 +101,7 @@ export default function ValidationStep({
                     if (error && setError) setError("");
                   }}
                   placeholder={`Enter ${fieldTwoLabel}`}
-                  className={`w-full pl-9 pr-3 py-2 rounded-lg bg-[var(--background)] border text-xs sm:text-sm text-[var(--foreground)] placeholder:text-[var(--muted)] outline-none transition-colors
+                  className={`w-full pl-9 pr-3.5 py-2.5 rounded-xl bg-[var(--card)] border text-xs sm:text-sm text-[var(--foreground)] placeholder:text-[var(--muted)] outline-none transition-colors
                     ${error ? "border-rose-500 focus:border-rose-500" : "border-[var(--border)] focus:border-[var(--accent)]"}
                   `}
                   disabled={loading}
@@ -115,14 +113,14 @@ export default function ValidationStep({
       </div>
 
       {/* Action Button */}
-      <div className="pt-1">
+      <div className="pt-2">
         <button
           onClick={onValidate}
           disabled={loading || !!error || !playerId || (fieldTwoLabel && !zoneId)}
-          className={`w-full h-10 rounded-lg text-xs sm:text-sm font-medium transition-opacity flex items-center justify-center gap-2
+          className={`w-full h-11 rounded-xl text-xs sm:text-sm font-semibold transition-all flex items-center justify-center gap-2
             ${loading || error || !playerId || (fieldTwoLabel && !zoneId)
-              ? "bg-[var(--card)] text-[var(--muted)] cursor-not-allowed border border-[var(--border)]"
-              : "bg-[var(--accent)] text-white hover:opacity-90 active:scale-[0.99]"
+              ? "bg-[var(--foreground)]/[0.07] text-[var(--muted)] cursor-not-allowed border-0"
+              : "bg-[var(--accent)] text-white hover:opacity-90 active:scale-[0.99] shadow-xs"
             }`}
         >
           {loading ? (
