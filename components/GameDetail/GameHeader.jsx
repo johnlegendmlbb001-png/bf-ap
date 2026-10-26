@@ -14,15 +14,17 @@ export default function GameHeader({ game }) {
   return (
     <div className="relative w-full mb-1">
       <div className="relative px-3 py-2 sm:px-3.5 sm:py-2.5 bg-[var(--card)]/80 backdrop-blur-xs border border-[var(--border)] rounded-xl shadow-2xs flex items-center justify-between gap-3 overflow-hidden">
-        {/* Subtle Square Vector Accent */}
+        {/* Subtle Curvy Fluid Vector Accent */}
         <svg
-          className="absolute right-0 top-0 bottom-0 h-full w-28 pointer-events-none text-[var(--accent)] opacity-[0.06]"
-          viewBox="0 0 100 60"
+          className="absolute right-0 top-0 bottom-0 h-full w-32 pointer-events-none text-[var(--accent)] opacity-[0.07]"
+          viewBox="0 0 120 60"
           fill="none"
           xmlns="http://www.w3.org/2000/svg"
         >
-          <rect x="50" y="10" width="40" height="40" rx="8" stroke="currentColor" strokeWidth="1" strokeDasharray="3 3" />
-          <rect x="62" y="18" width="28" height="28" rx="6" stroke="currentColor" strokeWidth="1.2" />
+          <path d="M20 60C45 35 75 20 120 8" stroke="currentColor" strokeWidth="1.2" strokeDasharray="3 3" />
+          <path d="M40 60C65 30 90 15 120 2" stroke="currentColor" strokeWidth="1.2" />
+          <circle cx="105" cy="30" r="22" stroke="currentColor" strokeWidth="1" strokeDasharray="2 2" />
+          <circle cx="105" cy="30" r="12" stroke="currentColor" strokeWidth="1" />
         </svg>
 
         {/* LEFT: Game Identity */}

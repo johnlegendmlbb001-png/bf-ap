@@ -45,61 +45,56 @@ export default function PackageSelector({
                   block: "center",
                 });
               }}
-              className={`relative group rounded-xl p-2.5 sm:p-3 cursor-pointer border transition-all duration-150 overflow-hidden active:scale-[0.98] flex flex-col justify-between min-h-[74px] sm:min-h-[78px] ${
+              className={`relative group rounded-none p-2.5 sm:p-3 cursor-pointer border transition-all duration-150 overflow-hidden active:scale-[0.98] flex flex-col justify-between min-h-[74px] sm:min-h-[78px] ${
                 isActive
                   ? "border-[var(--accent)] bg-[var(--accent)]/[0.05] shadow-xs ring-1 ring-[var(--accent)]"
                   : "border-[var(--border)] bg-[var(--card)] hover:border-[var(--muted)]/50 hover:bg-[var(--card)]/90"
               }`}
             >
-              {/* Subtle Modern Square Vector Art in Background */}
+              {/* Curvy Fluid Vector Wave Art in Background */}
               <svg
-                className={`absolute right-0 bottom-0 w-20 h-20 sm:w-24 sm:h-24 pointer-events-none transition-opacity duration-300 ${
+                className={`absolute right-0 bottom-0 w-28 h-20 pointer-events-none transition-opacity duration-300 overflow-hidden ${
                   isActive
-                    ? "text-[var(--accent)] opacity-20"
-                    : "text-[var(--foreground)] opacity-[0.035] group-hover:opacity-[0.07]"
+                    ? "text-[var(--accent)] opacity-25"
+                    : "text-[var(--foreground)] opacity-[0.05] group-hover:opacity-[0.1]"
                 }`}
-                viewBox="0 0 100 100"
+                viewBox="0 0 120 70"
                 fill="none"
                 xmlns="http://www.w3.org/2000/svg"
               >
-                <rect
-                  x="45"
-                  y="45"
-                  width="45"
-                  height="45"
-                  rx="8"
+                <defs>
+                  <linearGradient id={`curve-grad-${item.itemSlug || idx}`} x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stopColor="currentColor" stopOpacity="0.4" />
+                    <stop offset="100%" stopColor="currentColor" stopOpacity="0" />
+                  </linearGradient>
+                </defs>
+                <path
+                  d="M10 70C35 45 65 30 120 15"
                   stroke="currentColor"
-                  strokeWidth="1"
+                  strokeWidth="1.2"
                   strokeDasharray="3 3"
                 />
-                <rect
-                  x="58"
-                  y="58"
-                  width="36"
-                  height="36"
-                  rx="6"
+                <path
+                  d="M30 70C55 40 85 22 120 2"
                   stroke="currentColor"
                   strokeWidth="1.2"
                 />
-                <rect
-                  x="70"
-                  y="70"
-                  width="26"
-                  height="26"
-                  rx="4"
-                  fill="currentColor"
-                  fillOpacity="0.08"
+                <path
+                  d="M0 50C40 50 75 15 120 28"
                   stroke="currentColor"
                   strokeWidth="1"
+                  opacity="0.6"
                 />
-                <circle cx="85" cy="85" r="2.5" fill="currentColor" />
+                <circle cx="105" cy="35" r="28" stroke="currentColor" strokeWidth="1" strokeDasharray="2 2" />
+                <circle cx="105" cy="35" r="16" stroke="currentColor" strokeWidth="1" />
+                <circle cx="105" cy="35" r="8" fill={`url(#curve-grad-${item.itemSlug || idx})`} />
               </svg>
 
-              {/* Top Row: Square Icon + Item Name + Active Check Badge */}
+              {/* Top Row: Icon + Item Name + Active Check Badge */}
               <div className="relative z-10 flex items-center gap-2 mb-1.5">
-                {/* Square Icon Container */}
+                {/* Icon Container */}
                 <div
-                  className={`relative w-8 h-8 rounded-lg overflow-hidden shrink-0 transition-all flex items-center justify-center ${
+                  className={`relative w-8 h-8 rounded-none overflow-hidden shrink-0 transition-all flex items-center justify-center ${
                     isActive
                       ? "bg-[var(--accent)]/15 border border-[var(--accent)]/30 ring-1 ring-[var(--accent)]/20"
                       : "bg-[var(--background)]/80 border border-[var(--border)]/70 group-hover:border-[var(--border)]"
@@ -127,7 +122,7 @@ export default function PackageSelector({
 
                 {/* Modern Active Check Badge */}
                 {isActive && (
-                  <div className="w-4 h-4 rounded-full bg-[var(--accent)] text-white flex items-center justify-center shrink-0 shadow-2xs">
+                  <div className="w-4 h-4 rounded-none bg-[var(--accent)] text-white flex items-center justify-center shrink-0 shadow-2xs">
                     <FiCheck size={10} strokeWidth={3} />
                   </div>
                 )}
@@ -135,8 +130,8 @@ export default function PackageSelector({
 
               {/* Out of Stock Overlay */}
               {item.itemAvailablity === false && (
-                <div className="absolute inset-0 flex items-center justify-center bg-black/60 backdrop-blur-xs z-30 pointer-events-none">
-                  <span className="bg-rose-500 text-white text-[8px] font-medium px-1.5 py-0.5 rounded tracking-wide">
+                <div className="absolute inset-0 flex items-center justify-center bg-black/60 backdrop-blur-xs z-30 pointer-events-none rounded-none">
+                  <span className="bg-rose-500 text-white text-[8px] font-medium px-1.5 py-0.5 rounded-none tracking-wide">
                     Out of Stock
                   </span>
                 </div>
@@ -164,7 +159,7 @@ export default function PackageSelector({
                 </div>
 
                 {discount > 0 && (
-                  <span className="px-1.5 py-0.5 rounded bg-rose-500/10 text-rose-500 text-[9px] font-bold tracking-tight shrink-0 leading-none">
+                  <span className="px-1.5 py-0.5 rounded-none bg-rose-500/10 text-rose-500 text-[9px] font-bold tracking-tight shrink-0 leading-none">
                     -{discount}%
                   </span>
                 )}
