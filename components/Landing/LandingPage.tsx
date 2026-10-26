@@ -131,7 +131,7 @@ export default function LandingPage() {
   useEffect(() => {
     (async () => {
       try {
-        const res = await fetch("/api/games");
+        const res = await fetch("/api/games", { cache: "no-store" });
         const json = await res.json();
         const all = json?.data?.games || [];
         setAllGames(all);

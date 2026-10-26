@@ -1,4 +1,8 @@
 import { NextResponse } from "next/server";
+import { connectDB } from "@/lib/mongodb";
+import AppSettings from "@/models/AppSettings";
+
+export const dynamic = "force-dynamic";
 
 /* ================= IMAGES ================= */
 const MLBB_MAIN_IMAGE = "/game-assets/mlbbindia.jpg";
@@ -41,11 +45,16 @@ const MEMBERSHIPS = [
 /* ================= API ================= */
 export async function GET() {
   try {
+    await connectDB();
+    const appSettings = await AppSettings.findOne({}).lean();
+    const disabledGamesSet = new Set(appSettings?.disabledGames || []);
+
     const response = await fetch("https://game-off-ten.vercel.app/api/v1/game", {
       method: "GET",
       headers: {
         "x-api-key": process.env.API_SECRET_KEY!,
       },
+      cache: "no-store",
     });
 
     const data = await response.json();
@@ -131,6 +140,10 @@ export async function GET() {
         };
       }
 
+
+      if (disabledGamesSet.has(updatedGame.gameSlug)) {
+        updatedGame.gameAvailablity = false;
+      }
 
       return updatedGame;
     };
@@ -269,7 +282,7 @@ export async function GET() {
       },
     }, {
       headers: {
-        'Cache-Control': 'public, s-maxage=1800, stale-while-revalidate=59'
+        'Cache-Control': 'no-store, no-cache, must-revalidate'
       }
     });
   } catch (error) {
@@ -283,7 +296,7 @@ export async function GET() {
       {
         status: 500,
         headers: {
-          'Cache-Control': 'public, s-maxage=1800, stale-while-revalidate=59'
+          'Cache-Control': 'no-store, no-cache, must-revalidate'
         }
       }
     );
