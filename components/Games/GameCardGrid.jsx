@@ -101,7 +101,7 @@ export default function GameCardGrid({ game, isOutOfStock, index = 0 }) {
         {/* Bottom Title Container */}
         <div className="pt-1 sm:pt-1.5 px-0.5">
           <h3
-            className={`text-[11px] sm:text-xs font-medium leading-tight line-clamp-1 sm:line-clamp-2 transition-colors ${
+            className={`text-[11px] sm:text-xs font-medium leading-tight break-words transition-colors ${
               disabled ? "text-[var(--muted)]" : "text-[var(--foreground)] group-hover:text-[var(--accent)]"
             }`}
             title={game.gameName}

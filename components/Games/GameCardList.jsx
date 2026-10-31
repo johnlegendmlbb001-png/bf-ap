@@ -98,7 +98,7 @@ export default function GameCardList({ game, isOutOfStock, index = 0 }) {
           {/* Right Content Container */}
           <div className="flex-1 min-w-0 flex flex-col justify-center">
             <div className="min-w-0 w-full pr-2">
-              <h3 className={`text-sm sm:text-[15px] font-medium tracking-tight leading-snug line-clamp-2 transition-colors mb-1.5
+              <h3 className={`text-sm sm:text-[15px] font-medium tracking-tight leading-snug break-words transition-colors mb-1.5
                 ${disabled ? "text-[var(--muted)]" : "text-[var(--foreground)] group-hover:text-[var(--accent)]"}`}
                 title={game.gameName}
               >
