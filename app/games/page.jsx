@@ -10,6 +10,7 @@ import GameList from "@/components/Games/GameList";
 import FilterModal from "@/components/Games/FilterModal";
 import ServiceGridSection from "@/components/Games/ServiceGridSection";
 import apiClient from "@/utils/apiClient";
+import { MLBB_SPECIAL_SLUGS } from "@/config/games";
 import Spinner from "@/components/UI/Spinner";
 import EmptyState from "@/components/UI/EmptyState";
 
@@ -108,11 +109,7 @@ export default function GamesPage() {
     return result;
   }, [searchQuery, hideOOS, sort, isOutOfStock]);
 
-  const MLBB_SPECIAL_SLUGS = useMemo(() => [
-    "mobile-legends114",
-    "mlbb-double332",
-    "weeklymonthly-bundle646",
-  ], []);
+  // MLBB_SPECIAL_SLUGS imported from @/config/games
 
   const isMlbbGame = useCallback((game) => {
     const slug = game?.gameSlug?.toLowerCase() || "";

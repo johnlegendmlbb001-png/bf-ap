@@ -17,13 +17,9 @@ import HowItWorks from "./HowItWorks";
 import IntegrationShowcase from "./IntegrationShowcase";
 import HolographicController from "./HolographicController";
 import LandingFAQ from "./LandingFAQ";
+import { MLBB_SPECIAL_SLUGS } from "@/config/games";
 
-/* --- Priority MLBB India Special slugs --- */
-const MLBB_SPECIAL_SLUGS = [
-  "mobile-legends114",
-  "mlbb-double332",
-  "weeklymonthly-bundle646",
-];
+/* --- Priority MLBB India Special slugs imported from @/config/games --- */
 
 /* --- Priority games for top shelf --- */
 const PRIORITY_SLUGS = [

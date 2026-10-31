@@ -1,9 +1,9 @@
 /**
  * Game Configuration
- * Individual game slugs, whitelists, and collections
+ * Individual game slugs, whitelists, regional restrictions, and collections
  *
  * Usage:
- *   import { GAME_SLUGS } from "@/config/games";
+ *   import { GAME_SLUGS, RESTRICTED_SLUGS, RESTRICTED_REGIONS } from "@/config/games";
  *   const slug = GAME_SLUGS.MLBB;
  *
  * Or import individual slugs directly:
@@ -44,6 +44,8 @@ export const GAME_SLUGS = {
   ASPHALT_9: "asphalt9877",
   BGMI: "bgmi226",
   ROBLOX: "roblox7",
+  FREE_FIRE: "free-fire128",
+  POINT_BLANK: "point-blank199",
 } as const;
 
 export type GameSlugKey = keyof typeof GAME_SLUGS;
@@ -79,6 +81,8 @@ export const {
   ASPHALT_9,
   BGMI,
   ROBLOX,
+  FREE_FIRE,
+  POINT_BLANK,
 } = GAME_SLUGS;
 
 // Convenient aliases
@@ -132,6 +136,26 @@ export const MLBB_VARIANT_SLUGS: string[] = [
   GAME_SLUGS.SGMY_MLBB,
   GAME_SLUGS.MLBB_LEGENDS_270,
   GAME_SLUGS.MLBB_WEEKLY_BUNDLE,
+];
+
+// ⚡ Region restriction check slugs & regions
+export const RESTRICTED_SLUGS: string[] = [
+  GAME_SLUGS.MLBB,
+  GAME_SLUGS.MLBB_DOUBLE,
+  GAME_SLUGS.MLBB_WEEKLY_BUNDLE,
+];
+
+export const REGION_RESTRICTED_SLUGS = RESTRICTED_SLUGS;
+export const MLBB_SPECIAL_SLUGS = RESTRICTED_SLUGS;
+
+export const RESTRICTED_REGIONS: string[] = [
+  "INDO",
+  "ID",
+  "PH",
+  "SG",
+  "RU",
+  "MY",
+  "MM",
 ];
 
 export default GAME_SLUGS;

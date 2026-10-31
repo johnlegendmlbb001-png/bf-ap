@@ -13,6 +13,7 @@ import { saveVerifiedPlayer } from "@/utils/storage/verifiedPlayerStorage";
 import { formatPrice } from "@/utils/currency";
 import { useAuthStore } from "@/store/useAuthStore";
 import apiClient from "@/utils/apiClient";
+import { RESTRICTED_SLUGS, RESTRICTED_REGIONS } from "@/config/games";
 
 function BuyFlowContent() {
   const { slug, itemSlug } = useParams();
@@ -160,12 +161,10 @@ function BuyFlowContent() {
 
       if (isValid) {
         // Filter restricted regions for SPECIFIC MLBB slugs
-        const restrictedSlugs = ["mobile-legends114", "mlbb-double332", "weeklymonthly-bundle646"];
-        if (restrictedSlugs.includes(slug)) {
-          const restrictedRegions = ["INDO", "ID", "PH", "SG", "RU", "MY", "MM"];
+        if (RESTRICTED_SLUGS.includes(slug)) {
           const playerRegion = region.toUpperCase();
 
-          if (restrictedRegions.includes(playerRegion)) {
+          if (RESTRICTED_REGIONS.includes(playerRegion)) {
             setError(`Sorry, we don't support orders from ${playerRegion} region for this item.`);
             setLoading(false);
             return;

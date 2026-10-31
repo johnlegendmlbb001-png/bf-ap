@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { validateApiKey } from "@/lib/apiKeyAuth";
+import { RESTRICTED_SLUGS, RESTRICTED_REGIONS } from "@/config/games";
 
 export async function POST(req) {
     try {
@@ -69,12 +70,10 @@ export async function POST(req) {
 
         if (isValid) {
             // ⚡ REGION RESTRICTION CHECK (Only for specific MLBB slugs)
-            const restrictedSlugs = ["mobile-legends114", "mlbb-double332", "weeklymonthly-bundle646"];
-            if (restrictedSlugs.includes(gameSlug)) {
+            if (RESTRICTED_SLUGS.includes(gameSlug)) {
                 const playerRegion = region.toUpperCase();
-                const restrictedRegions = ["INDO", "ID", "PH", "SG", "RU", "MY", "MM"];
 
-                if (restrictedRegions.includes(playerRegion)) {
+                if (RESTRICTED_REGIONS.includes(playerRegion)) {
                     return NextResponse.json({
                         success: false,
                         message: `Validation failed: Orders from ${playerRegion} region are not allowed for this product.`
