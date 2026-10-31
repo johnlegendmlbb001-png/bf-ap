@@ -7,6 +7,7 @@ import {
   MLBB_SMALL_IMAGE,
   MLBB_DOUBLE_IMAGE,
   MLBB_MY_IMAGE,
+  SG_MY_IMAGE,
   MLBB_RUSSIA_IMAGE,
   MLBB_INDO_IMAGE,
   HOK_IMAGE,
@@ -99,14 +100,20 @@ export async function GET() {
         };
       }
       if (
-        updatedGame.gameName === "SG/MY Mlbb" ||
         updatedGame.gameSlug === GAME_SLUGS.SGMY_MLBB ||
-        updatedGame.gameSlug === GAME_SLUGS.MLBB_SGMY_ALT
+        (updatedGame.gameName === "SG/MY Mlbb" && updatedGame.gameSlug !== GAME_SLUGS.MLBB_SGMY_ALT)
       ) {
         updatedGame.gameName = "MLBB All Region";
         updatedGame.gameImageId = {
           ...updatedGame.gameImageId,
           image: MLBB_MY_IMAGE,
+        };
+      }
+      if (updatedGame.gameSlug === GAME_SLUGS.MLBB_SGMY_ALT) {
+        updatedGame.gameName = "MLBB SG/MY";
+        updatedGame.gameImageId = {
+          ...updatedGame.gameImageId,
+          image: SG_MY_IMAGE,
         };
       }
       if (updatedGame.gameName === "MLBB RUSSIA" || updatedGame.gameSlug === GAME_SLUGS.MLBB_RUSSIA) {

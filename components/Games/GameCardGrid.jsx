@@ -22,6 +22,9 @@ export default function GameCardGrid({ game, isOutOfStock, index = 0 }) {
     if (lower.includes("all region")) {
       return { text: "All Region", badge: "bg-blue-600/90 text-white" };
     }
+    if (lower.includes("sg/my") || lower.includes("singapore")) {
+      return { text: "SG/MY", badge: "bg-purple-600/90 text-white" };
+    }
     if (lower.includes("double") || lower.includes("india") || lower === "mobile legends" || lower.includes("indian")) {
       return { text: "Indian", badge: "bg-emerald-600/90 text-white" }; 
     }
