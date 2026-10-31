@@ -10,7 +10,11 @@ import GameList from "@/components/Games/GameList";
 import FilterModal from "@/components/Games/FilterModal";
 import ServiceGridSection from "@/components/Games/ServiceGridSection";
 import apiClient from "@/utils/apiClient";
-import { MLBB_SPECIAL_SLUGS, MLBB_SPECIAL_SECTION_SLUGS } from "@/config/games";
+import {
+  MLBB_SPECIAL_SLUGS,
+  MLBB_SPECIAL_SECTION_SLUGS,
+  MLBB_PHILIPPINES_SECTION_SLUGS,
+} from "@/config/games";
 import Spinner from "@/components/UI/Spinner";
 import EmptyState from "@/components/UI/EmptyState";
 import GamesCatalogSkeleton from "@/components/Skeleton/GamesCatalogSkeleton";
@@ -138,12 +142,20 @@ export default function GamesPage() {
     return processList(list);
   }, [games, processList]);
 
+  const mlbbPhilippinesGames = useMemo(() => {
+    const list = MLBB_PHILIPPINES_SECTION_SLUGS
+      .map((slug) => games.find((g) => g.gameSlug === slug))
+      .filter(Boolean);
+    return processList(list);
+  }, [games, processList]);
+
   const otherMlbbGames = useMemo(() => {
     const list = games.filter(
       (g) =>
         isMlbbGame(g) &&
         !MLBB_SPECIAL_SLUGS.includes(g.gameSlug) &&
-        !MLBB_SPECIAL_SECTION_SLUGS.includes(g.gameSlug)
+        !MLBB_SPECIAL_SECTION_SLUGS.includes(g.gameSlug) &&
+        !MLBB_PHILIPPINES_SECTION_SLUGS.includes(g.gameSlug)
     );
     return processList(list);
   }, [games, isMlbbGame, processList]);
@@ -156,15 +168,22 @@ export default function GamesPage() {
       activeTab === "others"
         ? !isMlbbGame(g)
         : !MLBB_SPECIAL_SLUGS.includes(g.gameSlug) &&
-          !MLBB_SPECIAL_SECTION_SLUGS.includes(g.gameSlug)
+          !MLBB_SPECIAL_SECTION_SLUGS.includes(g.gameSlug) &&
+          !MLBB_PHILIPPINES_SECTION_SLUGS.includes(g.gameSlug)
     );
   }, [processedGames, activeTab, isMlbbGame]);
 
   const isEmpty =
     activeTab === "all"
-      ? mlbbIndiaSpecialGames.length === 0 && mlbbSpecialGames.length === 0 && remainingGames.length === 0
+      ? mlbbIndiaSpecialGames.length === 0 &&
+        mlbbSpecialGames.length === 0 &&
+        mlbbPhilippinesGames.length === 0 &&
+        remainingGames.length === 0
       : activeTab === "mlbb"
-      ? mlbbIndiaSpecialGames.length === 0 && mlbbSpecialGames.length === 0 && otherMlbbGames.length === 0
+      ? mlbbIndiaSpecialGames.length === 0 &&
+        mlbbSpecialGames.length === 0 &&
+        mlbbPhilippinesGames.length === 0 &&
+        otherMlbbGames.length === 0
       : remainingGames.length === 0;
 
   /* ================= HANDLERS ================= */
@@ -311,6 +330,22 @@ export default function GamesPage() {
                     {viewMode === "grid"
                       ? <GameGrid games={mlbbSpecialGames} isOutOfStock={isOutOfStock} />
                       : <GameList games={mlbbSpecialGames} isOutOfStock={isOutOfStock} />
+                    }
+                  </div>
+                )}
+
+                {/* 3. MLBB PHILIPPINES */}
+                {(activeTab === "all" || activeTab === "mlbb") && mlbbPhilippinesGames.length > 0 && (
+                  <div>
+                    <SectionHeader
+                      title="MLBB Philippines"
+                      icon={Globe2}
+                      iconColor="text-amber-500 fill-amber-500/20"
+                      count={mlbbPhilippinesGames.length}
+                    />
+                    {viewMode === "grid"
+                      ? <GameGrid games={mlbbPhilippinesGames} isOutOfStock={isOutOfStock} />
+                      : <GameList games={mlbbPhilippinesGames} isOutOfStock={isOutOfStock} />
                     }
                   </div>
                 )}

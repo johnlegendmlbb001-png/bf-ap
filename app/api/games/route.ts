@@ -68,11 +68,6 @@ export async function GET() {
     const normalizeGame = (game: any) => {
       let updatedGame = { ...game };
 
-      // Rename MLBB SMALL/PHP → MLBB SMALL
-      if (updatedGame.gameName === "MLBB SMALL/PHP") {
-        updatedGame.gameName = "MLBB SMALL";
-      }
-
       // Fix wrong publisher spelling
       if (updatedGame.gameFrom === "Moneyton") {
         updatedGame.gameFrom = "Moonton";

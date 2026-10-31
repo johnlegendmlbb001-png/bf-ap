@@ -140,13 +140,17 @@ export const RESTRICTED_SLUGS: string[] = [
 export const REGION_RESTRICTED_SLUGS = RESTRICTED_SLUGS;
 export const MLBB_SPECIAL_SLUGS = RESTRICTED_SLUGS;
 
-// 🌟 MLBB Special section slugs
+// 🌟 MLBB Special section slugs (Top regional: All Region, Indo, SG/MY)
 export const MLBB_SPECIAL_SECTION_SLUGS: string[] = [
-  GAME_SLUGS.MLBB_SGMY_ALT, // "mlbbsgmy885"
-  GAME_SLUGS.MLBB_PH_ALT, // "mlbbph643"
-  GAME_SLUGS.MLBB_ID, // "mlbbid35"
   GAME_SLUGS.SGMY_MLBB, // "sgmy-mlbb893"
-  GAME_SLUGS.MLBB_EXCLUSIVE, // "mlbbglobal202"
+  GAME_SLUGS.MLBB_ID, // "mlbbid35"
+  GAME_SLUGS.MLBB_SGMY_ALT, // "mlbbsgmy885"
+];
+
+// 🌟 MLBB Philippines section slugs (All 3 Philippines games in one section)
+export const MLBB_PHILIPPINES_SECTION_SLUGS: string[] = [
+  GAME_SLUGS.MLBB_EXCLUSIVE, // "mobile-legends-exclusive952"
+  GAME_SLUGS.MLBB_PH_ALT, // "mlbbph643"
   GAME_SLUGS.MLBB_PH, // "mobile-legends-philippines888"
 ];
 
