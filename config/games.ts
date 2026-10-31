@@ -146,7 +146,7 @@ export const MLBB_SPECIAL_SECTION_SLUGS: string[] = [
   GAME_SLUGS.MLBB_PH_ALT, // "mlbbph643"
   GAME_SLUGS.MLBB_ID, // "mlbbid35"
   GAME_SLUGS.SGMY_MLBB, // "sgmy-mlbb893"
-  GAME_SLUGS.MLBB_GLOBAL, // "mlbbglobal202"
+  GAME_SLUGS.MLBB_EXCLUSIVE, // "mlbbglobal202"
   GAME_SLUGS.MLBB_PH, // "mobile-legends-philippines888"
 ];
 
