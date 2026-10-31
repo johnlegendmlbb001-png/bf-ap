@@ -99,20 +99,28 @@ export async function GET() {
           image: MLBB_DOUBLE_IMAGE,
         };
       }
-      if (updatedGame.gameName === "SG/MY Mlbb") {
+      if (
+        updatedGame.gameName === "SG/MY Mlbb" ||
+        updatedGame.gameSlug === GAME_SLUGS.SGMY_MLBB ||
+        updatedGame.gameSlug === GAME_SLUGS.MLBB_SGMY_ALT
+      ) {
         updatedGame.gameName = "MLBB All Region";
         updatedGame.gameImageId = {
           ...updatedGame.gameImageId,
           image: MLBB_MY_IMAGE,
         };
       }
-      if (updatedGame.gameName === "MLBB RUSSIA") {
+      if (updatedGame.gameName === "MLBB RUSSIA" || updatedGame.gameSlug === GAME_SLUGS.MLBB_RUSSIA) {
         updatedGame.gameImageId = {
           ...updatedGame.gameImageId,
           image: MLBB_RUSSIA_IMAGE,
         };
       }
-      if (updatedGame.gameName === "MLBB INDO") {
+      if (
+        updatedGame.gameName === "MLBB INDO" ||
+        updatedGame.gameSlug === GAME_SLUGS.MLBB_ID ||
+        updatedGame.gameSlug === GAME_SLUGS.MLBB_INDO
+      ) {
         updatedGame.gameName = "MLBB INDONESIA";
         updatedGame.gameImageId = {
           ...updatedGame.gameImageId,
@@ -191,12 +199,10 @@ export async function GET() {
         // g.gameSlug.includes("mlbb") ||
         g.gameName?.toLowerCase().includes(GAME_SLUGS.MLBB_EXCLUSIVE) ||
         g.gameSlug?.toLowerCase().includes(GAME_SLUGS.SGMY_MLBB) ||
-
-                g.gameSlug?.toLowerCase().includes(GAME_SLUGS.MLBB_LEGENDS_270) ||
-
+        g.gameSlug?.toLowerCase().includes(GAME_SLUGS.MLBB_SGMY_ALT) ||
+        g.gameSlug?.toLowerCase().includes(GAME_SLUGS.MLBB_ID) ||
+        g.gameSlug?.toLowerCase().includes(GAME_SLUGS.MLBB_LEGENDS_270) ||
         g.gameSlug.toLowerCase().includes("weeklymonthly-bundle")
-
-
     );
 
     // Available only

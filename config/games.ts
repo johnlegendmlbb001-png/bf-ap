@@ -23,7 +23,9 @@ export const GAME_SLUGS = {
   MLBB_EXCLUSIVE: "mobile-legends-exclusive952",
   MLBB_PH: "mobile-legends-philippines888",
   MLBB_PH_ALT: "mlbbph643",
-  MLBB_VALUE_PASS: "value-pass-ml838",
+  MLBB_ID: "mlbbid35",
+  MLBB_SGMY_ALT: "mlbbsgmy885",
+  // MLBB_VALUE_PASS: "value-pass-ml838",
   MLBB_WEEKLY_BUNDLE: "weeklymonthly-bundle646",
   MLBB_LEGENDS_270: "legends270",
 
@@ -63,7 +65,9 @@ export const {
   MLBB_EXCLUSIVE,
   MLBB_PH,
   MLBB_PH_ALT,
-  MLBB_VALUE_PASS,
+  MLBB_ID,
+  MLBB_SGMY_ALT,
+  // MLBB_VALUE_PASS,
 
   MLBB_WEEKLY_BUNDLE,
   MLBB_LEGENDS_270,
@@ -88,6 +92,8 @@ export const {
 export const MOBILE_LEGENDS = MLBB;
 export const HOK = HONOR_OF_KINGS;
 export const WEEKLY_MONTHLY_BUNDLE = MLBB_WEEKLY_BUNDLE;
+export const MLBB_INDO_ALT = MLBB_ID;
+export const MLBB_SGMY = MLBB_SGMY_ALT;
 
 // Canonical Item Slugs
 export const ITEM_SLUGS = {
@@ -125,9 +131,11 @@ export const ALLOWED_SLUGS: string[] = [
   GAME_SLUGS.MLBB_EXCLUSIVE,
   GAME_SLUGS.BGMI,
   GAME_SLUGS.MLBB_PH,
-  GAME_SLUGS.MLBB_VALUE_PASS,
+  // GAME_SLUGS.MLBB_VALUE_PASS,
   GAME_SLUGS.ROBLOX,
   GAME_SLUGS.MLBB_PH_ALT,
+  GAME_SLUGS.MLBB_ID,
+  GAME_SLUGS.MLBB_SGMY_ALT,
  
 ];
 
