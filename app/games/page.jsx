@@ -3,14 +3,14 @@
 import { useEffect, useMemo, useState, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { FiX } from "react-icons/fi";
-import { Flame, Gamepad2, Globe2, Tv2, Crown, Search, SlidersHorizontal } from "lucide-react";
+import { Flame, Gamepad2, Globe2, Tv2, Crown, Search, SlidersHorizontal, Sparkles } from "lucide-react";
 
 import GameGrid from "@/components/Games/GameGrid";
 import GameList from "@/components/Games/GameList";
 import FilterModal from "@/components/Games/FilterModal";
 import ServiceGridSection from "@/components/Games/ServiceGridSection";
 import apiClient from "@/utils/apiClient";
-import { MLBB_SPECIAL_SLUGS } from "@/config/games";
+import { MLBB_SPECIAL_SLUGS, MLBB_SPECIAL_SECTION_SLUGS } from "@/config/games";
 import Spinner from "@/components/UI/Spinner";
 import EmptyState from "@/components/UI/EmptyState";
 
@@ -128,24 +128,43 @@ export default function GamesPage() {
       .map((slug) => games.find((g) => g.gameSlug === slug))
       .filter(Boolean);
     return processList(list);
-  }, [games, MLBB_SPECIAL_SLUGS, processList]);
+  }, [games, processList]);
+
+  const mlbbSpecialGames = useMemo(() => {
+    const list = MLBB_SPECIAL_SECTION_SLUGS
+      .map((slug) => games.find((g) => g.gameSlug === slug))
+      .filter(Boolean);
+    return processList(list);
+  }, [games, processList]);
 
   const otherMlbbGames = useMemo(() => {
     const list = games.filter(
-      (g) => isMlbbGame(g) && !MLBB_SPECIAL_SLUGS.includes(g.gameSlug)
+      (g) =>
+        isMlbbGame(g) &&
+        !MLBB_SPECIAL_SLUGS.includes(g.gameSlug) &&
+        !MLBB_SPECIAL_SECTION_SLUGS.includes(g.gameSlug)
     );
     return processList(list);
-  }, [games, isMlbbGame, MLBB_SPECIAL_SLUGS, processList]);
+  }, [games, isMlbbGame, processList]);
 
   const processedGames = useMemo(() => processList(games), [games, processList]);
   const processedFeaturedGames = useMemo(() => processList(featuredGames), [featuredGames, processList]);
 
+  const remainingGames = useMemo(() => {
+    return processedGames.filter((g) =>
+      activeTab === "others"
+        ? !isMlbbGame(g)
+        : !MLBB_SPECIAL_SLUGS.includes(g.gameSlug) &&
+          !MLBB_SPECIAL_SECTION_SLUGS.includes(g.gameSlug)
+    );
+  }, [processedGames, activeTab, isMlbbGame]);
+
   const isEmpty =
     activeTab === "all"
-      ? mlbbIndiaSpecialGames.length === 0 && processedGames.length === 0
+      ? mlbbIndiaSpecialGames.length === 0 && mlbbSpecialGames.length === 0 && remainingGames.length === 0
       : activeTab === "mlbb"
-      ? mlbbIndiaSpecialGames.length === 0 && otherMlbbGames.length === 0
-      : processedGames.filter((g) => !isMlbbGame(g)).length === 0;
+      ? mlbbIndiaSpecialGames.length === 0 && mlbbSpecialGames.length === 0 && otherMlbbGames.length === 0
+      : remainingGames.length === 0;
 
   /* ================= HANDLERS ================= */
   const clearFilters = () => {
@@ -281,7 +300,23 @@ export default function GamesPage() {
                   </div>
                 )}
 
-                {/* 2. MORE MLBB REGIONS & SERVERS (shown under MLBB tab) */}
+                {/* 2. MLBB SPECIAL */}
+                {(activeTab === "all" || activeTab === "mlbb") && mlbbSpecialGames.length > 0 && (
+                  <div>
+                    <SectionHeader
+                      title="MLBB Special"
+                      icon={Sparkles}
+                      iconColor="text-cyan-500 fill-cyan-500/20"
+                      count={mlbbSpecialGames.length}
+                    />
+                    {viewMode === "grid"
+                      ? <GameGrid games={mlbbSpecialGames} isOutOfStock={isOutOfStock} />
+                      : <GameList games={mlbbSpecialGames} isOutOfStock={isOutOfStock} />
+                    }
+                  </div>
+                )}
+
+                {/* 3. MORE MLBB REGIONS & SERVERS (shown under MLBB tab) */}
                 {activeTab === "mlbb" && otherMlbbGames.length > 0 && (
                   <div>
                     <SectionHeader
@@ -297,20 +332,18 @@ export default function GamesPage() {
                   </div>
                 )}
 
-                {/* 3. ALL GAMES */}
-                {(activeTab === "all" || activeTab === "others") && (
-                  processedGames.filter(g => activeTab === "others" ? !isMlbbGame(g) : !MLBB_SPECIAL_SLUGS.includes(g.gameSlug)).length > 0
-                ) && (
+                {/* 4. ALL GAMES */}
+                {(activeTab === "all" || activeTab === "others") && remainingGames.length > 0 && (
                   <div>
                     <SectionHeader
                       title={activeTab === "others" ? "Other Games" : "All Games"}
                       icon={Gamepad2}
                       iconColor="text-[var(--accent)]"
-                      count={processedGames.filter(g => activeTab === "others" ? !isMlbbGame(g) : !MLBB_SPECIAL_SLUGS.includes(g.gameSlug)).length}
+                      count={remainingGames.length}
                     />
                     {viewMode === "grid"
-                      ? <GameGrid games={processedGames.filter(g => activeTab === "others" ? !isMlbbGame(g) : !MLBB_SPECIAL_SLUGS.includes(g.gameSlug))} isOutOfStock={isOutOfStock} />
-                      : <GameList games={processedGames.filter(g => activeTab === "others" ? !isMlbbGame(g) : !MLBB_SPECIAL_SLUGS.includes(g.gameSlug))} isOutOfStock={isOutOfStock} />
+                      ? <GameGrid games={remainingGames} isOutOfStock={isOutOfStock} />
+                      : <GameList games={remainingGames} isOutOfStock={isOutOfStock} />
                     }
                   </div>
                 )}
