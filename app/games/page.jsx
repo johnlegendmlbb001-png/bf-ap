@@ -13,6 +13,7 @@ import apiClient from "@/utils/apiClient";
 import { MLBB_SPECIAL_SLUGS, MLBB_SPECIAL_SECTION_SLUGS } from "@/config/games";
 import Spinner from "@/components/UI/Spinner";
 import EmptyState from "@/components/UI/EmptyState";
+import GamesCatalogSkeleton from "@/components/Skeleton/GamesCatalogSkeleton";
 
 export default function GamesPage() {
   /* ================= STATE ================= */
@@ -254,10 +255,8 @@ export default function GamesPage() {
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
-                className="py-20 text-center flex flex-col items-center justify-center gap-3"
               >
-                <Spinner size="lg" color="accent" />
-                <p className="text-xs text-[var(--muted)] font-medium">Loading catalog...</p>
+                <GamesCatalogSkeleton />
               </motion.div>
             ) : isEmpty ? (
               <motion.div
