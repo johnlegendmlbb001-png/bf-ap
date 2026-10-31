@@ -9,7 +9,6 @@ import {
   MLBB_MY_IMAGE,
   MLBB_RUSSIA_IMAGE,
   MLBB_INDO_IMAGE,
-  MAGIC_IMAGE,
   HOK_IMAGE,
   GENSIN_IMAGE,
   COC_IMAGE,
@@ -118,20 +117,12 @@ export async function GET() {
       }
       if (
         updatedGame.gameName === "MLBB INDO" ||
-        updatedGame.gameSlug === GAME_SLUGS.MLBB_ID ||
-        updatedGame.gameSlug === GAME_SLUGS.MLBB_INDO
+        updatedGame.gameSlug === GAME_SLUGS.MLBB_ID
       ) {
         updatedGame.gameName = "MLBB INDONESIA";
         updatedGame.gameImageId = {
           ...updatedGame.gameImageId,
           image: MLBB_INDO_IMAGE,
-        };
-      }
-
-      if (updatedGame.gameSlug === GAME_SLUGS.MAGIC_CHESS) {
-        updatedGame.gameImageId = {
-          ...updatedGame.gameImageId,
-          image: MAGIC_IMAGE,
         };
       }
       if (updatedGame.gameSlug === GAME_SLUGS.GENSHIN_IMPACT) {
@@ -201,7 +192,6 @@ export async function GET() {
         g.gameSlug?.toLowerCase().includes(GAME_SLUGS.SGMY_MLBB) ||
         g.gameSlug?.toLowerCase().includes(GAME_SLUGS.MLBB_SGMY_ALT) ||
         g.gameSlug?.toLowerCase().includes(GAME_SLUGS.MLBB_ID) ||
-        g.gameSlug?.toLowerCase().includes(GAME_SLUGS.MLBB_LEGENDS_270) ||
         g.gameSlug.toLowerCase().includes("weeklymonthly-bundle")
     );
 

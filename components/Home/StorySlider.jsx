@@ -44,7 +44,7 @@ const storyData = [
     title: "MLBB Small",
     color: "#a855f7", // Purple
     image: GAME_ASSET_IMAGES.MLBB_SMALL,
-    link: `/games/${GAME_SLUGS.MLBB_SMALL_PHP}`,
+    link: `/games/${GAME_SLUGS.MLBB_PH_ALT}`,
   },
 
   {
