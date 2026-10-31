@@ -1,0 +1,137 @@
+/**
+ * Game Configuration
+ * Individual game slugs, whitelists, and collections
+ *
+ * Usage:
+ *   import { GAME_SLUGS } from "@/config/games";
+ *   const slug = GAME_SLUGS.MLBB;
+ *
+ * Or import individual slugs directly:
+ *   import { MLBB, PUBG_MOBILE, GENSHIN_IMPACT } from "@/config/games";
+ */
+
+export const GAME_SLUGS = {
+  // Mobile Legends / MLBB
+  MLBB: "mobile-legends114",
+  MLBB_DOUBLE: "mlbb-double332",
+  SGMY_MLBB: "sgmy-mlbb893",
+  MLBB_US: "mobile-legends-united-states41",
+  MLBB_RUSSIA: "mlbb-russia46",
+  MLBB_TR: "mlbbtr112",
+  MLBB_GLOBAL: "mlbbglobal202",
+  MLBB_BR: "mlbbbr178",
+  MLBB_EXCLUSIVE: "mobile-legends-exclusive952",
+  MLBB_PH: "mobile-legends-philippines888",
+  MLBB_PH_ALT: "mlbbph643",
+  MLBB_VALUE_PASS: "value-pass-ml838",
+  MLBB_FLASH_WEEKLY: "flash-weekly621",
+  MLBB_WEEKLY_BUNDLE: "weeklymonthly-bundle646",
+  MLBB_LEGENDS_270: "legends270",
+
+  // Inactive / Alternative MLBB Slugs
+  MAGIC_CHESS: "magic-chess-gogo-india924",
+  MLBB_INDO: "mlbb-indo42",
+  MLBB_RUSSIA_953: "mlbb-russia953",
+  MLBB_SMALL_PHP: "mlbb-smallphp980",
+
+  // Other Games
+  PUBG_MOBILE: "pubg-mobile138",
+  GENSHIN_IMPACT: "genshin-impact265",
+  HONOR_OF_KINGS: "honor-of-kings57",
+  WUTHERING_WAVES: "wuthering-of-waves464",
+  WHERE_WINDS_MEET: "where-winds-meet280",
+  EIGHT_BALL_POOL: "8ballpool498",
+  ASPHALT_9: "asphalt9877",
+  BGMI: "bgmi226",
+  ROBLOX: "roblox7",
+} as const;
+
+export type GameSlugKey = keyof typeof GAME_SLUGS;
+export type GameSlug = (typeof GAME_SLUGS)[GameSlugKey];
+
+// Individual named exports for quick direct import anywhere
+export const {
+  MLBB,
+  MLBB_DOUBLE,
+  SGMY_MLBB,
+  MLBB_US,
+  MLBB_RUSSIA,
+  MLBB_TR,
+  MLBB_GLOBAL,
+  MLBB_BR,
+  MLBB_EXCLUSIVE,
+  MLBB_PH,
+  MLBB_PH_ALT,
+  MLBB_VALUE_PASS,
+  MLBB_FLASH_WEEKLY,
+  MLBB_WEEKLY_BUNDLE,
+  MLBB_LEGENDS_270,
+  MAGIC_CHESS,
+  MLBB_INDO,
+  MLBB_RUSSIA_953,
+  MLBB_SMALL_PHP,
+  PUBG_MOBILE,
+  GENSHIN_IMPACT,
+  HONOR_OF_KINGS,
+  WUTHERING_WAVES,
+  WHERE_WINDS_MEET,
+  EIGHT_BALL_POOL,
+  ASPHALT_9,
+  BGMI,
+  ROBLOX,
+} = GAME_SLUGS;
+
+// Convenient aliases
+export const MOBILE_LEGENDS = MLBB;
+export const HOK = HONOR_OF_KINGS;
+export const WEEKLY_MONTHLY_BUNDLE = MLBB_WEEKLY_BUNDLE;
+
+// Whitelisted allowed slugs for game catalog
+export const ALLOWED_SLUGS: string[] = [
+  GAME_SLUGS.MLBB,
+  GAME_SLUGS.MLBB_DOUBLE,
+  GAME_SLUGS.SGMY_MLBB,
+  GAME_SLUGS.MLBB_US,
+  GAME_SLUGS.MLBB_RUSSIA,
+  // GAME_SLUGS.MAGIC_CHESS,
+  // GAME_SLUGS.MLBB_INDO,
+  GAME_SLUGS.MLBB_TR,
+  GAME_SLUGS.MLBB_GLOBAL,
+  GAME_SLUGS.MLBB_BR,
+  // GAME_SLUGS.MLBB_RUSSIA_953,
+  GAME_SLUGS.PUBG_MOBILE,
+  GAME_SLUGS.GENSHIN_IMPACT,
+  GAME_SLUGS.HONOR_OF_KINGS,
+  GAME_SLUGS.WUTHERING_WAVES,
+  GAME_SLUGS.WHERE_WINDS_MEET,
+  // GAME_SLUGS.MLBB_SMALL_PHP,
+  GAME_SLUGS.MLBB_WEEKLY_BUNDLE,
+  GAME_SLUGS.EIGHT_BALL_POOL,
+  GAME_SLUGS.ASPHALT_9,
+  GAME_SLUGS.MLBB_EXCLUSIVE,
+  GAME_SLUGS.BGMI,
+  GAME_SLUGS.MLBB_PH,
+  GAME_SLUGS.MLBB_VALUE_PASS,
+  GAME_SLUGS.ROBLOX,
+  GAME_SLUGS.MLBB_PH_ALT,
+  GAME_SLUGS.MLBB_FLASH_WEEKLY,
+];
+
+export const ALLOWED_GAME_SLUGS = ALLOWED_SLUGS;
+export const ALLOWED_SLUGS_SET = new Set(ALLOWED_SLUGS);
+
+// Featured games
+export const FEATURED_GAME_SLUGS: string[] = [
+  GAME_SLUGS.MLBB,
+  GAME_SLUGS.GENSHIN_IMPACT,
+];
+
+// MLBB Variants / Family
+export const MLBB_VARIANT_SLUGS: string[] = [
+  GAME_SLUGS.MLBB_EXCLUSIVE,
+  GAME_SLUGS.SGMY_MLBB,
+  GAME_SLUGS.MLBB_LEGENDS_270,
+  GAME_SLUGS.MLBB_WEEKLY_BUNDLE,
+];
+
+export default GAME_SLUGS;

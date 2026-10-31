@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { connectDB } from "@/lib/mongodb";
 import AppSettings from "@/models/AppSettings";
+import { ALLOWED_SLUGS, FEATURED_GAME_SLUGS, GAME_SLUGS } from "@/config/games";
 
 export const dynamic = "force-dynamic";
 
@@ -74,7 +75,7 @@ export async function GET() {
       }
 
       // Replace Mobile Legends main image
-      if (updatedGame.gameSlug === "mobile-legends114") {
+      if (updatedGame.gameSlug === GAME_SLUGS.MLBB) {
         updatedGame.gameImageId = {
           ...updatedGame.gameImageId,
           image: MLBB_MAIN_IMAGE,
@@ -115,25 +116,25 @@ export async function GET() {
         };
       }
 
-      if (updatedGame.gameSlug === "magic-chess-gogo-india924") {
+      if (updatedGame.gameSlug === GAME_SLUGS.MAGIC_CHESS) {
         updatedGame.gameImageId = {
           ...updatedGame.gameImageId,
           image: MAGIC_IMAGE,
         };
       }
-      if (updatedGame.gameSlug === "genshin-impact265") {
+      if (updatedGame.gameSlug === GAME_SLUGS.GENSHIN_IMPACT) {
         updatedGame.gameImageId = {
           ...updatedGame.gameImageId,
           image: GENSIN_IMAGE,
         };
       }
-      if (updatedGame.gameSlug === "honor-of-kings57") {
+      if (updatedGame.gameSlug === GAME_SLUGS.HONOR_OF_KINGS) {
         updatedGame.gameImageId = {
           ...updatedGame.gameImageId,
           image: HOK_IMAGE,
         };
       }
-      if (updatedGame.gameSlug === "weeklymonthly-bundle646") {
+      if (updatedGame.gameSlug === GAME_SLUGS.MLBB_WEEKLY_BUNDLE) {
         updatedGame.gameImageId = {
           ...updatedGame.gameImageId,
           image: WEEKLY_MONTHLY_IMAGE,
@@ -147,38 +148,6 @@ export async function GET() {
 
       return updatedGame;
     };
-
-    /* ================= FILTER GAMES (WHITELIST) ================= */
-    const ALLOWED_SLUGS = [
-      "mobile-legends114",
-      "mlbb-double332",
-      "sgmy-mlbb893",
-      "mobile-legends-united-states41",
-      "mlbb-russia46",
-      // "magic-chess-gogo-india924",
-      // "mlbb-indo42",
-      "mlbbtr112",
-      "mlbbglobal202",
-      "mlbbbr178",
-      // "mlbb-russia953",
-      "pubg-mobile138",
-      "genshin-impact265",
-      "honor-of-kings57",
-      "wuthering-of-waves464",
-      "where-winds-meet280",
-      // "mlbb-smallphp980",
-      "weeklymonthly-bundle646",
-      "8ballpool498",
-      "asphalt9877",
-      "mobile-legends-exclusive952", // Exclusive MLBB
-      "bgmi226",
-      "mobile-legends-philippines888",
-      "value-pass-ml838",
-      "roblox7",
-       "mlbbph643",
-       "flash-weekly621"
-
-    ];
 
     // manual games that are handled locally
     const manualGamesLocal: any[] = [
@@ -209,19 +178,17 @@ export async function GET() {
 
     // Featured games
     const featuredGames = filteredGames.filter((g: any) =>
-      ["mobile-legends114", "genshin-impact265"].includes(
-        g.gameSlug
-      )
+      FEATURED_GAME_SLUGS.includes(g.gameSlug)
     );
 
     // MLBB family
     const mlbbVariants = filteredGames.filter(
       (g: any) =>
         // g.gameSlug.includes("mlbb") ||
-        g.gameName.toLowerCase().includes("mobile-legends-exclusive952") ||
-        g.gameSlug.toLowerCase().includes("sgmy-mlbb893") ||
+        g.gameName?.toLowerCase().includes(GAME_SLUGS.MLBB_EXCLUSIVE) ||
+        g.gameSlug?.toLowerCase().includes(GAME_SLUGS.SGMY_MLBB) ||
 
-                g.gameSlug.toLowerCase().includes("legends270") ||
+                g.gameSlug?.toLowerCase().includes(GAME_SLUGS.MLBB_LEGENDS_270) ||
 
         g.gameSlug.toLowerCase().includes("weeklymonthly-bundle")
 
