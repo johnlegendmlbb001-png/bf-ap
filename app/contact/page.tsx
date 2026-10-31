@@ -1,6 +1,7 @@
 "use client";
 
 import { motion } from "framer-motion";
+import { SUPPORT_EMAIL, SOCIAL_LINKS } from "@/config/site";
 import { FaInstagram, FaTwitter, FaEnvelope, FaWhatsapp, FaLinkedin } from "react-icons/fa";
 import { FiArrowRight, FiInfo } from "react-icons/fi";
 
@@ -41,10 +42,10 @@ export default function ContactPage() {
                 <h2 className="text-[10px] font-black uppercase tracking-[0.2em] text-[var(--muted)] opacity-60">Email Us</h2>
               </div>
               <a
-                href="mailto:crew.bluebuffofficial@gmail.com"
+                href={`mailto:${SUPPORT_EMAIL}`}
                 className="inline-flex items-center gap-2 text-xl md:text-2xl font-[900] italic uppercase tracking-tighter text-[var(--foreground)] hover:text-[var(--accent)] transition-colors break-all"
               >
-                crew.bluebuffofficial@gmail.com
+                {SUPPORT_EMAIL}
                 <FiArrowRight />
               </a>
             </motion.div>
@@ -59,10 +60,10 @@ export default function ContactPage() {
               <h2 className="text-[10px] font-black uppercase tracking-[0.2em] text-[var(--muted)] opacity-60 mb-6">Social Media</h2>
               <div className="flex flex-wrap gap-3">
                 {[
-                  { icon: FaInstagram, link: "https://www.instagram.com/bluebuff.in", label: "INSTAGRAM" },
-                  { icon: FaTwitter, link: "https://x.com/tk_dev_", label: "TWITTER" },
-                  { icon: FaLinkedin, link: "https://www.linkedin.com/company/bluebuffesports", label: "LINKEDIN" },
-                  { icon: FaWhatsapp, link: "https://wa.me/919178521537", label: "WHATSAPP" },
+                  { icon: FaInstagram, link: SOCIAL_LINKS.instagram, label: "INSTAGRAM" },
+                  { icon: FaTwitter, link: SOCIAL_LINKS.twitter, label: "TWITTER" },
+                  { icon: FaLinkedin, link: SOCIAL_LINKS.linkedin, label: "LINKEDIN" },
+                  { icon: FaWhatsapp, link: SOCIAL_LINKS.whatsapp, label: "WHATSAPP" },
                 ].map((social, i) => (
                   <a
                     key={i}

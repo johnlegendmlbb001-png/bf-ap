@@ -13,6 +13,7 @@ import {
   FaHistory,
 } from "react-icons/fa";
 import { formatPrice } from "@/utils/currency";
+import { getWhatsAppUrl } from "@/config/site";
 import { CHECKOUT_LABELS } from "@/utils/strings";
 import Spinner from "@/components/UI/Spinner";
 
@@ -382,7 +383,7 @@ export default function TopupComplete() {
                     <motion.a
                       whileHover={{ scale: 1.02 }}
                       whileTap={{ scale: 0.98 }}
-                      href={`https://wa.me/919178521537?text=Hi, my order ${orderId} is pending. Please check.`}
+                      href={getWhatsAppUrl(`Hi, my order ${orderId} is pending. Please check.`)}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="w-full rounded-xl bg-[#25D366] py-3 font-black italic uppercase tracking-wide text-white flex items-center justify-center gap-2 shadow-lg shadow-green-600/20"

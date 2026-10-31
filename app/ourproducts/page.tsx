@@ -1,6 +1,7 @@
 "use client";
 
 import { FiLayers, FiZap, FiCheckCircle, FiGlobe, FiCpu, FiShare2, FiMessageCircle } from "react-icons/fi";
+import { WHATSAPP_LINK } from "@/config/site";
 
 export default function OurProductsPage() {
   const products = [
@@ -106,7 +107,7 @@ export default function OurProductsPage() {
         "High availability",
         "Admin control panel"
       ],
-      link: "https://wa.me/919178521537",
+      link: WHATSAPP_LINK,
       docs: "/services",
     }
   ];
@@ -204,7 +205,7 @@ export default function OurProductsPage() {
               </p>
             </div>
             <a
-              href="https://wa.me/919178521537"
+              href={WHATSAPP_LINK}
               target="_blank"
               rel="noopener noreferrer"
               className="px-4 py-2 rounded-lg bg-[var(--foreground)] text-[var(--background)] text-xs font-medium hover:opacity-90 transition-opacity shrink-0"

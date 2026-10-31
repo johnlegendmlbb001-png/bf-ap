@@ -23,9 +23,7 @@ import { useUIStore } from "@/store/useUIStore";
 
 
 /* ================= CONFIG ================= */
-
-const SUPPORT_PHONE = "9178521537";
-const SUPPORT_EMAIL = "tusharkantanayak713@gmail.com";
+import { SUPPORT_PHONE, SUPPORT_EMAIL } from "@/config/site";
 
 const QUICK_REPLIES = [
   { label: "Support", icon: FiLifeBuoy, action: "support" },

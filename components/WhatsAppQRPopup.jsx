@@ -5,8 +5,9 @@ import { motion, AnimatePresence } from "framer-motion";
 import { QRCodeCanvas } from "qrcode.react";
 import { FiX, FiZap, FiUsers, FiCheck } from "react-icons/fi";
 import { FaWhatsapp } from "react-icons/fa";
+import { WHATSAPP_COMMUNITY_URL } from "@/config/site";
 
-const WA_URL = "https://whatsapp.com/channel/0029VbCdit23gvWQuqozDE0w";
+const WA_URL = WHATSAPP_COMMUNITY_URL;
 
 export default function WhatsAppCommunityPopup() {
   const [open, setOpen] = useState(false);

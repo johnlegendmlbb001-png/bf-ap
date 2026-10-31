@@ -1,3 +1,4 @@
+import { WHATSAPP_CHANNEL_URL } from "@/config/site";
 "use client";
 
 import { useEffect, useState } from "react";
@@ -28,7 +29,7 @@ export default function Maintaince() {
     };
 
     const handleWhatsApp = () => {
-        window.open("https://whatsapp.com/channel/0029Vb87jgR17En1n5PKy129", "_blank");
+        window.open(WHATSAPP_CHANNEL_URL, "_blank");
     };
 
     return (

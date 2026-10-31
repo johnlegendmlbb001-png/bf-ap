@@ -1,9 +1,10 @@
 "use client";
 
+import { WHATSAPP_LINK } from "@/config/site";
 import { FiCpu, FiCode, FiCloud, FiTrendingUp, FiShoppingCart, FiArrowRight, FiMessageCircle, FiSend } from "react-icons/fi";
 
 export default function ServicesPage() {
-  const whatsappLink = "https://wa.me/919178521537";
+  const whatsappLink = WHATSAPP_LINK;
 
   const services = [
     {

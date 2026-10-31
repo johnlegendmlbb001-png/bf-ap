@@ -17,34 +17,35 @@ import {
 import { FiLoader } from "react-icons/fi";
 import apiClient from "@/utils/apiClient";
 import { useAuthStore } from "@/store/useAuthStore";
+import { SUPPORT_PHONE_FORMATTED, SUPPORT_TEL_LINK, WHATSAPP_CHANNEL_URL, SOCIAL_LINKS } from "@/config/site";
 
 const CONTACT_CHANNELS = [
   {
     id: "phone",
     title: "Phone",
-    value: "+91 9178521537",
-    href: "tel:+919178521537",
+    value: SUPPORT_PHONE_FORMATTED,
+    href: SUPPORT_TEL_LINK,
     icon: Phone,
   },
   {
     id: "whatsapp",
     title: "WhatsApp",
     value: "Chat on WhatsApp",
-    href: "https://whatsapp.com/channel/0029Vb87jgR17En1n5PKy129",
+    href: WHATSAPP_CHANNEL_URL,
     icon: MessageCircle,
   },
   {
     id: "instagram",
     title: "Instagram",
     value: "@bluebuff.in",
-    href: "https://www.instagram.com/bluebuff.in",
+    href: SOCIAL_LINKS.instagram,
     icon: Instagram,
   },
   {
     id: "linkedin",
     title: "LinkedIn",
     value: "BlueBuff eSports",
-    href: "https://www.linkedin.com/company/bluebuffesports",
+    href: SOCIAL_LINKS.linkedin,
     icon: Linkedin,
   },
 ];

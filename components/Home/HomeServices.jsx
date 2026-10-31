@@ -1,3 +1,4 @@
+import { WHATSAPP_LINK } from "@/config/site";
 "use client";
 
 import { motion } from "framer-motion";
@@ -25,7 +26,7 @@ const SERVICES = [
 ];
 
 export default function HomeServices() {
-  const whatsappLink = "https://wa.me/919178521537";
+  const whatsappLink = WHATSAPP_LINK;
 
   return (
     <section className="py-8 bg-[var(--background)] relative overflow-hidden">

@@ -1,3 +1,4 @@
+import { getWhatsAppUrl } from "@/config/site";
 "use client";
 
 import { useEffect, useState } from "react";
@@ -19,7 +20,7 @@ const BANNERS = [
     badge: "INSTANT",
     icon: <FiZap />,
     color: "#a855f7",
-    link: "https://wa.me/919178521537?text=I%20want%20to%20purchase%20diamonds",
+    link: getWhatsAppUrl("I want to purchase diamonds"),
   },
 
   {
@@ -29,7 +30,7 @@ const BANNERS = [
     badge: "HOT DEAL",
     icon: <FiActivity />,
     color: "#f97316",
-    link: `https://wa.me/919178521537?text=BGMI%2060%20UC%20Offer%20@%20${formatPrice(70)}`,
+    link: getWhatsAppUrl(`BGMI 60 UC Offer @ ${formatPrice(70)}`),
   },
   {
     id: "support",
@@ -38,7 +39,7 @@ const BANNERS = [
     badge: "24/7 LIVE",
     icon: <FiZap />,
     color: "#3b82f6",
-    link: "https://wa.me/919178521537?text=Hi%20I%20need%20help",
+    link: getWhatsAppUrl("Hi I need help"),
   },
 ];
 
