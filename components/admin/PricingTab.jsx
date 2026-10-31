@@ -1,5 +1,7 @@
 "use client";
 
+import { WEEKLY_PASS_ITEM_SLUG } from "@/config/games";
+
 import { useEffect, useMemo, useState, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
@@ -177,7 +179,7 @@ export default function PricingTab({
         let items = json.data.items || [];
 
         /* ================= INJECT COMBO OFFERS (ADMIN) ================= */
-        const weeklyPass = items.find((i) => i.itemSlug === "weekly-pass932");
+        const weeklyPass = items.find((i) => i.itemSlug === WEEKLY_PASS_ITEM_SLUG);
         if (weeklyPass) {
           const combos = [
             { multiplier: 2, label: "2x" },

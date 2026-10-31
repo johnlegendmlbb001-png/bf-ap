@@ -1,5 +1,7 @@
 "use client";
 
+import { WEEKLY_PASS_ITEM_SLUG } from "@/config/games";
+
 import { useEffect, useRef, useState, Suspense } from "react";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
 
@@ -89,7 +91,7 @@ function GameDetailContent() {
     const weeklyPass = game.allItems.find(
       (i: any) =>
         i.itemName === "Weekly Pass" &&
-        i.itemSlug === "weekly-pass932"
+        i.itemSlug === WEEKLY_PASS_ITEM_SLUG
     );
 
     if (weeklyPass) {
