@@ -17,21 +17,11 @@ import HowItWorks from "./HowItWorks";
 import IntegrationShowcase from "./IntegrationShowcase";
 import HolographicController from "./HolographicController";
 import LandingFAQ from "./LandingFAQ";
-import { MLBB_SPECIAL_SLUGS } from "@/config/games";
+import { MLBB_SPECIAL_SLUGS, PRIORITY_SLUGS } from "@/config/games";
 
 /* --- Priority MLBB India Special slugs imported from @/config/games --- */
 
-/* --- Priority games for top shelf --- */
-const PRIORITY_SLUGS = [
-  "pubg-mobile138",
-  "genshin-impact265",
-  "honor-of-kings57",
-  "where-winds-meet280",
-  "mobile-legends114",
-  "wuthering-of-waves464",
-  "free-fire128",
-  "point-blank199",
-];
+/* --- Priority games for top shelf imported from @/config/games --- */
 
 const PARTNERS = [
   "mlbbTopup.in",

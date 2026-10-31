@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { useRouter, useParams, useSearchParams } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
 import Image from "next/image";
+import { MLBB } from "@/config/games";
 
 export default function GameSwitcher() {
     const router = useRouter();
@@ -16,7 +17,7 @@ export default function GameSwitcher() {
 
     const isWeeklyPassQuery = searchParams.get("type") === "weekly-pass";
     const currentSlug = params?.slug;
-    const WEEKLY_PASS_SLUG = "mobile-legends114";
+    const WEEKLY_PASS_SLUG = MLBB;
 
     useEffect(() => {
         let mounted = true;
