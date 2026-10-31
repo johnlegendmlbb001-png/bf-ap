@@ -98,6 +98,9 @@ export const ITEM_SLUGS = {
 export const WEEKLY_PASS_ITEM_SLUG = ITEM_SLUGS.WEEKLY_PASS;
 export const WEEKLY_PASS_SLUG = ITEM_SLUGS.WEEKLY_PASS;
 
+// Re-export images from dedicated image config
+export * from "./images";
+
 // Whitelisted allowed slugs for game catalog
 export const ALLOWED_SLUGS: string[] = [
   GAME_SLUGS.MLBB,

@@ -1,3 +1,4 @@
+import { GAME_ASSET_IMAGES } from "@/config/images";
 "use client";
 
 import { motion } from "framer-motion";
@@ -10,7 +11,7 @@ const storyData = [
     title: "Weekly Pass",
     badge: "Best",
     color: "#22c55e", // Green
-    image: "/game-assets/weeklypass.jpg",
+    image: GAME_ASSET_IMAGES.WEEKLY_PASS,
     link: "/games/mobile-legends114?type=weekly-pass",
   },
   {
@@ -18,7 +19,7 @@ const storyData = [
     title: "Weekly Bundle",
     badge: "Hot",
     color: "#ff4d4d", // Red
-    image: "/game-assets/weekly-monthly-bundle.jpg",
+    image: GAME_ASSET_IMAGES.WEEKLY_MONTHLY_BUNDLE,
     link: "/games/weeklymonthly-bundle646",
   },
   {
@@ -26,7 +27,7 @@ const storyData = [
     title: "MLBB India",
     badge: "Live",
     color: "#22c55e", // Green
-    image: "/game-assets/mlbbindia.jpg",
+    image: GAME_ASSET_IMAGES.MLBB_MAIN,
     link: "/games/mobile-legends114",
   },
   {
@@ -34,14 +35,14 @@ const storyData = [
     title: "MLBB Double",
     badge: "New",
     color: "#3b82f6", // Blue
-    image: "/game-assets/double-dias.jpg",
+    image: GAME_ASSET_IMAGES.MLBB_DOUBLE,
     link: "/games/mlbb-double332",
   },
   {
     id: 4,
     title: "MLBB Small",
     color: "#a855f7", // Purple
-    image: "/game-assets/mlbb-ph-small.jpg",
+    image: GAME_ASSET_IMAGES.MLBB_SMALL,
     link: "/games/mlbb-smallphp980",
   },
 
@@ -50,7 +51,7 @@ const storyData = [
     title: "Starlight",
     badge: "Hot",
     color: "#06b6d4", // Cyan
-    image: "/game-assets/starkight.webp",
+    image: GAME_ASSET_IMAGES.STARLIGHT,
     link: "/games/starlight-card-manual",
   },
   {

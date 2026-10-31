@@ -1,4 +1,5 @@
 import { GAME_API_ENDPOINTS } from "@/config/api";
+import { GAME_ASSET_IMAGES } from "@/config/images";
 import { NextResponse } from "next/server";
 import jwt from "jsonwebtoken";
 import { connectDB } from "@/lib/mongodb";
@@ -10,7 +11,7 @@ import { applyPricingToItems, getCachedPricingConfig } from "@/lib/pricingUtils"
 const COC_CONFIG = {
   gameName: "Clash of Clans",
   gameFrom: "Supercell",
-  image: "/game-assets/coc_logo.png",
+  image: GAME_ASSET_IMAGES.COC,
   gameDescription: "Clash of Clans Top-up (Manual Process). High-speed delivery.",
   inputFieldOne: "Game ID (Player Tag)",
   inputFieldTwo: "Mobile Number",
@@ -25,7 +26,7 @@ const COC_CONFIG = {
       itemAvailablity: true,
       index: 1,
       itemImageId: {
-        image: "/game-assets/coc_logo.png",
+        image: GAME_ASSET_IMAGES.COC,
       },
     },
     {
@@ -36,7 +37,7 @@ const COC_CONFIG = {
       itemAvailablity: true,
       index: 2,
       itemImageId: {
-        image: "/game-assets/coc_logo.png",
+        image: GAME_ASSET_IMAGES.COC,
       },
     },
     {
@@ -47,7 +48,7 @@ const COC_CONFIG = {
       itemAvailablity: true,
       index: 3,
       itemImageId: {
-        image: "/game-assets/coc_logo.png",
+        image: GAME_ASSET_IMAGES.COC,
       },
     },
     {
@@ -58,7 +59,7 @@ const COC_CONFIG = {
       itemAvailablity: true,
       index: 4,
       itemImageId: {
-        image: "/game-assets/coc_logo.png",
+        image: GAME_ASSET_IMAGES.COC,
       },
     },
   ],

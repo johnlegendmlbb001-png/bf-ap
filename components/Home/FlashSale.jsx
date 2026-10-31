@@ -1,3 +1,4 @@
+import { GAME_ASSET_IMAGES } from "@/config/images";
 "use client";
 
 import { motion } from "framer-motion";
@@ -13,7 +14,7 @@ const flashSaleData = [
         id: 1,
         name: "Weekly Pass",
         game: "MLBB",
-        image: "/game-assets/weeklypass.jpg",
+        image: GAME_ASSET_IMAGES.WEEKLY_PASS,
         price: "142",
         originalPrice: "175",
         slug: "mobile-legends114?type=weekly-pass",
@@ -24,7 +25,7 @@ const flashSaleData = [
         id: 3,
         name: "Starlight Card",
         game: "MLBB",
-        image: "/game-assets/starkight.webp",
+        image: GAME_ASSET_IMAGES.STARLIGHT,
         price: "225",
         originalPrice: "299",
         slug: "starlight-card-manual",
@@ -34,7 +35,7 @@ const flashSaleData = [
         id: 2,
         name: "Blessing Welkin",
         game: "Genshin",
-        image: "/game-assets/genshin.jpg",
+        image: GAME_ASSET_IMAGES.GENSHIN,
         price: "385",
         originalPrice: "450",
         slug: "genshin-impact265",
@@ -44,7 +45,7 @@ const flashSaleData = [
     //     id: 3,
     //     name: "Weekly Card Plus",
     //     game: "HOK",
-    //     image: "/game-assets/hok.jpg",
+    //     image: GAME_ASSET_IMAGES.HOK,
     //     price: "240",
     //     originalPrice: "299",
     //     slug: "honor-of-kings57",
@@ -54,7 +55,7 @@ const flashSaleData = [
         id: 5,
         name: "Weekly Bundle",
         game: "MLBB",
-        image: "/game-assets/weekly-monthly-bundle.jpg",
+        image: GAME_ASSET_IMAGES.WEEKLY_MONTHLY_BUNDLE,
         price: "79",
         originalPrice: "100",
         slug: "weeklymonthly-bundle646",

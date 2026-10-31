@@ -2,23 +2,26 @@ import { NextResponse } from "next/server";
 import { connectDB } from "@/lib/mongodb";
 import AppSettings from "@/models/AppSettings";
 import { ALLOWED_SLUGS, FEATURED_GAME_SLUGS, GAME_SLUGS } from "@/config/games";
+import {
+  MLBB_MAIN_IMAGE,
+  MLBB_SMALL_IMAGE,
+  MLBB_DOUBLE_IMAGE,
+  MLBB_MY_IMAGE,
+  MLBB_RUSSIA_IMAGE,
+  MLBB_INDO_IMAGE,
+  MAGIC_IMAGE,
+  HOK_IMAGE,
+  GENSIN_IMAGE,
+  COC_IMAGE,
+  STARLIGHT_IMAGE,
+  WEEKLY_MONTHLY_IMAGE,
+  MEMBERSHIP_IMAGES,
+} from "@/config/images";
 import { GAME_API_ENDPOINTS } from "@/config/api";
 
 export const dynamic = "force-dynamic";
 
-/* ================= IMAGES ================= */
-const MLBB_MAIN_IMAGE = "/game-assets/mlbbindia.jpg";
-const MLBB_SMALL_IMAGE = "/game-assets/mlbb-ph-small.jpg";
-const MLBB_DOUBLE_IMAGE = "/game-assets/double-dias.jpg";
-const MLBB_MY_IMAGE = "/game-assets/all-region.jpg";
-const MLBB_RUSSIA_IMAGE = "/game-assets/mlbb-russia.jpg";
-const MLBB_INDO_IMAGE = "/game-assets/mlbb-indo.jpg";
-const MAGIC_IMAGE = "/game-assets/magicchess.jpg";
-const HOK_IMAGE = "/game-assets/hok.jpg";
-const GENSIN_IMAGE = "/game-assets/genshin.jpg";
-const COC_IMAGE = "/game-assets/coc_logo.png";
-const STARLIGHT_IMAGE = "/game-assets/starkight.webp";
-const WEEKLY_MONTHLY_IMAGE = "/game-assets/weekly-monthly-bundle.jpg";
+/* ================= IMAGES (imported from @/config/games) ================= */
 
 
 /* ================= MEMBERSHIP SECTION ================= */
@@ -26,7 +29,7 @@ const MEMBERSHIPS = [
   {
     name: "Silver Membership",
     slug: "silver-membership",
-    image: "/membership/silver-m.png",
+    image: MEMBERSHIP_IMAGES.SILVER,
     type: "silver",
     category: "Membership",
     available: true,
