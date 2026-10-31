@@ -1,3 +1,4 @@
+import { GATEWAY_API_ENDPOINTS } from "@/config/api";
 import { NextResponse } from "next/server";
 import jwt from "jsonwebtoken";
 import { connectDB } from "@/lib/mongodb";
@@ -127,7 +128,7 @@ export async function POST(req: Request) {
     // Explicitly tell gateway where to send webhook for wallet top-ups
     formData.append("webhook_url", `${process.env.NEXT_PUBLIC_BASE_URLU}/api/webhook`);
 
-    const resp = await fetch("https://xyzpay.site/api/create-order", {
+    const resp = await fetch(GATEWAY_API_ENDPOINTS.CREATE_ORDER, {
       method: "POST",
       headers: { "Content-Type": "application/x-www-form-urlencoded" },
       body: formData.toString(),

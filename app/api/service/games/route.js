@@ -1,3 +1,4 @@
+import { GAME_API_ENDPOINTS } from "@/config/api";
 import { NextResponse } from "next/server";
 import { validateApiKey } from "@/lib/apiKeyAuth";
 import { connectDB } from "@/lib/mongodb";
@@ -15,7 +16,7 @@ export async function GET(req) {
         const disabledGames = new Set(settings?.disabledGames || []);
 
         // Fetching games directly from the external source as requested
-        const response = await fetch("https://game-off-ten.vercel.app/api/v1/game", {
+        const response = await fetch(GAME_API_ENDPOINTS.GAMES, {
             method: "GET",
             headers: {
                 "x-api-key": process.env.API_SECRET_KEY,

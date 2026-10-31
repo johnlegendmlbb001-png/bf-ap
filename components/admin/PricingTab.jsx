@@ -1,6 +1,7 @@
 "use client";
 
 import { WEEKLY_PASS_ITEM_SLUG } from "@/config/games";
+import { UPSTREAM_GAME_API_BASE } from "@/config/api";
 
 import { useEffect, useMemo, useState, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
@@ -26,7 +27,7 @@ import apiClient from "@/utils/apiClient";
 import { getUsdRate, roundToCents } from "@/utils/currency";
 import AdminSearchInput from "@/components/admin/common/AdminSearchInput";
 
-const API_BASE = "https://game-off-ten.vercel.app/api/v1";
+const API_BASE = UPSTREAM_GAME_API_BASE;
 
 export default function PricingTab({
   pricingType,

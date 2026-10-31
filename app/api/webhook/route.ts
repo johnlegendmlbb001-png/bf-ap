@@ -1,3 +1,4 @@
+import { GATEWAY_API_ENDPOINTS } from "@/config/api";
 import { NextRequest, NextResponse } from "next/server";
 import { connectDB } from "@/lib/mongodb";
 import User from "@/models/User";
@@ -75,7 +76,7 @@ export async function POST(req: NextRequest) {
     formData.append("user_token", process.env.XTRA_USER_TOKEN!);
     formData.append("order_id", order_id);
 
-    const checkResp = await fetch("https://xyzpay.site/api/check-order-status", {
+    const checkResp = await fetch(GATEWAY_API_ENDPOINTS.CHECK_STATUS, {
       method: "POST",
       headers: { "Content-Type": "application/x-www-form-urlencoded" },
       body: formData.toString(),

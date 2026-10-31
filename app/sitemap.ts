@@ -1,3 +1,4 @@
+import { GAME_API_ENDPOINTS } from "@/config/api";
 import { MetadataRoute } from "next";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
@@ -59,7 +60,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   }));
 
   try {
-    const response = await fetch("https://game-off-ten.vercel.app/api/v1/game", {
+    const response = await fetch(GAME_API_ENDPOINTS.GAMES, {
       headers: { "x-api-key": process.env.API_SECRET_KEY || "" },
     });
 

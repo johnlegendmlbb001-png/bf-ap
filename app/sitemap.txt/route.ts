@@ -1,3 +1,4 @@
+import { GAME_API_ENDPOINTS } from "@/config/api";
 import { NextResponse } from "next/server";
 
 export const revalidate = 3600; // Revalidate every hour
@@ -48,7 +49,7 @@ export async function GET() {
     const manualUrls = manualGames.map((slug) => `${baseUrl}/games/${slug}`);
 
     try {
-        const response = await fetch("https://game-off-ten.vercel.app/api/v1/game", {
+        const response = await fetch(GAME_API_ENDPOINTS.GAMES, {
             headers: {
                 "x-api-key": process.env.API_SECRET_KEY || "",
             },

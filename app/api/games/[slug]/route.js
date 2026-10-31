@@ -1,3 +1,4 @@
+import { GAME_API_ENDPOINTS } from "@/config/api";
 import { NextResponse } from "next/server";
 import jwt from "jsonwebtoken";
 import { connectDB } from "@/lib/mongodb";
@@ -109,7 +110,7 @@ export async function GET(req, { params }) {
 
     /* ===== FETCH BASE GAME ===== */
     const response = await fetch(
-      `https://game-off-ten.vercel.app/api/v1/game/${slug}`,
+      GAME_API_ENDPOINTS.GAME_DETAILS(slug),
       {
         headers: { "x-api-key": process.env.API_SECRET_KEY },
       }

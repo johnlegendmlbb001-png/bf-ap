@@ -1,3 +1,4 @@
+import { GAME_API_ENDPOINTS } from "@/config/api";
 import { NextResponse } from "next/server";
 
 export async function POST(req) {
@@ -5,7 +6,7 @@ export async function POST(req) {
     const body = await req.json();
 
     const response = await fetch(
-      `https://game-off-ten.vercel.app/api/v1/check-region/namecheck`,
+      GAME_API_ENDPOINTS.NAME_CHECK,
       {
         method: "POST",
         headers: {

@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { connectDB } from "@/lib/mongodb";
 import AppSettings from "@/models/AppSettings";
 import { ALLOWED_SLUGS, FEATURED_GAME_SLUGS, GAME_SLUGS } from "@/config/games";
+import { GAME_API_ENDPOINTS } from "@/config/api";
 
 export const dynamic = "force-dynamic";
 
@@ -50,7 +51,7 @@ export async function GET() {
     const appSettings = await AppSettings.findOne({}).lean();
     const disabledGamesSet = new Set(appSettings?.disabledGames || []);
 
-    const response = await fetch("https://game-off-ten.vercel.app/api/v1/game", {
+    const response = await fetch(GAME_API_ENDPOINTS.GAMES, {
       method: "GET",
       headers: {
         "x-api-key": process.env.API_SECRET_KEY!,

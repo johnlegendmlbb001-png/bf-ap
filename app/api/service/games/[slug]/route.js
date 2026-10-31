@@ -1,3 +1,4 @@
+import { GAME_API_ENDPOINTS } from "@/config/api";
 import { NextResponse } from "next/server";
 import { validateApiKey } from "@/lib/apiKeyAuth";
 import { calculateItemPrice } from "@/lib/pricingUtils";
@@ -20,7 +21,7 @@ export async function GET(req, { params }) {
         const disabledItems = new Set(settings?.disabledItems || []);
 
         // Fetch game details from external source
-        const response = await fetch(`https://game-off-ten.vercel.app/api/v1/game/${slug}`, {
+        const response = await fetch(GAME_API_ENDPOINTS.GAME_DETAILS(slug), {
             method: "GET",
             headers: {
                 "x-api-key": process.env.API_SECRET_KEY,

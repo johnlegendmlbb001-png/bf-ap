@@ -1,3 +1,4 @@
+import { GAME_API_ENDPOINTS } from "@/config/api";
 import { NextResponse } from "next/server";
 
 // Simple proxy — fetches raw game data from the external API.
@@ -12,7 +13,7 @@ export async function GET(req) {
 
     try {
         const res = await fetch(
-            `https://game-off-ten.vercel.app/api/v1/game/${slug}`,
+            GAME_API_ENDPOINTS.GAME_DETAILS(slug),
             {
                 headers: { "x-api-key": process.env.API_SECRET_KEY },
                 cache: "no-store",

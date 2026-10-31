@@ -9,6 +9,7 @@ import PricingConfig from "@/models/PricingConfig";
 import AppSettings from "@/models/AppSettings";
 import crypto from "crypto";
 import { hasNoSqlInjection, isSafeString } from "@/lib/mongoSanitize";
+import { GAME_API_ENDPOINTS, GATEWAY_API_ENDPOINTS } from "@/config/api";
 
 /* =====================================================
    TYPES
@@ -96,7 +97,7 @@ async function resolvePrice(
 
   // GAMES
   const resp = await fetch(
-    `https://game-off-ten.vercel.app/api/v1/game/${gameSlug}`,
+    GAME_API_ENDPOINTS.GAME_DETAILS(gameSlug),
     {
       headers: {
         "x-api-key": process.env.API_SECRET_KEY!,
@@ -455,7 +456,7 @@ export async function POST(req: Request) {
       `${process.env.NEXT_PUBLIC_BASE_URLU}/payment/topup-complete`
     );
 
-    const resp = await fetch("https://xyzpay.site/api/create-order", {
+    const resp = await fetch(GATEWAY_API_ENDPOINTS.CREATE_ORDER, {
       method: "POST",
       headers: { "Content-Type": "application/x-www-form-urlencoded" },
       body: formData.toString(),

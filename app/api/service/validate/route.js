@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { validateApiKey } from "@/lib/apiKeyAuth";
 import { RESTRICTED_SLUGS, RESTRICTED_REGIONS } from "@/config/games";
+import { GAME_API_ENDPOINTS } from "@/config/api";
 
 export async function POST(req) {
     try {
@@ -22,7 +23,7 @@ export async function POST(req) {
 
         // 1. Always check name for ALL games (Universal validator)
         try {
-            const nameCheckResp = await fetch("https://game-off-ten.vercel.app/api/v1/check-region/namecheck", {
+            const nameCheckResp = await fetch(GAME_API_ENDPOINTS.NAME_CHECK, {
                 method: "POST",
                 headers: {
                     "Content-Type": "application/json",
@@ -48,7 +49,7 @@ export async function POST(req) {
         // 2. Special check for MLBB to verify region
         if (isMLBB) {
             try {
-                const regionCheckResp = await fetch("https://game-off-ten.vercel.app/api/v1/check-region", {
+                const regionCheckResp = await fetch(GAME_API_ENDPOINTS.CHECK_REGION, {
                     method: "POST",
                     headers: {
                         "Content-Type": "application/json",
