@@ -24,7 +24,6 @@ export const GAME_SLUGS = {
   MLBB_PH: "mobile-legends-philippines888",
   MLBB_PH_ALT: "mlbbph643",
   MLBB_VALUE_PASS: "value-pass-ml838",
-  MLBB_FLASH_WEEKLY: "flash-weekly621",
   MLBB_WEEKLY_BUNDLE: "weeklymonthly-bundle646",
   MLBB_LEGENDS_270: "legends270",
 
@@ -65,7 +64,7 @@ export const {
   MLBB_PH,
   MLBB_PH_ALT,
   MLBB_VALUE_PASS,
-  MLBB_FLASH_WEEKLY,
+
   MLBB_WEEKLY_BUNDLE,
   MLBB_LEGENDS_270,
   MAGIC_CHESS,
@@ -129,7 +128,7 @@ export const ALLOWED_SLUGS: string[] = [
   GAME_SLUGS.MLBB_VALUE_PASS,
   GAME_SLUGS.ROBLOX,
   GAME_SLUGS.MLBB_PH_ALT,
-  GAME_SLUGS.MLBB_FLASH_WEEKLY,
+ 
 ];
 
 export const ALLOWED_GAME_SLUGS = ALLOWED_SLUGS;

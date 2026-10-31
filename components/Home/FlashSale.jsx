@@ -1,4 +1,5 @@
 import { GAME_ASSET_IMAGES } from "@/config/images";
+import { GAME_SLUGS } from "@/config/games";
 "use client";
 
 import { motion } from "framer-motion";
@@ -17,7 +18,7 @@ const flashSaleData = [
         image: GAME_ASSET_IMAGES.WEEKLY_PASS,
         price: "142",
         originalPrice: "175",
-        slug: "mobile-legends114?type=weekly-pass",
+        slug: `${GAME_SLUGS.MLBB}?type=weekly-pass`,
         badge: "Hot"
     },
 
@@ -38,7 +39,7 @@ const flashSaleData = [
         image: GAME_ASSET_IMAGES.GENSHIN,
         price: "385",
         originalPrice: "450",
-        slug: "genshin-impact265",
+        slug: GAME_SLUGS.GENSHIN_IMPACT,
         badge: "Sale"
     },
     // {
@@ -48,7 +49,7 @@ const flashSaleData = [
     //     image: GAME_ASSET_IMAGES.HOK,
     //     price: "240",
     //     originalPrice: "299",
-    //     slug: "honor-of-kings57",
+    //     slug: GAME_SLUGS.HONOR_OF_KINGS,
     //     badge: "Best"
     // },
     {
@@ -58,7 +59,7 @@ const flashSaleData = [
         image: GAME_ASSET_IMAGES.WEEKLY_MONTHLY_BUNDLE,
         price: "79",
         originalPrice: "100",
-        slug: "weeklymonthly-bundle646",
+        slug: GAME_SLUGS.MLBB_WEEKLY_BUNDLE,
         badge: "Value"
     },
 

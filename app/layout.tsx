@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import Script from "next/script";
+import { SUPPORT_PHONE_FORMATTED, SOCIAL_LINKS } from "@/config/site";
 
 export const viewport: Viewport = {
   width: "device-width",
@@ -156,14 +157,14 @@ export default async function RootLayout({
               "logo": "https://api.bluebuff.in/bb-api-logo.png",
               "contactPoint": {
                 "@type": "ContactPoint",
-                "telephone": "+91-9178521537",
+                "telephone": SUPPORT_PHONE_FORMATTED,
                 "contactType": "customer service",
                 "areaServed": "IN",
                 "availableLanguage": "en"
               },
               "sameAs": [
-                "https://instagram.com/bluebuff.in",
-                "https://x.com/tk_dev_"
+                SOCIAL_LINKS.instagram,
+                SOCIAL_LINKS.twitter
               ]
             })
           }}

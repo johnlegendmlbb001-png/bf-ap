@@ -1,4 +1,5 @@
-import { GAME_ASSET_IMAGES } from "@/config/images";
+import { GAME_ASSET_IMAGES, MEMBERSHIP_IMAGES } from "@/config/images";
+import { GAME_SLUGS } from "@/config/games";
 "use client";
 
 import { motion } from "framer-motion";
@@ -12,7 +13,7 @@ const storyData = [
     badge: "Best",
     color: "#22c55e", // Green
     image: GAME_ASSET_IMAGES.WEEKLY_PASS,
-    link: "/games/mobile-legends114?type=weekly-pass",
+    link: `/games/${GAME_SLUGS.MLBB}?type=weekly-pass`,
   },
   {
     id: 1,
@@ -20,7 +21,7 @@ const storyData = [
     badge: "Hot",
     color: "#ff4d4d", // Red
     image: GAME_ASSET_IMAGES.WEEKLY_MONTHLY_BUNDLE,
-    link: "/games/weeklymonthly-bundle646",
+    link: `/games/${GAME_SLUGS.MLBB_WEEKLY_BUNDLE}`,
   },
   {
     id: 2,
@@ -28,7 +29,7 @@ const storyData = [
     badge: "Live",
     color: "#22c55e", // Green
     image: GAME_ASSET_IMAGES.MLBB_MAIN,
-    link: "/games/mobile-legends114",
+    link: `/games/${GAME_SLUGS.MLBB}`,
   },
   {
     id: 3,
@@ -36,14 +37,14 @@ const storyData = [
     badge: "New",
     color: "#3b82f6", // Blue
     image: GAME_ASSET_IMAGES.MLBB_DOUBLE,
-    link: "/games/mlbb-double332",
+    link: `/games/${GAME_SLUGS.MLBB_DOUBLE}`,
   },
   {
     id: 4,
     title: "MLBB Small",
     color: "#a855f7", // Purple
     image: GAME_ASSET_IMAGES.MLBB_SMALL,
-    link: "/games/mlbb-smallphp980",
+    link: `/games/${GAME_SLUGS.MLBB_SMALL_PHP}`,
   },
 
   {
@@ -59,7 +60,7 @@ const storyData = [
     title: "Go VIP",
     badge: "VIP",
     color: "#ec4899", // Pink
-    image: "/membership/silver-m.png",
+    image: MEMBERSHIP_IMAGES.SILVER,
     link: "/games/membership/silver-membership",
   },
 ];
