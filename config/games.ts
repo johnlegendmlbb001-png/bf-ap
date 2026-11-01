@@ -84,6 +84,9 @@ export const ITEM_SLUGS = {
   MLBB_DOUBLE_150: "165-first-time-150150-else-165242",
   MLBB_DOUBLE_250: "275-first-time-250250-else-275322",
   MLBB_DOUBLE_500: "565-first-time-500500-else-565749",
+  // MLBB Weekly / Monthly Bundles
+  MLBB_WEEKLY_BUNDLE_ITEM: "weekly-bundle434",
+  MLBB_MONTHLY_BUNDLE_ITEM: "monthly-bundle570",
 } as const;
 
 export const WEEKLY_PASS_ITEM_SLUG = ITEM_SLUGS.WEEKLY_PASS;
@@ -94,6 +97,8 @@ export const {
   MLBB_DOUBLE_150,
   MLBB_DOUBLE_250,
   MLBB_DOUBLE_500,
+  MLBB_WEEKLY_BUNDLE_ITEM,
+  MLBB_MONTHLY_BUNDLE_ITEM,
 } = ITEM_SLUGS;
 
 export const MLBB_DOUBLE_BONUS_SLUGS = [
@@ -102,6 +107,36 @@ export const MLBB_DOUBLE_BONUS_SLUGS = [
   ITEM_SLUGS.MLBB_DOUBLE_250,
   ITEM_SLUGS.MLBB_DOUBLE_500,
 ] as const;
+
+export const MLBB_BUNDLE_SLUGS = [
+  ITEM_SLUGS.MLBB_WEEKLY_BUNDLE_ITEM,
+  ITEM_SLUGS.MLBB_MONTHLY_BUNDLE_ITEM,
+] as const;
+
+export interface BundlePackConfig {
+  itemSlug: string;
+  gameSlug: string;
+  smileId: string;
+  label: string;
+  detail: string;
+}
+
+export const MLBB_BUNDLE_CONFIG: BundlePackConfig[] = [
+  {
+    itemSlug: ITEM_SLUGS.MLBB_WEEKLY_BUNDLE_ITEM,
+    gameSlug: GAME_SLUGS.MLBB_WEEKLY_BUNDLE,
+    smileId: "26555",
+    label: "Weekly Elite Bundle",
+    detail: "Mobile Legends BR Weekly Elite Bundle",
+  },
+  {
+    itemSlug: ITEM_SLUGS.MLBB_MONTHLY_BUNDLE_ITEM,
+    gameSlug: GAME_SLUGS.MLBB_WEEKLY_BUNDLE,
+    smileId: "26556",
+    label: "Monthly Epic Bundle",
+    detail: "Mobile Legends BR Monthly Epic Bundle",
+  },
+];
 
 export interface DoubleBonusPackConfig {
   itemSlug: string;

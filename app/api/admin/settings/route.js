@@ -1,6 +1,6 @@
 import { connectDB } from "@/lib/mongodb";
 import AppSettings from "@/models/AppSettings";
-import { MLBB_DOUBLE_BONUS_SLUGS } from "@/config/games";
+import { MLBB_DOUBLE_BONUS_SLUGS, MLBB_BUNDLE_SLUGS } from "@/config/games";
 import jwt from "jsonwebtoken";
 import { NextResponse } from "next/server";
 import { revalidateTag } from "next/cache";
@@ -49,6 +49,8 @@ export async function GET(req) {
                 memberOnlyOrdersEnabled: false,
                 smileDoubleBonusEnabled: true,
                 smileDoubleBonusItems: Array.from(MLBB_DOUBLE_BONUS_SLUGS),
+                smileBundlesEnabled: true,
+                smileBundlesItems: Array.from(MLBB_BUNDLE_SLUGS),
             });
         }
 
@@ -86,7 +88,9 @@ export async function PATCH(req) {
             websiteOrdersEnabled, 
             memberOnlyOrdersEnabled,
             smileDoubleBonusEnabled,
-            smileDoubleBonusItems
+            smileDoubleBonusItems,
+            smileBundlesEnabled,
+            smileBundlesItems,
         } = body;
 
         let settings = await AppSettings.findOne({});
@@ -99,6 +103,8 @@ export async function PATCH(req) {
                 memberOnlyOrdersEnabled: false,
                 smileDoubleBonusEnabled: true,
                 smileDoubleBonusItems: Array.from(MLBB_DOUBLE_BONUS_SLUGS),
+                smileBundlesEnabled: true,
+                smileBundlesItems: Array.from(MLBB_BUNDLE_SLUGS),
             });
         }
 
@@ -128,6 +134,14 @@ export async function PATCH(req) {
 
         if (Array.isArray(smileDoubleBonusItems)) {
             settings.smileDoubleBonusItems = smileDoubleBonusItems;
+        }
+
+        if (typeof smileBundlesEnabled === "boolean") {
+            settings.smileBundlesEnabled = smileBundlesEnabled;
+        }
+
+        if (Array.isArray(smileBundlesItems)) {
+            settings.smileBundlesItems = smileBundlesItems;
         }
 
         await settings.save();

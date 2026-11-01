@@ -9,13 +9,18 @@ import {
     Gamepad2,
     Check,
     Sparkles,
-    Layers,
-    ExternalLink
+    Gift,
+    Layers
 } from "lucide-react";
 import apiClient from "@/utils/apiClient";
 import InfoTooltip from "@/components/UI/InfoTooltip";
 import { Skeleton } from "@/components/UI/Skeleton";
-import { MLBB_DOUBLE_BONUS_CONFIG, MLBB_DOUBLE_BONUS_SLUGS } from "@/config/games";
+import { 
+    MLBB_DOUBLE_BONUS_CONFIG, 
+    MLBB_DOUBLE_BONUS_SLUGS,
+    MLBB_BUNDLE_CONFIG,
+    MLBB_BUNDLE_SLUGS,
+} from "@/config/games";
 
 const PROVIDER_OPTIONS = [
     {
@@ -44,15 +49,21 @@ const PROVIDER_OPTIONS = [
 const BONUS_PACK_OPTIONS = MLBB_DOUBLE_BONUS_CONFIG;
 const ALL_BONUS_SLUGS = Array.from(MLBB_DOUBLE_BONUS_SLUGS);
 
+const BUNDLE_PACK_OPTIONS = MLBB_BUNDLE_CONFIG;
+const ALL_BUNDLE_SLUGS = Array.from(MLBB_BUNDLE_SLUGS);
+
 const ProductCatalogTab = () => {
     const [settings, setSettings] = useState({
         mlbbWeeklyProvider: "1game",
         smileDoubleBonusEnabled: true,
         smileDoubleBonusItems: ALL_BONUS_SLUGS,
+        smileBundlesEnabled: true,
+        smileBundlesItems: ALL_BUNDLE_SLUGS,
     });
     const [loading, setLoading] = useState(true);
     const [providerSaving, setProviderSaving] = useState(false);
     const [bonusSaving, setBonusSaving] = useState(false);
+    const [bundlesSaving, setBundlesSaving] = useState(false);
     const [message, setMessage] = useState({ type: "", text: "" });
 
     useEffect(() => {
@@ -69,6 +80,8 @@ const ProductCatalogTab = () => {
                     ...data.data,
                     smileDoubleBonusEnabled: data.data.smileDoubleBonusEnabled ?? true,
                     smileDoubleBonusItems: data.data.smileDoubleBonusItems ?? ALL_BONUS_SLUGS,
+                    smileBundlesEnabled: data.data.smileBundlesEnabled ?? true,
+                    smileBundlesItems: data.data.smileBundlesItems ?? ALL_BUNDLE_SLUGS,
                 });
             }
         } catch (err) {
@@ -188,6 +201,94 @@ const ProductCatalogTab = () => {
         }
     };
 
+    /* ── SMILE.ONE WEEKLY & MONTHLY BUNDLES ROUTING HANDLERS ── */
+    const toggleSmileBundlesMaster = async () => {
+        try {
+            setBundlesSaving(true);
+            setMessage({ type: "", text: "" });
+            const newValue = !settings.smileBundlesEnabled;
+
+            const res = await apiClient.patch("/api/admin/settings", { smileBundlesEnabled: newValue });
+            const data = res.data;
+            if (data.success) {
+                setSettings(data.data);
+                setMessage({ 
+                    type: "success", 
+                    text: `Smile.One Bundles routing ${newValue ? "enabled" : "disabled (falling back to 1Game)"}!` 
+                });
+            } else {
+                setMessage({ type: "error", text: data.message || "Failed to update bundle routing" });
+            }
+        } catch (err) {
+            console.error("Failed to update bundles master toggle", err);
+            setMessage({ type: "error", text: "Something went wrong updating settings" });
+        } finally {
+            setBundlesSaving(false);
+        }
+    };
+
+    const toggleBundlePack = async (itemSlug) => {
+        try {
+            setBundlesSaving(true);
+            setMessage({ type: "", text: "" });
+
+            const currentSet = new Set(settings.smileBundlesItems || []);
+            if (currentSet.has(itemSlug)) {
+                currentSet.delete(itemSlug);
+            } else {
+                currentSet.add(itemSlug);
+            }
+
+            const updatedList = Array.from(currentSet);
+            const res = await apiClient.patch("/api/admin/settings", { smileBundlesItems: updatedList });
+            const data = res.data;
+            if (data.success) {
+                setSettings(data.data);
+                const pack = BUNDLE_PACK_OPTIONS.find(p => p.itemSlug === itemSlug);
+                const isNowActive = currentSet.has(itemSlug);
+                setMessage({ 
+                    type: "success", 
+                    text: `${pack?.label || "Bundle"} ${isNowActive ? "routed to Smile.One" : "routed to 1Game"} successfully!` 
+                });
+            } else {
+                setMessage({ type: "error", text: data.message || "Failed to update bundle" });
+            }
+        } catch (err) {
+            console.error("Failed to toggle bundle pack", err);
+            setMessage({ type: "error", text: "Something went wrong" });
+        } finally {
+            setBundlesSaving(false);
+        }
+    };
+
+    const setAllBundlePacks = async (enableAll) => {
+        try {
+            setBundlesSaving(true);
+            setMessage({ type: "", text: "" });
+
+            const updatedList = enableAll ? ALL_BUNDLE_SLUGS : [];
+            const res = await apiClient.patch("/api/admin/settings", { 
+                smileBundlesEnabled: enableAll ? true : settings.smileBundlesEnabled,
+                smileBundlesItems: updatedList 
+            });
+            const data = res.data;
+            if (data.success) {
+                setSettings(data.data);
+                setMessage({ 
+                    type: "success", 
+                    text: enableAll ? "All bundles enabled on Smile.One!" : "All bundles set to 1Game!" 
+                });
+            } else {
+                setMessage({ type: "error", text: data.message || "Failed to update bundles" });
+            }
+        } catch (err) {
+            console.error("Failed to bulk update bundles", err);
+            setMessage({ type: "error", text: "Something went wrong" });
+        } finally {
+            setBundlesSaving(false);
+        }
+    };
+
     if (loading) {
         return (
             <div className="space-y-6 max-w-2xl">
@@ -244,7 +345,7 @@ const ProductCatalogTab = () => {
                 </div>
             )}
 
-            {/* ── MLBB WEEKLY PASS PROVIDER ROUTING ── */}
+            {/* ── 1. MLBB WEEKLY PASS PROVIDER ROUTING ── */}
             <div className="space-y-3 pt-1">
                 <div className="flex items-center gap-2">
                     <Gamepad2 size={16} className="text-[var(--accent)] shrink-0" />
@@ -296,7 +397,7 @@ const ProductCatalogTab = () => {
                 </div>
             </div>
 
-            {/* ── MLBB DOUBLE / BONUS DIAMONDS ROUTING (SMILE.ONE) ── */}
+            {/* ── 2. MLBB DOUBLE / BONUS DIAMONDS ROUTING (SMILE.ONE) ── */}
             <div className="space-y-3 pt-3 border-t border-[var(--border)]">
                 <div className="flex items-center justify-between gap-4">
                     <div className="flex items-center gap-2">
@@ -397,6 +498,122 @@ const ProductCatalogTab = () => {
                                         relative inline-flex h-4 w-8 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none 
                                         ${isEffective ? "bg-purple-500" : "bg-neutral-700"}
                                         ${bonusSaving || !settings.smileDoubleBonusEnabled ? "opacity-50 cursor-not-allowed" : ""}
+                                    `}
+                                >
+                                    <span
+                                        className={`
+                                            pointer-events-none inline-block h-3 w-3 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out
+                                            ${isEffective ? "translate-x-4" : "translate-x-0"}
+                                        `}
+                                    />
+                                </button>
+                            </div>
+                        );
+                    })}
+                </div>
+            </div>
+
+            {/* ── 3. MLBB WEEKLY & MONTHLY BUNDLES ROUTING (SMILE.ONE) ── */}
+            <div className="space-y-3 pt-3 border-t border-[var(--border)]">
+                <div className="flex items-center justify-between gap-4">
+                    <div className="flex items-center gap-2">
+                        <Gift size={16} className="text-pink-400 shrink-0" />
+                        <div>
+                            <h3 className="font-bold text-xs sm:text-sm text-[var(--foreground)] flex items-center gap-1.5">
+                                MLBB Bundles (Smile.One)
+                                <InfoTooltip
+                                    title="Smile.One Bundles"
+                                    content="Route MLBB Weekly Elite Bundle and Monthly Epic Bundle to Smile.One API instead of 1Game. Master toggle controls both bundles, or toggle individual bundles below."
+                                />
+                            </h3>
+                            <p className="text-[11px] text-[var(--muted)]">
+                                Weekly Elite Bundle and Monthly Epic Bundle routing
+                            </p>
+                        </div>
+                    </div>
+
+                    {/* Master Switch for Bundles */}
+                    <div className="flex items-center gap-2 shrink-0">
+                        <span className={`text-[10px] font-mono font-medium hidden sm:inline ${settings.smileBundlesEnabled ? "text-pink-400" : "text-[var(--muted)]"}`}>
+                            {settings.smileBundlesEnabled ? "Active" : "Disabled (1Game)"}
+                        </span>
+                        <button
+                            onClick={toggleSmileBundlesMaster}
+                            disabled={bundlesSaving}
+                            className={`
+                                relative inline-flex h-5 w-9 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none 
+                                ${settings.smileBundlesEnabled ? "bg-pink-500" : "bg-neutral-700"}
+                                ${bundlesSaving ? "opacity-50 cursor-not-allowed" : ""}
+                            `}
+                        >
+                            <span
+                                className={`
+                                    pointer-events-none inline-block h-4 w-4 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out
+                                    ${settings.smileBundlesEnabled ? "translate-x-4" : "translate-x-0"}
+                                `}
+                            />
+                        </button>
+                    </div>
+                </div>
+
+                {/* Quick actions for bundles */}
+                <div className="flex items-center justify-between text-[11px] text-[var(--muted)] px-1">
+                    <span>Individual Bundle Routing:</span>
+                    <div className="flex items-center gap-2">
+                        <button
+                            onClick={() => setAllBundlePacks(true)}
+                            disabled={bundlesSaving}
+                            className="text-pink-400 hover:underline hover:text-pink-300 disabled:opacity-50 cursor-pointer"
+                        >
+                            Enable All
+                        </button>
+                        <span>•</span>
+                        <button
+                            onClick={() => setAllBundlePacks(false)}
+                            disabled={bundlesSaving}
+                            className="text-[var(--muted)] hover:underline hover:text-[var(--foreground)] disabled:opacity-50 cursor-pointer"
+                        >
+                            Disable All
+                        </button>
+                    </div>
+                </div>
+
+                {/* Individual Bundle Switches */}
+                <div className={`grid grid-cols-1 sm:grid-cols-2 gap-2.5 transition-opacity duration-200 ${!settings.smileBundlesEnabled ? "opacity-40" : ""}`}>
+                    {BUNDLE_PACK_OPTIONS.map((pack) => {
+                        const isPackActive = (settings.smileBundlesItems || []).includes(pack.itemSlug);
+                        const isEffective = settings.smileBundlesEnabled && isPackActive;
+
+                        return (
+                            <div
+                                key={pack.itemSlug}
+                                className={`p-3 rounded-xl border transition-all flex items-center justify-between ${
+                                    isEffective
+                                        ? "border-pink-500/30 bg-pink-500/10 shadow-xs"
+                                        : "border-[var(--border)] bg-[var(--card)]"
+                                }`}
+                            >
+                                <div className="min-w-0 pr-2">
+                                    <div className="flex items-center gap-1.5 flex-wrap">
+                                        <span className="font-semibold text-xs text-[var(--foreground)]">
+                                            {pack.label}
+                                        </span>
+                                        <span className="text-[9px] font-mono px-1.5 py-0.5 rounded bg-pink-500/15 text-pink-400 border border-pink-500/20">
+                                            ID: {pack.smileId}
+                                        </span>
+                                    </div>
+                                    <p className="text-[10px] text-[var(--muted)] mt-0.5 truncate">
+                                        {pack.detail}
+                                    </p>
+                                </div>
+
+                                <button
+                                    onClick={() => toggleBundlePack(pack.itemSlug)}
+                                    disabled={bundlesSaving || !settings.smileBundlesEnabled}
+                                    className={`
+                                        relative inline-flex h-4 w-8 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none 
+                                        ${isEffective ? "bg-pink-500" : "bg-neutral-700"}
+                                        ${bundlesSaving || !settings.smileBundlesEnabled ? "opacity-50 cursor-not-allowed" : ""}
                                     `}
                                 >
                                     <span
