@@ -64,7 +64,7 @@ export async function PATCH(req) {
         }
 
         const body = await req.json();
-        const { itemKey, gameSlug, disabled } = body;
+        const { itemKey, itemKeys, gameSlug, disabled } = body;
 
         if (typeof disabled !== "boolean") {
             return NextResponse.json(
@@ -78,7 +78,7 @@ export async function PATCH(req) {
             settings = new AppSettings({});
         }
 
-        // Toggle entire game stock
+        // 1. Toggle entire game stock
         if (gameSlug) {
             if (typeof gameSlug !== "string") {
                 return NextResponse.json(
@@ -106,20 +106,40 @@ export async function PATCH(req) {
             });
         }
 
+        // 2. Batch update multiple item keys
+        if (Array.isArray(itemKeys)) {
+            const currentSet = new Set(settings.disabledItems || []);
+            if (disabled) {
+                itemKeys.forEach(k => currentSet.add(k));
+            } else {
+                itemKeys.forEach(k => currentSet.delete(k));
+            }
+            settings.disabledItems = Array.from(currentSet);
+
+            await settings.save();
+            revalidateTag("app-settings");
+
+            return NextResponse.json({
+                success: true,
+                message: "Items updated successfully",
+                data: settings.disabledItems,
+                disabledGames: settings.disabledGames,
+            });
+        }
+
+        // 3. Single item key toggle
         if (!itemKey || typeof itemKey !== "string") {
             return NextResponse.json(
-                { success: false, message: "itemKey or gameSlug is required" },
+                { success: false, message: "itemKey, itemKeys, or gameSlug is required" },
                 { status: 400 }
             );
         }
 
         if (disabled) {
-            // Add itemKey if not already present
             if (!settings.disabledItems.includes(itemKey)) {
                 settings.disabledItems.push(itemKey);
             }
         } else {
-            // Remove itemKey from the array
             settings.disabledItems = settings.disabledItems.filter((key) => key !== itemKey);
         }
 
