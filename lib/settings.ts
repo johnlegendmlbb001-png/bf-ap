@@ -1,16 +1,21 @@
 import { unstable_cache } from "next/cache";
 import { connectDB } from "./mongodb";
 import AppSettings from "@/models/AppSettings";
+import { MLBB_DOUBLE_BONUS_SLUGS } from "@/config/games";
+
+const DEFAULT_BONUS_ITEMS = Array.from(MLBB_DOUBLE_BONUS_SLUGS);
 
 export const getAppSettings = unstable_cache(
     async () => {
         try {
             await connectDB();
-            const settings = await AppSettings.findOne({}).lean();
+            const settings: any = await AppSettings.findOne({}).lean();
             if (!settings) {
                 return { 
                     maintenanceMode: false, 
                     mlbbWeeklyProvider: "1game",
+                    smileDoubleBonusEnabled: true,
+                    smileDoubleBonusItems: DEFAULT_BONUS_ITEMS,
                     apiServiceEnabled: true,
                     websiteOrdersEnabled: true,
                     memberOnlyOrdersEnabled: false,
@@ -21,6 +26,8 @@ export const getAppSettings = unstable_cache(
             return {
                 maintenanceMode: !!settings.maintenanceMode,
                 mlbbWeeklyProvider: settings.mlbbWeeklyProvider || "1game",
+                smileDoubleBonusEnabled: settings.smileDoubleBonusEnabled ?? true,
+                smileDoubleBonusItems: settings.smileDoubleBonusItems ?? DEFAULT_BONUS_ITEMS,
                 apiServiceEnabled: settings.apiServiceEnabled ?? true,
                 websiteOrdersEnabled: settings.websiteOrdersEnabled ?? true,
                 memberOnlyOrdersEnabled: settings.memberOnlyOrdersEnabled ?? false,
@@ -32,6 +39,8 @@ export const getAppSettings = unstable_cache(
             return { 
                 maintenanceMode: false, 
                 mlbbWeeklyProvider: "1game",
+                smileDoubleBonusEnabled: true,
+                smileDoubleBonusItems: DEFAULT_BONUS_ITEMS,
                 apiServiceEnabled: true,
                 websiteOrdersEnabled: true,
                 memberOnlyOrdersEnabled: false,

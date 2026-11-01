@@ -1,4 +1,5 @@
 import mongoose from "mongoose";
+import { MLBB_DOUBLE_BONUS_SLUGS } from "@/config/games";
 
 const AppSettingsSchema = new mongoose.Schema(
     {
@@ -10,6 +11,14 @@ const AppSettingsSchema = new mongoose.Schema(
             type: String,
             enum: ["1game", "smileone", "topzy"],
             default: "1game",
+        },
+        smileDoubleBonusEnabled: {
+            type: Boolean,
+            default: true,
+        },
+        smileDoubleBonusItems: {
+            type: [String],
+            default: () => Array.from(MLBB_DOUBLE_BONUS_SLUGS),
         },
         apiServiceEnabled: {
             type: Boolean,

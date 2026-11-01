@@ -306,7 +306,7 @@ export async function POST(req: Request) {
 
 
         // Check if SmileOne or Topzy has a registered mapping for this item
-        if (useSmileOne && canFulfillWithSmile(finalOrder.gameSlug, baseItemSlug)) {
+        if (canFulfillWithSmile(finalOrder.gameSlug, baseItemSlug, settings)) {
           console.log(`[fulfillment] Using SmileOne for ${finalOrder.gameSlug}/${baseItemSlug}`);
           const smileResp = await placeSmileOrder({
             playerId: String(finalOrder.playerId),

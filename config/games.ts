@@ -79,10 +79,78 @@ export const MLBB_SGMY = MLBB_SGMY_ALT;
 // Canonical Item Slugs
 export const ITEM_SLUGS = {
   WEEKLY_PASS: "weekly-pass932",
+  // MLBB Double / First-Time Bonus Denominations
+  MLBB_DOUBLE_50: "55--first-time-5050-else-55601",
+  MLBB_DOUBLE_150: "165-first-time-150150-else-165242",
+  MLBB_DOUBLE_250: "275-first-time-250250-else-275322",
+  MLBB_DOUBLE_500: "565-first-time-500500-else-565749",
 } as const;
 
 export const WEEKLY_PASS_ITEM_SLUG = ITEM_SLUGS.WEEKLY_PASS;
 export const WEEKLY_PASS_SLUG = ITEM_SLUGS.WEEKLY_PASS;
+
+export const {
+  MLBB_DOUBLE_50,
+  MLBB_DOUBLE_150,
+  MLBB_DOUBLE_250,
+  MLBB_DOUBLE_500,
+} = ITEM_SLUGS;
+
+export const MLBB_DOUBLE_BONUS_SLUGS = [
+  ITEM_SLUGS.MLBB_DOUBLE_50,
+  ITEM_SLUGS.MLBB_DOUBLE_150,
+  ITEM_SLUGS.MLBB_DOUBLE_250,
+  ITEM_SLUGS.MLBB_DOUBLE_500,
+] as const;
+
+export interface DoubleBonusPackConfig {
+  itemSlug: string;
+  dias: number;
+  bonus: number;
+  total: number;
+  smileId: string;
+  label: string;
+  detail: string;
+}
+
+export const MLBB_DOUBLE_BONUS_CONFIG: DoubleBonusPackConfig[] = [
+  {
+    itemSlug: ITEM_SLUGS.MLBB_DOUBLE_50,
+    dias: 50,
+    bonus: 5,
+    total: 55,
+    smileId: "22590",
+    label: "50 Bonus Dias",
+    detail: "50 + 5 bonus / 50+50 first time (55 Dias)",
+  },
+  {
+    itemSlug: ITEM_SLUGS.MLBB_DOUBLE_150,
+    dias: 150,
+    bonus: 15,
+    total: 165,
+    smileId: "22591",
+    label: "150 Bonus Dias",
+    detail: "150 + 15 bonus / 150+150 first time (165 Dias)",
+  },
+  {
+    itemSlug: ITEM_SLUGS.MLBB_DOUBLE_250,
+    dias: 250,
+    bonus: 25,
+    total: 275,
+    smileId: "22592",
+    label: "250 Bonus Dias",
+    detail: "250 + 25 bonus / 250+250 first time (275 Dias)",
+  },
+  {
+    itemSlug: ITEM_SLUGS.MLBB_DOUBLE_500,
+    dias: 500,
+    bonus: 65,
+    total: 565,
+    smileId: "22593",
+    label: "500 Bonus Dias",
+    detail: "500 + 65 bonus / 500+500 first time (565 Dias)",
+  },
+];
 
 // Re-export images from dedicated image config
 export * from "./images";

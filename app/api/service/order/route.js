@@ -247,7 +247,7 @@ export async function POST(req) {
             let gameData;
             let isSuccess = false;
 
-            if (useSmileOne && canFulfillWithSmile(gameSlug, itemSlug)) {
+            if (canFulfillWithSmile(gameSlug, itemSlug, settings)) {
                 const smileResp = await placeSmileOrder({
                     playerId: String(playerId),
                     zoneId: String(zoneId || ""),

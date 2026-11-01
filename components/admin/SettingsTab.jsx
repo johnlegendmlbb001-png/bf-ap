@@ -11,11 +11,13 @@ import {
     Globe, 
     Users, 
     Gamepad2,
-    Check
+    Check,
+    Sparkles
 } from "lucide-react";
 import apiClient from "@/utils/apiClient";
 import InfoTooltip from "@/components/UI/InfoTooltip";
 import { Skeleton } from "@/components/UI/Skeleton";
+import { MLBB_DOUBLE_BONUS_CONFIG, MLBB_DOUBLE_BONUS_SLUGS } from "@/config/games";
 
 const PROVIDER_OPTIONS = [
     {
@@ -41,11 +43,23 @@ const PROVIDER_OPTIONS = [
     },
 ];
 
+const BONUS_PACK_OPTIONS = MLBB_DOUBLE_BONUS_CONFIG;
+const ALL_BONUS_SLUGS = Array.from(MLBB_DOUBLE_BONUS_SLUGS);
+
 const SettingsTab = () => {
-    const [settings, setSettings] = useState({ maintenanceMode: false, apiServiceEnabled: true, websiteOrdersEnabled: true, memberOnlyOrdersEnabled: false, mlbbWeeklyProvider: "1game" });
+    const [settings, setSettings] = useState({ 
+        maintenanceMode: false, 
+        apiServiceEnabled: true, 
+        websiteOrdersEnabled: true, 
+        memberOnlyOrdersEnabled: false, 
+        mlbbWeeklyProvider: "1game",
+        smileDoubleBonusEnabled: true,
+        smileDoubleBonusItems: ALL_BONUS_SLUGS,
+    });
     const [loading, setLoading] = useState(true);
     const [saving, setSaving] = useState(false);
     const [providerSaving, setProviderSaving] = useState(false);
+    const [bonusSaving, setBonusSaving] = useState(false);
     const [message, setMessage] = useState({ type: "", text: "" });
 
     useEffect(() => {
@@ -58,7 +72,11 @@ const SettingsTab = () => {
             const res = await apiClient.get("/api/admin/settings");
             const data = res.data;
             if (data.success) {
-                setSettings(data.data);
+                setSettings({
+                    ...data.data,
+                    smileDoubleBonusEnabled: data.data.smileDoubleBonusEnabled ?? true,
+                    smileDoubleBonusItems: data.data.smileDoubleBonusItems ?? ALL_BONUS_SLUGS,
+                });
             }
         } catch (err) {
             console.error("Failed to fetch settings", err);
@@ -174,6 +192,94 @@ const SettingsTab = () => {
             setMessage({ type: "error", text: "Something went wrong" });
         } finally {
             setProviderSaving(false);
+        }
+    };
+
+    /* ── SMILE.ONE DOUBLE / BONUS DIAMONDS ROUTING HANDLERS ── */
+    const toggleSmileBonusMaster = async () => {
+        try {
+            setBonusSaving(true);
+            setMessage({ type: "", text: "" });
+            const newValue = !settings.smileDoubleBonusEnabled;
+
+            const res = await apiClient.patch("/api/admin/settings", { smileDoubleBonusEnabled: newValue });
+            const data = res.data;
+            if (data.success) {
+                setSettings(data.data);
+                setMessage({ 
+                    type: "success", 
+                    text: `Smile.One Bonus Diamonds routing ${newValue ? "enabled" : "disabled (falling back to 1Game)"}!` 
+                });
+            } else {
+                setMessage({ type: "error", text: data.message || "Failed to update bonus diamond routing" });
+            }
+        } catch (err) {
+            console.error("Failed to update bonus master toggle", err);
+            setMessage({ type: "error", text: "Something went wrong updating settings" });
+        } finally {
+            setBonusSaving(false);
+        }
+    };
+
+    const toggleBonusPack = async (itemSlug) => {
+        try {
+            setBonusSaving(true);
+            setMessage({ type: "", text: "" });
+
+            const currentSet = new Set(settings.smileDoubleBonusItems || []);
+            if (currentSet.has(itemSlug)) {
+                currentSet.delete(itemSlug);
+            } else {
+                currentSet.add(itemSlug);
+            }
+
+            const updatedList = Array.from(currentSet);
+            const res = await apiClient.patch("/api/admin/settings", { smileDoubleBonusItems: updatedList });
+            const data = res.data;
+            if (data.success) {
+                setSettings(data.data);
+                const pack = BONUS_PACK_OPTIONS.find(p => p.itemSlug === itemSlug);
+                const isNowActive = currentSet.has(itemSlug);
+                setMessage({ 
+                    type: "success", 
+                    text: `${pack?.label || "Pack"} ${isNowActive ? "routed to Smile.One" : "routed to 1Game"} successfully!` 
+                });
+            } else {
+                setMessage({ type: "error", text: data.message || "Failed to update pack" });
+            }
+        } catch (err) {
+            console.error("Failed to toggle bonus pack", err);
+            setMessage({ type: "error", text: "Something went wrong" });
+        } finally {
+            setBonusSaving(false);
+        }
+    };
+
+    const setAllBonusPacks = async (enableAll) => {
+        try {
+            setBonusSaving(true);
+            setMessage({ type: "", text: "" });
+
+            const updatedList = enableAll ? ALL_BONUS_SLUGS : [];
+            const res = await apiClient.patch("/api/admin/settings", { 
+                smileDoubleBonusEnabled: enableAll ? true : settings.smileDoubleBonusEnabled,
+                smileDoubleBonusItems: updatedList 
+            });
+            const data = res.data;
+            if (data.success) {
+                setSettings(data.data);
+                setMessage({ 
+                    type: "success", 
+                    text: enableAll ? "All 4 bonus diamond packs enabled on Smile.One!" : "All bonus diamond packs set to 1Game!" 
+                });
+            } else {
+                setMessage({ type: "error", text: data.message || "Failed to update packs" });
+            }
+        } catch (err) {
+            console.error("Failed to bulk update packs", err);
+            setMessage({ type: "error", text: "Something went wrong" });
+        } finally {
+            setBonusSaving(false);
         }
     };
 
@@ -389,6 +495,122 @@ const SettingsTab = () => {
                                     providerSaving && <Loader2 className="animate-spin text-[var(--muted)] shrink-0" size={12} />
                                 )}
                             </button>
+                        );
+                    })}
+                </div>
+            </div>
+
+            {/* ── MLBB DOUBLE / BONUS DIAMONDS ROUTING (SMILE.ONE) ── */}
+            <div className="space-y-3 pt-3 border-t border-[var(--border)]">
+                <div className="flex items-center justify-between gap-4">
+                    <div className="flex items-center gap-2">
+                        <Sparkles size={16} className="text-purple-400 shrink-0" />
+                        <div>
+                            <h3 className="font-bold text-xs sm:text-sm text-[var(--foreground)] flex items-center gap-1.5">
+                                MLBB Bonus Diamonds (Smile.One)
+                                <InfoTooltip
+                                    title="Smile.One Bonus Diamonds"
+                                    content="Route MLBB 50, 150, 250, and 500 First-Time/Bonus Diamond packs to Smile.One API instead of 1Game. Master toggle controls all 4 packs, or toggle individual packs below."
+                                />
+                            </h3>
+                            <p className="text-[11px] text-[var(--muted)]">
+                                Master toggle for all 4 packs, plus individual pack controls
+                            </p>
+                        </div>
+                    </div>
+
+                    {/* Master Switch for all 4 */}
+                    <div className="flex items-center gap-2 shrink-0">
+                        <span className={`text-[10px] font-mono font-medium hidden sm:inline ${settings.smileDoubleBonusEnabled ? "text-purple-400" : "text-[var(--muted)]"}`}>
+                            {settings.smileDoubleBonusEnabled ? "Active" : "Disabled (1Game)"}
+                        </span>
+                        <button
+                            onClick={toggleSmileBonusMaster}
+                            disabled={bonusSaving}
+                            className={`
+                                relative inline-flex h-5 w-9 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none 
+                                ${settings.smileDoubleBonusEnabled ? "bg-purple-500" : "bg-neutral-700"}
+                                ${bonusSaving ? "opacity-50 cursor-not-allowed" : ""}
+                            `}
+                        >
+                            <span
+                                className={`
+                                    pointer-events-none inline-block h-4 w-4 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out
+                                    ${settings.smileDoubleBonusEnabled ? "translate-x-4" : "translate-x-0"}
+                                `}
+                            />
+                        </button>
+                    </div>
+                </div>
+
+                {/* Quick actions for all 4 */}
+                <div className="flex items-center justify-between text-[11px] text-[var(--muted)] px-1">
+                    <span>Individual Pack Routing:</span>
+                    <div className="flex items-center gap-2">
+                        <button
+                            onClick={() => setAllBonusPacks(true)}
+                            disabled={bonusSaving}
+                            className="text-purple-400 hover:underline hover:text-purple-300 disabled:opacity-50 cursor-pointer"
+                        >
+                            Enable All
+                        </button>
+                        <span>•</span>
+                        <button
+                            onClick={() => setAllBonusPacks(false)}
+                            disabled={bonusSaving}
+                            className="text-[var(--muted)] hover:underline hover:text-[var(--foreground)] disabled:opacity-50 cursor-pointer"
+                        >
+                            Disable All
+                        </button>
+                    </div>
+                </div>
+
+                {/* 4 Individual Pack Switches */}
+                <div className={`grid grid-cols-1 sm:grid-cols-2 gap-2.5 transition-opacity duration-200 ${!settings.smileDoubleBonusEnabled ? "opacity-40" : ""}`}>
+                    {BONUS_PACK_OPTIONS.map((pack) => {
+                        const isPackActive = (settings.smileDoubleBonusItems || []).includes(pack.itemSlug);
+                        const isEffective = settings.smileDoubleBonusEnabled && isPackActive;
+
+                        return (
+                            <div
+                                key={pack.itemSlug}
+                                className={`p-3 rounded-xl border transition-all flex items-center justify-between ${
+                                    isEffective
+                                        ? "border-purple-500/30 bg-purple-500/10 shadow-xs"
+                                        : "border-[var(--border)] bg-[var(--card)]"
+                                }`}
+                            >
+                                <div className="min-w-0 pr-2">
+                                    <div className="flex items-center gap-1.5 flex-wrap">
+                                        <span className="font-semibold text-xs text-[var(--foreground)]">
+                                            {pack.label}
+                                        </span>
+                                        <span className="text-[9px] font-mono px-1.5 py-0.5 rounded bg-purple-500/15 text-purple-400 border border-purple-500/20">
+                                            ID: {pack.smileId}
+                                        </span>
+                                    </div>
+                                    <p className="text-[10px] text-[var(--muted)] mt-0.5 truncate">
+                                        {pack.detail}
+                                    </p>
+                                </div>
+
+                                <button
+                                    onClick={() => toggleBonusPack(pack.itemSlug)}
+                                    disabled={bonusSaving || !settings.smileDoubleBonusEnabled}
+                                    className={`
+                                        relative inline-flex h-4 w-8 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none 
+                                        ${isEffective ? "bg-purple-500" : "bg-neutral-700"}
+                                        ${bonusSaving || !settings.smileDoubleBonusEnabled ? "opacity-50 cursor-not-allowed" : ""}
+                                    `}
+                                >
+                                    <span
+                                        className={`
+                                            pointer-events-none inline-block h-3 w-3 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out
+                                            ${isEffective ? "translate-x-4" : "translate-x-0"}
+                                        `}
+                                    />
+                                </button>
+                            </div>
                         );
                     })}
                 </div>

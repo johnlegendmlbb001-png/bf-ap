@@ -1,5 +1,6 @@
 import { connectDB } from "@/lib/mongodb";
 import AppSettings from "@/models/AppSettings";
+import { MLBB_DOUBLE_BONUS_SLUGS } from "@/config/games";
 import jwt from "jsonwebtoken";
 import { NextResponse } from "next/server";
 import { revalidateTag } from "next/cache";
@@ -41,7 +42,14 @@ export async function GET(req) {
 
         let settings = await AppSettings.findOne({});
         if (!settings) {
-            settings = await AppSettings.create({ maintenanceMode: false, apiServiceEnabled: true, websiteOrdersEnabled: true, memberOnlyOrdersEnabled: false });
+            settings = await AppSettings.create({ 
+                maintenanceMode: false, 
+                apiServiceEnabled: true, 
+                websiteOrdersEnabled: true, 
+                memberOnlyOrdersEnabled: false,
+                smileDoubleBonusEnabled: true,
+                smileDoubleBonusItems: Array.from(MLBB_DOUBLE_BONUS_SLUGS),
+            });
         }
 
         return NextResponse.json({
@@ -71,11 +79,27 @@ export async function PATCH(req) {
         }
 
         const body = await req.json();
-        const { maintenanceMode, mlbbWeeklyProvider, apiServiceEnabled, websiteOrdersEnabled, memberOnlyOrdersEnabled } = body;
+        const { 
+            maintenanceMode, 
+            mlbbWeeklyProvider, 
+            apiServiceEnabled, 
+            websiteOrdersEnabled, 
+            memberOnlyOrdersEnabled,
+            smileDoubleBonusEnabled,
+            smileDoubleBonusItems
+        } = body;
 
         let settings = await AppSettings.findOne({});
         if (!settings) {
-            settings = new AppSettings({ maintenanceMode: false, mlbbWeeklyProvider: "1game", apiServiceEnabled: true, websiteOrdersEnabled: true, memberOnlyOrdersEnabled: false });
+            settings = new AppSettings({ 
+                maintenanceMode: false, 
+                mlbbWeeklyProvider: "1game", 
+                apiServiceEnabled: true, 
+                websiteOrdersEnabled: true, 
+                memberOnlyOrdersEnabled: false,
+                smileDoubleBonusEnabled: true,
+                smileDoubleBonusItems: Array.from(MLBB_DOUBLE_BONUS_SLUGS),
+            });
         }
 
         if (typeof maintenanceMode === "boolean") {
@@ -96,6 +120,14 @@ export async function PATCH(req) {
 
         if (typeof memberOnlyOrdersEnabled === "boolean") {
             settings.memberOnlyOrdersEnabled = memberOnlyOrdersEnabled;
+        }
+
+        if (typeof smileDoubleBonusEnabled === "boolean") {
+            settings.smileDoubleBonusEnabled = smileDoubleBonusEnabled;
+        }
+
+        if (Array.isArray(smileDoubleBonusItems)) {
+            settings.smileDoubleBonusItems = smileDoubleBonusItems;
         }
 
         await settings.save();
