@@ -118,7 +118,6 @@ export interface BundlePackConfig {
   itemSlug: string;
   smileId: string;
   label: string;
-  detail: string;
 }
 
 export const MLBB_BUNDLE_CONFIG: BundlePackConfig[] = [
@@ -127,26 +126,20 @@ export const MLBB_BUNDLE_CONFIG: BundlePackConfig[] = [
     itemSlug: ITEM_SLUGS.MLBB_WEEKLY_BUNDLE_ITEM,
     smileId: "26555",
     label: "Weekly Elite Bundle",
-    detail: "Mobile Legends BR Weekly Elite Bundle",
   },
   {
     gameSlug: GAME_SLUGS.MLBB_WEEKLY_BUNDLE,
     itemSlug: ITEM_SLUGS.MLBB_MONTHLY_BUNDLE_ITEM,
     smileId: "26556",
     label: "Monthly Epic Bundle",
-    detail: "Mobile Legends BR Monthly Epic Bundle",
   },
 ];
 
 export interface DoubleBonusPackConfig {
   gameSlug: string;
   itemSlug: string;
-  dias: number;
-  bonus: number;
-  total: number;
   smileId: string;
   label: string;
-  detail: string;
 }
 
 export type SmileProductConfig = DoubleBonusPackConfig | BundlePackConfig;
@@ -155,42 +148,26 @@ export const MLBB_DOUBLE_BONUS_CONFIG: DoubleBonusPackConfig[] = [
   {
     gameSlug: GAME_SLUGS.MLBB_DOUBLE,
     itemSlug: ITEM_SLUGS.MLBB_DOUBLE_50,
-    dias: 50,
-    bonus: 5,
-    total: 55,
     smileId: "22590",
     label: "50 Bonus Dias",
-    detail: "50 + 5 bonus / 50+50 first time (55 Dias)",
   },
   {
     gameSlug: GAME_SLUGS.MLBB_DOUBLE,
     itemSlug: ITEM_SLUGS.MLBB_DOUBLE_150,
-    dias: 150,
-    bonus: 15,
-    total: 165,
     smileId: "22591",
     label: "150 Bonus Dias",
-    detail: "150 + 15 bonus / 150+150 first time (165 Dias)",
   },
   {
     gameSlug: GAME_SLUGS.MLBB_DOUBLE,
     itemSlug: ITEM_SLUGS.MLBB_DOUBLE_250,
-    dias: 250,
-    bonus: 25,
-    total: 275,
     smileId: "22592",
     label: "250 Bonus Dias",
-    detail: "250 + 25 bonus / 250+250 first time (275 Dias)",
   },
   {
     gameSlug: GAME_SLUGS.MLBB_DOUBLE,
     itemSlug: ITEM_SLUGS.MLBB_DOUBLE_500,
-    dias: 500,
-    bonus: 65,
-    total: 565,
     smileId: "22593",
     label: "500 Bonus Dias",
-    detail: "500 + 65 bonus / 500+500 first time (565 Dias)",
   },
 ];
 
