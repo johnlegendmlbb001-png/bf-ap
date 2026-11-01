@@ -8,7 +8,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import {
   Wallet, DollarSign, List, ShoppingCart, Tag, Gift,
   Users, MessageSquare, Mail, Key, BarChart2, Settings,
-  FileText, Menu, X, ChevronRight
+  FileText, Menu, X, ChevronRight, Package
 } from "lucide-react";
 import { FiExternalLink } from "react-icons/fi";
 import apiClient from "@/utils/apiClient";
@@ -50,6 +50,7 @@ const ApiKeysTab      = dynamic(() => import("@/components/admin/ApiKeysTab"),  
 const UsdtTab         = dynamic(() => import("@/components/admin/UsdtTab"),          { loading: LoadingFallback });
 const PromotionalTab  = dynamic(() => import("@/components/admin/PromotionalTab"),  { loading: LoadingFallback });
 const BlocklistTab    = dynamic(() => import("@/components/admin/BlocklistTab"),     { loading: LoadingFallback });
+const ProductCatalogTab = dynamic(() => import("@/components/admin/ProductCatalogTab"), { loading: LoadingFallback });
 
 const NAV_GROUPS = [
   {
@@ -69,9 +70,10 @@ const NAV_GROUPS = [
   {
     title: "Store",
     items: [
-      { id: "orders",       label: "Orders",       icon: ShoppingCart },
-      { id: "pricing",      label: "Pricing",      icon: Tag },
-      { id: "redeem",       label: "Redeem Codes", icon: Gift },
+      { id: "orders",       label: "Orders",          icon: ShoppingCart },
+      { id: "pricing",      label: "Pricing",         icon: Tag },
+      { id: "catalog",      label: "Product Catalog", icon: Package },
+      { id: "redeem",       label: "Redeem Codes",    icon: Gift },
     ]
   },
   {
@@ -439,6 +441,7 @@ export default function AdminPanelPage() {
                 savingPricing={savingPricing} onSave={savePricing}
               />
             )}
+            {activeTab === "catalog"      && <ProductCatalogTab />}
             {activeTab === "redeem"       && <RedeemCodesTab />}
             {activeTab === "users"        && <UsersTab />}
             {activeTab === "queries"      && <SupportQueriesTab />}
