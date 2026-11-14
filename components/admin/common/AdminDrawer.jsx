@@ -10,6 +10,7 @@ export default function AdminDrawer({
   title,
   subtitle,
   children,
+  footer,
   maxWidth = "max-w-md",
   zIndex = "z-[1100]",
 }) {
@@ -73,6 +74,13 @@ export default function AdminDrawer({
         <div className="flex-1 overflow-y-auto p-4 sm:p-5 space-y-3.5 no-scrollbar">
           {children}
         </div>
+
+        {/* Optional Sticky Footer */}
+        {footer && (
+          <div className="p-3.5 sm:p-4 border-t border-[var(--border)] bg-[var(--card)] shrink-0 pb-[max(1.25rem,env(safe-area-inset-bottom))]">
+            {footer}
+          </div>
+        )}
       </div>
     </div>
   );

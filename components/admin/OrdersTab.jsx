@@ -12,7 +12,9 @@ import {
   AlertCircle,
   TrendingUp,
   RotateCcw,
-  SlidersHorizontal
+  SlidersHorizontal,
+  Calendar,
+  Activity
 } from "lucide-react";
 import { formatPrice } from "@/utils/currency";
 import { formatDate, formatTime, formatDateTime } from "@/utils/dateTime";
@@ -53,20 +55,14 @@ export default function OrdersTab() {
     totalPages: 1,
   });
   const [showFilters, setShowFilters] = useState(false);
-  const filterPopoverRef = useRef(null);
   const [feedback, setFeedback] = useState(null);
 
-  // Close filter dropdown on click outside
-  useEffect(() => {
-    if (!showFilters) return;
-    const handleClickOutside = (e) => {
-      if (filterPopoverRef.current && !filterPopoverRef.current.contains(e.target)) {
-        setShowFilters(false);
-      }
-    };
-    document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
-  }, [showFilters]);
+  const activeFilterCount = [
+    Boolean(filters.status),
+    Boolean(filters.gameSlug),
+    Boolean(filters.from || filters.to),
+  ].filter(Boolean).length;
+  const hasActiveFilter = activeFilterCount > 0;
 
   const showFeedback = (text, type = "success") => {
     setFeedback({ text, type });
@@ -194,158 +190,27 @@ export default function OrdersTab() {
 
       {/* ================= CONTROLS & IN-SEARCH FILTER ================= */}
       <div className="flex items-center justify-between gap-2 pt-0.5">
-        {/* Search bar with integrated Filter button & popover */}
-        <div className="relative flex-1 max-w-md" ref={filterPopoverRef}>
-          <AdminSearchInput
-            value={search}
-            onChange={(val) => {
-              setPage(1);
-              setSearch(val);
-            }}
-            placeholder="Search Order ID, Gmail, Player ID..."
-            maxWidth="max-w-none"
-            onFilter={() => setShowFilters(!showFilters)}
-            hasActiveFilter={Boolean(filters.status || filters.gameSlug || filters.from || filters.to)}
-            filterTitle="Filter orders"
-          />
-
-          {/* Filter Dropdown Popover */}
-          {showFilters && (
-            <div className="absolute left-0 mt-2 z-30 w-72 sm:w-80 p-3.5 rounded-2xl bg-[var(--card)] border border-[var(--border)] shadow-2xl backdrop-blur-md animate-in fade-in slide-in-from-top-2 duration-150 space-y-3">
-              <div className="flex items-center justify-between pb-2 border-b border-[var(--border)]/60">
-                <div className="flex items-center gap-1.5">
-                  <SlidersHorizontal size={13} className="text-[var(--accent)]" />
-                  <span className="text-xs font-semibold text-[var(--foreground)]">Filter Orders</span>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setShowFilters(false)}
-                  className="p-1 rounded-lg text-[var(--muted)] hover:text-[var(--foreground)] hover:bg-[var(--foreground)]/5 transition-colors"
-                >
-                  <X size={13} />
-                </button>
-              </div>
-
-              {/* Status Pills */}
-              <div className="space-y-1.5">
-                <label className="text-[10px] font-semibold text-[var(--muted)] uppercase tracking-wider block">
-                  Status
-                </label>
-                <div className="grid grid-cols-5 gap-1 p-0.5 rounded-lg border border-[var(--border)] bg-[var(--background)]">
-                  {[
-                    { id: "", label: "All" },
-                    { id: "pending", label: "Pending" },
-                    { id: "success", label: "Success" },
-                    { id: "failed", label: "Failed" },
-                    { id: "refund", label: "Refund" },
-                  ].map((st) => (
-                    <button
-                      key={st.id}
-                      type="button"
-                      onClick={() => {
-                        setPage(1);
-                        setFilters((prev) => ({ ...prev, status: st.id }));
-                      }}
-                      className={`py-1 rounded-md text-[10px] font-medium transition-all text-center truncate ${
-                        filters.status === st.id
-                          ? "bg-[var(--accent)] text-white font-bold shadow-xs"
-                          : "text-[var(--muted)] hover:text-[var(--foreground)]"
-                      }`}
-                    >
-                      {st.label}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              {/* Game Slug Input */}
-              <div className="space-y-1">
-                <label className="text-[10px] font-semibold text-[var(--muted)] uppercase tracking-wider block">
-                  Game Slug
-                </label>
-                <input
-                  type="text"
-                  placeholder="e.g. mlbb, bgmi..."
-                  value={filters.gameSlug}
-                  onChange={(e) => {
-                    setPage(1);
-                    setFilters((prev) => ({ ...prev, gameSlug: e.target.value }));
-                  }}
-                  className="w-full px-2.5 py-1.5 rounded-lg bg-[var(--background)] border border-[var(--border)] text-xs text-[var(--foreground)] focus:outline-none focus:border-[var(--accent)] font-mono"
-                />
-              </div>
-
-              {/* Date Range Inputs */}
-              <div className="space-y-1">
-                <label className="text-[10px] font-semibold text-[var(--muted)] uppercase tracking-wider block">
-                  Date Range
-                </label>
-                <div className="grid grid-cols-2 gap-1.5">
-                  <div>
-                    <span className="text-[8px] uppercase font-bold text-[var(--muted)] block mb-0.5">From</span>
-                    <input
-                      type="date"
-                      value={filters.from}
-                      onChange={(e) => {
-                        setPage(1);
-                        setFilters((prev) => ({ ...prev, from: e.target.value }));
-                      }}
-                      className="w-full px-2 py-1 rounded-md bg-[var(--background)] border border-[var(--border)] text-[11px] text-[var(--foreground)] focus:outline-none [color-scheme:dark]"
-                    />
-                  </div>
-                  <div>
-                    <span className="text-[8px] uppercase font-bold text-[var(--muted)] block mb-0.5">To</span>
-                    <input
-                      type="date"
-                      value={filters.to}
-                      onChange={(e) => {
-                        setPage(1);
-                        setFilters((prev) => ({ ...prev, to: e.target.value }));
-                      }}
-                      className="w-full px-2 py-1 rounded-md bg-[var(--background)] border border-[var(--border)] text-[11px] text-[var(--foreground)] focus:outline-none [color-scheme:dark]"
-                    />
-                  </div>
-                </div>
-              </div>
-
-              {/* Popover Footer Actions */}
-              <div className="flex items-center justify-between pt-1 border-t border-[var(--border)]/60">
-                {Boolean(filters.status || filters.gameSlug || filters.from || filters.to) ? (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setFilters({ status: "", gameSlug: "", from: "", to: "" });
-                      setPage(1);
-                    }}
-                    className="inline-flex items-center gap-1 text-[11px] text-rose-500 hover:text-rose-400 font-medium py-1 px-1.5 rounded-lg hover:bg-rose-500/10 transition-colors"
-                  >
-                    <RotateCcw size={11} />
-                    Reset filters
-                  </button>
-                ) : (
-                  <span className="text-[10px] text-[var(--muted)]">No active filters</span>
-                )}
-                <button
-                  type="button"
-                  onClick={() => setShowFilters(false)}
-                  className="text-[11px] font-semibold text-white bg-[var(--accent)] hover:opacity-90 px-3 py-1 rounded-lg transition-opacity ml-auto"
-                >
-                  Apply
-                </button>
-              </div>
-            </div>
-          )}
-        </div>
+        <AdminSearchInput
+          value={search}
+          onChange={(val) => {
+            setPage(1);
+            setSearch(val);
+          }}
+          placeholder="Search Order ID, Gmail, Player ID..."
+          maxWidth="max-w-md"
+          onFilter={() => setShowFilters(true)}
+          hasActiveFilter={hasActiveFilter}
+          filterTitle="Filter orders"
+        />
 
         {/* Refresh button */}
         <button
           type="button"
           onClick={() => {
             fetchOrdersList();
-            fetchStats();
           }}
           disabled={loading}
-          className="p-2 rounded-xl border border-[var(--border)] bg-[var(--card)] text-[var(--muted)] hover:text-[var(--foreground)] hover:bg-[var(--foreground)]/5 transition-all disabled:opacity-50 shrink-0"
+          className="p-2 rounded-xl border border-[var(--border)] bg-[var(--card)] text-[var(--muted)] hover:text-[var(--foreground)] hover:bg-[var(--foreground)]/5 transition-all disabled:opacity-50 shrink-0 cursor-pointer"
           title="Refresh orders"
         >
           <RefreshCcw size={12} className={loading ? "animate-spin" : ""} />
@@ -475,6 +340,24 @@ export default function OrdersTab() {
                             title={ADMIN_ACTIONS.COPY_PLAYER_ID}
                           />
                         )}
+                        {o.zoneId && (
+                          <CopyButton
+                            text={o.zoneId}
+                            variant="icon"
+                            iconSize={8}
+                            className="p-0.5 text-[var(--muted)] hover:text-[var(--foreground)]"
+                            title="Copy Server / Zone"
+                          />
+                        )}
+                        {o.playerId && o.zoneId && (
+                          <CopyButton
+                            text={`${o.playerId} ${o.zoneId}`}
+                            variant="icon"
+                            iconSize={8}
+                            className="p-0.5 text-[var(--muted)] hover:text-[var(--accent)]"
+                            title="Copy ID & Server"
+                          />
+                        )}
                       </div>
                     </td>
 
@@ -599,6 +482,24 @@ export default function OrdersTab() {
                           title={ADMIN_ACTIONS.COPY_PLAYER_ID}
                         />
                       )}
+                      {o.zoneId && (
+                        <CopyButton
+                          text={o.zoneId}
+                          variant="icon"
+                          iconSize={8}
+                          className="p-0.5 text-[var(--muted)]"
+                          title="Copy Server / Zone"
+                        />
+                      )}
+                      {o.playerId && o.zoneId && (
+                        <CopyButton
+                          text={`${o.playerId} ${o.zoneId}`}
+                          variant="icon"
+                          iconSize={8}
+                          className="p-0.5 text-[var(--muted)] hover:text-[var(--accent)]"
+                          title="Copy ID & Server"
+                        />
+                      )}
                     </div>
                   </div>
                 </div>
@@ -721,9 +622,22 @@ export default function OrdersTab() {
 
             {/* Section 2: Player Information */}
             <div className="space-y-1.5">
-              <span className="text-[9px] font-semibold text-[var(--muted)]/80 uppercase tracking-widest block">
-                Player Target
-              </span>
+              <div className="flex items-center justify-between">
+                <span className="text-[9px] font-semibold text-[var(--muted)]/80 uppercase tracking-widest block">
+                  Player Target
+                </span>
+                {selectedOrder.playerId && selectedOrder.zoneId && (
+                  <CopyButton
+                    text={`${selectedOrder.playerId} ${selectedOrder.zoneId}`}
+                    label="Copy Both"
+                    copiedLabel="Copied Both!"
+                    variant="badge"
+                    iconSize={10}
+                    className="text-[10px] font-semibold text-[var(--accent)] bg-[var(--accent)]/10 hover:bg-[var(--accent)]/20 px-2 py-0.5 rounded-md border border-[var(--accent)]/20 transition-all cursor-pointer"
+                    title="Copy both Player ID & Server / Zone"
+                  />
+                )}
+              </div>
               <div className="space-y-1">
                 <div className="flex items-center justify-between py-1 border-b border-[var(--border)]/40 text-xs">
                   <span className="text-[11px] text-[var(--muted)]">{ADMIN_COLUMNS.PLAYER_ID}</span>
@@ -742,10 +656,27 @@ export default function OrdersTab() {
                 </div>
                 <div className="flex items-center justify-between py-1 border-b border-[var(--border)]/40 text-xs">
                   <span className="text-[11px] text-[var(--muted)]">Server / Zone</span>
-                  <span className="text-xs font-mono font-medium text-[var(--foreground)]">
-                    {selectedOrder.zoneId || "GLOBAL"}
-                  </span>
+                  <div className="flex items-center gap-1.5 font-mono text-xs font-medium text-[var(--foreground)]">
+                    <span>{selectedOrder.zoneId || "GLOBAL"}</span>
+                    {selectedOrder.zoneId && (
+                      <CopyButton text={selectedOrder.zoneId} variant="icon" iconSize={10} title="Copy Server / Zone" />
+                    )}
+                  </div>
                 </div>
+                {selectedOrder.playerId && selectedOrder.zoneId && (
+                  <div className="flex items-center justify-between py-1 border-b border-[var(--border)]/40 text-xs bg-[var(--accent)]/5 px-1.5 -mx-1.5 rounded-lg">
+                    <span className="text-[11px] font-semibold text-[var(--accent)]">ID + Server (Both)</span>
+                    <div className="flex items-center gap-1.5 font-mono text-xs font-bold text-[var(--foreground)]">
+                      <span>{selectedOrder.playerId} ({selectedOrder.zoneId})</span>
+                      <CopyButton
+                        text={`${selectedOrder.playerId} ${selectedOrder.zoneId}`}
+                        variant="icon"
+                        iconSize={10}
+                        title="Copy both Player ID & Server / Zone"
+                      />
+                    </div>
+                  </div>
+                )}
               </div>
             </div>
 
@@ -818,6 +749,272 @@ export default function OrdersTab() {
             </div>
           </div>
         )}
+      </AdminDrawer>
+
+      {/* ================= FILTER ORDERS BOTTOM SHEET / DRAWER ================= */}
+      <AdminDrawer
+        isOpen={showFilters}
+        onClose={() => setShowFilters(false)}
+        title="Filter Orders"
+        subtitle={
+          hasActiveFilter ? (
+            <span className="inline-flex items-center gap-1.5 text-[10px] text-[var(--accent)] font-semibold">
+              <span className="w-1.5 h-1.5 rounded-full bg-[var(--accent)] animate-pulse" />
+              {activeFilterCount} active {activeFilterCount === 1 ? "filter" : "filters"}
+            </span>
+          ) : (
+            <span className="text-[10px] text-[var(--muted)]">Refine orders by status, game, or date</span>
+          )
+        }
+        footer={
+          <div className="flex items-center justify-between gap-2.5">
+            {hasActiveFilter ? (
+              <button
+                type="button"
+                onClick={() => {
+                  setFilters({ status: "", gameSlug: "", from: "", to: "" });
+                  setPage(1);
+                }}
+                className="flex items-center gap-1.5 px-3 py-2.5 rounded-xl border border-rose-500/25 bg-rose-500/10 text-rose-400 text-xs font-semibold hover:bg-rose-500/20 active:scale-95 transition-all cursor-pointer"
+              >
+                <RotateCcw size={12} />
+                <span>Reset</span>
+              </button>
+            ) : (
+              <span className="text-[11px] text-[var(--muted)] italic pl-1">
+                No active filters
+              </span>
+            )}
+
+            <button
+              type="button"
+              onClick={() => setShowFilters(false)}
+              className="flex-1 flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-[var(--accent)] text-white text-xs font-bold hover:bg-[var(--accent-hover)] active:scale-[0.98] transition-all shadow-md cursor-pointer"
+            >
+              <span>Apply Filters</span>
+              {hasActiveFilter && (
+                <span className="px-1.5 py-0.2 rounded-full bg-white/25 text-[10px] font-mono">
+                  {activeFilterCount}
+                </span>
+              )}
+            </button>
+          </div>
+        }
+      >
+        <div className="space-y-4">
+          {/* 1. Status Filter */}
+          <div className="space-y-2">
+            <div className="flex items-center justify-between">
+              <label className="text-[11px] font-bold uppercase tracking-wider text-[var(--muted)] flex items-center gap-1.5">
+                <Activity size={13} className="text-[var(--accent)]" />
+                <span>Order Status</span>
+              </label>
+              {filters.status && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setPage(1);
+                    setFilters((prev) => ({ ...prev, status: "" }));
+                  }}
+                  className="text-[10px] font-medium text-[var(--muted)] hover:text-rose-400 transition-colors cursor-pointer"
+                >
+                  Clear
+                </button>
+              )}
+            </div>
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-1.5">
+              {[
+                { id: "", label: "All Orders", dot: null, badge: "bg-[var(--foreground)]/10 text-[var(--foreground)]" },
+                { id: "pending", label: "Pending", dot: "bg-amber-400", badge: "bg-amber-500/15 border-amber-500/40 text-amber-400" },
+                { id: "success", label: "Success", dot: "bg-emerald-400", badge: "bg-emerald-500/15 border-emerald-500/40 text-emerald-400" },
+                { id: "failed", label: "Failed", dot: "bg-rose-400", badge: "bg-rose-500/15 border-rose-500/40 text-rose-400" },
+                { id: "refund", label: "Refund", dot: "bg-purple-400", badge: "bg-purple-500/15 border-purple-500/40 text-purple-400" },
+              ].map((st) => (
+                <button
+                  key={st.id}
+                  type="button"
+                  onClick={() => {
+                    setPage(1);
+                    setFilters((prev) => ({ ...prev, status: st.id }));
+                  }}
+                  className={`py-2 px-3 rounded-xl border text-xs font-semibold transition-all flex items-center justify-center gap-2 cursor-pointer ${
+                    filters.status === st.id
+                      ? `${st.badge} border-current shadow-xs font-bold ring-1 ring-current/20`
+                      : "border-[var(--border)] bg-[var(--background)]/70 text-[var(--muted)] hover:text-[var(--foreground)] hover:bg-[var(--foreground)]/5"
+                  }`}
+                >
+                  {st.dot && <span className={`w-2 h-2 rounded-full ${st.dot} shrink-0`} />}
+                  <span className="truncate">{st.label}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* 2. Game Slug Filter */}
+          <div className="space-y-2">
+            <div className="flex items-center justify-between">
+              <label className="text-[11px] font-bold uppercase tracking-wider text-[var(--muted)] flex items-center gap-1.5">
+                <Gamepad2 size={13} className="text-[var(--accent)]" />
+                <span>Game / Service</span>
+              </label>
+              {filters.gameSlug && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setPage(1);
+                    setFilters((prev) => ({ ...prev, gameSlug: "" }));
+                  }}
+                  className="text-[10px] font-medium text-[var(--muted)] hover:text-rose-400 transition-colors cursor-pointer"
+                >
+                  Clear
+                </button>
+              )}
+            </div>
+            <div className="relative">
+              <Gamepad2 size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--muted)] pointer-events-none" />
+              <input
+                type="text"
+                placeholder="e.g. mlbb, bgmi, freefire..."
+                value={filters.gameSlug}
+                onChange={(e) => {
+                  setPage(1);
+                  setFilters((prev) => ({ ...prev, gameSlug: e.target.value.toLowerCase() }));
+                }}
+                className="w-full pl-9 pr-8 py-2.5 rounded-xl bg-[var(--background)] border border-[var(--border)] text-xs text-[var(--foreground)] focus:outline-none focus:border-[var(--accent)] font-mono transition-all placeholder:text-[var(--muted)]/50"
+              />
+              {filters.gameSlug && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setPage(1);
+                    setFilters((prev) => ({ ...prev, gameSlug: "" }));
+                  }}
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-[var(--muted)] hover:text-[var(--foreground)] cursor-pointer"
+                >
+                  <X size={12} />
+                </button>
+              )}
+            </div>
+            <div className="flex items-center gap-1.5 flex-wrap pt-0.5">
+              <span className="text-[10px] text-[var(--muted)] mr-0.5 font-medium">Quick Select:</span>
+              {["mlbb", "bgmi", "freefire", "genshin"].map((slug) => (
+                <button
+                  key={slug}
+                  type="button"
+                  onClick={() => {
+                    setPage(1);
+                    setFilters((prev) => ({ ...prev, gameSlug: prev.gameSlug === slug ? "" : slug }));
+                  }}
+                  className={`text-[10px] font-mono px-2 py-0.5 rounded-lg border transition-all cursor-pointer ${
+                    filters.gameSlug === slug
+                      ? "bg-[var(--accent)]/15 border-[var(--accent)] text-[var(--accent)] font-bold shadow-xs"
+                      : "border-[var(--border)] bg-[var(--background)]/40 text-[var(--muted)] hover:text-[var(--foreground)]"
+                  }`}
+                >
+                  {slug.toUpperCase()}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* 3. Date Range Filter */}
+          <div className="space-y-2">
+            <div className="flex items-center justify-between">
+              <label className="text-[11px] font-bold uppercase tracking-wider text-[var(--muted)] flex items-center gap-1.5">
+                <Calendar size={13} className="text-[var(--accent)]" />
+                <span>Date Range</span>
+              </label>
+              {(filters.from || filters.to) && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setPage(1);
+                    setFilters((prev) => ({ ...prev, from: "", to: "" }));
+                  }}
+                  className="text-[10px] font-medium text-[var(--muted)] hover:text-rose-400 transition-colors cursor-pointer"
+                >
+                  Clear
+                </button>
+              )}
+            </div>
+
+            {/* Quick date shortcuts */}
+            <div className="grid grid-cols-4 gap-1.5">
+              {[
+                {
+                  label: "Today",
+                  apply: () => {
+                    const d = new Date().toISOString().split("T")[0];
+                    setFilters((prev) => ({ ...prev, from: d, to: d }));
+                  },
+                },
+                {
+                  label: "Yesterday",
+                  apply: () => {
+                    const y = new Date(Date.now() - 86400000).toISOString().split("T")[0];
+                    setFilters((prev) => ({ ...prev, from: y, to: y }));
+                  },
+                },
+                {
+                  label: "7 Days",
+                  apply: () => {
+                    const f = new Date(Date.now() - 7 * 86400000).toISOString().split("T")[0];
+                    const t = new Date().toISOString().split("T")[0];
+                    setFilters((prev) => ({ ...prev, from: f, to: t }));
+                  },
+                },
+                {
+                  label: "30 Days",
+                  apply: () => {
+                    const f = new Date(Date.now() - 30 * 86400000).toISOString().split("T")[0];
+                    const t = new Date().toISOString().split("T")[0];
+                    setFilters((prev) => ({ ...prev, from: f, to: t }));
+                  },
+                },
+              ].map((p) => (
+                <button
+                  key={p.label}
+                  type="button"
+                  onClick={() => {
+                    setPage(1);
+                    p.apply();
+                  }}
+                  className="py-1.5 text-[10px] font-semibold rounded-lg border border-[var(--border)] bg-[var(--background)]/60 text-[var(--muted)] hover:text-[var(--foreground)] hover:border-[var(--accent)]/50 transition-all text-center cursor-pointer"
+                >
+                  {p.label}
+                </button>
+              ))}
+            </div>
+
+            {/* Custom from and to date pickers */}
+            <div className="grid grid-cols-2 gap-2 pt-0.5">
+              <div className="space-y-1">
+                <span className="text-[9px] uppercase font-bold text-[var(--muted)] block">From Date</span>
+                <input
+                  type="date"
+                  value={filters.from}
+                  onChange={(e) => {
+                    setPage(1);
+                    setFilters((prev) => ({ ...prev, from: e.target.value }));
+                  }}
+                  className="w-full px-2.5 py-2 rounded-xl bg-[var(--background)] border border-[var(--border)] text-xs text-[var(--foreground)] focus:outline-none focus:border-[var(--accent)] [color-scheme:dark]"
+                />
+              </div>
+              <div className="space-y-1">
+                <span className="text-[9px] uppercase font-bold text-[var(--muted)] block">To Date</span>
+                <input
+                  type="date"
+                  value={filters.to}
+                  onChange={(e) => {
+                    setPage(1);
+                    setFilters((prev) => ({ ...prev, to: e.target.value }));
+                  }}
+                  className="w-full px-2.5 py-2 rounded-xl bg-[var(--background)] border border-[var(--border)] text-xs text-[var(--foreground)] focus:outline-none focus:border-[var(--accent)] [color-scheme:dark]"
+                />
+              </div>
+            </div>
+          </div>
+        </div>
       </AdminDrawer>
     </div>
   );
