@@ -23,6 +23,7 @@ import apiClient from "@/utils/apiClient";
 import dynamic from "next/dynamic";
 import { Skeleton } from "@/components/UI/Skeleton";
 import AdminDrawer from "@/components/admin/common/AdminDrawer";
+import { useAdminStore } from "@/store/useAdminStore";
 
 const HourlyTrafficHeatmap = dynamic(
     () => import("@/components/Dashboard/AnalyticsCharts").then((mod) => mod.HourlyTrafficHeatmap),
@@ -38,22 +39,53 @@ const TIMEFRAMES = [
 ];
 
 export default function DashboardTab() {
-    const [loading, setLoading] = useState(true);
-    const [refreshing, setRefreshing] = useState(false);
-    const [timeframe, setTimeframe] = useState(1);
-    const [dateRange, setDateRange] = useState({ from: "", to: "" });
+    const {
+        dashboardData,
+        dashboardTimeframe,
+        dashboardDateRange,
+        dashboardLoading,
+        dashboardRefreshing,
+        dashboardLastUpdated,
+        apiBalance,
+        providerBalances,
+        setDashboardTimeframe,
+        setDashboardDateRange,
+        fetchDashboardData,
+    } = useAdminStore();
+
     const [showFilters, setShowFilters] = useState(false);
     const [draftFilters, setDraftFilters] = useState({ timeframe: 1, from: "", to: "" });
-    const [lastUpdated, setLastUpdated] = useState(null);
 
-    const hasCustomRange = Boolean(dateRange.from || dateRange.to);
+    // Initial fetch if no cached data in memory yet
+    useEffect(() => {
+        if (!dashboardData) {
+            fetchDashboardData();
+        }
+    }, [dashboardData, fetchDashboardData]);
+
+    const hasCustomRange = Boolean(dashboardDateRange.from || dashboardDateRange.to);
     const timeframeLabel = hasCustomRange
-        ? `${dateRange.from || "Start"} to ${dateRange.to || "Now"}`
-        : timeframe === "all"
+        ? `${dashboardDateRange.from || "Start"} to ${dashboardDateRange.to || "Now"}`
+        : dashboardTimeframe === "all"
         ? "All Time"
-        : `${timeframe}d`;
-    
-    const [data, setData] = useState({
+        : `${dashboardTimeframe}d`;
+
+    const openFilterSheet = () => {
+        setDraftFilters({
+            timeframe: dashboardTimeframe,
+            from: dashboardDateRange.from,
+            to: dashboardDateRange.to,
+        });
+        setShowFilters(true);
+    };
+
+    const loading = dashboardLoading;
+    const refreshing = dashboardRefreshing;
+    const lastUpdated = dashboardLastUpdated;
+    const timeframe = dashboardTimeframe;
+    const dateRange = dashboardDateRange;
+
+    const data = dashboardData || {
         walletTotalUsers: 0,
         totalRevenue: 0,
         totalOrders: 0,
@@ -69,71 +101,7 @@ export default function DashboardTab() {
         highestSoldItem: null,
         paymentMethods: [],
         topGames: [],
-    });
-
-    const [apiBalance, setApiBalance] = useState(null);
-    const [providerBalances, setProviderBalances] = useState({
-        oneGame: null,
-        smileOne: null,
-        topzy: null,
-    });
-
-    const openFilterSheet = () => {
-        setDraftFilters({
-            timeframe,
-            from: dateRange.from,
-            to: dateRange.to,
-        });
-        setShowFilters(true);
     };
-
-    const fetchDashboardData = useCallback(async (isRefresh = false) => {
-        if (isRefresh) setRefreshing(true);
-        else setLoading(true);
-
-        try {
-            let dashboardUrl = "/api/admin/dashboard";
-            if (dateRange.from || dateRange.to) {
-                const params = new URLSearchParams();
-                if (dateRange.from) params.set("from", dateRange.from);
-                if (dateRange.to) params.set("to", dateRange.to);
-                dashboardUrl += `?${params.toString()}`;
-            } else {
-                dashboardUrl += `?days=${timeframe}`;
-            }
-
-            const [statsRes, balanceRes] = await Promise.all([
-                apiClient.get(dashboardUrl),
-                apiClient.get("/api/game/balance")
-            ]);
-
-            if (statsRes.data?.success) {
-                setData(statsRes.data.data);
-            }
-
-            if (balanceRes.data?.success) {
-                if (balanceRes.data?.providers) {
-                    setProviderBalances({
-                        oneGame: balanceRes.data.providers.oneGame?.balance ?? null,
-                        smileOne: balanceRes.data.providers.smileOne?.balance ?? null,
-                        topzy: balanceRes.data.providers.topzy?.balance ?? null,
-                    });
-                }
-                setApiBalance(balanceRes.data?.balance?.data?.balance ?? balanceRes.data.balance);
-            }
-
-            setLastUpdated(new Date());
-        } catch (err) {
-            console.error("Dashboard fetch failed", err);
-        } finally {
-            setLoading(false);
-            setRefreshing(false);
-        }
-    }, [timeframe, dateRange]);
-
-    useEffect(() => {
-        fetchDashboardData();
-    }, [fetchDashboardData]);
 
     const top6Products = (data.topProducts || []).slice(0, 6);
 
@@ -660,8 +628,11 @@ export default function DashboardTab() {
                         <button
                             type="button"
                             onClick={() => {
-                                setTimeframe(draftFilters.timeframe);
-                                setDateRange({ from: draftFilters.from, to: draftFilters.to });
+                                if (draftFilters.from || draftFilters.to) {
+                                    setDashboardDateRange({ from: draftFilters.from, to: draftFilters.to });
+                                } else {
+                                    setDashboardTimeframe(draftFilters.timeframe);
+                                }
                                 setShowFilters(false);
                             }}
                             className="flex-1 flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-[var(--accent)] text-white text-xs font-bold hover:bg-[var(--accent-hover)] active:scale-[0.98] transition-all shadow-md cursor-pointer"

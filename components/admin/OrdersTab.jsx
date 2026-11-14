@@ -27,34 +27,27 @@ import AdminDrawer from "@/components/admin/common/AdminDrawer";
 import { ADMIN_ACTIONS, ADMIN_COLUMNS } from "@/utils/strings";
 import { Skeleton, SkeletonRow } from "@/components/UI/Skeleton";
 import EmptyState from "@/components/UI/EmptyState";
+import { useAdminStore } from "@/store/useAdminStore";
 
 export default function OrdersTab() {
-  const [orders, setOrders] = useState([]);
+  const {
+    orders,
+    ordersLoading: loading,
+    ordersUpdating: updating,
+    ordersPage: page,
+    ordersSearch: search,
+    ordersFilters: filters,
+    ordersStats: orderStats,
+    ordersPagination: pagination,
+    setOrdersPage: setPage,
+    setOrdersSearch: setSearch,
+    setOrdersFilters: setFilters,
+    resetOrdersFilters,
+    fetchOrdersList,
+    updateOrderStatus: updateStatusInStore,
+  } = useAdminStore();
+
   const [selectedOrder, setSelectedOrder] = useState(null);
-  const [loading, setLoading] = useState(true);
-  const [updating, setUpdating] = useState(false);
-  const [page, setPage] = useState(1);
-  const [search, setSearch] = useState("");
-  const [debouncedSearch, setDebouncedSearch] = useState("");
-  
-  // Filter-based KPI Stats (Order Count & Order Value)
-  const [orderStats, setOrderStats] = useState({
-    count: 0,
-    value: 0,
-  });
-
-  const [filters, setFilters] = useState({
-    status: "",
-    gameSlug: "",
-    from: "",
-    to: "",
-  });
-
-  const [pagination, setPagination] = useState({
-    total: 0,
-    page: 1,
-    totalPages: 1,
-  });
   const [showFilters, setShowFilters] = useState(false);
   const [feedback, setFeedback] = useState(null);
 
@@ -70,65 +63,29 @@ export default function OrdersTab() {
     setTimeout(() => setFeedback(null), 3500);
   };
 
-  // Debounce search input
+  // Initial fetch / revalidation
+  useEffect(() => {
+    // Only fetch if we have no orders in memory yet
+    if (orders.length === 0) {
+      fetchOrdersList();
+    }
+  }, [orders.length, fetchOrdersList]);
+
+  // Debounced search trigger
   useEffect(() => {
     const handler = setTimeout(() => {
-      setDebouncedSearch(search);
+      fetchOrdersList(true);
     }, 350);
     return () => clearTimeout(handler);
-  }, [search]);
-
-  /* ================= FETCH ORDERS LIST ================= */
-  const fetchOrdersList = useCallback(async () => {
-    try {
-      setLoading(true);
-      const params = new URLSearchParams({
-        page: String(page),
-        limit: "20",
-        search: debouncedSearch,
-        ...(filters.status && { status: filters.status }),
-        ...(filters.gameSlug && { gameSlug: filters.gameSlug }),
-        ...(filters.from && { from: filters.from }),
-        ...(filters.to && { to: filters.to }),
-      });
-
-      const res = await apiClient.get(`/api/admin/orders/data?${params.toString()}`);
-      const data = res.data;
-      setOrders(data?.data || []);
-      setPagination(data?.pagination || { total: 0, page: 1, totalPages: 1 });
-      setOrderStats({
-        count: data?.summary?.count ?? data?.pagination?.total ?? 0,
-        value: data?.summary?.value ?? data?.totalValue ?? 0,
-      });
-    } catch (err) {
-      console.error("Fetch orders list failed", err);
-      setOrders([]);
-    } finally {
-      setLoading(false);
-    }
-  }, [page, debouncedSearch, filters]);
-
-  useEffect(() => {
-    fetchOrdersList();
-  }, [fetchOrdersList]);
+  }, [search, fetchOrdersList]);
 
   /* ================= UPDATE ORDER STATUS ================= */
   const updateOrderStatus = async (orderId, status) => {
-    try {
-      setUpdating(true);
-      const res = await apiClient.patch("/api/admin/orders", { orderId, status });
-      if (res.status === 200 || res.status === 201 || res.data?.success) {
-        showFeedback(`Order #${orderId} updated to ${status.toUpperCase()}`);
-        fetchOrdersList();
-      } else {
-        showFeedback(res.data?.message || "Failed to update order", "error");
-      }
-    } catch (err) {
-      console.error("Status update error", err);
-      const msg = err.response?.data?.message || "Failed to update order status";
-      showFeedback(msg, "error");
-    } finally {
-      setUpdating(false);
+    const res = await updateStatusInStore(orderId, status);
+    if (res.success) {
+      showFeedback(`Order #${orderId} updated to ${status.toUpperCase()}`);
+    } else {
+      showFeedback(res.message || "Failed to update order status", "error");
     }
   };
 
@@ -208,7 +165,7 @@ export default function OrdersTab() {
         <button
           type="button"
           onClick={() => {
-            fetchOrdersList();
+            fetchOrdersList(true);
           }}
           disabled={loading}
           className="p-2 rounded-xl border border-[var(--border)] bg-[var(--card)] text-[var(--muted)] hover:text-[var(--foreground)] hover:bg-[var(--foreground)]/5 transition-all disabled:opacity-50 shrink-0 cursor-pointer"

@@ -31,6 +31,7 @@ import {
     MLBB_BUNDLE_SLUGS,
 } from "@/config/games";
 import { UPSTREAM_GAME_API_BASE } from "@/config/api";
+import { useAdminStore } from "@/store/useAdminStore";
 
 const PROVIDER_OPTIONS = [
     {
@@ -63,36 +64,57 @@ const BUNDLE_PACK_OPTIONS = MLBB_BUNDLE_CONFIG;
 const ALL_BUNDLE_SLUGS = Array.from(MLBB_BUNDLE_SLUGS);
 
 const ProductCatalogTab = () => {
+    const {
+        catalogActiveSubTab,
+        catalogStockViewMode,
+        catalogSelectedGameSlug,
+        catalogGames,
+        catalogItemsByGame,
+        catalogDisabledKeys,
+        catalogDisabledGameSlugs,
+        catalogSettings,
+        setCatalogActiveSubTab,
+        setCatalogStockViewMode,
+        setCatalogSelectedGameSlug,
+        setCatalogGames,
+        setCatalogItemsForGame,
+        setCatalogDisabledData,
+        setCatalogSettings,
+    } = useAdminStore();
+
     // Sub-tab: "routing" | "stock"
-    const [activeSubTab, setActiveSubTab] = useState("stock");
+    const activeSubTab = catalogActiveSubTab;
+    const setActiveSubTab = setCatalogActiveSubTab;
 
     /* ── ROUTING STATE ── */
-    const [settings, setSettings] = useState({
+    const [settings, setSettings] = useState(() => catalogSettings || {
         mlbbWeeklyProvider: "1game",
         smileDoubleBonusEnabled: true,
         smileDoubleBonusItems: ALL_BONUS_SLUGS,
         smileBundlesEnabled: true,
         smileBundlesItems: ALL_BUNDLE_SLUGS,
     });
-    const [loadingSettings, setLoadingSettings] = useState(true);
+    const [loadingSettings, setLoadingSettings] = useState(() => !catalogSettings);
     const [providerSaving, setProviderSaving] = useState(false);
     const [bonusSaving, setBonusSaving] = useState(false);
     const [bundlesSaving, setBundlesSaving] = useState(false);
 
     /* ── STOCK CONTROL STATE ── */
     // View modes: "by_game" | "out_of_stock_games" | "out_of_stock_items"
-    const [stockViewMode, setStockViewMode] = useState("by_game");
+    const stockViewMode = catalogStockViewMode;
+    const setStockViewMode = setCatalogStockViewMode;
 
-    const [disabledKeys, setDisabledKeys] = useState(new Set());
-    const [disabledGameSlugs, setDisabledGameSlugs] = useState(new Set());
+    const [disabledKeys, setDisabledKeys] = useState(() => new Set(catalogDisabledKeys || []));
+    const [disabledGameSlugs, setDisabledGameSlugs] = useState(() => new Set(catalogDisabledGameSlugs || []));
     const [togglingKeys, setTogglingKeys] = useState(new Set());
     const [togglingGames, setTogglingGames] = useState(new Set());
     const [batchSaving, setBatchSaving] = useState(false);
 
-    const [games, setGames] = useState([]);
-    const [loadingGames, setLoadingGames] = useState(false);
-    const [selectedGameSlug, setSelectedGameSlug] = useState("");
-    const [itemsByGame, setItemsByGame] = useState({});
+    const [games, setGames] = useState(() => catalogGames || []);
+    const [loadingGames, setLoadingGames] = useState(() => !catalogGames || catalogGames.length === 0);
+    const selectedGameSlug = catalogSelectedGameSlug;
+    const setSelectedGameSlug = setCatalogSelectedGameSlug;
+    const [itemsByGame, setItemsByGame] = useState(() => catalogItemsByGame || {});
     const [loadingItems, setLoadingItems] = useState(false);
 
     const [gameSearchQuery, setGameSearchQuery] = useState("");
@@ -105,6 +127,13 @@ const ProductCatalogTab = () => {
     const gameDropdownRef = useRef(null);
 
     const [message, setMessage] = useState({ type: "", text: "" });
+
+    // Keep store synchronized when disabled sets change locally
+    useEffect(() => {
+        if (disabledKeys.size > 0 || disabledGameSlugs.size > 0) {
+            setCatalogDisabledData(Array.from(disabledKeys), Array.from(disabledGameSlugs));
+        }
+    }, [disabledKeys, disabledGameSlugs, setCatalogDisabledData]);
 
     /* ── INITIAL FETCHES ── */
     useEffect(() => {
@@ -133,17 +162,19 @@ const ProductCatalogTab = () => {
 
     const fetchSettings = async () => {
         try {
-            setLoadingSettings(true);
+            if (!catalogSettings) setLoadingSettings(true);
             const res = await apiClient.get("/api/admin/settings");
             const data = res.data;
             if (data.success) {
-                setSettings({
+                const s = {
                     ...data.data,
                     smileDoubleBonusEnabled: data.data.smileDoubleBonusEnabled ?? true,
                     smileDoubleBonusItems: data.data.smileDoubleBonusItems ?? ALL_BONUS_SLUGS,
                     smileBundlesEnabled: data.data.smileBundlesEnabled ?? true,
                     smileBundlesItems: data.data.smileBundlesItems ?? ALL_BUNDLE_SLUGS,
-                });
+                };
+                setSettings(s);
+                setCatalogSettings(s);
             }
         } catch (err) {
             console.error("Failed to fetch settings", err);
@@ -156,8 +187,11 @@ const ProductCatalogTab = () => {
         try {
             const res = await apiClient.get("/api/admin/disabled-items");
             if (res.data?.success) {
-                setDisabledKeys(new Set(res.data.data || []));
-                setDisabledGameSlugs(new Set(res.data.disabledGames || []));
+                const keys = res.data.data || [];
+                const dGames = res.data.disabledGames || [];
+                setDisabledKeys(new Set(keys));
+                setDisabledGameSlugs(new Set(dGames));
+                setCatalogDisabledData(keys, dGames);
             }
         } catch (err) {
             console.error("Failed to fetch disabled items", err);
@@ -166,22 +200,24 @@ const ProductCatalogTab = () => {
 
     const fetchGames = async () => {
         try {
-            setLoadingGames(true);
+            if (!catalogGames || catalogGames.length === 0) setLoadingGames(true);
             const res = await fetch(`${UPSTREAM_GAME_API_BASE}/games/list`);
             const json = await res.json();
+            let gamesList = [];
             if (json.success && json.data?.games) {
-                setGames(json.data.games);
-                if (!selectedGameSlug && json.data.games.length > 0) {
-                    setSelectedGameSlug(json.data.games[0].gameSlug);
-                }
+                gamesList = json.data.games;
             } else {
                 const fallbackRes = await fetch("/api/games");
                 const fallbackJson = await fallbackRes.json();
                 if (fallbackJson.success && fallbackJson.data?.games) {
-                    setGames(fallbackJson.data.games);
-                    if (!selectedGameSlug && fallbackJson.data.games.length > 0) {
-                        setSelectedGameSlug(fallbackJson.data.games[0].gameSlug);
-                    }
+                    gamesList = fallbackJson.data.games;
+                }
+            }
+            if (gamesList.length > 0) {
+                setGames(gamesList);
+                setCatalogGames(gamesList);
+                if (!selectedGameSlug) {
+                    setSelectedGameSlug(gamesList[0].gameSlug);
                 }
             }
         } catch {
@@ -189,9 +225,11 @@ const ProductCatalogTab = () => {
                 const fallbackRes = await fetch("/api/games");
                 const fallbackJson = await fallbackRes.json();
                 if (fallbackJson.success && fallbackJson.data?.games) {
-                    setGames(fallbackJson.data.games);
-                    if (!selectedGameSlug && fallbackJson.data.games.length > 0) {
-                        setSelectedGameSlug(fallbackJson.data.games[0].gameSlug);
+                    const gamesList = fallbackJson.data.games;
+                    setGames(gamesList);
+                    setCatalogGames(gamesList);
+                    if (!selectedGameSlug) {
+                        setSelectedGameSlug(gamesList[0].gameSlug);
                     }
                 }
             } catch (err) {
@@ -205,16 +243,18 @@ const ProductCatalogTab = () => {
     const fetchItemsForGame = async (gameSlug) => {
         if (!gameSlug) return;
         try {
-            setLoadingItems(true);
+            if (!itemsByGame[gameSlug]) setLoadingItems(true);
             const res = await fetch(`${UPSTREAM_GAME_API_BASE}/games/${gameSlug}/items`);
             const json = await res.json();
             if (json.success && json.data?.items) {
                 setItemsByGame(prev => ({ ...prev, [gameSlug]: json.data.items }));
+                setCatalogItemsForGame(gameSlug, json.data.items);
             } else {
                 const fallbackRes = await fetch(`/api/games/${gameSlug}`);
                 const fallbackJson = await fallbackRes.json();
                 const items = fallbackJson.data?.items || fallbackJson.data?.game?.itemId || [];
                 setItemsByGame(prev => ({ ...prev, [gameSlug]: items }));
+                setCatalogItemsForGame(gameSlug, items);
             }
         } catch {
             try {
@@ -222,8 +262,9 @@ const ProductCatalogTab = () => {
                 const fallbackJson = await fallbackRes.json();
                 const items = fallbackJson.data?.items || fallbackJson.data?.game?.itemId || [];
                 setItemsByGame(prev => ({ ...prev, [gameSlug]: items }));
+                setCatalogItemsForGame(gameSlug, items);
             } catch (err) {
-                console.error(`Failed to load items for ${gameSlug}`, err);
+                console.error("Failed to fetch items for game", err);
             }
         } finally {
             setLoadingItems(false);
