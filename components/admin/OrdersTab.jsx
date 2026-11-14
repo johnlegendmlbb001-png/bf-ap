@@ -14,7 +14,8 @@ import {
   RotateCcw,
   SlidersHorizontal,
   Calendar,
-  Activity
+  Activity,
+  ChevronRight
 } from "lucide-react";
 import { formatPrice } from "@/utils/currency";
 import { formatDate, formatTime, formatDateTime } from "@/utils/dateTime";
@@ -408,116 +409,124 @@ export default function OrdersTab() {
             {orders.map((o) => (
               <div
                 key={o._id}
-                onClick={() => setSelectedOrder(o)}
-                className="p-2.5 rounded-xl border border-[var(--border)] bg-[var(--card)] space-y-1.5 cursor-pointer hover:border-[var(--accent)]/30 transition-all shadow-xs"
+                className="p-2.5 rounded-xl border border-[var(--border)] bg-[var(--card)] space-y-1.5 hover:border-[var(--accent)]/30 transition-all shadow-xs"
               >
-                {/* Top Row: Game Badge, Order ID, Price */}
-                <div className="flex justify-between items-start gap-1.5">
-                  <div className="min-w-0 flex-1">
-                    <div className="flex items-center gap-1 mb-1 flex-wrap">
-                      <span className="text-[10px] font-bold text-[var(--foreground)] uppercase bg-[var(--accent)]/10 text-[var(--accent)] px-1.5 py-0.2 rounded">
-                        {o.gameSlug}
-                      </span>
-                      <span className="text-[8px] font-bold text-[var(--muted)] bg-[var(--foreground)]/5 border border-[var(--border)] px-1 py-0.2 rounded uppercase font-mono">
-                        {o.paymentMethod || "N/A"}
-                      </span>
-                    </div>
-                    <div className="flex items-center gap-1" onClick={(e) => e.stopPropagation()}>
-                      <span className="text-[10px] font-mono text-[var(--accent)] uppercase font-semibold">
-                        #{o.orderId}
-                      </span>
-                      <CopyButton
-                        text={o.orderId}
-                        variant="icon"
-                        iconSize={9}
-                        className="p-0.5 text-[var(--muted)] hover:text-[var(--accent)]"
-                        title={ADMIN_ACTIONS.COPY_ORDER_ID}
-                      />
-                    </div>
-                  </div>
-
-                  <div className="text-right shrink-0">
-                    <span className="text-xs font-bold text-emerald-500 font-mono block">
-                      {formatPrice(o.price)}
-                    </span>
-                  </div>
-                </div>
-
-                {/* Middle Row: Item & Player Details */}
-                <div className="bg-[var(--background)] rounded-lg p-1.5 border border-[var(--border)]/50 space-y-0.5 text-[10px]">
-                  <div className="flex justify-between items-center gap-1">
-                    <span className="font-semibold text-[var(--foreground)] truncate">
-                      {o.itemName}
-                    </span>
-                    {o.playerName && (
-                      <span className="text-[9px] text-[var(--muted)] truncate">
-                        {o.playerName}
+                {/* Row 1: Order ID + Payment Method on Left, Price on Right */}
+                <div className="flex items-center justify-between gap-1.5">
+                  <div className="flex items-center gap-1 font-mono text-[10.5px] min-w-0">
+                    <span className="text-[var(--accent)] font-semibold truncate">#{o.orderId}</span>
+                    <CopyButton
+                      text={o.orderId}
+                      variant="icon"
+                      iconSize={9}
+                      className="p-0.5 text-[var(--muted)] hover:text-[var(--accent)] shrink-0"
+                      title={ADMIN_ACTIONS.COPY_ORDER_ID}
+                      copiedLabel="Copied!"
+                    />
+                    {o.paymentMethod && (
+                      <span className="text-[8px] font-mono text-[var(--muted)] bg-[var(--foreground)]/5 border border-[var(--border)] px-1 py-0.2 rounded uppercase shrink-0">
+                        {o.paymentMethod}
                       </span>
                     )}
                   </div>
+                  <span className="text-xs font-bold text-emerald-400 font-mono shrink-0">
+                    {formatPrice(o.price)}
+                  </span>
+                </div>
 
-                  <div className="flex items-center justify-between gap-1 text-[9px] text-[var(--muted)] pt-0.5 border-t border-[var(--border)]/30">
-                    <div className="flex items-center gap-1 truncate" onClick={(e) => e.stopPropagation()}>
-                      <span className="truncate text-[var(--foreground)]/80 font-mono">{o.email || "Guest"}</span>
-                      {o.email && (
-                        <CopyButton
-                          text={o.email}
-                          variant="icon"
-                          iconSize={9}
-                          className="p-0.5 text-[var(--muted)] hover:text-[var(--accent)]"
-                          title={ADMIN_ACTIONS.COPY_GMAIL}
-                          copiedLabel="Copied!"
-                        />
-                      )}
-                    </div>
-                    <div className="flex items-center gap-0.5 font-mono shrink-0" onClick={(e) => e.stopPropagation()}>
-                      <span className="text-[var(--foreground)] font-semibold">ID: {o.playerId}</span>
-                      {o.zoneId && <span className="text-[var(--muted)]">({o.zoneId})</span>}
-                      {o.playerId && (
+                {/* Row 2: Game Name Badge + Item Name + Player Name */}
+                <div className="flex items-center justify-between gap-1.5 text-xs">
+                  <div className="flex items-center gap-1.5 min-w-0">
+                    <span className="text-[9px] font-bold uppercase tracking-wider text-[var(--accent)] bg-[var(--accent)]/10 px-1.5 py-0.2 rounded shrink-0 truncate max-w-[130px]">
+                      {o.gameSlug}
+                    </span>
+                    <span className="font-semibold text-[var(--foreground)] truncate text-[11px]">
+                      {o.itemName}
+                    </span>
+                  </div>
+                  {o.playerName && (
+                    <span className="text-[9px] text-[var(--muted)] truncate shrink-0 max-w-[100px]" title={o.playerName}>
+                      {o.playerName}
+                    </span>
+                  )}
+                </div>
+
+                {/* Row 3: Target Player ID & Zone (Left) + Customer Contact (Right) */}
+                <div className="flex items-center justify-between gap-2 pt-1 border-t border-[var(--border)]/30 text-[9.5px] font-mono">
+                  {/* Target Player ID & Server */}
+                  <div className="flex items-center gap-1 text-[var(--foreground)] shrink-0">
+                    {o.playerId && (
+                      <div className="flex items-center gap-0.5">
+                        <span className="text-[var(--muted)] text-[9px]">ID:</span>
+                        <span className="font-semibold text-[9.5px]">{o.playerId}</span>
                         <CopyButton
                           text={o.playerId}
                           variant="icon"
-                          iconSize={8}
-                          className="p-0.5 text-[var(--muted)]"
-                          title={ADMIN_ACTIONS.COPY_PLAYER_ID}
+                          iconSize={8.5}
+                          className="p-0.5 text-[var(--muted)] hover:text-[var(--accent)]"
+                          title="Copy Player ID"
+                          copiedLabel="Copied!"
                         />
-                      )}
-                      {o.zoneId && (
+                      </div>
+                    )}
+                    {o.zoneId && (
+                      <div className="flex items-center gap-0.5">
+                        <span className="text-[var(--muted)] text-[9px]">({o.zoneId})</span>
                         <CopyButton
                           text={o.zoneId}
                           variant="icon"
-                          iconSize={8}
-                          className="p-0.5 text-[var(--muted)]"
-                          title="Copy Server / Zone"
-                        />
-                      )}
-                      {o.playerId && o.zoneId && (
-                        <CopyButton
-                          text={`${o.playerId} ${o.zoneId}`}
-                          variant="icon"
-                          iconSize={8}
+                          iconSize={8.5}
                           className="p-0.5 text-[var(--muted)] hover:text-[var(--accent)]"
-                          title="Copy ID & Server"
+                          title="Copy Server / Zone"
+                          copiedLabel="Copied!"
                         />
-                      )}
-                    </div>
+                      </div>
+                    )}
                   </div>
+
+                  {/* Customer Email */}
+                  {o.email && (
+                    <div className="flex items-center gap-0.5 text-[var(--muted)] truncate min-w-0">
+                      <span className="truncate">{o.email}</span>
+                      <CopyButton
+                        text={o.email}
+                        variant="icon"
+                        iconSize={8.5}
+                        className="p-0.5 text-[var(--muted)] hover:text-[var(--accent)] shrink-0"
+                        title={ADMIN_ACTIONS.COPY_GMAIL}
+                        copiedLabel="Copied!"
+                      />
+                    </div>
+                  )}
                 </div>
 
-                {/* Bottom Row: Timestamp & Status Dropdown */}
-                <div className="flex items-center justify-between gap-2 pt-0.5 border-t border-[var(--border)]/40" onClick={(e) => e.stopPropagation()}>
+                {/* Row 4: Timestamp + Status Dropdown + Details Link */}
+                <div className="flex items-center justify-between gap-1.5 pt-1 border-t border-[var(--border)]/40">
                   <div className="flex items-center gap-1 text-[9px] text-[var(--muted)] font-mono">
                     <Clock size={9} className="shrink-0" />
                     <span>
                       {formatDate(o.createdAt)} {formatTime(o.createdAt)}
                     </span>
                   </div>
-                  <StatusDropdown
-                    value={o.status}
-                    compact
-                    disabled={updating}
-                    onChange={(v) => updateOrderStatus(o.orderId, v)}
-                  />
+
+                  <div className="flex items-center gap-1.5">
+                    <StatusDropdown
+                      value={o.status}
+                      compact
+                      disabled={updating}
+                      onChange={(v) => updateOrderStatus(o.orderId, v)}
+                    />
+
+                    {/* Details Link - ONLY this opens the bottom sheet drawer */}
+                    <button
+                      type="button"
+                      onClick={() => setSelectedOrder(o)}
+                      className="px-2 py-0.5 rounded-lg bg-[var(--accent)]/10 hover:bg-[var(--accent)]/20 text-[var(--accent)] text-[11px] font-semibold flex items-center gap-0.5 transition-all cursor-pointer border border-[var(--accent)]/20 active:scale-95 shrink-0"
+                    >
+                      <span>Details</span>
+                      <ChevronRight size={11} />
+                    </button>
+                  </div>
                 </div>
               </div>
             ))}
