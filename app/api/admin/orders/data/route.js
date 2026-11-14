@@ -54,10 +54,16 @@ export async function GET(req) {
         if (from || to) {
             filter.createdAt = {};
             if (from) filter.createdAt.$gte = new Date(from);
-            if (to) filter.createdAt.$lte = new Date(to);
+            if (to) {
+                const toDate = new Date(to);
+                if (!to.includes("T")) {
+                    toDate.setHours(23, 59, 59, 999);
+                }
+                filter.createdAt.$lte = toDate;
+            }
         }
 
-        const [orders, total] = await Promise.all([
+        const [orders, total, statsAgg] = await Promise.all([
             Order.find(filter)
                 .select("-externalResponse -gatewayResponse -updatedAt -expiresAt")
                 .sort({ createdAt: -1 })
@@ -65,7 +71,18 @@ export async function GET(req) {
                 .limit(limit)
                 .lean(),
             Order.countDocuments(filter),
+            Order.aggregate([
+                { $match: filter },
+                {
+                    $group: {
+                        _id: null,
+                        totalValue: { $sum: { $ifNull: ["$price", 0] } },
+                    }
+                }
+            ]),
         ]);
+
+        const totalValue = statsAgg?.[0]?.totalValue || 0;
 
         return Response.json({
             success: true,
@@ -76,6 +93,11 @@ export async function GET(req) {
                 limit,
                 totalPages: Math.ceil(total / limit),
             },
+            summary: {
+                count: total,
+                value: totalValue,
+            },
+            totalValue,
         });
 
     } catch (err) {

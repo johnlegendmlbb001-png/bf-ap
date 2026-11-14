@@ -115,12 +115,25 @@ export default async function RootLayout({
   const settings = await getAppSettings();
 
   return (
-    <html lang="en" className={poppins.variable}>
+    <html lang="en" className={poppins.variable} suppressHydrationWarning>
       <head>
         <link rel="preconnect" href="https://pl29812869.effectivecpmnetwork.com" crossOrigin="anonymous" />
         <link rel="preconnect" href="https://www.highperformanceformat.com" crossOrigin="anonymous" />
         <link rel="dns-prefetch" href="https://pl29812869.effectivecpmnetwork.com" />
         <link rel="dns-prefetch" href="https://www.highperformanceformat.com" />
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `
+              (function() {
+                try {
+                  var stored = localStorage.getItem('theme');
+                  var theme = stored === 'dark' ? 'dark' : (stored === 'light' ? 'light' : 'light');
+                  document.documentElement.setAttribute('data-theme', theme);
+                } catch (e) {}
+              })();
+            `,
+          }}
+        />
       </head>
 
       <body className="bg-black text-white">

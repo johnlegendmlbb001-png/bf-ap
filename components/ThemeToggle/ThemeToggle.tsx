@@ -4,20 +4,43 @@ import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 
 export default function ThemeToggle() {
-  const [theme, setTheme] = useState<string>("dark");
+  const [theme, setTheme] = useState<string>("light");
 
-  // Load stored theme on mount
+  // Load stored theme on mount without overriding active theme
   useEffect(() => {
-    const stored = localStorage.getItem("theme") || "dark";
-    setTheme(stored);
-    document.documentElement.setAttribute("data-theme", stored);
+    const currentAttr = document.documentElement.getAttribute("data-theme");
+    const stored = localStorage.getItem("theme");
+    const active = (stored === "dark" || stored === "light")
+      ? stored
+      : (currentAttr === "dark" || currentAttr === "light")
+        ? currentAttr
+        : "light";
+
+    setTheme(active);
+    document.documentElement.setAttribute("data-theme", active);
+
+    const observer = new MutationObserver(() => {
+      const updated = document.documentElement.getAttribute("data-theme");
+      if (updated === "dark" || updated === "light") {
+        setTheme(updated);
+      }
+    });
+
+    observer.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["data-theme"],
+    });
+
+    return () => observer.disconnect();
   }, []);
 
   // Toggle theme handler
   const toggleTheme = () => {
     const newTheme = theme === "dark" ? "light" : "dark";
     setTheme(newTheme);
-    localStorage.setItem("theme", newTheme);
+    try {
+      localStorage.setItem("theme", newTheme);
+    } catch {}
     document.documentElement.setAttribute("data-theme", newTheme);
   };
 

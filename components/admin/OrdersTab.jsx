@@ -34,13 +34,10 @@ export default function OrdersTab() {
   const [search, setSearch] = useState("");
   const [debouncedSearch, setDebouncedSearch] = useState("");
   
-  // High-level KPI Stats from /api/admin/orders
-  const [statsLoading, setStatsLoading] = useState(true);
-  const [stats, setStats] = useState({
-    total: 0,
-    dayCount: 0,
-    dayRevenue: 0,
-    weekRevenue: 0,
+  // Filter-based KPI Stats (Order Count & Order Value)
+  const [orderStats, setOrderStats] = useState({
+    count: 0,
+    value: 0,
   });
 
   const [filters, setFilters] = useState({
@@ -84,27 +81,6 @@ export default function OrdersTab() {
     return () => clearTimeout(handler);
   }, [search]);
 
-  /* ================= FETCH OVERVIEW STATS ================= */
-  const fetchStats = useCallback(async () => {
-    try {
-      setStatsLoading(true);
-      const res = await apiClient.get("/api/admin/orders");
-      const d = res.data;
-      if (d.success) {
-        setStats({
-          total: d.total || 0,
-          dayCount: d.orderStats?.counts?.day || 0,
-          dayRevenue: d.orderStats?.revenue?.day || 0,
-          weekRevenue: d.orderStats?.revenue?.week || 0,
-        });
-      }
-    } catch (err) {
-      console.error("Fetch order stats failed", err);
-    } finally {
-      setStatsLoading(false);
-    }
-  }, []);
-
   /* ================= FETCH ORDERS LIST ================= */
   const fetchOrdersList = useCallback(async () => {
     try {
@@ -123,6 +99,10 @@ export default function OrdersTab() {
       const data = res.data;
       setOrders(data?.data || []);
       setPagination(data?.pagination || { total: 0, page: 1, totalPages: 1 });
+      setOrderStats({
+        count: data?.summary?.count ?? data?.pagination?.total ?? 0,
+        value: data?.summary?.value ?? data?.totalValue ?? 0,
+      });
     } catch (err) {
       console.error("Fetch orders list failed", err);
       setOrders([]);
@@ -130,10 +110,6 @@ export default function OrdersTab() {
       setLoading(false);
     }
   }, [page, debouncedSearch, filters]);
-
-  useEffect(() => {
-    fetchStats();
-  }, [fetchStats]);
 
   useEffect(() => {
     fetchOrdersList();
@@ -147,7 +123,6 @@ export default function OrdersTab() {
       if (res.status === 200 || res.status === 201 || res.data?.success) {
         showFeedback(`Order #${orderId} updated to ${status.toUpperCase()}`);
         fetchOrdersList();
-        fetchStats();
       } else {
         showFeedback(res.data?.message || "Failed to update order", "error");
       }
@@ -176,67 +151,43 @@ export default function OrdersTab() {
         </div>
       )}
 
-      {/* ================= COMBINED 2 KPI SUMMARY CARDS IN ONE ROW ================= */}
+      {/* ================= 2 KPI SUMMARY CARDS (FILTER-BASED COUNT & VALUE) ================= */}
       <div className="grid grid-cols-2 gap-2 sm:gap-2.5">
-        {/* Card 1: Total Orders & Today's Volume */}
+        {/* Card 1: Order Count */}
         <div className="p-2.5 sm:p-3.5 rounded-xl border border-[var(--border)] bg-[var(--card)] shadow-xs flex items-center justify-between gap-2 sm:gap-3">
           <div className="min-w-0 flex-1">
-            <span className="text-[9px] sm:text-[10px] font-medium text-[var(--muted)] block truncate">Total Orders</span>
-            {statsLoading ? (
-              <div className="h-5 sm:h-6 w-20 sm:w-24 bg-[var(--background)] rounded animate-pulse mt-0.5 sm:mt-1" />
+            <span className="text-[9px] sm:text-[10px] font-medium text-[var(--muted)] block truncate">
+              Order Count
+            </span>
+            {loading ? (
+              <div className="h-5 sm:h-6 w-16 sm:w-24 bg-[var(--background)] rounded animate-pulse mt-0.5 sm:mt-1" />
             ) : (
               <span className="text-xs sm:text-lg font-bold font-mono text-[var(--foreground)] tracking-tight block mt-0.5 truncate">
-                {(stats.total || pagination.total).toLocaleString()}
+                {orderStats.count.toLocaleString()}
               </span>
             )}
-            <div className="flex items-center gap-1 sm:gap-1.5 mt-0.5 sm:mt-1 text-[9px] sm:text-[11px] text-[var(--muted)] truncate">
-              <Clock size={10} className="text-blue-400 shrink-0" />
-              <span className="hidden xs:inline">Today:</span>
-              {statsLoading ? (
-                <div className="h-3 w-6 bg-[var(--background)] rounded animate-pulse" />
-              ) : (
-                <span className="font-semibold font-mono text-[var(--foreground)]">
-                  {stats.dayCount.toLocaleString()} orders
-                </span>
-              )}
-            </div>
           </div>
-          <div className="p-1.5 sm:p-2.5 rounded-lg sm:rounded-xl bg-[var(--accent)]/10 text-[var(--accent)] shrink-0 self-start">
-            <ShoppingBag size={13} className="sm:w-4 sm:h-4" />
+          <div className="p-1.5 sm:p-2.5 rounded-lg sm:rounded-xl bg-[var(--accent)]/10 text-[var(--accent)] shrink-0 self-center">
+            <ShoppingBag size={14} className="sm:w-4 sm:h-4" />
           </div>
         </div>
 
-        {/* Card 2: Combined Revenue (Today & 7-Day) */}
+        {/* Card 2: Order Value */}
         <div className="p-2.5 sm:p-3.5 rounded-xl border border-[var(--border)] bg-[var(--card)] shadow-xs flex items-center justify-between gap-2 sm:gap-3">
           <div className="min-w-0 flex-1">
-            <span className="text-[9px] sm:text-[10px] font-medium text-[var(--muted)] block truncate">Revenue Performance</span>
-            <div className="grid grid-cols-2 gap-1 sm:gap-2 mt-0.5 sm:mt-1">
-              {/* Today Revenue */}
-              <div className="min-w-0">
-                <span className="text-[8px] sm:text-[9px] uppercase font-bold tracking-wider text-[var(--muted)] block truncate">Today</span>
-                {statsLoading ? (
-                  <div className="h-4 sm:h-5 w-12 sm:w-16 bg-[var(--background)] rounded animate-pulse mt-0.5" />
-                ) : (
-                  <span className="text-[10px] sm:text-sm font-bold font-mono text-emerald-500 tracking-tight block mt-0.5 truncate">
-                    {formatPrice(stats.dayRevenue)}
-                  </span>
-                )}
-              </div>
-              {/* 7D Revenue */}
-              <div className="min-w-0">
-                <span className="text-[8px] sm:text-[9px] uppercase font-bold tracking-wider text-[var(--muted)] block truncate">7-Day</span>
-                {statsLoading ? (
-                  <div className="h-4 sm:h-5 w-12 sm:w-16 bg-[var(--background)] rounded animate-pulse mt-0.5" />
-                ) : (
-                  <span className="text-[10px] sm:text-sm font-bold font-mono text-indigo-400 tracking-tight block mt-0.5 truncate">
-                    {formatPrice(stats.weekRevenue)}
-                  </span>
-                )}
-              </div>
-            </div>
+            <span className="text-[9px] sm:text-[10px] font-medium text-[var(--muted)] block truncate">
+              Order Value
+            </span>
+            {loading ? (
+              <div className="h-5 sm:h-6 w-16 sm:w-24 bg-[var(--background)] rounded animate-pulse mt-0.5 sm:mt-1" />
+            ) : (
+              <span className="text-xs sm:text-lg font-bold font-mono text-emerald-500 tracking-tight block mt-0.5 truncate">
+                {formatPrice(orderStats.value)}
+              </span>
+            )}
           </div>
-          <div className="p-1.5 sm:p-2.5 rounded-lg sm:rounded-xl bg-emerald-500/10 text-emerald-500 shrink-0 self-start">
-            <TrendingUp size={13} className="sm:w-4 sm:h-4" />
+          <div className="p-1.5 sm:p-2.5 rounded-lg sm:rounded-xl bg-emerald-500/10 text-emerald-500 shrink-0 self-center">
+            <TrendingUp size={14} className="sm:w-4 sm:h-4" />
           </div>
         </div>
       </div>

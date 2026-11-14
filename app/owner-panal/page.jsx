@@ -346,6 +346,10 @@ export default function AdminPanelPage() {
               <span>Store</span>
               <FiExternalLink size={12} />
             </Link>
+
+            <div className="hidden sm:flex items-center">
+              <ThemeToggle />
+            </div>
           </div>
         </header>
 
