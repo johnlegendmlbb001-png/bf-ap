@@ -703,10 +703,10 @@ const ProductCatalogTab = () => {
             <div>
                 <h2 className="text-base sm:text-lg font-bold text-[var(--foreground)] flex items-center gap-2">
                     <Package size={17} className="text-[var(--accent)]" />
-                    Product Catalog & Operations
+                    Product Catalog
                 </h2>
                 <p className="text-[11px] text-[var(--muted)] mt-0.5">
-                    Manage upstream fulfillment routing, plus in-stock and out-of-stock availability for all games & items
+                    Manage provider routing and turn games or items on and off
                 </p>
             </div>
 
@@ -723,30 +723,30 @@ const ProductCatalogTab = () => {
             )}
 
             {/* ── SUB-TABS NAVIGATION ── */}
-            <div className="flex items-center gap-2 border-b border-[var(--border)] pb-3">
+            <div className="flex items-center gap-2 border-b border-[var(--border)] pb-3 overflow-x-auto no-scrollbar flex-nowrap">
                 <button
                     type="button"
                     onClick={() => setActiveSubTab("routing")}
-                    className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                    className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer whitespace-nowrap shrink-0 ${
                         activeSubTab === "routing"
                             ? "bg-[var(--accent)] text-white shadow-xs"
                             : "bg-[var(--card)] text-[var(--muted)] hover:text-[var(--foreground)] border border-[var(--border)]"
                     }`}
                 >
                     <Sparkles size={14} />
-                    <span>Fulfillment Routing</span>
+                    <span>Provider Routing</span>
                 </button>
                 <button
                     type="button"
                     onClick={() => setActiveSubTab("stock")}
-                    className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                    className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer whitespace-nowrap shrink-0 ${
                         activeSubTab === "stock"
                             ? "bg-[var(--accent)] text-white shadow-xs"
                             : "bg-[var(--card)] text-[var(--muted)] hover:text-[var(--foreground)] border border-[var(--border)]"
                     }`}
                 >
                     <Layers size={14} />
-                    <span>Stock Management (In / Out)</span>
+                    <span>Stock Status</span>
                     {(disabledGameSlugs.size > 0 || disabledKeys.size > 0) && (
                         <span className="text-[10px] font-mono px-1.5 py-0.5 rounded-full bg-rose-500/20 text-rose-400 font-bold ml-1">
                             {disabledGameSlugs.size + disabledKeys.size} Out
@@ -1044,9 +1044,9 @@ const ProductCatalogTab = () => {
                SUB-TAB 2: STOCK MANAGEMENT (IN / OUT OF STOCK)
             ══════════════════════════════════════════════════════════ */}
             {activeSubTab === "stock" && (
-                <div className="space-y-5">
+                <div className="space-y-4 sm:space-y-5">
                     {/* ── STATS SUMMARY / INTERACTIVE QUICK FILTERS ── */}
-                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                    <div className="grid grid-cols-3 gap-1.5 sm:gap-2.5">
                         {/* Total Games */}
                         <button
                             type="button"
@@ -1054,21 +1054,21 @@ const ProductCatalogTab = () => {
                                 setStockViewMode("by_game");
                                 setOutOfStockSearch("");
                             }}
-                            className={`p-3.5 rounded-xl border text-left transition-all cursor-pointer ${
+                            className={`p-2 sm:p-3.5 rounded-xl border text-left transition-all cursor-pointer flex flex-col justify-between ${
                                 stockViewMode === "by_game"
                                     ? "border-[var(--accent)] bg-[var(--accent)]/10 ring-1 ring-[var(--accent)]/40 shadow-xs"
                                     : "border-[var(--border)] bg-[var(--card)] hover:border-[var(--accent)]/40"
                             }`}
                         >
-                            <div className="flex items-center justify-between">
-                                <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--muted)]">Total Games</span>
+                            <div className="flex items-center justify-between gap-1">
+                                <span className="text-[10px] sm:text-xs font-semibold text-[var(--muted)] truncate">All Games</span>
                                 {stockViewMode === "by_game" && (
-                                    <span className="text-[9px] font-bold uppercase tracking-wider text-[var(--accent)] bg-[var(--accent)]/15 px-1.5 py-0.5 rounded">Active View</span>
+                                    <span className="hidden sm:inline-block text-[9px] font-bold uppercase tracking-wider text-[var(--accent)] bg-[var(--accent)]/15 px-1.5 py-0.5 rounded">Active</span>
                                 )}
                             </div>
-                            <p className="text-xl font-bold text-[var(--foreground)] mt-1 flex items-center gap-2">
-                                <Boxes size={18} className="text-[var(--accent)]" />
-                                {games.length}
+                            <p className="text-base sm:text-xl font-bold text-[var(--foreground)] mt-1 sm:mt-1.5 flex items-center gap-1.5 sm:gap-2">
+                                <Boxes size={16} className="text-[var(--accent)] shrink-0 sm:w-[18px] sm:h-[18px]" />
+                                <span>{games.length}</span>
                             </p>
                         </button>
 
@@ -1079,23 +1079,23 @@ const ProductCatalogTab = () => {
                                 setStockViewMode("out_of_stock_games");
                                 setOutOfStockSearch("");
                             }}
-                            className={`p-3.5 rounded-xl border text-left transition-all cursor-pointer ${
+                            className={`p-2 sm:p-3.5 rounded-xl border text-left transition-all cursor-pointer flex flex-col justify-between ${
                                 stockViewMode === "out_of_stock_games"
                                     ? "border-rose-500 bg-rose-500/15 ring-1 ring-rose-500/40 shadow-xs"
                                     : "border-[var(--border)] bg-[var(--card)] hover:border-rose-500/40"
                             }`}
                         >
-                            <div className="flex items-center justify-between">
-                                <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--muted)]">Games Out of Stock</span>
+                            <div className="flex items-center justify-between gap-1">
+                                <span className="text-[10px] sm:text-xs font-semibold text-[var(--muted)] truncate">Games Out</span>
                                 {stockViewMode === "out_of_stock_games" ? (
-                                    <span className="text-[9px] font-bold uppercase tracking-wider text-rose-400 bg-rose-500/20 px-1.5 py-0.5 rounded">Filtered</span>
+                                    <span className="hidden sm:inline-block text-[9px] font-bold uppercase tracking-wider text-rose-400 bg-rose-500/20 px-1.5 py-0.5 rounded">Active</span>
                                 ) : (
-                                    <span className="text-[9px] text-rose-400 font-medium">Click to filter</span>
+                                    <span className="hidden sm:inline-block text-[9px] text-rose-400 font-medium">Filter</span>
                                 )}
                             </div>
-                            <p className={`text-xl font-bold mt-1 flex items-center gap-2 ${disabledGameSlugs.size > 0 ? "text-rose-400" : "text-emerald-400"}`}>
-                                <AlertTriangle size={18} />
-                                {disabledGameSlugs.size}
+                            <p className={`text-base sm:text-xl font-bold mt-1 sm:mt-1.5 flex items-center gap-1.5 sm:gap-2 ${disabledGameSlugs.size > 0 ? "text-rose-400" : "text-emerald-400"}`}>
+                                <AlertTriangle size={16} className="shrink-0 sm:w-[18px] sm:h-[18px]" />
+                                <span>{disabledGameSlugs.size}</span>
                             </p>
                         </button>
 
@@ -1106,53 +1106,53 @@ const ProductCatalogTab = () => {
                                 setStockViewMode("out_of_stock_items");
                                 setOutOfStockSearch("");
                             }}
-                            className={`p-3.5 rounded-xl border text-left transition-all cursor-pointer ${
+                            className={`p-2 sm:p-3.5 rounded-xl border text-left transition-all cursor-pointer flex flex-col justify-between ${
                                 stockViewMode === "out_of_stock_items"
                                     ? "border-rose-500 bg-rose-500/15 ring-1 ring-rose-500/40 shadow-xs"
                                     : "border-[var(--border)] bg-[var(--card)] hover:border-rose-500/40"
                             }`}
                         >
-                            <div className="flex items-center justify-between">
-                                <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--muted)]">Items Out of Stock</span>
+                            <div className="flex items-center justify-between gap-1">
+                                <span className="text-[10px] sm:text-xs font-semibold text-[var(--muted)] truncate">Items Out</span>
                                 {stockViewMode === "out_of_stock_items" ? (
-                                    <span className="text-[9px] font-bold uppercase tracking-wider text-rose-400 bg-rose-500/20 px-1.5 py-0.5 rounded">Filtered</span>
+                                    <span className="hidden sm:inline-block text-[9px] font-bold uppercase tracking-wider text-rose-400 bg-rose-500/20 px-1.5 py-0.5 rounded">Active</span>
                                 ) : (
-                                    <span className="text-[9px] text-rose-400 font-medium">Click to filter</span>
+                                    <span className="hidden sm:inline-block text-[9px] text-rose-400 font-medium">Filter</span>
                                 )}
                             </div>
-                            <p className={`text-xl font-bold mt-1 flex items-center gap-2 ${disabledKeys.size > 0 ? "text-rose-400" : "text-emerald-400"}`}>
-                                <PackageX size={18} />
-                                {disabledKeys.size}
+                            <p className={`text-base sm:text-xl font-bold mt-1 sm:mt-1.5 flex items-center gap-1.5 sm:gap-2 ${disabledKeys.size > 0 ? "text-rose-400" : "text-emerald-400"}`}>
+                                <PackageX size={16} className="shrink-0 sm:w-[18px] sm:h-[18px]" />
+                                <span>{disabledKeys.size}</span>
                             </p>
                         </button>
                     </div>
 
                     {/* ── VIEW MODE SWITCHER PILLS ── */}
-                    <div className="flex items-center gap-2 border-b border-[var(--border)] pb-2.5">
-                        <span className="text-xs font-semibold text-[var(--muted)] flex items-center gap-1.5 mr-1">
+                    <div className="flex items-center gap-1.5 sm:gap-2 border-b border-[var(--border)] pb-2.5 overflow-x-auto no-scrollbar flex-nowrap">
+                        <span className="text-xs font-semibold text-[var(--muted)] flex items-center gap-1 shrink-0 mr-1">
                             <Filter size={13} /> View:
                         </span>
                         <button
                             type="button"
                             onClick={() => setStockViewMode("by_game")}
-                            className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
+                            className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer whitespace-nowrap shrink-0 ${
                                 stockViewMode === "by_game"
                                     ? "bg-[var(--accent)] text-white shadow-xs"
                                     : "bg-[var(--card)] text-[var(--muted)] hover:text-[var(--foreground)] border border-[var(--border)]"
                             }`}
                         >
-                            Browse by Game
+                            All Games
                         </button>
                         <button
                             type="button"
                             onClick={() => setStockViewMode("out_of_stock_games")}
-                            className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer flex items-center gap-1.5 ${
+                            className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer flex items-center gap-1.5 whitespace-nowrap shrink-0 ${
                                 stockViewMode === "out_of_stock_games"
                                     ? "bg-rose-600 text-white shadow-xs"
                                     : "bg-[var(--card)] text-[var(--muted)] hover:text-[var(--foreground)] border border-[var(--border)]"
                             }`}
                         >
-                            <span>Out-of-Stock Games</span>
+                            <span>Out of Stock Games</span>
                             <span className="px-1.5 py-0.2 rounded-full bg-rose-500/30 text-rose-200 text-[10px] font-bold font-mono">
                                 {disabledGameSlugs.size}
                             </span>
@@ -1160,13 +1160,13 @@ const ProductCatalogTab = () => {
                         <button
                             type="button"
                             onClick={() => setStockViewMode("out_of_stock_items")}
-                            className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer flex items-center gap-1.5 ${
+                            className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer flex items-center gap-1.5 whitespace-nowrap shrink-0 ${
                                 stockViewMode === "out_of_stock_items"
                                     ? "bg-rose-600 text-white shadow-xs"
                                     : "bg-[var(--card)] text-[var(--muted)] hover:text-[var(--foreground)] border border-[var(--border)]"
                             }`}
                         >
-                            <span>All Out-of-Stock Packs</span>
+                            <span>Out of Stock Items</span>
                             <span className="px-1.5 py-0.2 rounded-full bg-rose-500/30 text-rose-200 text-[10px] font-bold font-mono">
                                 {disabledKeys.size}
                             </span>
@@ -1185,7 +1185,7 @@ const ProductCatalogTab = () => {
                                         Out of Stock Games ({disabledGameSlugs.size})
                                     </h3>
                                     <p className="text-[11px] text-[var(--muted)] mt-0.5">
-                                        These entire game catalogs are currently disabled for customers and B2B orders.
+                                        These games are hidden and customers cannot order them.
                                     </p>
                                 </div>
 
@@ -1208,7 +1208,7 @@ const ProductCatalogTab = () => {
                                             className="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition-all cursor-pointer shrink-0 disabled:opacity-50"
                                         >
                                             {batchSaving ? <Loader2 size={12} className="animate-spin inline mr-1" /> : null}
-                                            Restore All Games to In Stock
+                                            Turn All Games In Stock
                                         </button>
                                     )}
                                 </div>
@@ -1217,15 +1217,15 @@ const ProductCatalogTab = () => {
                             {outOfStockGamesList.length === 0 ? (
                                 <div className="p-8 text-center rounded-2xl border border-emerald-500/20 bg-emerald-500/5 text-emerald-400 text-xs flex flex-col items-center gap-2">
                                     <CheckCircle2 size={24} />
-                                    <p className="font-semibold">No games are currently out of stock!</p>
-                                    <p className="text-[11px] text-[var(--muted)]">All game storefronts are fully active and accepting orders.</p>
+                                    <p className="font-semibold">All games are in stock!</p>
+                                    <p className="text-[11px] text-[var(--muted)]">Customers can order from every game in your store.</p>
                                 </div>
                             ) : (
                                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                                     {outOfStockGamesList.map((g) => (
                                         <div
                                             key={g.gameSlug}
-                                            className="p-4 rounded-xl border border-rose-500/30 bg-rose-500/5 flex items-center justify-between gap-3"
+                                            className="p-3.5 sm:p-4 rounded-xl border border-rose-500/30 bg-rose-500/5 flex items-center justify-between gap-3"
                                         >
                                             <div className="min-w-0 flex-1">
                                                 <div className="flex items-center gap-2">
@@ -1258,7 +1258,7 @@ const ProductCatalogTab = () => {
                                                     onClick={() => toggleGameStock(g.gameSlug)}
                                                     disabled={togglingGames.has(g.gameSlug)}
                                                     className="px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-semibold transition-all cursor-pointer disabled:opacity-50 flex items-center gap-1 shadow-2xs"
-                                                    title="Mark this game In Stock"
+                                                    title="Turn this game In Stock"
                                                 >
                                                     {togglingGames.has(g.gameSlug) ? <Loader2 size={11} className="animate-spin" /> : <Check size={11} />}
                                                     <span>In Stock</span>
@@ -1280,10 +1280,10 @@ const ProductCatalogTab = () => {
                                 <div>
                                     <h3 className="font-bold text-sm text-[var(--foreground)] flex items-center gap-2">
                                         <PackageX size={16} className="text-rose-400" />
-                                        All Out-of-Stock Packs ({disabledKeys.size})
+                                        Out of Stock Items ({disabledKeys.size})
                                     </h3>
                                     <p className="text-[11px] text-[var(--muted)] mt-0.5">
-                                        Every individual pack currently disabled across the entire store catalog.
+                                        These items are turned off across your store.
                                     </p>
                                 </div>
 
@@ -1325,7 +1325,7 @@ const ProductCatalogTab = () => {
                                             className="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition-all cursor-pointer shrink-0 disabled:opacity-50 flex items-center gap-1.5 shadow-2xs"
                                         >
                                             {batchSaving ? <Loader2 size={12} className="animate-spin" /> : <Check size={12} />}
-                                            <span>Restore All {disabledKeys.size} Packs to In Stock</span>
+                                            <span>Restore All Items ({disabledKeys.size})</span>
                                         </button>
                                     )}
                                 </div>
@@ -1336,15 +1336,15 @@ const ProductCatalogTab = () => {
                                     <CheckCircle2 size={24} />
                                     <p className="font-semibold">
                                         {disabledKeys.size === 0 
-                                            ? "All packs are currently In Stock!" 
-                                            : "No out-of-stock packs match your search."}
+                                            ? "All items are currently in stock!" 
+                                            : "No out-of-stock items match your search."}
                                     </p>
                                     <p className="text-[11px] text-[var(--muted)]">
-                                        {disabledKeys.size === 0 ? "No individual items are disabled across your catalog." : "Try clearing your search query."}
+                                        {disabledKeys.size === 0 ? "No items are turned off in your catalog." : "Try clearing your search query."}
                                     </p>
                                 </div>
                             ) : (
-                                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2">
+                                <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2">
                                     {filteredOutOfStockItems.map((item) => {
                                         const isToggling = togglingKeys.has(item.key);
                                         const hasCustomName = item.itemName && item.itemName !== item.itemSlug;
@@ -1352,35 +1352,35 @@ const ProductCatalogTab = () => {
                                         return (
                                             <div
                                                 key={item.key}
-                                                className="p-2.5 rounded-xl border border-rose-500/25 bg-rose-500/5 hover:border-rose-500/40 flex items-center justify-between gap-2 transition-all shadow-2xs"
+                                                className="p-2 sm:p-2.5 rounded-xl border border-rose-500/25 bg-rose-500/5 hover:border-rose-500/40 flex items-center justify-between gap-1.5 transition-all shadow-2xs"
                                             >
                                                 <div className="min-w-0 flex-1 pr-1">
-                                                    <div className="flex items-center gap-1.5 flex-wrap">
+                                                    <div className="flex items-center gap-1 flex-wrap">
                                                         <span 
-                                                            className="inline-flex items-center gap-1 text-[9px] font-bold uppercase tracking-wider text-purple-400 bg-purple-500/15 border border-purple-500/20 px-1.5 py-0.5 rounded truncate max-w-[110px]" 
+                                                            className="inline-flex items-center gap-1 text-[8.5px] font-bold uppercase tracking-wider text-purple-400 bg-purple-500/15 border border-purple-500/20 px-1.5 py-0.2 rounded truncate max-w-[95px]" 
                                                             title={item.gameName}
                                                         >
-                                                            <Gamepad2 size={9} className="shrink-0" />
+                                                            <Gamepad2 size={8} className="shrink-0" />
                                                             <span className="truncate">{item.gameName}</span>
                                                         </span>
-                                                        <span className="inline-flex items-center gap-1 text-[9px] font-mono uppercase font-bold px-1.5 py-0.5 rounded bg-rose-500/15 text-rose-400 border border-rose-500/20">
-                                                            <span className="w-1.5 h-1.5 rounded-full bg-rose-500 shrink-0" />
+                                                        <span className="inline-flex items-center gap-1 text-[8px] font-mono uppercase font-bold px-1.5 py-0.2 rounded bg-rose-500/15 text-rose-400 border border-rose-500/20">
+                                                            <span className="w-1 h-1 rounded-full bg-rose-500 shrink-0" />
                                                             Out
                                                         </span>
                                                     </div>
 
-                                                    <p className="font-semibold text-xs text-[var(--foreground)] truncate mt-1 leading-tight" title={item.itemName || item.itemSlug}>
+                                                    <p className="font-semibold text-[11px] sm:text-xs text-[var(--foreground)] truncate mt-1 leading-tight" title={item.itemName || item.itemSlug}>
                                                         {item.itemName || item.itemSlug}
                                                     </p>
                                                     
                                                     {hasCustomName && (
-                                                        <p className="text-[10px] font-mono text-[var(--muted)] truncate mt-0.5">
+                                                        <p className="text-[8.5px] sm:text-[9px] font-mono text-[var(--muted)] truncate mt-0.5">
                                                             {item.itemSlug}
                                                         </p>
                                                     )}
 
                                                     {item.price && (
-                                                        <span className="text-[10px] font-mono font-bold text-[var(--accent)] mt-0.5 inline-block">
+                                                        <span className="text-[8.5px] sm:text-[9px] font-mono font-bold text-[var(--accent)] mt-0.5 inline-block">
                                                             ${Number(item.price).toFixed(2)}
                                                         </span>
                                                     )}
@@ -1390,13 +1390,13 @@ const ProductCatalogTab = () => {
                                                     type="button"
                                                     onClick={() => toggleItemStock(item.gameSlug, item.itemSlug)}
                                                     disabled={isToggling}
-                                                    className="px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-semibold transition-all cursor-pointer shrink-0 disabled:opacity-50 flex items-center gap-1 shadow-2xs hover:shadow-xs"
+                                                    className="px-2 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-[10px] font-semibold transition-all cursor-pointer shrink-0 disabled:opacity-50 flex items-center gap-1 shadow-2xs"
                                                     title="Click to restore to In Stock"
                                                 >
                                                     {isToggling ? (
-                                                        <Loader2 size={11} className="animate-spin" />
+                                                        <Loader2 size={10} className="animate-spin" />
                                                     ) : (
-                                                        <Check size={11} className="shrink-0" />
+                                                        <Check size={10} className="shrink-0" />
                                                     )}
                                                     <span>In Stock</span>
                                                 </button>
@@ -1413,95 +1413,131 @@ const ProductCatalogTab = () => {
                     ══════════════════════════════════════════════════════════ */}
                     {stockViewMode === "by_game" && (
                         <div className="space-y-4">
-                            {/* ── GAME SELECTOR DROPDOWN & SEARCH ── */}
-                            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-[var(--card)] p-3 rounded-2xl border border-[var(--border)]">
-                                {/* Custom Game Picker Dropdown */}
-                                <div className="relative flex-1" ref={gameDropdownRef}>
-                                    <label className="text-[10px] font-bold uppercase tracking-wider text-[var(--muted)] block mb-1">
-                                        Selected Game
-                                    </label>
-                                    <button
-                                        type="button"
-                                        onClick={() => setGameDropdownOpen(!gameDropdownOpen)}
-                                        className="w-full flex items-center justify-between p-2.5 rounded-xl border border-[var(--border)] bg-[var(--background)] hover:border-[var(--accent)] transition-all cursor-pointer text-left text-xs font-semibold text-[var(--foreground)]"
-                                    >
-                                        <span className="truncate">
-                                            {selectedGameObj?.gameName || selectedGameSlug || "Select a Game..."}
+                            {/* ── GAME SELECTOR & STOCK CONTROL ── */}
+                            <div className={`p-3.5 sm:p-4 rounded-2xl border transition-all space-y-3 ${
+                                disabledGameSlugs.has(selectedGameSlug)
+                                    ? "border-rose-500/30 bg-rose-500/5"
+                                    : "border-[var(--border)] bg-[var(--card)]"
+                            }`}>
+                                {/* Header: Label + Status Badge + Toggle Action */}
+                                <div className="flex items-center justify-between gap-2">
+                                    <div className="flex items-center gap-2">
+                                        <span className="text-[11px] font-bold uppercase tracking-wider text-[var(--muted)]">
+                                            Selected Game
                                         </span>
-                                        <ChevronDown size={14} className="text-[var(--muted)] shrink-0 ml-2" />
-                                    </button>
+                                        <span className={`text-[10px] font-mono uppercase tracking-wider font-bold px-2 py-0.5 rounded-full border ${
+                                            disabledGameSlugs.has(selectedGameSlug)
+                                                ? "border-rose-500/30 bg-rose-500/15 text-rose-400"
+                                                : "border-emerald-500/30 bg-emerald-500/15 text-emerald-400"
+                                        }`}>
+                                            {disabledGameSlugs.has(selectedGameSlug) ? "Out of Stock" : "In Stock"}
+                                        </span>
+                                    </div>
 
-                                    {/* Dropdown Menu */}
-                                    {gameDropdownOpen && (
-                                        <div className="absolute z-30 left-0 right-0 mt-1.5 max-h-64 overflow-y-auto rounded-xl border border-[var(--border)] bg-[var(--card)] shadow-xl p-2 space-y-1">
-                                            {/* Search inside dropdown */}
-                                            <div className="relative mb-2">
-                                                <Search size={12} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-[var(--muted)]" />
-                                                <input
-                                                    type="text"
-                                                    value={gameSearchQuery}
-                                                    onChange={(e) => setGameSearchQuery(e.target.value)}
-                                                    placeholder="Search games..."
-                                                    className="w-full pl-7 pr-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] text-xs text-[var(--foreground)] placeholder-[var(--muted)] focus:outline-none focus:border-[var(--accent)]"
-                                                    onClick={(e) => e.stopPropagation()}
-                                                />
-                                            </div>
-
-                                            {/* Quick filter in dropdown */}
-                                            {disabledGameSlugs.size > 0 && (
-                                                <div className="flex items-center justify-between pb-1.5 mb-1.5 border-b border-[var(--border)] px-1">
-                                                    <span className="text-[10px] text-[var(--muted)] font-medium">Show Out of Stock Only</span>
-                                                    <button
-                                                        type="button"
-                                                        onClick={(e) => {
-                                                            e.stopPropagation();
-                                                            setOnlyOutGamesInDropdown(!onlyOutGamesInDropdown);
-                                                        }}
-                                                        className={`text-[10px] font-bold px-2 py-0.5 rounded transition-colors cursor-pointer ${
-                                                            onlyOutGamesInDropdown
-                                                                ? "bg-rose-500 text-white"
-                                                                : "bg-[var(--foreground)]/10 text-[var(--muted)]"
-                                                        }`}
-                                                    >
-                                                        {onlyOutGamesInDropdown ? "Filtered (Out Only)" : `All (${games.length})`}
-                                                    </button>
-                                                </div>
-                                            )}
-
-                                            {filteredGames.map((g) => {
-                                                const isSelected = g.gameSlug === selectedGameSlug;
-                                                const isGameOut = disabledGameSlugs.has(g.gameSlug);
-                                                return (
-                                                    <button
-                                                        key={g.gameSlug}
-                                                        type="button"
-                                                        onClick={() => {
-                                                            setSelectedGameSlug(g.gameSlug);
-                                                            setGameDropdownOpen(false);
-                                                        }}
-                                                        className={`w-full flex items-center justify-between p-2 rounded-lg text-xs transition-colors cursor-pointer text-left ${
-                                                            isSelected
-                                                                ? "bg-[var(--accent)] text-white font-bold"
-                                                                : "text-[var(--foreground)] hover:bg-[var(--foreground)]/[0.04]"
-                                                        }`}
-                                                    >
-                                                        <span className="truncate pr-2">{g.gameName || g.gameSlug}</span>
-                                                        {isGameOut && (
-                                                            <span className={`text-[9px] font-mono uppercase px-1.5 py-0.2 rounded ${
-                                                                isSelected ? "bg-white/20 text-white" : "bg-rose-500/15 text-rose-400"
-                                                            }`}>
-                                                                Out of Stock
-                                                            </span>
-                                                        )}
-                                                    </button>
-                                                );
-                                            })}
-                                        </div>
+                                    {selectedGameObj && (
+                                        <button
+                                            type="button"
+                                            onClick={() => toggleGameStock(selectedGameSlug)}
+                                            disabled={togglingGames.has(selectedGameSlug)}
+                                            className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer shrink-0 flex items-center justify-center gap-1.5 ${
+                                                disabledGameSlugs.has(selectedGameSlug)
+                                                    ? "bg-emerald-600 hover:bg-emerald-500 text-white shadow-xs"
+                                                    : "bg-rose-600 hover:bg-rose-500 text-white shadow-xs"
+                                            } disabled:opacity-50`}
+                                        >
+                                            {togglingGames.has(selectedGameSlug) && <Loader2 size={12} className="animate-spin" />}
+                                            <span>
+                                                {disabledGameSlugs.has(selectedGameSlug) ? "Turn In Stock" : "Turn Out of Stock"}
+                                            </span>
+                                        </button>
                                     )}
                                 </div>
 
-                                {/* Quick Refresh */}
-                                <div className="flex items-center gap-2 self-end sm:self-center">
+                                {/* Dropdown Selector + Refresh Button on same row */}
+                                <div className="flex items-center gap-2">
+                                    {/* Custom Game Picker Dropdown */}
+                                    <div className="relative flex-1" ref={gameDropdownRef}>
+                                        <button
+                                            type="button"
+                                            onClick={() => setGameDropdownOpen(!gameDropdownOpen)}
+                                            className="w-full flex items-center justify-between p-2.5 rounded-xl border border-[var(--border)] bg-[var(--background)] hover:border-[var(--accent)] transition-all cursor-pointer text-left text-xs font-semibold text-[var(--foreground)]"
+                                        >
+                                            <span className="truncate">
+                                                {selectedGameObj?.gameName || selectedGameSlug || "Select a Game..."}
+                                            </span>
+                                            <ChevronDown size={14} className="text-[var(--muted)] shrink-0 ml-2" />
+                                        </button>
+
+                                        {/* Dropdown Menu */}
+                                        {gameDropdownOpen && (
+                                            <div className="absolute z-30 left-0 right-0 mt-1.5 max-h-64 overflow-y-auto rounded-xl border border-[var(--border)] bg-[var(--card)] shadow-xl p-2 space-y-1">
+                                                {/* Search inside dropdown */}
+                                                <div className="relative mb-2">
+                                                    <Search size={12} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-[var(--muted)]" />
+                                                    <input
+                                                        type="text"
+                                                        value={gameSearchQuery}
+                                                        onChange={(e) => setGameSearchQuery(e.target.value)}
+                                                        placeholder="Search games..."
+                                                        className="w-full pl-7 pr-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] text-xs text-[var(--foreground)] placeholder-[var(--muted)] focus:outline-none focus:border-[var(--accent)]"
+                                                        onClick={(e) => e.stopPropagation()}
+                                                    />
+                                                </div>
+
+                                                {/* Quick filter in dropdown */}
+                                                {disabledGameSlugs.size > 0 && (
+                                                    <div className="flex items-center justify-between pb-1.5 mb-1.5 border-b border-[var(--border)] px-1">
+                                                        <span className="text-[10px] text-[var(--muted)] font-medium">Show Out of Stock Only</span>
+                                                        <button
+                                                            type="button"
+                                                            onClick={(e) => {
+                                                                e.stopPropagation();
+                                                                setOnlyOutGamesInDropdown(!onlyOutGamesInDropdown);
+                                                            }}
+                                                            className={`text-[10px] font-bold px-2 py-0.5 rounded transition-colors cursor-pointer ${
+                                                                onlyOutGamesInDropdown
+                                                                    ? "bg-rose-500 text-white"
+                                                                    : "bg-[var(--foreground)]/10 text-[var(--muted)]"
+                                                            }`}
+                                                        >
+                                                            {onlyOutGamesInDropdown ? "Filtered (Out Only)" : `All (${games.length})`}
+                                                        </button>
+                                                    </div>
+                                                )}
+
+                                                {filteredGames.map((g) => {
+                                                    const isSelected = g.gameSlug === selectedGameSlug;
+                                                    const isGameOut = disabledGameSlugs.has(g.gameSlug);
+                                                    return (
+                                                        <button
+                                                            key={g.gameSlug}
+                                                            type="button"
+                                                            onClick={() => {
+                                                                setSelectedGameSlug(g.gameSlug);
+                                                                setGameDropdownOpen(false);
+                                                            }}
+                                                            className={`w-full flex items-center justify-between p-2 rounded-lg text-xs transition-colors cursor-pointer text-left ${
+                                                                isSelected
+                                                                    ? "bg-[var(--accent)] text-white font-bold"
+                                                                    : "text-[var(--foreground)] hover:bg-[var(--foreground)]/[0.04]"
+                                                            }`}
+                                                        >
+                                                            <span className="truncate pr-2">{g.gameName || g.gameSlug}</span>
+                                                            {isGameOut && (
+                                                                <span className={`text-[9px] font-mono uppercase px-1.5 py-0.2 rounded ${
+                                                                    isSelected ? "bg-white/20 text-white" : "bg-rose-500/15 text-rose-400"
+                                                                }`}>
+                                                                    Out of Stock
+                                                                </span>
+                                                            )}
+                                                        </button>
+                                                    );
+                                                })}
+                                            </div>
+                                        )}
+                                    </div>
+
+                                    {/* Quick Refresh Button */}
                                     <button
                                         type="button"
                                         onClick={() => {
@@ -1509,58 +1545,20 @@ const ProductCatalogTab = () => {
                                             fetchDisabledItems();
                                         }}
                                         disabled={loadingItems}
-                                        className="p-2.5 rounded-xl border border-[var(--border)] bg-[var(--background)] hover:border-[var(--accent)] text-[var(--muted)] hover:text-[var(--foreground)] transition-colors cursor-pointer"
+                                        className="p-2.5 rounded-xl border border-[var(--border)] bg-[var(--background)] hover:border-[var(--accent)] text-[var(--muted)] hover:text-[var(--foreground)] transition-colors cursor-pointer shrink-0"
                                         title="Refresh items"
                                     >
                                         <RefreshCw size={14} className={loadingItems ? "animate-spin" : ""} />
                                     </button>
                                 </div>
+
+                                {/* Helper explanation */}
+                                <p className="text-[11px] text-[var(--muted)]">
+                                    {disabledGameSlugs.has(selectedGameSlug)
+                                        ? "This game is turned off. Customers cannot order from it."
+                                        : "Game is active in store. Turn individual items on or off below."}
+                                </p>
                             </div>
-
-                            {/* ── GAME STOCK BANNER ── */}
-                            {selectedGameObj && (
-                                <div className={`p-4 rounded-2xl border transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-3.5 ${
-                                    disabledGameSlugs.has(selectedGameSlug)
-                                        ? "border-rose-500/30 bg-rose-500/5"
-                                        : "border-emerald-500/30 bg-emerald-500/5"
-                                }`}>
-                                    <div>
-                                        <div className="flex items-center gap-2">
-                                            <h3 className="font-bold text-sm text-[var(--foreground)]">
-                                                {selectedGameObj.gameName || selectedGameSlug}
-                                            </h3>
-                                            <span className={`text-[10px] font-mono uppercase tracking-wider font-bold px-2 py-0.5 rounded-full border ${
-                                                disabledGameSlugs.has(selectedGameSlug)
-                                                    ? "border-rose-500/30 bg-rose-500/15 text-rose-400"
-                                                    : "border-emerald-500/30 bg-emerald-500/15 text-emerald-400"
-                                            }`}>
-                                                {disabledGameSlugs.has(selectedGameSlug) ? "Game Out of Stock" : "Game In Stock (Active)"}
-                                            </span>
-                                        </div>
-                                        <p className="text-[11px] text-[var(--muted)] mt-1">
-                                            {disabledGameSlugs.has(selectedGameSlug)
-                                                ? "This entire game is disabled. Checkout and external API orders for this game will be rejected."
-                                                : `Game is active. Manage individual item stock below or mark the whole game out of stock at once.`}
-                                        </p>
-                                    </div>
-
-                                    <button
-                                        type="button"
-                                        onClick={() => toggleGameStock(selectedGameSlug)}
-                                        disabled={togglingGames.has(selectedGameSlug)}
-                                        className={`px-4 py-2 rounded-xl text-xs font-bold uppercase tracking-wider transition-all cursor-pointer shrink-0 flex items-center justify-center gap-1.5 ${
-                                            disabledGameSlugs.has(selectedGameSlug)
-                                                ? "bg-emerald-600 hover:bg-emerald-500 text-white shadow-xs"
-                                                : "bg-rose-600 hover:bg-rose-500 text-white shadow-xs"
-                                        } disabled:opacity-50`}
-                                    >
-                                        {togglingGames.has(selectedGameSlug) && <Loader2 size={12} className="animate-spin" />}
-                                        {disabledGameSlugs.has(selectedGameSlug)
-                                            ? "Mark Game In Stock"
-                                            : "Mark Entire Game Out of Stock"}
-                                    </button>
-                                </div>
-                            )}
 
                             {/* ── ITEM STOCK MANAGEMENT SECTION ── */}
                             <div className="space-y-3">
@@ -1645,9 +1643,9 @@ const ProductCatalogTab = () => {
 
                                 {/* Items Grid */}
                                 {loadingItems ? (
-                                    <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2.5">
+                                    <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 gap-2 sm:gap-2.5">
                                         {[1, 2, 3, 4, 5, 6].map((i) => (
-                                            <div key={i} className="p-3 rounded-xl border border-[var(--border)] bg-[var(--card)] h-20 animate-pulse" />
+                                            <div key={i} className="p-2.5 sm:p-3 rounded-xl border border-[var(--border)] bg-[var(--card)] h-20 animate-pulse" />
                                         ))}
                                     </div>
                                 ) : filteredItems.length === 0 ? (
@@ -1655,7 +1653,7 @@ const ProductCatalogTab = () => {
                                         No items found for this filter.
                                     </div>
                                 ) : (
-                                    <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2.5">
+                                    <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 gap-2 sm:gap-2.5">
                                         {filteredItems.map((item) => {
                                             const itemKey = `${selectedGameSlug}_${item.itemSlug}`;
                                             const isOut = disabledKeys.has(itemKey);
@@ -1664,27 +1662,27 @@ const ProductCatalogTab = () => {
                                             return (
                                                 <div
                                                     key={item.itemSlug}
-                                                    className={`p-3 rounded-xl border transition-all flex items-center justify-between gap-2 ${
+                                                    className={`p-2 sm:p-2.5 rounded-xl border transition-all flex items-center justify-between gap-1.5 ${
                                                         isOut
                                                             ? "border-rose-500/25 bg-rose-500/5"
                                                             : "border-[var(--border)] bg-[var(--card)] hover:border-[var(--accent)]/30"
                                                     }`}
                                                 >
                                                     <div className="min-w-0 pr-1 flex-1">
-                                                        <p className="font-semibold text-xs text-[var(--foreground)] truncate" title={item.itemName}>
+                                                        <p className="font-semibold text-[11px] sm:text-xs text-[var(--foreground)] truncate leading-tight" title={item.itemName}>
                                                             {item.itemName}
                                                         </p>
-                                                        <div className="flex items-center gap-1.5 mt-0.5">
-                                                            <span className="text-[10px] font-mono text-[var(--muted)] truncate">
+                                                        <div className="flex items-center gap-1 mt-0.5">
+                                                            <span className="text-[8.5px] sm:text-[9px] font-mono text-[var(--muted)] truncate max-w-full">
                                                                 {item.itemSlug}
                                                             </span>
                                                             {item.price && (
-                                                                <span className="text-[10px] font-mono font-bold text-[var(--accent)]">
+                                                                <span className="text-[8.5px] sm:text-[9px] font-mono font-bold text-[var(--accent)] shrink-0">
                                                                     ${Number(item.price).toFixed(2)}
                                                                 </span>
                                                             )}
                                                         </div>
-                                                        <span className={`inline-block mt-1 text-[9px] font-mono uppercase font-bold px-1.5 py-0.2 rounded ${
+                                                        <span className={`inline-block mt-1 text-[8px] sm:text-[8.5px] font-mono uppercase font-bold px-1.5 py-0.5 rounded ${
                                                             isOut ? "bg-rose-500/15 text-rose-400" : "bg-emerald-500/15 text-emerald-400"
                                                         }`}>
                                                             {isOut ? "Out of Stock" : "In Stock"}
@@ -1697,7 +1695,7 @@ const ProductCatalogTab = () => {
                                                         onClick={() => toggleItemStock(selectedGameSlug, item.itemSlug)}
                                                         disabled={isToggling || disabledGameSlugs.has(selectedGameSlug)}
                                                         className={`
-                                                            relative inline-flex h-5 w-9 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none 
+                                                            relative inline-flex h-4.5 w-8 flex-shrink-0 cursor-pointer rounded-full border border-transparent transition-colors duration-200 ease-in-out focus:outline-none 
                                                             ${isOut ? "bg-neutral-700" : "bg-emerald-500"}
                                                             ${isToggling || disabledGameSlugs.has(selectedGameSlug) ? "opacity-50 cursor-not-allowed" : ""}
                                                         `}
@@ -1705,8 +1703,8 @@ const ProductCatalogTab = () => {
                                                     >
                                                         <span
                                                             className={`
-                                                                pointer-events-none inline-block h-4 w-4 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out
-                                                                ${isOut ? "translate-x-0" : "translate-x-4"}
+                                                                pointer-events-none inline-block h-3.5 w-3.5 transform rounded-full bg-white shadow-xs ring-0 transition duration-200 ease-in-out mt-[1px] ml-[1px]
+                                                                ${isOut ? "translate-x-0" : "translate-x-3.5"}
                                                             `}
                                                         />
                                                     </button>
