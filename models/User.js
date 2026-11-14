@@ -109,6 +109,7 @@ const UserSchema = new mongoose.Schema(
 );
 
 UserSchema.index({ userType: 1, createdAt: -1 });
+UserSchema.index({ wallet: -1 });
 UserSchema.index({ referredBy: 1, createdAt: -1 });
 UserSchema.index({ createdAt: -1 });
 

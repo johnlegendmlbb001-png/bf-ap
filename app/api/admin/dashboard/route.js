@@ -61,10 +61,8 @@ export async function GET(req) {
             topCustomers,
             topProducts,
             totalUsersCount,
-            totalOrdersCount,
             newUsersCount,
             activeUsersCount,
-            totalQueriesCount,
             pendingQueriesCount,
             apiUsersCount,
             peakHourAgg,
@@ -144,28 +142,22 @@ export async function GET(req) {
             // 5. Total Users Count
             User.countDocuments({}),
 
-            // 6. Total Orders Count (All Time)
-            Order.countDocuments({}),
-
-            // 7. New Users Count in timeframe
+            // 6. New Users Count in timeframe
             User.countDocuments({ createdAt: dateMatch }),
 
-            // 8. Active Users Count in timeframe
+            // 7. Active Users Count in timeframe
             User.countDocuments({ lastLogin: dateMatch }),
 
-            // 9. Total Queries in timeframe
-            SupportQuery.countDocuments({ createdAt: dateMatch }),
-
-            // 10. Pending Queries in timeframe
+            // 8. Pending Queries in timeframe (unresolved tickets)
             SupportQuery.countDocuments({ 
                 createdAt: dateMatch, 
                 status: { $in: ["open", "in_progress"] } 
             }),
             
-            // 11. API Key Users
+            // 9. API Key Users
             ApiKey.distinct("userId").then(users => users.length),
 
-            // 12. Full 24-Hour Peak Traffic Aggregation (IST +05:30)
+            // 10. Full 24-Hour Peak Traffic Aggregation (IST +05:30)
             Order.aggregate([
                 { 
                     $match: { 
@@ -183,7 +175,7 @@ export async function GET(req) {
                 { $sort: { "_id": 1 } }
             ]),
 
-            // 13. Payment Methods Breakdown
+            // 11. Payment Methods Breakdown
             Order.aggregate([
                 {
                     $match: {
@@ -202,7 +194,7 @@ export async function GET(req) {
                 { $limit: 5 }
             ]),
 
-            // 14. Game / Brand Breakdown
+            // 12. Game / Brand Breakdown
             Order.aggregate([
                 {
                     $match: {
@@ -258,6 +250,9 @@ export async function GET(req) {
             peakHour,
             orders: peakOrders,
             revenue: peakRevenue,
+            label: peakOrders > 0
+                ? `${String(peakHour).padStart(2, "0")}:00 - ${String(nextHour).padStart(2, "0")}:00`
+                : null,
             peakHourLabel: peakOrders > 0 
                 ? `${String(peakHour).padStart(2, "0")}:00 - ${String(nextHour).padStart(2, "0")}:00 (${peakOrders} orders)`
                 : null
@@ -267,7 +262,6 @@ export async function GET(req) {
         const successOrd = totalSalesAggregation.find(x => ["success", "completed"].includes(x._id))?.orderCount || 0;
         const failedOrd  = totalSalesAggregation.find(x => ["failed"].includes(x._id))?.orderCount || 0;
         const pendingOrd = totalSalesAggregation.find(x => ["pending"].includes(x._id))?.orderCount || 0;
-        const refundOrd  = totalSalesAggregation.find(x => ["refund"].includes(x._id))?.orderCount || 0;
         const overallOrders = totalSalesAggregation.reduce((acc, x) => acc + (x.orderCount || 0), 0);
         const overallRevenue = totalSalesAggregation.reduce((acc, x) => acc + (x.totalRevenue || 0), 0);
         const aov = successOrd > 0 ? (successRev / successOrd) : 0;
@@ -284,15 +278,12 @@ export async function GET(req) {
         return Response.json({
             success: true,
             data: {
-                totalWalletBalance: walletStats[0]?.totalBalance || 0,
                 activeWalletsCount: walletStats[0]?.activeWalletsCount || 0,
                 totalUsers: totalUsersCount || 0,
                 newUsers: newUsersCount || 0,
                 activeUsers: activeUsersCount || 0,
                 apiUsers: apiUsersCount || 0,
-                totalQueries: totalQueriesCount || 0,
                 pendingQueries: pendingQueriesCount || 0,
-                totalTransactions: totalOrdersCount || 0,
                 walletTotalUsers: walletStats[0]?.totalBalance || 0,
                 
                 // Aggregated stats from totalSalesAggregation
@@ -303,12 +294,9 @@ export async function GET(req) {
                 successRate: successRate,
                 aov: aov,
                 
-                peakHour: peakHourInfo,
                 peakHourInfo: peakHourInfo,
+                peakHour: peakHourInfo,
                 hourlyTraffic: hourlyTraffic,
-
-                refundRevenue: totalSalesAggregation.find(x => x._id === "refund")?.totalRevenue || 0,
-                refundOrders: refundOrd,
                 
                 overallRevenue,
                 overallOrders,
