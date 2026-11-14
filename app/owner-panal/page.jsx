@@ -100,8 +100,6 @@ function getTabLabel(id) {
   return ALL_TABS.find(t => t.id === id)?.label ?? id;
 }
 
-const SESSION_KEY = "ownerPanelTab";
-
 export default function AdminPanelPage() {
   const theme = useTheme();
   const logoSrc = theme === "light" ? "/bb-api-logo-light.png" : "/bb-api-logo.png";
@@ -113,15 +111,29 @@ export default function AdminPanelPage() {
   const [authLoading, setAuthLoading] = useState(true);
   const [mobileOpen, setMobileOpen]   = useState(false);
 
-  // Read tab from URL first, then sessionStorage fallback, then default
+  // Read tab from URL first, default to orders
   const [activeTab, setActiveTab] = useState(() => {
     if (typeof window !== "undefined") {
       const urlTab = new URLSearchParams(window.location.search).get("tab");
       if (urlTab && ALL_TABS.some(t => t.id === urlTab)) return urlTab;
-      return sessionStorage.getItem(SESSION_KEY) || "stats";
     }
-    return "stats";
+    return "orders";
   });
+
+  const urlTab = searchParams?.get("tab");
+  useEffect(() => {
+    if (urlTab && ALL_TABS.some(t => t.id === urlTab)) {
+      setActiveTab(urlTab);
+    } else if (!urlTab) {
+      setActiveTab("orders");
+    }
+  }, [urlTab]);
+
+  useEffect(() => {
+    try {
+      sessionStorage.removeItem("ownerPanelTab");
+    } catch {}
+  }, []);
 
   const [providerBalances, setProviderBalances] = useState({ oneGame: null, smileOne: null, topzy: null });
 
@@ -217,10 +229,9 @@ export default function AdminPanelPage() {
     }
   };
 
-  /* ── TAB SWITCH ── persist to URL + sessionStorage ── */
+  /* ── TAB SWITCH ── persist to URL ── */
   const switchTab = (id) => {
     setActiveTab(id);
-    sessionStorage.setItem(SESSION_KEY, id);
     // Update URL without full navigation (no page reload)
     const params = new URLSearchParams(window.location.search);
     params.set("tab", id);
