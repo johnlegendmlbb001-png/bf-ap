@@ -13,11 +13,16 @@ import {
     CheckCircle2,
     CreditCard,
     Gamepad2,
+    SlidersHorizontal,
+    Calendar,
+    RotateCcw,
+    X,
 } from "lucide-react";
 import { formatPrice } from "@/utils/currency";
 import apiClient from "@/utils/apiClient";
 import dynamic from "next/dynamic";
 import { Skeleton } from "@/components/UI/Skeleton";
+import AdminDrawer from "@/components/admin/common/AdminDrawer";
 
 const HourlyTrafficHeatmap = dynamic(
     () => import("@/components/Dashboard/AnalyticsCharts").then((mod) => mod.HourlyTrafficHeatmap),
@@ -36,9 +41,17 @@ export default function DashboardTab() {
     const [loading, setLoading] = useState(true);
     const [refreshing, setRefreshing] = useState(false);
     const [timeframe, setTimeframe] = useState(1);
+    const [dateRange, setDateRange] = useState({ from: "", to: "" });
+    const [showFilters, setShowFilters] = useState(false);
+    const [draftFilters, setDraftFilters] = useState({ timeframe: 1, from: "", to: "" });
     const [lastUpdated, setLastUpdated] = useState(null);
 
-    const timeframeLabel = timeframe === "all" ? "All Time" : `${timeframe}d`;
+    const hasCustomRange = Boolean(dateRange.from || dateRange.to);
+    const timeframeLabel = hasCustomRange
+        ? `${dateRange.from || "Start"} to ${dateRange.to || "Now"}`
+        : timeframe === "all"
+        ? "All Time"
+        : `${timeframe}d`;
     
     const [data, setData] = useState({
         walletTotalUsers: 0,
@@ -65,13 +78,32 @@ export default function DashboardTab() {
         topzy: null,
     });
 
+    const openFilterSheet = () => {
+        setDraftFilters({
+            timeframe,
+            from: dateRange.from,
+            to: dateRange.to,
+        });
+        setShowFilters(true);
+    };
+
     const fetchDashboardData = useCallback(async (isRefresh = false) => {
         if (isRefresh) setRefreshing(true);
         else setLoading(true);
 
         try {
+            let dashboardUrl = "/api/admin/dashboard";
+            if (dateRange.from || dateRange.to) {
+                const params = new URLSearchParams();
+                if (dateRange.from) params.set("from", dateRange.from);
+                if (dateRange.to) params.set("to", dateRange.to);
+                dashboardUrl += `?${params.toString()}`;
+            } else {
+                dashboardUrl += `?days=${timeframe}`;
+            }
+
             const [statsRes, balanceRes] = await Promise.all([
-                apiClient.get(`/api/admin/dashboard?days=${timeframe}`),
+                apiClient.get(dashboardUrl),
                 apiClient.get("/api/game/balance")
             ]);
 
@@ -97,7 +129,7 @@ export default function DashboardTab() {
             setLoading(false);
             setRefreshing(false);
         }
-    }, [timeframe]);
+    }, [timeframe, dateRange]);
 
     useEffect(() => {
         fetchDashboardData();
@@ -119,15 +151,18 @@ export default function DashboardTab() {
                     )}
                 </div>
 
-                <div className="flex items-center justify-between sm:justify-end gap-2 w-full sm:w-auto">
+                <div className="flex items-center justify-between sm:justify-end gap-2 w-full sm:w-auto flex-wrap">
                     {/* TIMEFRAME SELECTOR */}
-                    <div className="flex bg-[var(--background)] p-0.5 sm:p-1 rounded-lg border border-[var(--border)]">
+                    <div className="flex bg-[var(--background)] p-0.5 sm:p-1 rounded-lg border border-[var(--border)] overflow-x-auto no-scrollbar">
                         {TIMEFRAMES.map((t) => (
                             <button
                                 key={t.value}
-                                onClick={() => setTimeframe(t.value)}
-                                className={`px-2.5 py-1 rounded-md text-xs font-medium transition-colors ${
-                                    timeframe === t.value
+                                onClick={() => {
+                                    setDateRange({ from: "", to: "" });
+                                    setTimeframe(t.value);
+                                }}
+                                className={`px-2.5 py-1 rounded-md text-xs font-medium transition-colors cursor-pointer shrink-0 ${
+                                    !hasCustomRange && timeframe === t.value
                                         ? "bg-[var(--accent)] text-white font-bold"
                                         : "text-[var(--muted)] hover:text-[var(--foreground)]"
                                 }`}
@@ -137,11 +172,44 @@ export default function DashboardTab() {
                         ))}
                     </div>
 
+                    {/* CUSTOM RANGE PILL (if active) */}
+                    {hasCustomRange && (
+                        <div className="flex items-center gap-1 px-2 py-1 rounded-lg bg-[var(--accent)]/15 border border-[var(--accent)] text-[var(--accent)] text-xs font-mono font-bold shrink-0">
+                            <Calendar size={11} />
+                            <span>{dateRange.from || "..."} - {dateRange.to || "..."}</span>
+                            <button
+                                type="button"
+                                onClick={() => setDateRange({ from: "", to: "" })}
+                                className="p-0.5 hover:text-white rounded cursor-pointer"
+                                title="Clear custom date range"
+                            >
+                                <X size={11} />
+                            </button>
+                        </div>
+                    )}
+
+                    {/* FILTER BOTTOM SHEET BUTTON */}
+                    <button
+                        type="button"
+                        onClick={openFilterSheet}
+                        className={`p-1.5 rounded-lg border transition-all cursor-pointer relative shrink-0 ${
+                            hasCustomRange
+                                ? "border-[var(--accent)] bg-[var(--accent)]/15 text-[var(--accent)] shadow-xs"
+                                : "border-[var(--border)] text-[var(--muted)] hover:text-[var(--foreground)] hover:bg-[var(--foreground)]/5"
+                        }`}
+                        title="Filter by Date Range"
+                    >
+                        <SlidersHorizontal size={13} />
+                        {hasCustomRange && (
+                            <span className="absolute -top-1 -right-1 w-2 h-2 rounded-full bg-[var(--accent)]" />
+                        )}
+                    </button>
+
                     {/* REFRESH BUTTON */}
                     <button
                         onClick={() => fetchDashboardData(true)}
                         disabled={refreshing || loading}
-                        className="p-1.5 rounded-lg border border-[var(--border)] text-[var(--muted)] hover:text-[var(--foreground)] hover:bg-[var(--foreground)]/5 transition-colors disabled:opacity-50 shrink-0"
+                        className="p-1.5 rounded-lg border border-[var(--border)] text-[var(--muted)] hover:text-[var(--foreground)] hover:bg-[var(--foreground)]/5 transition-colors disabled:opacity-50 shrink-0 cursor-pointer"
                         title="Refresh Stats"
                     >
                         <RefreshCcw size={13} className={refreshing ? "animate-spin" : ""} />
@@ -472,7 +540,7 @@ export default function DashboardTab() {
                         <div className="bg-[var(--card)]/80 backdrop-blur-md border border-[var(--border)] rounded-2xl p-3 sm:p-3.5 space-y-2.5 shadow-2xs">
                             <div className="flex items-center gap-2 pb-2 border-b border-[var(--border)]/60">
                                 <Users size={15} className="text-[var(--accent)] shrink-0" />
-                                <h3 className="text-xs font-bold text-[var(--foreground)]">Top Customers ({timeframe}d)</h3>
+                                <h3 className="text-xs font-bold text-[var(--foreground)]">Top Customers ({timeframeLabel})</h3>
                             </div>
                             
                             <div className="divide-y divide-[var(--border)]/50">
@@ -505,7 +573,7 @@ export default function DashboardTab() {
                                 <div className="flex items-center gap-2 min-w-0">
                                     <Package size={15} className="text-[var(--accent)] shrink-0" />
                                     <h3 className="text-xs font-bold text-[var(--foreground)] truncate">
-                                        Top Selling Products ({timeframe}d)
+                                        Top Selling Products ({timeframeLabel})
                                     </h3>
                                 </div>
                                 {top6Products.length > 0 && (
@@ -560,6 +628,174 @@ export default function DashboardTab() {
                     </div>
                 </>
             )}
+
+            {/* ================= FILTER BOTTOM SHEET ================= */}
+            <AdminDrawer
+                isOpen={showFilters}
+                onClose={() => setShowFilters(false)}
+                title="Filter Dashboard"
+                subtitle={
+                    draftFilters.from || draftFilters.to ? (
+                        <span className="inline-flex items-center gap-1.5 text-[10px] text-[var(--accent)] font-semibold">
+                            <span className="w-1.5 h-1.5 rounded-full bg-[var(--accent)] animate-pulse" />
+                            Custom range active
+                        </span>
+                    ) : (
+                        <span className="text-[10px] text-[var(--muted)]">Filter sales and analytics by date range</span>
+                    )
+                }
+                footer={
+                    <div className="flex items-center justify-between gap-2.5">
+                        <button
+                            type="button"
+                            onClick={() => {
+                                setDraftFilters({ timeframe: 1, from: "", to: "" });
+                            }}
+                            className="flex items-center gap-1.5 px-3 py-2.5 rounded-xl border border-rose-500/25 bg-rose-500/10 text-rose-400 text-xs font-semibold hover:bg-rose-500/20 active:scale-95 transition-all cursor-pointer"
+                        >
+                            <RotateCcw size={12} />
+                            <span>Reset</span>
+                        </button>
+
+                        <button
+                            type="button"
+                            onClick={() => {
+                                setTimeframe(draftFilters.timeframe);
+                                setDateRange({ from: draftFilters.from, to: draftFilters.to });
+                                setShowFilters(false);
+                            }}
+                            className="flex-1 flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-[var(--accent)] text-white text-xs font-bold hover:bg-[var(--accent-hover)] active:scale-[0.98] transition-all shadow-md cursor-pointer"
+                        >
+                            <span>Apply Filter</span>
+                        </button>
+                    </div>
+                }
+            >
+                <div className="space-y-4">
+                    {/* Quick Timeframe Presets */}
+                    <div className="space-y-2">
+                        <label className="text-[11px] font-bold uppercase tracking-wider text-[var(--muted)] flex items-center gap-1.5">
+                            <Clock size={13} className="text-[var(--accent)]" />
+                            <span>Quick Presets</span>
+                        </label>
+                        <div className="grid grid-cols-3 sm:grid-cols-5 gap-1.5">
+                            {[
+                                { value: 1, label: "Today (1D)" },
+                                { value: 7, label: "7 Days" },
+                                { value: 30, label: "30 Days" },
+                                { value: 90, label: "90 Days" },
+                                { value: "all", label: "All Time" },
+                            ].map((p) => {
+                                const isSelected = !draftFilters.from && !draftFilters.to && draftFilters.timeframe === p.value;
+                                return (
+                                    <button
+                                        key={p.value}
+                                        type="button"
+                                        onClick={() => {
+                                            setDraftFilters({ timeframe: p.value, from: "", to: "" });
+                                        }}
+                                        className={`py-2 px-2.5 rounded-xl border text-xs font-semibold transition-all cursor-pointer truncate text-center ${
+                                            isSelected
+                                                ? "bg-[var(--accent)] text-white border-[var(--accent)] shadow-xs font-bold"
+                                                : "border-[var(--border)] bg-[var(--background)]/70 text-[var(--muted)] hover:text-[var(--foreground)]"
+                                        }`}
+                                    >
+                                        {p.label}
+                                    </button>
+                                );
+                            })}
+                        </div>
+                    </div>
+
+                    {/* Custom Date Range */}
+                    <div className="space-y-2 pt-2 border-t border-[var(--border)]/60">
+                        <div className="flex items-center justify-between">
+                            <label className="text-[11px] font-bold uppercase tracking-wider text-[var(--muted)] flex items-center gap-1.5">
+                                <Calendar size={13} className="text-[var(--accent)]" />
+                                <span>Custom Date Range</span>
+                            </label>
+                            {(draftFilters.from || draftFilters.to) && (
+                                <button
+                                    type="button"
+                                    onClick={() => {
+                                        setDraftFilters((prev) => ({ ...prev, from: "", to: "" }));
+                                    }}
+                                    className="text-[10px] font-medium text-[var(--muted)] hover:text-rose-400 transition-colors cursor-pointer"
+                                >
+                                    Clear
+                                </button>
+                            )}
+                        </div>
+
+                        {/* Quick Date Range Shortcuts */}
+                        <div className="grid grid-cols-4 gap-1.5">
+                            {[
+                                {
+                                    label: "Today",
+                                    apply: () => {
+                                        const d = new Date().toISOString().split("T")[0];
+                                        setDraftFilters((prev) => ({ ...prev, from: d, to: d }));
+                                    },
+                                },
+                                {
+                                    label: "Yesterday",
+                                    apply: () => {
+                                        const y = new Date(Date.now() - 86400000).toISOString().split("T")[0];
+                                        setDraftFilters((prev) => ({ ...prev, from: y, to: y }));
+                                    },
+                                },
+                                {
+                                    label: "Last 7D",
+                                    apply: () => {
+                                        const f = new Date(Date.now() - 7 * 86400000).toISOString().split("T")[0];
+                                        const t = new Date().toISOString().split("T")[0];
+                                        setDraftFilters((prev) => ({ ...prev, from: f, to: t }));
+                                    },
+                                },
+                                {
+                                    label: "Last 30D",
+                                    apply: () => {
+                                        const f = new Date(Date.now() - 30 * 86400000).toISOString().split("T")[0];
+                                        const t = new Date().toISOString().split("T")[0];
+                                        setDraftFilters((prev) => ({ ...prev, from: f, to: t }));
+                                    },
+                                },
+                            ].map((s) => (
+                                <button
+                                    key={s.label}
+                                    type="button"
+                                    onClick={s.apply}
+                                    className="py-1 px-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)]/60 hover:border-[var(--accent)]/50 text-[10px] font-medium text-[var(--muted)] hover:text-[var(--foreground)] transition-all cursor-pointer text-center truncate"
+                                >
+                                    {s.label}
+                                </button>
+                            ))}
+                        </div>
+
+                        {/* Date Inputs: FROM and TO */}
+                        <div className="grid grid-cols-2 gap-2 pt-1">
+                            <div>
+                                <span className="text-[9px] uppercase font-mono text-[var(--muted)] block mb-1">From Date</span>
+                                <input
+                                    type="date"
+                                    value={draftFilters.from}
+                                    onChange={(e) => setDraftFilters((prev) => ({ ...prev, from: e.target.value }))}
+                                    className="w-full px-2.5 py-2 rounded-xl bg-[var(--background)] border border-[var(--border)] text-xs text-[var(--foreground)] focus:outline-none focus:border-[var(--accent)] font-mono transition-all"
+                                />
+                            </div>
+                            <div>
+                                <span className="text-[9px] uppercase font-mono text-[var(--muted)] block mb-1">To Date</span>
+                                <input
+                                    type="date"
+                                    value={draftFilters.to}
+                                    onChange={(e) => setDraftFilters((prev) => ({ ...prev, to: e.target.value }))}
+                                    className="w-full px-2.5 py-2 rounded-xl bg-[var(--background)] border border-[var(--border)] text-xs text-[var(--foreground)] focus:outline-none focus:border-[var(--accent)] font-mono transition-all"
+                                />
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </AdminDrawer>
         </div>
     );
 }

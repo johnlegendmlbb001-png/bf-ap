@@ -25,17 +25,31 @@ export async function GET(req) {
         /* ================= PARSE PARAMS ================= */
         const url = new URL(req.url);
         const daysParam = url.searchParams.get("days") || "1";
+        const fromParam = url.searchParams.get("from");
+        const toParam = url.searchParams.get("to");
         const isAllTime = daysParam === "all" || daysParam === "0";
         const days = parseInt(daysParam, 10);
         
-        // Calculate start date
-        let startDate;
-        if (isAllTime) {
-            startDate = new Date(0); // All time
+        // Calculate date filter
+        const dateMatch = {};
+        if (fromParam || toParam) {
+            if (fromParam) {
+                const fromDate = new Date(fromParam);
+                fromDate.setHours(0, 0, 0, 0);
+                dateMatch.$gte = fromDate;
+            }
+            if (toParam) {
+                const toDate = new Date(toParam);
+                toDate.setHours(23, 59, 59, 999);
+                dateMatch.$lte = toDate;
+            }
+        } else if (isAllTime) {
+            dateMatch.$gte = new Date(0); // All time
         } else {
-            startDate = new Date();
-            startDate.setDate(startDate.getDate() - (isNaN(days) ? 1 : days));
-            startDate.setHours(0, 0, 0, 0);
+            const sDate = new Date();
+            sDate.setDate(sDate.getDate() - (isNaN(days) ? 1 : days));
+            sDate.setHours(0, 0, 0, 0);
+            dateMatch.$gte = sDate;
         }
 
         const successStatuses = ["success", "SUCCESS", "completed", "COMPLETED"];
@@ -67,7 +81,7 @@ export async function GET(req) {
             Order.aggregate([
                 { 
                     $match: { 
-                        createdAt: { $gte: startDate }
+                        createdAt: dateMatch
                     } 
                 },
                 { 
@@ -84,7 +98,7 @@ export async function GET(req) {
                 { 
                     $match: { 
                         paymentStatus: { $in: successStatuses },
-                        createdAt: { $gte: startDate }
+                        createdAt: dateMatch
                     } 
                 },
                 { 
@@ -104,7 +118,7 @@ export async function GET(req) {
                 { 
                     $match: { 
                         paymentStatus: { $in: successStatuses },
-                        createdAt: { $gte: startDate }
+                        createdAt: dateMatch
                     } 
                 },
                 { 
@@ -134,17 +148,17 @@ export async function GET(req) {
             Order.countDocuments({}),
 
             // 7. New Users Count in timeframe
-            User.countDocuments({ createdAt: { $gte: startDate } }),
+            User.countDocuments({ createdAt: dateMatch }),
 
             // 8. Active Users Count in timeframe
-            User.countDocuments({ lastLogin: { $gte: startDate } }),
+            User.countDocuments({ lastLogin: dateMatch }),
 
             // 9. Total Queries in timeframe
-            SupportQuery.countDocuments({ createdAt: { $gte: startDate } }),
+            SupportQuery.countDocuments({ createdAt: dateMatch }),
 
             // 10. Pending Queries in timeframe
             SupportQuery.countDocuments({ 
-                createdAt: { $gte: startDate }, 
+                createdAt: dateMatch, 
                 status: { $in: ["open", "in_progress"] } 
             }),
             
@@ -156,7 +170,7 @@ export async function GET(req) {
                 { 
                     $match: { 
                         paymentStatus: { $in: successStatuses },
-                        createdAt: { $gte: startDate }
+                        createdAt: dateMatch
                     } 
                 },
                 { 
@@ -174,7 +188,7 @@ export async function GET(req) {
                 {
                     $match: {
                         paymentStatus: { $in: successStatuses },
-                        createdAt: { $gte: startDate }
+                        createdAt: dateMatch
                     }
                 },
                 {
@@ -193,7 +207,7 @@ export async function GET(req) {
                 {
                     $match: {
                         paymentStatus: { $in: successStatuses },
-                        createdAt: { $gte: startDate }
+                        createdAt: dateMatch
                     }
                 },
                 {
