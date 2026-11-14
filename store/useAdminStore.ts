@@ -48,6 +48,7 @@ export interface AdminStore {
   setDashboardTimeframe: (timeframe: number | "all") => void;
   setDashboardDateRange: (range: { from: string; to: string }) => void;
   fetchDashboardData: (forceRefresh?: boolean) => Promise<void>;
+  fetchProviderBalances: (forceRefresh?: boolean) => Promise<void>;
 
   /* -------- ORDERS TAB STATE -------- */
   orders: any[];
@@ -133,9 +134,10 @@ export const useAdminStore = create<AdminStore>((set, get) => ({
         dashboardUrl += `?days=${dashboardTimeframe}`;
       }
 
+      const needBalance = forceRefresh || (get().providerBalances.oneGame === null && get().providerBalances.topzy === null);
       const [statsRes, balanceRes] = await Promise.all([
         apiClient.get(dashboardUrl),
-        apiClient.get("/api/game/balance"),
+        needBalance ? apiClient.get("/api/game/balance") : Promise.resolve(null),
       ]);
 
       const updates: Partial<AdminStore> = {
@@ -146,7 +148,7 @@ export const useAdminStore = create<AdminStore>((set, get) => ({
         updates.dashboardData = statsRes.data.data;
       }
 
-      if (balanceRes.data?.success) {
+      if (balanceRes?.data?.success) {
         if (balanceRes.data?.providers) {
           updates.providerBalances = {
             oneGame: balanceRes.data.providers.oneGame?.balance ?? null,
@@ -161,6 +163,30 @@ export const useAdminStore = create<AdminStore>((set, get) => ({
     } catch (err) {
       console.error("Dashboard fetch failed in useAdminStore", err);
       set({ dashboardLoading: false, dashboardRefreshing: false });
+    }
+  },
+
+  fetchProviderBalances: async (forceRefresh = false) => {
+    const { providerBalances } = get();
+    const hasCached = providerBalances.oneGame !== null || providerBalances.topzy !== null;
+    if (hasCached && !forceRefresh) return;
+
+    try {
+      const balanceRes = await apiClient.get("/api/game/balance");
+      if (balanceRes.data?.success) {
+        const updates: Partial<AdminStore> = {};
+        if (balanceRes.data?.providers) {
+          updates.providerBalances = {
+            oneGame: balanceRes.data.providers.oneGame?.balance ?? null,
+            smileOne: balanceRes.data.providers.smileOne?.balance ?? null,
+            topzy: balanceRes.data.providers.topzy?.balance ?? null,
+          };
+        }
+        updates.apiBalance = balanceRes.data?.balance?.data?.balance ?? balanceRes.data.balance;
+        set(updates);
+      }
+    } catch (err) {
+      console.error("Provider balance fetch failed in useAdminStore", err);
     }
   },
 

@@ -15,6 +15,7 @@ import apiClient from "@/utils/apiClient";
 import AuthGuard from "@/components/AuthGuard";
 import dynamic from "next/dynamic";
 import { useAuthStore } from "@/store/useAuthStore";
+import { useAdminStore } from "@/store/useAdminStore";
 import ThemeToggle from "@/components/ThemeToggle/ThemeToggle";
 import { useTheme } from "@/hooks/useTheme";
 import { getUsdRate, roundToCents } from "@/utils/currency";
@@ -135,7 +136,11 @@ export default function AdminPanelPage() {
     } catch {}
   }, []);
 
-  const [providerBalances, setProviderBalances] = useState({ oneGame: null, smileOne: null, topzy: null });
+  const { providerBalances, fetchProviderBalances } = useAdminStore();
+
+  useEffect(() => {
+    fetchProviderBalances();
+  }, [fetchProviderBalances]);
 
   // Pricing state (lifted here so it survives tab switches)
   const [pricingType,   setPricingType]   = useState("user");
@@ -177,19 +182,6 @@ export default function AdminPanelPage() {
       }
     };
     verify();
-  }, []);
-
-  /* ── FETCH PROVIDER BALANCES ── */
-  useEffect(() => {
-    apiClient.get("/api/game/balance").then(res => {
-      if (res.data.success) {
-        setProviderBalances({
-          oneGame:  res.data.providers?.oneGame?.balance  ?? null,
-          smileOne: res.data.providers?.smileOne?.balance ?? null,
-          topzy:    res.data.providers?.topzy?.balance    ?? null,
-        });
-      }
-    }).catch(() => {});
   }, []);
 
   /* ── FETCH PRICING ── */
