@@ -30,14 +30,6 @@ const HourlyTrafficHeatmap = dynamic(
     { ssr: false }
 );
 
-const TIMEFRAMES = [
-    { value: 1, label: "1D" },
-    { value: 7, label: "7D" },
-    { value: 30, label: "30D" },
-    { value: 90, label: "90D" },
-    { value: "all", label: "ALL" },
-];
-
 export default function DashboardTab() {
     const {
         dashboardData,
@@ -69,6 +61,24 @@ export default function DashboardTab() {
         : dashboardTimeframe === "all"
         ? "All Time"
         : `${dashboardTimeframe}d`;
+
+    const formatRangeShort = (fromStr, toStr) => {
+        if (!fromStr && !toStr) return "";
+        try {
+            if (fromStr && toStr && fromStr === toStr) {
+                const parts = fromStr.split("-");
+                if (parts.length === 3) {
+                    const dt = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+                    return dt.toLocaleDateString("en-US", { month: "short", day: "numeric" });
+                }
+            }
+            const f = fromStr ? fromStr.split("-").slice(1).join("/") : "...";
+            const t = toStr ? toStr.split("-").slice(1).join("/") : "...";
+            return `${f} - ${t}`;
+        } catch {
+            return `${fromStr || "..."} - ${toStr || "..."}`;
+        }
+    };
 
     const openFilterSheet = () => {
         setDraftFilters({
@@ -108,7 +118,7 @@ export default function DashboardTab() {
     return (
         <div className="space-y-4 pb-8 max-w-full overflow-x-hidden">
             {/* HEADER */}
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pb-2 border-b border-[var(--border)]">
+            <div className="flex items-center justify-between gap-3 pb-2 border-b border-[var(--border)]">
                 <div className="min-w-0">
                     <h2 className="text-base font-bold text-[var(--foreground)] truncate">Overview Dashboard</h2>
                     {lastUpdated && (
@@ -119,57 +129,38 @@ export default function DashboardTab() {
                     )}
                 </div>
 
-                <div className="flex items-center justify-between sm:justify-end gap-2 w-full sm:w-auto flex-wrap">
-                    {/* TIMEFRAME SELECTOR */}
-                    <div className="flex bg-[var(--background)] p-0.5 sm:p-1 rounded-lg border border-[var(--border)] overflow-x-auto no-scrollbar">
-                        {TIMEFRAMES.map((t) => (
-                            <button
-                                key={t.value}
-                                onClick={() => {
-                                    setDateRange({ from: "", to: "" });
-                                    setTimeframe(t.value);
-                                }}
-                                className={`px-2.5 py-1 rounded-md text-xs font-medium transition-colors cursor-pointer shrink-0 ${
-                                    !hasCustomRange && timeframe === t.value
-                                        ? "bg-[var(--accent)] text-white font-bold"
-                                        : "text-[var(--muted)] hover:text-[var(--foreground)]"
-                                }`}
-                            >
-                                {t.label}
-                            </button>
-                        ))}
-                    </div>
-
-                    {/* CUSTOM RANGE PILL (if active) */}
-                    {hasCustomRange && (
-                        <div className="flex items-center gap-1 px-2 py-1 rounded-lg bg-[var(--accent)]/15 border border-[var(--accent)] text-[var(--accent)] text-xs font-mono font-bold shrink-0">
-                            <Calendar size={11} />
-                            <span>{dateRange.from || "..."} - {dateRange.to || "..."}</span>
-                            <button
-                                type="button"
-                                onClick={() => setDateRange({ from: "", to: "" })}
-                                className="p-0.5 hover:text-white rounded cursor-pointer"
-                                title="Clear custom date range"
-                            >
-                                <X size={11} />
-                            </button>
-                        </div>
-                    )}
-
-                    {/* FILTER BOTTOM SHEET BUTTON */}
+                <div className="flex items-center gap-1.5 shrink-0">
+                    {/* FILTER BUTTON WITH ACTIVE TIMEFRAME BADGE */}
                     <button
                         type="button"
                         onClick={openFilterSheet}
-                        className={`p-1.5 rounded-lg border transition-all cursor-pointer relative shrink-0 ${
+                        className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border text-xs font-semibold transition-all cursor-pointer ${
                             hasCustomRange
                                 ? "border-[var(--accent)] bg-[var(--accent)]/15 text-[var(--accent)] shadow-xs"
-                                : "border-[var(--border)] text-[var(--muted)] hover:text-[var(--foreground)] hover:bg-[var(--foreground)]/5"
+                                : "border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] hover:border-[var(--accent)]/50 hover:bg-[var(--foreground)]/5"
                         }`}
-                        title="Filter by Date Range"
+                        title="Filter Date Range & Timeframe"
                     >
-                        <SlidersHorizontal size={13} />
+                        <SlidersHorizontal size={13} className={hasCustomRange ? "text-[var(--accent)]" : "text-[var(--accent)]"} />
+                        <span className="font-mono text-xs font-bold">
+                            {hasCustomRange
+                                ? formatRangeShort(dashboardDateRange.from, dashboardDateRange.to)
+                                : dashboardTimeframe === "all"
+                                ? "ALL"
+                                : `${dashboardTimeframe}D`}
+                        </span>
                         {hasCustomRange && (
-                            <span className="absolute -top-1 -right-1 w-2 h-2 rounded-full bg-[var(--accent)]" />
+                            <span
+                                role="button"
+                                onClick={(e) => {
+                                    e.stopPropagation();
+                                    setDashboardDateRange({ from: "", to: "" });
+                                }}
+                                className="p-0.5 hover:bg-[var(--accent)]/20 rounded-full cursor-pointer text-[var(--accent)]"
+                                title="Reset to 1D"
+                            >
+                                <X size={11} />
+                            </span>
                         )}
                     </button>
 
@@ -177,10 +168,10 @@ export default function DashboardTab() {
                     <button
                         onClick={() => fetchDashboardData(true)}
                         disabled={refreshing || loading}
-                        className="p-1.5 rounded-lg border border-[var(--border)] text-[var(--muted)] hover:text-[var(--foreground)] hover:bg-[var(--foreground)]/5 transition-colors disabled:opacity-50 shrink-0 cursor-pointer"
+                        className="p-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--muted)] hover:text-[var(--foreground)] hover:bg-[var(--foreground)]/5 transition-colors disabled:opacity-50 shrink-0 cursor-pointer"
                         title="Refresh Stats"
                     >
-                        <RefreshCcw size={13} className={refreshing ? "animate-spin" : ""} />
+                        <RefreshCcw size={13} className={refreshing ? "animate-spin text-[var(--accent)]" : ""} />
                     </button>
                 </div>
             </div>
