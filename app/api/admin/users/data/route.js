@@ -77,59 +77,77 @@ export async function GET(req) {
             if (to) filter.createdAt.$lte = new Date(to);
         }
 
-        /* ================= QUERYUS ================= */
-        const pipeline = [
-            { $match: filter },
-            {
-                $lookup: {
-                    from: "orders",
-                    let: {
-                        customId: "$userId",
-                        objectIdStr: { $toString: "$_id" }
-                    },
-                    pipeline: [
-                        {
-                            $match: {
-                                $expr: {
-                                    $and: [
-                                        {
-                                            $or: [
-                                                { $eq: ["$userId", "$$customId"] },
-                                                { $eq: ["$userId", "$$objectIdStr"] }
-                                            ]
-                                        },
-                                        { $in: ["$status", ["success", "SUCCESS"]] }
-                                    ]
-                                }
+        /* ================= PIPELINE OPTIMIZATION ================= */
+        const orderLookupStage = {
+            $lookup: {
+                from: "orders",
+                let: {
+                    customId: "$userId",
+                    objectIdStr: { $toString: "$_id" }
+                },
+                pipeline: [
+                    {
+                        $match: {
+                            $expr: {
+                                $and: [
+                                    {
+                                        $or: [
+                                            { $eq: ["$userId", "$$customId"] },
+                                            { $eq: ["$userId", "$$objectIdStr"] }
+                                        ]
+                                    },
+                                    { $in: ["$status", ["success", "SUCCESS"]] }
+                                ]
                             }
-                        },
-                        { $count: "count" }
-                    ],
-                    as: "orderStats"
-                }
-            },
-            {
-                $addFields: {
-                    tags: { $ifNull: ["$tags", ["new"]] },
-                    totalOrders: { $ifNull: [{ $arrayElemAt: ["$orderStats.count", 0] }, 0] }
-                }
-            },
-            // 🔴 Sort first to ensure pagination works across the "all" results
-            { $sort: currentSort },
-            // 🔵 Paginate after sorting
-            { $skip: skip },
-            { $limit: limit },
-            {
-                $project: {
-                    password: 0,
-                    orderStats: 0
-                }
+                        }
+                    },
+                    { $count: "count" }
+                ],
+                as: "orderStats"
             }
-        ];
+        };
+
+        const addFieldsStage = {
+            $addFields: {
+                tags: { $ifNull: ["$tags", ["new"]] },
+                totalOrders: { $ifNull: [{ $arrayElemAt: ["$orderStats.count", 0] }, 0] }
+            }
+        };
+
+        const projectStage = {
+            $project: {
+                password: 0,
+                orderStats: 0
+            }
+        };
+
+        // When sorting by totalOrders, the lookup must run before sorting.
+        // Otherwise (default lastLogin, joinDate, name), slice first so $lookup only joins the 10 paginated users!
+        const pipeline = sortBy === "totalOrders"
+            ? [
+                { $match: filter },
+                orderLookupStage,
+                addFieldsStage,
+                { $sort: currentSort },
+                { $skip: skip },
+                { $limit: limit },
+                projectStage
+            ]
+            : [
+                { $match: filter },
+                { $sort: currentSort },
+                { $skip: skip },
+                { $limit: limit },
+                orderLookupStage,
+                addFieldsStage,
+                projectStage
+            ];
 
         const [users, total] = await Promise.all([
             User.aggregate(pipeline),
-            User.countDocuments(filter),
+            Object.keys(filter).length === 0
+                ? User.estimatedDocumentCount()
+                : User.countDocuments(filter),
         ]);
 
         /* ================= RESPONSE ================= */
