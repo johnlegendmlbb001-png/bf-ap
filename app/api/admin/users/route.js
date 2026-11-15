@@ -25,7 +25,7 @@ export async function GET(req) {
     const [activeDay, newDay, totalUsers] = await Promise.all([
       User.countDocuments({ lastLogin: { $gte: last24h } }),
       User.countDocuments({ createdAt: { $gte: last24h } }),
-      User.countDocuments({}),
+      User.estimatedDocumentCount(),
     ]);
 
     /* ================= RESPONSE ================= */

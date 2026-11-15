@@ -63,25 +63,26 @@ export async function GET(req) {
             }
         }
 
-        const [orders, total, statsAgg] = await Promise.all([
+        const [orders, statsAgg] = await Promise.all([
             Order.find(filter)
                 .select("_id orderId gameSlug itemName playerId zoneId playerName price email phone paymentMethod status paymentStatus topupStatus createdAt")
                 .sort({ createdAt: -1 })
                 .skip(skip)
                 .limit(limit)
                 .lean(),
-            Order.countDocuments(filter),
             Order.aggregate([
                 { $match: filter },
                 {
                     $group: {
                         _id: null,
+                        count: { $sum: 1 },
                         totalValue: { $sum: { $ifNull: ["$price", 0] } },
                     }
                 }
             ]),
         ]);
 
+        const total = statsAgg?.[0]?.count || 0;
         const totalValue = statsAgg?.[0]?.totalValue || 0;
 
         return Response.json({

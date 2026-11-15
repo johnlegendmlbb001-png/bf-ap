@@ -24,42 +24,41 @@ export async function GET(req) {
         const startOfWeek = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
         const startOfMonth = new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000);
 
-        const [walletStats, txStats, totalActive] = await Promise.all([
-            // User Wallet Stats
+        const [walletStats, txStats] = await Promise.all([
+            // User Wallet Stats (calculates both total balance and active wallets in 1 pass)
             User.aggregate([
                 { $match: { wallet: { $gt: 0 } } },
-                { $group: { _id: null, totalBalance: { $sum: "$wallet" } } }
+                { $group: { _id: null, totalBalance: { $sum: "$wallet" }, activeWallets: { $sum: 1 } } }
             ]),
-            // Transaction Aggregates grouped by time facets
+            // Transaction Aggregates grouped by time facets (bounded to 30 days to hit compound index)
             WalletTransaction.aggregate([
                 {
                     $facet: {
                         "deposits": [
-                            { $match: { type: "credit", status: "success" } },
+                            { $match: { type: "credit", status: "success", createdAt: { $gte: startOfMonth } } },
                             {
                                 $group: {
                                     _id: null,
                                     day: { $sum: { $cond: [{ $gte: ["$createdAt", startOfDay] }, "$amount", 0] } },
                                     week: { $sum: { $cond: [{ $gte: ["$createdAt", startOfWeek] }, "$amount", 0] } },
-                                    month: { $sum: { $cond: [{ $gte: ["$createdAt", startOfMonth] }, "$amount", 0] } }
+                                    month: { $sum: "$amount" }
                                 }
                             }
                         ],
                         "usage": [
-                            { $match: { type: "debit", status: "success" } },
+                            { $match: { type: "debit", status: "success", createdAt: { $gte: startOfMonth } } },
                             {
                                 $group: {
                                     _id: null,
                                     day: { $sum: { $cond: [{ $gte: ["$createdAt", startOfDay] }, "$amount", 0] } },
                                     week: { $sum: { $cond: [{ $gte: ["$createdAt", startOfWeek] }, "$amount", 0] } },
-                                    month: { $sum: { $cond: [{ $gte: ["$createdAt", startOfMonth] }, "$amount", 0] } }
+                                    month: { $sum: "$amount" }
                                 }
                             }
                         ]
                     }
                 }
-            ]),
-            User.countDocuments({ wallet: { $gt: 0 } })
+            ])
         ]);
 
         const txData = txStats[0];
@@ -69,7 +68,7 @@ export async function GET(req) {
             success: true,
             data: {
                 totalBalance: walletStats[0]?.totalBalance || 0,
-                activeWallets: totalActive,
+                activeWallets: walletStats[0]?.activeWallets || 0,
                 deposits: {
                     day: txData.deposits[0]?.day || 0,
                     week: txData.deposits[0]?.week || 0,

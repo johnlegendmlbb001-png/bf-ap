@@ -55,7 +55,9 @@ export async function GET(req) {
                 .skip(skip)
                 .limit(limit)
                 .lean(),
-            Order.countDocuments(filter),
+            Object.keys(filter).length === 0
+                ? Order.estimatedDocumentCount()
+                : Order.countDocuments(filter),
         ]);
 
         return Response.json({

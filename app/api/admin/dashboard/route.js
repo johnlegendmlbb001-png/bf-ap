@@ -139,8 +139,8 @@ export async function GET(req) {
                 }
             ]),
             
-            // 5. Total Users Count
-            User.countDocuments({}),
+            // 5. Total Users Count (O(1) instant metadata lookup)
+            User.estimatedDocumentCount(),
 
             // 6. New Users Count in timeframe
             User.countDocuments({ createdAt: dateMatch }),
