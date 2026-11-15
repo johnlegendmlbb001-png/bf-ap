@@ -28,6 +28,7 @@ import { ADMIN_ACTIONS, ADMIN_COLUMNS } from "@/utils/strings";
 import { Skeleton, SkeletonRow } from "@/components/UI/Skeleton";
 import EmptyState from "@/components/UI/EmptyState";
 import { useAdminStore } from "@/store/useAdminStore";
+import StatusBadge, { ORDER_STATUS_OPTIONS } from "@/components/admin/common/StatusBadge";
 
 export default function OrdersTab() {
   const {
@@ -660,27 +661,11 @@ export default function OrdersTab() {
                 </div>
                 <div className="flex items-center justify-between py-1 border-b border-[var(--border)]/40 text-xs">
                   <span className="text-[11px] text-[var(--muted)]">Payment Status</span>
-                  <span className={`px-1.5 py-0.5 rounded text-[10px] font-semibold uppercase tracking-wider ${
-                    ["success", "paid", "completed"].includes(String(selectedOrder.paymentStatus).toLowerCase())
-                      ? "bg-emerald-500/10 text-emerald-500 border border-emerald-500/20"
-                      : ["pending", "processing"].includes(String(selectedOrder.paymentStatus).toLowerCase())
-                      ? "bg-amber-500/10 text-amber-500 border border-amber-500/20"
-                      : "bg-rose-500/10 text-rose-500 border border-rose-500/20"
-                  }`}>
-                    {selectedOrder.paymentStatus || "PENDING"}
-                  </span>
+                  <StatusBadge status={selectedOrder.paymentStatus} variant="pill" />
                 </div>
                 <div className="flex items-center justify-between py-1 border-b border-[var(--border)]/40 text-xs">
                   <span className="text-[11px] text-[var(--muted)]">Delivery Status</span>
-                  <span className={`px-1.5 py-0.5 rounded text-[10px] font-semibold uppercase tracking-wider ${
-                    ["success", "completed", "delivered"].includes(String(selectedOrder.topupStatus).toLowerCase())
-                      ? "bg-emerald-500/10 text-emerald-500 border border-emerald-500/20"
-                      : ["pending", "processing", "in_progress"].includes(String(selectedOrder.topupStatus).toLowerCase())
-                      ? "bg-amber-500/10 text-amber-500 border border-amber-500/20"
-                      : "bg-rose-500/10 text-rose-500 border border-rose-500/20"
-                  }`}>
-                    {selectedOrder.topupStatus || "PENDING"}
-                  </span>
+                  <StatusBadge status={selectedOrder.topupStatus} variant="pill" />
                 </div>
               </div>
             </div>
@@ -991,12 +976,7 @@ function StatusDropdown({ value, onChange, disabled, compact }) {
   const [isOpen, setIsOpen] = useState(false);
   const containerRef = useRef(null);
 
-  const options = [
-    { value: "pending", label: "Pending", dot: "bg-amber-500", text: "text-amber-500" },
-    { value: "success", label: "Success", dot: "bg-emerald-500", text: "text-emerald-500" },
-    { value: "failed", label: "Failed", dot: "bg-rose-500", text: "text-rose-500" },
-    { value: "refund", label: "Refund", dot: "bg-blue-500", text: "text-blue-500" },
-  ];
+  const options = ORDER_STATUS_OPTIONS;
 
   const current = options.find((o) => o.value === value?.toLowerCase()) || options[0];
 

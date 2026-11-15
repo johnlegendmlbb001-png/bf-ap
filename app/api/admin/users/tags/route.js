@@ -47,8 +47,6 @@ export async function POST(req) {
             { returnDocument: "after" }
         );
 
-        console.log(`Tag Native Update: User ${userId} Result: ${!!result}`);
-
         if (!result) {
             return Response.json({ success: false, message: "User not found" }, { status: 404 });
         }

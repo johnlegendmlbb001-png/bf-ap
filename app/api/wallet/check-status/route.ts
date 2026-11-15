@@ -83,7 +83,6 @@ export async function POST(req: Request) {
     });
 
     const data = await resp.json();
-    console.log("Gateway Response:", data);
 
     // 💳 Analyze Gateway Status
     const gatewayStatus = data?.result?.txnStatus;

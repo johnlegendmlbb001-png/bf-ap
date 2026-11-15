@@ -8,8 +8,6 @@ import {
   X,
   Loader2,
   Hash,
-  CheckCircle2,
-  XCircle,
   Clock
 } from "lucide-react";
 import { formatPrice } from "@/utils/currency";
@@ -20,7 +18,7 @@ import Spinner from "@/components/UI/Spinner";
 import AdminPagination from "@/components/admin/common/AdminPagination";
 import AdminSearchInput from "@/components/admin/common/AdminSearchInput";
 import AdminDrawer from "@/components/admin/common/AdminDrawer";
-import Badge from "@/components/UI/Badge";
+import StatusBadge from "@/components/admin/common/StatusBadge";
 import EmptyState from "@/components/UI/EmptyState";
 import { ADMIN_ACTIONS, ADMIN_COLUMNS } from "@/utils/strings";
 
@@ -71,24 +69,6 @@ export default function TransactionsTab() {
     } finally {
       setLoading(false);
     }
-  };
-
-  const statusMeta = {
-    success: {
-      label: "Success",
-      variant: "success",
-      icon: <CheckCircle2 size={10} />,
-    },
-    failed: {
-      label: "Failed",
-      variant: "danger",
-      icon: <XCircle size={10} />,
-    },
-    pending: {
-      label: "Pending",
-      variant: "warning",
-      icon: <Clock size={10} />,
-    },
   };
 
   return (
@@ -142,9 +122,7 @@ export default function TransactionsTab() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-[var(--border)]">
-                {transactions.map((t) => {
-                  const meta = statusMeta[t.status] || statusMeta.pending;
-                  return (
+                {transactions.map((t) => (
                     <tr
                       key={t._id}
                       onClick={() => setSelectedTx(t)}
@@ -210,9 +188,7 @@ export default function TransactionsTab() {
 
                       {/* STATUS */}
                       <td className="px-3 py-2">
-                        <Badge variant={meta.variant} size="xs" icon={meta.icon}>
-                          {meta.label}
-                        </Badge>
+                        <StatusBadge status={t.status} size="xs" />
                       </td>
 
                       {/* METHOD */}
@@ -229,29 +205,24 @@ export default function TransactionsTab() {
                         </span>
                       </td>
                     </tr>
-                  );
-                })}
+                ))}
               </tbody>
             </table>
           </div>
 
           {/* COMPACT MOBILE LIST */}
           <div className="lg:hidden space-y-2">
-            {transactions.map((t) => {
-              const meta = statusMeta[t.status] || statusMeta.pending;
-              return (
-                <div
-                  key={t._id}
-                  onClick={() => setSelectedTx(t)}
-                  className="p-2.5 rounded-xl border border-[var(--border)] bg-[var(--card)] space-y-1.5 cursor-pointer hover:border-[var(--accent)]/30 transition-all shadow-xs"
-                >
-                  <div className="flex justify-between items-start gap-1.5">
-                    <div className="min-w-0 flex-1">
-                      <div className="flex items-center gap-1 mb-1 flex-wrap">
-                        <Badge variant={meta.variant} size="xs" icon={meta.icon}>
-                          {meta.label}
-                        </Badge>
-                        <span className="text-[8px] font-bold text-[var(--muted)] bg-[var(--foreground)]/5 border border-[var(--border)] px-1 py-0.2 rounded uppercase font-mono">
+            {transactions.map((t) => (
+              <div
+                key={t._id}
+                onClick={() => setSelectedTx(t)}
+                className="p-2.5 rounded-xl border border-[var(--border)] bg-[var(--card)] space-y-1.5 cursor-pointer hover:border-[var(--accent)]/30 transition-all shadow-xs"
+              >
+                <div className="flex justify-between items-start gap-1.5">
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-center gap-1 mb-1 flex-wrap">
+                      <StatusBadge status={t.status} size="xs" />
+                      <span className="text-[8px] font-bold text-[var(--muted)] bg-[var(--foreground)]/5 border border-[var(--border)] px-1 py-0.2 rounded uppercase font-mono">
                           {t.paymentMethod || "N/A"}
                         </span>
                       </div>
@@ -312,8 +283,7 @@ export default function TransactionsTab() {
                     <span className="text-[var(--accent)] font-semibold text-[9px]">Details &rarr;</span>
                   </div>
                 </div>
-              );
-            })}
+            ))}
           </div>
 
           {!transactions.length && (
@@ -373,14 +343,7 @@ export default function TransactionsTab() {
                   <span className="text-[9px] text-[var(--muted)] uppercase font-semibold tracking-wider">
                     Status
                   </span>
-                  {(() => {
-                    const meta = statusMeta[selectedTx.status] || statusMeta.pending;
-                    return (
-                      <Badge variant={meta.variant} icon={meta.icon}>
-                        {meta.label}
-                      </Badge>
-                    );
-                  })()}
+                  <StatusBadge status={selectedTx.status} size="sm" />
                 </div>
               </div>
             </div>
@@ -458,27 +421,11 @@ export default function TransactionsTab() {
                 </div>
                 <div className="flex items-center justify-between py-1 border-b border-[var(--border)]/40 text-xs">
                   <span className="text-[11px] text-[var(--muted)]">Payment Status</span>
-                  <span className={`px-1.5 py-0.5 rounded text-[10px] font-semibold uppercase tracking-wider ${
-                    ["success", "paid", "completed"].includes(String(selectedTx.paymentStatus).toLowerCase())
-                      ? "bg-emerald-500/10 text-emerald-500 border border-emerald-500/20"
-                      : ["pending", "processing"].includes(String(selectedTx.paymentStatus).toLowerCase())
-                      ? "bg-amber-500/10 text-amber-500 border border-amber-500/20"
-                      : "bg-rose-500/10 text-rose-500 border border-rose-500/20"
-                  }`}>
-                    {selectedTx.paymentStatus || "PENDING"}
-                  </span>
+                  <StatusBadge status={selectedTx.paymentStatus} variant="pill" />
                 </div>
                 <div className="flex items-center justify-between py-1 border-b border-[var(--border)]/40 text-xs">
                   <span className="text-[11px] text-[var(--muted)]">Delivery Status</span>
-                  <span className={`px-1.5 py-0.5 rounded text-[10px] font-semibold uppercase tracking-wider ${
-                    ["success", "completed", "delivered"].includes(String(selectedTx.topupStatus).toLowerCase())
-                      ? "bg-emerald-500/10 text-emerald-500 border border-emerald-500/20"
-                      : ["pending", "processing", "in_progress"].includes(String(selectedTx.topupStatus).toLowerCase())
-                      ? "bg-amber-500/10 text-amber-500 border border-amber-500/20"
-                      : "bg-rose-500/10 text-rose-500 border border-rose-500/20"
-                  }`}>
-                    {selectedTx.topupStatus || "PENDING"}
-                  </span>
+                  <StatusBadge status={selectedTx.topupStatus} variant="pill" />
                 </div>
               </div>
             </div>

@@ -298,16 +298,11 @@ export async function POST(req: Request) {
 
     for (let i = 0; i < multiplier; i++) {
       try {
-        console.log(`[fulfillment] START | Order: ${orderId} | Game: ${finalOrder.gameSlug} | Item: ${baseItemSlug} | Player: ${finalOrder.playerId} | Zone: ${finalOrder.zoneId}`);
-        console.log(`[fulfillment] Attempt ${i + 1}/${multiplier}`);
-
         let gameData: any;
         let isSuccess = false;
 
-
         // Check if SmileOne or Topzy has a registered mapping for this item
         if (canFulfillWithSmile(finalOrder.gameSlug, baseItemSlug, settings)) {
-          console.log(`[fulfillment] Using SmileOne for ${finalOrder.gameSlug}/${baseItemSlug}`);
           const smileResp = await placeSmileOrder({
             playerId: String(finalOrder.playerId),
             zoneId: String(finalOrder.zoneId),
@@ -318,7 +313,6 @@ export async function POST(req: Request) {
           gameData = smileResp.data;
           isSuccess = smileResp.success;
         } else if (useTopzy && canFulfillWithTopzy(finalOrder.gameSlug, baseItemSlug)) {
-          console.log(`[fulfillment] Using Topzy for ${finalOrder.gameSlug}/${baseItemSlug}`);
           const topzyResp = await placeTopzyOrder({
             playerId: String(finalOrder.playerId),
             zoneId: String(finalOrder.zoneId),
@@ -350,8 +344,6 @@ export async function POST(req: Request) {
           isSuccess = gameResp.ok &&
             (gameData?.success === true || gameData?.status === true || gameData?.result?.status === "SUCCESS");
         }
-
-        console.log(`[fulfillment] Response ${i + 1}/${multiplier}:`, JSON.stringify(gameData));
 
         // Remove price from response before pushing
         if (gameData?.data?.price) {

@@ -11,9 +11,6 @@ export default function PwaRegister() {
     ) {
       navigator.serviceWorker
         .register("/sw.js")
-        .then((reg) => {
-          console.log("BlueBuff PWA ServiceWorker registered with scope:", reg.scope);
-        })
         .catch((err) => {
           console.error("BlueBuff PWA ServiceWorker registration failed:", err);
         });

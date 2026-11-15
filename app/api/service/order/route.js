@@ -231,8 +231,6 @@ export async function POST(req) {
             /* ========================================
                AUTO-EXECUTION (FULFILLMENT)
             ======================================== */
-            console.log(`[Service API] Auto-executing Order: ${orderId}`);
-
             // 1. Mark as processing
             newOrder.topupStatus = "processing";
             await newOrder.save();
@@ -303,7 +301,6 @@ export async function POST(req) {
 
                 // ⚡ AUTOMATIC REFUND: Fulfillment failed
                 const refundedUser = await User.findByIdAndUpdate(auth.user.id, { $inc: { wallet: price } }, { new: true });
-                console.log(`[Service API] Order ${orderId} failed. Automatically refunded $${(price / (Number(process.env.NEXT_PUBLIC_USD_RATE) || 98)).toFixed(2)}.`);
 
                 // 🛡️ Record Wallet Transaction (Refund)
                 const refundTxId = `TXN${Date.now()}${Math.random().toString(36).substring(2, 7).toUpperCase()}`;

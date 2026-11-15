@@ -450,7 +450,6 @@ export async function POST(req: Request) {
     formData.append("user_token", process.env.XTRA_USER_TOKEN!);
     formData.append("amount", String(price));
     formData.append("order_id", orderId);
-    console.log('orderId:', orderId);
     formData.append(
       "redirect_url",
       `${process.env.NEXT_PUBLIC_BASE_URLU}/payment/topup-complete`

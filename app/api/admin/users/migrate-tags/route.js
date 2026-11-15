@@ -45,8 +45,6 @@ export async function POST(req) {
         // Debug: Get a few sample IDs that were considered for update
         const samples = await collection.find(query).limit(5).toArray();
 
-        console.log(`Native Migration: Matched ${result.matchedCount}, Modified ${result.modifiedCount}`);
-
         return Response.json({
             success: true,
             message: `Sync complete! Force-updated ${result.modifiedCount} records.`,

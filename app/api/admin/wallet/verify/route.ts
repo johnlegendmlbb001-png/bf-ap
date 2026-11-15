@@ -53,8 +53,6 @@ export async function POST(req: Request) {
         formData.append("user_token", process.env.XTRA_USER_TOKEN!);
         formData.append("order_id", orderId);
 
-        console.log(`Verifying Order ${orderId} with Gateway...`);
-
         const resp = await fetch(GATEWAY_API_ENDPOINTS.CHECK_STATUS, {
             method: "POST",
             headers: { "Content-Type": "application/x-www-form-urlencoded" },
@@ -62,7 +60,6 @@ export async function POST(req: Request) {
         });
 
         const data = await resp.json();
-        console.log("Gateway Response:", data);
 
         const gatewayStatus = data?.result?.txnStatus;
         const isSuccess =
