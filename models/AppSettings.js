@@ -9,7 +9,7 @@ const AppSettingsSchema = new mongoose.Schema(
         },
         mlbbWeeklyProvider: {
             type: String,
-            enum: ["1game", "smileone", "topzy"],
+            enum: ["1game", "1gameflashsell", "smileone", "topzy"],
             default: "1game",
         },
         smileDoubleBonusEnabled: {

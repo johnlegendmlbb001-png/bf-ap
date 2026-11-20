@@ -11,6 +11,7 @@ import { calculateItemPrice } from "@/lib/pricingUtils";
 import { getAppSettings } from "@/lib/settings";
 import { placeSmileOrder, canFulfillWithSmile } from "@/lib/smileOne";
 import { placeTopzyOrder, canFulfillWithTopzy } from "@/lib/topzy";
+import { place1GameFlashSaleOrder, canFulfillWith1GameFlashSale } from "@/lib/1gameflashsell";
 import { hasNoSqlInjection, isSafeString } from "@/lib/mongoSanitize";
 import { RESTRICTED_SLUGS, RESTRICTED_REGIONS } from "@/config/games";
 import { GAME_API_ENDPOINTS } from "@/config/api";
@@ -240,8 +241,9 @@ export async function POST(req) {
             const provider = settings.mlbbWeeklyProvider;
             const useSmileOne = provider === "smileone";
             const useTopzy = provider === "topzy";
+            const useFlashSale = provider === "1gameflashsell";
 
-            // Check if SmileOne or Topzy has a registered mapping for this item
+            // Check if SmileOne, Topzy, or 1Game Flash Sale has a registered mapping for this item
             let gameData;
             let isSuccess = false;
 
@@ -267,6 +269,15 @@ export async function POST(req) {
                 });
                 gameData = topzyResp.data;
                 isSuccess = topzyResp.success;
+            } else if (useFlashSale && canFulfillWith1GameFlashSale(gameSlug, itemSlug)) {
+                const flashResp = await place1GameFlashSaleOrder({
+                    playerId: String(playerId),
+                    zoneId: String(zoneId || ""),
+                    gameSlug: gameSlug,
+                    itemSlug: itemSlug,
+                });
+                gameData = flashResp.data;
+                isSuccess = flashResp.success;
             } else {
                 const gameResp = await fetch(`${process.env.NEXT_PUBLIC_API_BASE}/api-service/order`, {
                     method: "POST",

@@ -8,6 +8,7 @@ import AppSettings from "@/models/AppSettings";
 import { getAppSettings } from "@/lib/settings";
 import { placeSmileOrder, canFulfillWithSmile } from "@/lib/smileOne";
 import { placeTopzyOrder, canFulfillWithTopzy } from "@/lib/topzy";
+import { place1GameFlashSaleOrder, canFulfillWith1GameFlashSale } from "@/lib/1gameflashsell";
 
 export async function POST(req: Request) {
   try {
@@ -295,13 +296,14 @@ export async function POST(req: Request) {
     const provider = settings.mlbbWeeklyProvider;
     const useSmileOne = provider === "smileone";
     const useTopzy = provider === "topzy";
+    const useFlashSale = provider === "1gameflashsell";
 
     for (let i = 0; i < multiplier; i++) {
       try {
         let gameData: any;
         let isSuccess = false;
 
-        // Check if SmileOne or Topzy has a registered mapping for this item
+        // Check if SmileOne, Topzy, or 1Game Flash Sale has a registered mapping for this item
         if (canFulfillWithSmile(finalOrder.gameSlug, baseItemSlug, settings)) {
           const smileResp = await placeSmileOrder({
             playerId: String(finalOrder.playerId),
@@ -324,6 +326,15 @@ export async function POST(req: Request) {
           });
           gameData = topzyResp.data;
           isSuccess = topzyResp.success;
+        } else if (useFlashSale && canFulfillWith1GameFlashSale(finalOrder.gameSlug, baseItemSlug)) {
+          const flashResp = await place1GameFlashSaleOrder({
+            playerId: String(finalOrder.playerId),
+            zoneId: String(finalOrder.zoneId),
+            gameSlug: finalOrder.gameSlug,
+            itemSlug: baseItemSlug,
+          });
+          gameData = flashResp.data;
+          isSuccess = flashResp.success;
         } else {
           // Default provider (1game)
           const gameResp = await fetch(`${process.env.NEXT_PUBLIC_API_BASE}/api-service/order`, {

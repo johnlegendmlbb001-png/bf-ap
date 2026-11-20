@@ -42,6 +42,13 @@ const PROVIDER_OPTIONS = [
         dotColor: "bg-blue-400",
     },
     {
+        value: "1gameflashsell",
+        label: "1Game Flash Sale",
+        description: "Alternative fulfillment provider for MLBB Weekly Pass via 1Game (mlbbindia929 / mlbbindiaweekly183).",
+        accentColor: "text-amber-400 bg-amber-500/10 border-amber-500/20",
+        dotColor: "bg-amber-400",
+    },
+    {
         value: "smileone",
         label: "Smile One",
         description: "Fulfillment provider for MLBB Weekly Pass orders via Smile One API.",
@@ -814,7 +821,7 @@ const ProductCatalogTab = () => {
                             />
                         </div>
 
-                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
                             {PROVIDER_OPTIONS.map((option) => {
                                 const isActive = settings.mlbbWeeklyProvider === option.value;
                                 return (

@@ -112,7 +112,7 @@ export async function PATCH(req) {
             settings.maintenanceMode = maintenanceMode;
         }
 
-        if (mlbbWeeklyProvider && ["1game", "smileone", "topzy"].includes(mlbbWeeklyProvider)) {
+        if (mlbbWeeklyProvider && ["1game", "1gameflashsell", "smileone", "topzy"].includes(mlbbWeeklyProvider)) {
             settings.mlbbWeeklyProvider = mlbbWeeklyProvider;
         }
 
