@@ -17,8 +17,7 @@ import {
     RefreshCw,
     AlertTriangle,
     PackageX,
-    ExternalLink,
-    Filter
+    ExternalLink
 } from "lucide-react";
 import apiClient from "@/utils/apiClient";
 import InfoTooltip from "@/components/UI/InfoTooltip";
@@ -754,37 +753,43 @@ const ProductCatalogTab = () => {
                 </div>
             )}
 
-            {/* ── SUB-TABS NAVIGATION ── */}
-            <div className="flex items-center gap-2 border-b border-[var(--border)] pb-3 overflow-x-auto no-scrollbar flex-nowrap">
-                <button
-                    type="button"
-                    onClick={() => setActiveSubTab("routing")}
-                    className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer whitespace-nowrap shrink-0 ${
-                        activeSubTab === "routing"
-                            ? "bg-[var(--accent)] text-white shadow-xs"
-                            : "bg-[var(--card)] text-[var(--muted)] hover:text-[var(--foreground)] border border-[var(--border)]"
-                    }`}
-                >
-                    <Sparkles size={14} />
-                    <span>Provider Routing</span>
-                </button>
-                <button
-                    type="button"
-                    onClick={() => setActiveSubTab("stock")}
-                    className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer whitespace-nowrap shrink-0 ${
-                        activeSubTab === "stock"
-                            ? "bg-[var(--accent)] text-white shadow-xs"
-                            : "bg-[var(--card)] text-[var(--muted)] hover:text-[var(--foreground)] border border-[var(--border)]"
-                    }`}
-                >
-                    <Layers size={14} />
-                    <span>Stock Status</span>
-                    {(disabledGameSlugs.size > 0 || disabledKeys.size > 0) && (
-                        <span className="text-[10px] font-mono px-1.5 py-0.5 rounded-full bg-rose-500/20 text-rose-400 font-bold ml-1">
-                            {disabledGameSlugs.size + disabledKeys.size} Out
-                        </span>
-                    )}
-                </button>
+            {/* ── SUB-TABS NAVIGATION (SEGMENTED CONTROL) ── */}
+            <div className="flex items-center gap-2">
+                <div className="inline-flex p-1 rounded-2xl bg-[var(--card)] border border-[var(--border)] shadow-2xs">
+                    <button
+                        type="button"
+                        onClick={() => setActiveSubTab("routing")}
+                        className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${
+                            activeSubTab === "routing"
+                                ? "bg-[var(--accent)] text-white shadow-xs"
+                                : "text-[var(--muted)] hover:text-[var(--foreground)] hover:bg-[var(--foreground)]/5"
+                        }`}
+                    >
+                        <Sparkles size={14} />
+                        <span>Provider Routing</span>
+                    </button>
+                    <button
+                        type="button"
+                        onClick={() => setActiveSubTab("stock")}
+                        className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${
+                            activeSubTab === "stock"
+                                ? "bg-[var(--accent)] text-white shadow-xs"
+                                : "text-[var(--muted)] hover:text-[var(--foreground)] hover:bg-[var(--foreground)]/5"
+                        }`}
+                    >
+                        <Layers size={14} />
+                        <span>Stock Status</span>
+                        {(disabledGameSlugs.size > 0 || disabledKeys.size > 0) && (
+                            <span className={`text-[10px] font-mono px-2 py-0.5 rounded-full font-bold ml-0.5 transition-colors ${
+                                activeSubTab === "stock"
+                                    ? "bg-rose-500 text-white shadow-2xs"
+                                    : "bg-rose-500/15 text-rose-500 border border-rose-500/20"
+                            }`}>
+                                {disabledGameSlugs.size + disabledKeys.size} Out
+                            </span>
+                        )}
+                    </button>
+                </div>
             </div>
 
             {/* ══════════════════════════════════════════════════════════
@@ -1078,7 +1083,7 @@ const ProductCatalogTab = () => {
             {activeSubTab === "stock" && (
                 <div className="space-y-4 sm:space-y-5">
                     {/* ── STATS SUMMARY / INTERACTIVE QUICK FILTERS ── */}
-                    <div className="grid grid-cols-3 gap-1.5 sm:gap-2.5">
+                    <div className="grid grid-cols-3 gap-2 sm:gap-3">
                         {/* Total Games */}
                         <button
                             type="button"
@@ -1086,22 +1091,37 @@ const ProductCatalogTab = () => {
                                 setStockViewMode("by_game");
                                 setOutOfStockSearch("");
                             }}
-                            className={`p-2 sm:p-3.5 rounded-xl border text-left transition-all cursor-pointer flex flex-col justify-between ${
+                            className={`group p-2.5 sm:p-3.5 rounded-2xl border text-left transition-all cursor-pointer flex flex-col justify-between gap-2.5 ${
                                 stockViewMode === "by_game"
-                                    ? "border-[var(--accent)] bg-[var(--accent)]/10 ring-1 ring-[var(--accent)]/40 shadow-xs"
-                                    : "border-[var(--border)] bg-[var(--card)] hover:border-[var(--accent)]/40"
+                                    ? "border-[var(--accent)] bg-[var(--accent)]/10 ring-1 ring-[var(--accent)] shadow-xs"
+                                    : "border-[var(--border)] bg-[var(--card)] hover:border-[var(--accent)]/40 hover:bg-[var(--foreground)]/[0.02]"
                             }`}
                         >
-                            <div className="flex items-center justify-between gap-1">
-                                <span className="text-[10px] sm:text-xs font-semibold text-[var(--muted)] truncate">All Games</span>
-                                {stockViewMode === "by_game" && (
-                                    <span className="hidden sm:inline-block text-[9px] font-bold uppercase tracking-wider text-[var(--accent)] bg-[var(--accent)]/15 px-1.5 py-0.5 rounded">Active</span>
+                            <div className="flex items-center justify-between gap-1 w-full">
+                                <span className="text-[10px] sm:text-xs font-bold text-[var(--muted)] group-hover:text-[var(--foreground)] truncate transition-colors">
+                                    All Games
+                                </span>
+                                {stockViewMode === "by_game" ? (
+                                    <span className="text-[9px] font-bold uppercase tracking-wider text-[var(--accent)] bg-[var(--accent)]/15 px-1.5 py-0.5 rounded-full flex items-center gap-1 shrink-0">
+                                        <span className="w-1.5 h-1.5 rounded-full bg-[var(--accent)] animate-pulse" />
+                                        <span className="hidden sm:inline">Active</span>
+                                    </span>
+                                ) : (
+                                    <span className="text-[9px] text-[var(--muted)]/50 font-medium hidden sm:inline">Filter</span>
                                 )}
                             </div>
-                            <p className="text-base sm:text-xl font-bold text-[var(--foreground)] mt-1 sm:mt-1.5 flex items-center gap-1.5 sm:gap-2">
-                                <Boxes size={16} className="text-[var(--accent)] shrink-0 sm:w-[18px] sm:h-[18px]" />
-                                <span>{games.length}</span>
-                            </p>
+                            <div className="flex items-center gap-2 sm:gap-2.5">
+                                <div className={`w-7 h-7 sm:w-8 sm:h-8 rounded-xl flex items-center justify-center shrink-0 transition-colors ${
+                                    stockViewMode === "by_game"
+                                        ? "bg-[var(--accent)] text-white shadow-2xs"
+                                        : "bg-[var(--accent)]/10 text-[var(--accent)]"
+                                }`}>
+                                    <Boxes size={15} className="sm:w-4 sm:h-4" />
+                                </div>
+                                <span className="text-base sm:text-xl font-black font-mono text-[var(--foreground)] leading-none">
+                                    {games.length}
+                                </span>
+                            </div>
                         </button>
 
                         {/* Games Out of Stock (Clickable Filter) */}
@@ -1111,24 +1131,43 @@ const ProductCatalogTab = () => {
                                 setStockViewMode("out_of_stock_games");
                                 setOutOfStockSearch("");
                             }}
-                            className={`p-2 sm:p-3.5 rounded-xl border text-left transition-all cursor-pointer flex flex-col justify-between ${
+                            className={`group p-2.5 sm:p-3.5 rounded-2xl border text-left transition-all cursor-pointer flex flex-col justify-between gap-2.5 ${
                                 stockViewMode === "out_of_stock_games"
-                                    ? "border-rose-500 bg-rose-500/15 ring-1 ring-rose-500/40 shadow-xs"
-                                    : "border-[var(--border)] bg-[var(--card)] hover:border-rose-500/40"
+                                    ? "border-rose-500 bg-rose-500/10 ring-1 ring-rose-500 shadow-xs"
+                                    : "border-[var(--border)] bg-[var(--card)] hover:border-rose-500/40 hover:bg-[var(--foreground)]/[0.02]"
                             }`}
                         >
-                            <div className="flex items-center justify-between gap-1">
-                                <span className="text-[10px] sm:text-xs font-semibold text-[var(--muted)] truncate">Games Out</span>
+                            <div className="flex items-center justify-between gap-1 w-full">
+                                <span className="text-[10px] sm:text-xs font-bold text-[var(--muted)] group-hover:text-[var(--foreground)] truncate transition-colors">
+                                    Games Out
+                                </span>
                                 {stockViewMode === "out_of_stock_games" ? (
-                                    <span className="hidden sm:inline-block text-[9px] font-bold uppercase tracking-wider text-rose-400 bg-rose-500/20 px-1.5 py-0.5 rounded">Active</span>
+                                    <span className="text-[9px] font-bold uppercase tracking-wider text-rose-400 bg-rose-500/20 px-1.5 py-0.5 rounded-full flex items-center gap-1 shrink-0">
+                                        <span className="w-1.5 h-1.5 rounded-full bg-rose-400 animate-pulse" />
+                                        <span className="hidden sm:inline">Active</span>
+                                    </span>
+                                ) : disabledGameSlugs.size > 0 ? (
+                                    <span className="text-[9px] font-bold text-rose-400 bg-rose-500/15 px-1.5 py-0.5 rounded-full hidden sm:inline">
+                                        Alert
+                                    </span>
                                 ) : (
-                                    <span className="hidden sm:inline-block text-[9px] text-rose-400 font-medium">Filter</span>
+                                    <span className="text-[9px] text-[var(--muted)]/50 font-medium hidden sm:inline">Filter</span>
                                 )}
                             </div>
-                            <p className={`text-base sm:text-xl font-bold mt-1 sm:mt-1.5 flex items-center gap-1.5 sm:gap-2 ${disabledGameSlugs.size > 0 ? "text-rose-400" : "text-emerald-400"}`}>
-                                <AlertTriangle size={16} className="shrink-0 sm:w-[18px] sm:h-[18px]" />
-                                <span>{disabledGameSlugs.size}</span>
-                            </p>
+                            <div className="flex items-center gap-2 sm:gap-2.5">
+                                <div className={`w-7 h-7 sm:w-8 sm:h-8 rounded-xl flex items-center justify-center shrink-0 transition-colors ${
+                                    stockViewMode === "out_of_stock_games"
+                                        ? "bg-rose-500 text-white shadow-2xs"
+                                        : disabledGameSlugs.size > 0 ? "bg-rose-500/15 text-rose-500" : "bg-emerald-500/15 text-emerald-500"
+                                }`}>
+                                    <AlertTriangle size={15} className="sm:w-4 sm:h-4" />
+                                </div>
+                                <span className={`text-base sm:text-xl font-black font-mono leading-none ${
+                                    disabledGameSlugs.size > 0 ? "text-rose-500" : "text-emerald-500"
+                                }`}>
+                                    {disabledGameSlugs.size}
+                                </span>
+                            </div>
                         </button>
 
                         {/* Items Out of Stock (Clickable Filter) */}
@@ -1138,70 +1177,43 @@ const ProductCatalogTab = () => {
                                 setStockViewMode("out_of_stock_items");
                                 setOutOfStockSearch("");
                             }}
-                            className={`p-2 sm:p-3.5 rounded-xl border text-left transition-all cursor-pointer flex flex-col justify-between ${
+                            className={`group p-2.5 sm:p-3.5 rounded-2xl border text-left transition-all cursor-pointer flex flex-col justify-between gap-2.5 ${
                                 stockViewMode === "out_of_stock_items"
-                                    ? "border-rose-500 bg-rose-500/15 ring-1 ring-rose-500/40 shadow-xs"
-                                    : "border-[var(--border)] bg-[var(--card)] hover:border-rose-500/40"
+                                    ? "border-rose-500 bg-rose-500/10 ring-1 ring-rose-500 shadow-xs"
+                                    : "border-[var(--border)] bg-[var(--card)] hover:border-rose-500/40 hover:bg-[var(--foreground)]/[0.02]"
                             }`}
                         >
-                            <div className="flex items-center justify-between gap-1">
-                                <span className="text-[10px] sm:text-xs font-semibold text-[var(--muted)] truncate">Items Out</span>
+                            <div className="flex items-center justify-between gap-1 w-full">
+                                <span className="text-[10px] sm:text-xs font-bold text-[var(--muted)] group-hover:text-[var(--foreground)] truncate transition-colors">
+                                    Items Out
+                                </span>
                                 {stockViewMode === "out_of_stock_items" ? (
-                                    <span className="hidden sm:inline-block text-[9px] font-bold uppercase tracking-wider text-rose-400 bg-rose-500/20 px-1.5 py-0.5 rounded">Active</span>
+                                    <span className="text-[9px] font-bold uppercase tracking-wider text-rose-400 bg-rose-500/20 px-1.5 py-0.5 rounded-full flex items-center gap-1 shrink-0">
+                                        <span className="w-1.5 h-1.5 rounded-full bg-rose-400 animate-pulse" />
+                                        <span className="hidden sm:inline">Active</span>
+                                    </span>
+                                ) : disabledKeys.size > 0 ? (
+                                    <span className="text-[9px] font-bold text-rose-400 bg-rose-500/15 px-1.5 py-0.5 rounded-full hidden sm:inline">
+                                        Alert
+                                    </span>
                                 ) : (
-                                    <span className="hidden sm:inline-block text-[9px] text-rose-400 font-medium">Filter</span>
+                                    <span className="text-[9px] text-[var(--muted)]/50 font-medium hidden sm:inline">Filter</span>
                                 )}
                             </div>
-                            <p className={`text-base sm:text-xl font-bold mt-1 sm:mt-1.5 flex items-center gap-1.5 sm:gap-2 ${disabledKeys.size > 0 ? "text-rose-400" : "text-emerald-400"}`}>
-                                <PackageX size={16} className="shrink-0 sm:w-[18px] sm:h-[18px]" />
-                                <span>{disabledKeys.size}</span>
-                            </p>
-                        </button>
-                    </div>
-
-                    {/* ── VIEW MODE SWITCHER PILLS ── */}
-                    <div className="flex items-center gap-1.5 sm:gap-2 border-b border-[var(--border)] pb-2.5 overflow-x-auto no-scrollbar flex-nowrap">
-                        <span className="text-xs font-semibold text-[var(--muted)] flex items-center gap-1 shrink-0 mr-1">
-                            <Filter size={13} /> View:
-                        </span>
-                        <button
-                            type="button"
-                            onClick={() => setStockViewMode("by_game")}
-                            className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer whitespace-nowrap shrink-0 ${
-                                stockViewMode === "by_game"
-                                    ? "bg-[var(--accent)] text-white shadow-xs"
-                                    : "bg-[var(--card)] text-[var(--muted)] hover:text-[var(--foreground)] border border-[var(--border)]"
-                            }`}
-                        >
-                            All Games
-                        </button>
-                        <button
-                            type="button"
-                            onClick={() => setStockViewMode("out_of_stock_games")}
-                            className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer flex items-center gap-1.5 whitespace-nowrap shrink-0 ${
-                                stockViewMode === "out_of_stock_games"
-                                    ? "bg-rose-600 text-white shadow-xs"
-                                    : "bg-[var(--card)] text-[var(--muted)] hover:text-[var(--foreground)] border border-[var(--border)]"
-                            }`}
-                        >
-                            <span>Out of Stock Games</span>
-                            <span className="px-1.5 py-0.2 rounded-full bg-rose-500/30 text-rose-200 text-[10px] font-bold font-mono">
-                                {disabledGameSlugs.size}
-                            </span>
-                        </button>
-                        <button
-                            type="button"
-                            onClick={() => setStockViewMode("out_of_stock_items")}
-                            className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer flex items-center gap-1.5 whitespace-nowrap shrink-0 ${
-                                stockViewMode === "out_of_stock_items"
-                                    ? "bg-rose-600 text-white shadow-xs"
-                                    : "bg-[var(--card)] text-[var(--muted)] hover:text-[var(--foreground)] border border-[var(--border)]"
-                            }`}
-                        >
-                            <span>Out of Stock Items</span>
-                            <span className="px-1.5 py-0.2 rounded-full bg-rose-500/30 text-rose-200 text-[10px] font-bold font-mono">
-                                {disabledKeys.size}
-                            </span>
+                            <div className="flex items-center gap-2 sm:gap-2.5">
+                                <div className={`w-7 h-7 sm:w-8 sm:h-8 rounded-xl flex items-center justify-center shrink-0 transition-colors ${
+                                    stockViewMode === "out_of_stock_items"
+                                        ? "bg-rose-500 text-white shadow-2xs"
+                                        : disabledKeys.size > 0 ? "bg-rose-500/15 text-rose-500" : "bg-emerald-500/15 text-emerald-500"
+                                }`}>
+                                    <PackageX size={15} className="sm:w-4 sm:h-4" />
+                                </div>
+                                <span className={`text-base sm:text-xl font-black font-mono leading-none ${
+                                    disabledKeys.size > 0 ? "text-rose-500" : "text-emerald-500"
+                                }`}>
+                                    {disabledKeys.size}
+                                </span>
+                            </div>
                         </button>
                     </div>
 
