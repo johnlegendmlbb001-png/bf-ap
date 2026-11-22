@@ -88,15 +88,9 @@ export default function UsdtTab() {
 
   return (
     <div className="space-y-4">
-      {/* Header */}
+      {/* Controls */}
       <div className="flex items-center justify-between gap-3">
-        <h2 className="text-lg sm:text-xl font-bold flex items-center gap-2 text-[var(--foreground)]">
-           <div className="w-8 h-8 rounded-xl bg-emerald-500/10 text-emerald-500 flex items-center justify-center">
-             <Wallet size={16} strokeWidth={2.5} />
-           </div>
-           Crypto Deposits
-           <span className="text-xs font-mono text-[var(--muted)] font-normal">({total})</span>
-        </h2>
+        <span className="text-xs font-mono text-[var(--muted)]">{total} deposits</span>
 
         {/* Quick status badge */}
         <div className="flex items-center gap-1.5">

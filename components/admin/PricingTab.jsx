@@ -418,16 +418,8 @@ export default function PricingTab({
 
   return (
     <div className="space-y-4 pb-20 max-w-full overflow-x-hidden">
-      {/* ================= HEADER & CONTROLS ================= */}
-      <div className="flex flex-wrap items-center justify-between gap-3 px-1 py-1">
-        <div className="flex items-center gap-2 min-w-0">
-          <div className="w-2 h-2 rounded-full bg-[var(--accent)] shadow-[0_0_8px_rgba(var(--accent-rgb),0.6)] shrink-0" />
-          <h2 className="text-base font-black tracking-tight text-[var(--foreground)] truncate">
-            Set Prices
-          </h2>
-          <span className="text-[11px] text-[var(--muted)] hidden lg:inline">• Margin &amp; item catalog</span>
-        </div>
-
+      {/* ================= CONTROLS ================= */}
+      <div className="flex flex-wrap items-center justify-between sm:justify-end gap-2 px-1 py-1">
         {/* Compact Toolbar with Wrap */}
         <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
           {/* Target Role Toggle */}

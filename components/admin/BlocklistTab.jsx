@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { FiShieldOff, FiTrash2, FiPlus, FiFilter } from "react-icons/fi";
+import { FiTrash2, FiPlus, FiFilter } from "react-icons/fi";
 import apiClient from "@/utils/apiClient";
 import { formatDate } from "@/utils/dateTime";
 import Badge from "@/components/UI/Badge";
@@ -71,21 +71,13 @@ export default function BlocklistTab() {
 
   return (
     <div className="space-y-4 max-w-4xl pb-8">
-      {/* Header */}
-      <div className="flex items-center justify-between flex-wrap gap-2">
-        <div className="flex items-center gap-2">
-          <FiShieldOff size={16} className="text-rose-500 shrink-0" />
-          <h2 className="text-sm sm:text-base font-bold text-[var(--foreground)]">Blocklist</h2>
-          <span className="text-[11px] text-[var(--muted)] hidden sm:inline">
-            — Blocks are silent; users see generic error messages
-          </span>
-        </div>
-        {msg.text && (
+      {msg.text && (
+        <div className="flex justify-end">
           <span className={`text-xs px-2.5 py-0.5 rounded-full font-medium ${msg.ok ? "bg-emerald-500/10 text-emerald-500" : "bg-rose-500/10 text-rose-500"}`}>
             {msg.text}
           </span>
-        )}
-      </div>
+        </div>
+      )}
 
       {/* Unified Single Container: Add Bar + Blocked Entries Table */}
       <div className="bg-[var(--card)] border border-[var(--border)] rounded-2xl overflow-hidden shadow-xs">

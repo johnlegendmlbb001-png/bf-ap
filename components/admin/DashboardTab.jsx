@@ -120,7 +120,6 @@ export default function DashboardTab() {
             {/* HEADER */}
             <div className="flex items-center justify-between gap-3 pb-2 border-b border-[var(--border)]">
                 <div className="min-w-0">
-                    <h2 className="text-base font-bold text-[var(--foreground)] truncate">Overview Dashboard</h2>
                     {lastUpdated && (
                         <p className="text-[10px] text-[var(--muted)] flex items-center gap-1.5 truncate">
                             <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0" />
@@ -129,7 +128,7 @@ export default function DashboardTab() {
                     )}
                 </div>
 
-                <div className="flex items-center gap-1.5 shrink-0">
+                <div className="flex items-center gap-1.5 shrink-0 ml-auto">
                     {/* FILTER BUTTON WITH ACTIVE TIMEFRAME BADGE */}
                     <button
                         type="button"

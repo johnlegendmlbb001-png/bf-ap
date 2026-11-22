@@ -2,7 +2,6 @@
 
 import { useState, useEffect } from "react";
 import { 
-    Settings, 
     CheckCircle2, 
     AlertCircle, 
     ShieldAlert, 
@@ -135,12 +134,6 @@ const SettingsTab = () => {
     if (loading) {
         return (
             <div className="space-y-6 max-w-2xl">
-                {/* Header Skeleton */}
-                <div className="space-y-2">
-                    <Skeleton className="h-5 w-40" rounded="rounded-md" />
-                    <Skeleton className="h-3 w-64" rounded="rounded-md" />
-                </div>
-
                 {/* Toggles Card Skeleton */}
                 <div className="bg-[var(--card)] border border-[var(--border)] rounded-2xl divide-y divide-[var(--border)] overflow-hidden">
                     {[1, 2, 3, 4].map((i) => (
@@ -210,17 +203,6 @@ const SettingsTab = () => {
 
     return (
         <div className="space-y-6 max-w-2xl">
-            {/* Header */}
-            <div>
-                <h2 className="text-base sm:text-lg font-bold text-[var(--foreground)] flex items-center gap-2">
-                    <Settings size={16} className="text-[var(--accent)]" />
-                    System Settings
-                </h2>
-                <p className="text-[11px] text-[var(--muted)] mt-0.5">
-                    Toggle platform availability and global access settings
-                </p>
-            </div>
-
             {/* Notification alert */}
             {message.text && (
                 <div className={`p-3 rounded-xl flex items-center gap-2 text-xs font-medium border ${

@@ -73,12 +73,9 @@ export default function TransactionsTab() {
 
   return (
     <div className="space-y-2.5 pb-6 max-w-7xl mx-auto">
-      {/* ================= HEADER ================= */}
+      {/* ================= CONTROLS ================= */}
       <div className="flex items-center justify-between gap-2">
-        <div className="flex items-center gap-1.5">
-          <h2 className="text-sm font-bold tracking-tight text-[var(--foreground)]">Transactions</h2>
-          <span className="text-[11px] font-mono text-[var(--muted)]">({pagination.total})</span>
-        </div>
+        <span className="text-[11px] font-mono text-[var(--muted)]">{pagination.total} records</span>
         <button
           onClick={fetchTransactionsList}
           disabled={loading}

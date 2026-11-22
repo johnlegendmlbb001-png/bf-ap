@@ -139,15 +139,12 @@ export default function SupportQueriesTab() {
 
   return (
     <div className="space-y-4 pb-6 px-4 md:px-0 max-w-full overflow-x-hidden">
-      {/* ================= HEADER ================= */}
-      <div className="flex items-center justify-between">
-        <h2 className="text-lg sm:text-xl font-bold tracking-tight text-[var(--foreground)] flex items-center gap-2">
-           <div className="w-1.5 h-1.5 rounded-full bg-[var(--accent)] hidden sm:block" />
-           Support
-        </h2>
+      {/* ================= CONTROLS ================= */}
+      <div className="flex items-center justify-end">
           <button
             onClick={() => { fetchQueriesStats(); fetchQueriesList(); }}
             className="w-8 h-8 rounded-full bg-[var(--card)] border border-[var(--border)]/60 text-[var(--accent)] hover:bg-[var(--accent)] hover:text-white hover:border-[var(--accent)] flex items-center justify-center transition-all shadow-sm active:scale-95 outline-none"
+            title="Refresh queries"
           >
             <RefreshCcw size={12} className={loading ? "animate-spin" : ""} strokeWidth={2.5} />
           </button>

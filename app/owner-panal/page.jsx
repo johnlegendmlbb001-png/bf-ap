@@ -307,18 +307,6 @@ export default function AdminPanelPage() {
                 className="h-7 sm:h-8 w-auto object-contain"
               />
             </Link>
-
-            <div className="h-4 w-[1px] bg-[var(--border)] hidden sm:block" />
-
-            <div>
-              <div className="flex items-center gap-1.5">
-                <p className="text-xs font-bold text-[var(--foreground)] leading-tight">Owner Console</p>
-                <span className="text-[9px] font-black uppercase tracking-wider px-1.5 py-0.5 rounded bg-[var(--accent)]/15 text-[var(--accent)]">
-                  Admin
-                </span>
-              </div>
-              <p className="text-[10px] text-[var(--muted)]">{getTabLabel(activeTab)}</p>
-            </div>
           </div>
 
           {/* Right actions */}
@@ -341,6 +329,16 @@ export default function AdminPanelPage() {
 
             <div className="hidden sm:flex items-center">
               <ThemeToggle />
+            </div>
+
+            <div className="h-5 w-[1px] bg-[var(--border)] hidden sm:block" />
+
+            {/* Title moved to right side: admin low font, tab label high italic */}
+            <div className="text-right">
+              <p className="text-[10px] font-medium text-[var(--muted)] leading-tight">Admin Panel</p>
+              <p className="text-xs sm:text-sm font-extrabold italic text-[var(--foreground)] leading-tight">
+                {getTabLabel(activeTab)}
+              </p>
             </div>
           </div>
         </header>
@@ -387,7 +385,7 @@ export default function AdminPanelPage() {
                         className="h-6 w-auto object-contain"
                       />
                       <span className="text-[9px] font-black uppercase tracking-wider px-1.5 py-0.5 rounded bg-[var(--accent)]/15 text-[var(--accent)]">
-                        Owner
+                        Admin
                       </span>
                     </Link>
                     <button

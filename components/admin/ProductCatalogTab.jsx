@@ -2,7 +2,6 @@
 
 import { useState, useEffect, useMemo, useRef } from "react";
 import { 
-    Package, 
     CheckCircle2, 
     AlertCircle, 
     Loader2, 
@@ -729,10 +728,6 @@ const ProductCatalogTab = () => {
     if (loadingSettings && activeSubTab === "routing") {
         return (
             <div className="space-y-6 max-w-2xl">
-                <div className="space-y-2">
-                    <Skeleton className="h-5 w-48" rounded="rounded-md" />
-                    <Skeleton className="h-3 w-64" rounded="rounded-md" />
-                </div>
                 <div className="space-y-3 pt-2">
                     <Skeleton className="h-4 w-48" rounded="rounded-md" />
                     <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
@@ -747,17 +742,6 @@ const ProductCatalogTab = () => {
 
     return (
         <div className="space-y-6 max-w-4xl">
-            {/* ── HEADER ── */}
-            <div>
-                <h2 className="text-base sm:text-lg font-bold text-[var(--foreground)] flex items-center gap-2">
-                    <Package size={17} className="text-[var(--accent)]" />
-                    Product Catalog
-                </h2>
-                <p className="text-[11px] text-[var(--muted)] mt-0.5">
-                    Manage provider routing and turn games or items on and off
-                </p>
-            </div>
-
             {/* Notification alert */}
             {message.text && (
                 <div className={`p-3 rounded-xl flex items-center gap-2 text-xs font-medium border ${
