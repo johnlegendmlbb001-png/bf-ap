@@ -24,7 +24,7 @@ export default function OurProductsPage() {
     },
     {
       id: "payment-gateway",
-      name: "xyzpay.site",
+      name: "pay.mlbbtopup.in",
       tagline: "Fast & safe payments",
       desc: "Secure way to accept customer payments with instant settlement and reliable processing.",
       icon: FiZap,
@@ -36,8 +36,8 @@ export default function OurProductsPage() {
         "Simple API integration",
         "24/7 Monitoring"
       ],
-      link: "https://xyzpay.site",
-      docs: "https://xyzpay.site",
+      link: "https://pay.mlbbtopup.in",
+      docs: "https://pay.mlbbtopup.in",
     },
     {
       id: "games-bluebuff",

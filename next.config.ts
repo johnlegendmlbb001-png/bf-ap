@@ -30,6 +30,14 @@ const nextConfig = {
       {
         protocol: "https",
         hostname: "elitedias.com",
+      },
+      {
+        protocol: "https",
+        hostname: "game-off-ten.vercel.app",
+      },
+      {
+        protocol: "http",
+        hostname: "game-off-ten.vercel.app",
       }
     ],
   },
