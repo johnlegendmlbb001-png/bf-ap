@@ -4,6 +4,17 @@ import React, { useEffect } from "react";
 import { X } from "lucide-react";
 import { ADMIN_ACTIONS } from "@/utils/strings";
 
+const MAX_WIDTH_CLASSES = {
+  "max-w-xs": "sm:max-w-xs",
+  "max-w-sm": "sm:max-w-sm",
+  "max-w-md": "sm:max-w-md",
+  "max-w-lg": "sm:max-w-lg",
+  "max-w-xl": "sm:max-w-xl",
+  "max-w-2xl": "sm:max-w-2xl",
+  "max-w-3xl": "sm:max-w-3xl",
+  "max-w-none": "sm:max-w-none",
+};
+
 export default function AdminDrawer({
   isOpen,
   onClose,
@@ -14,6 +25,7 @@ export default function AdminDrawer({
   maxWidth = "max-w-md",
   zIndex = "z-[1100]",
 }) {
+  const smMaxWidth = MAX_WIDTH_CLASSES[maxWidth] || "sm:max-w-md";
   // Close drawer on Escape key press and lock body scroll
   useEffect(() => {
     if (!isOpen) return;
@@ -33,7 +45,7 @@ export default function AdminDrawer({
   if (!isOpen) return null;
 
   return (
-    <div className={`fixed inset-0 ${zIndex} flex flex-col justify-end sm:justify-start sm:flex-row sm:justify-end overflow-hidden`}>
+    <div className={`fixed inset-0 ${zIndex} flex flex-col justify-end sm:flex-row sm:justify-end overflow-hidden`}>
       {/* Backdrop */}
       <div
         className="absolute inset-0 bg-black/70 backdrop-blur-sm transition-opacity"
@@ -42,7 +54,7 @@ export default function AdminDrawer({
 
       {/* Sheet on Mobile / Slide-over Drawer on Tablet & Desktop */}
       <div
-        className={`relative w-full sm:${maxWidth} bg-[var(--card)] border-t sm:border-t-0 sm:border-l border-[var(--border)] rounded-t-[1.75rem] sm:rounded-none shadow-2xl flex flex-col max-h-[92vh] sm:max-h-full sm:h-full z-10 transition-transform duration-200 animate-in slide-in-from-bottom sm:slide-in-from-right`}
+        className={`relative w-full ${smMaxWidth} bg-[var(--card)] border-t sm:border-t-0 sm:border-l border-[var(--border)] rounded-t-[1.75rem] sm:rounded-none shadow-2xl flex flex-col max-h-[92vh] sm:max-h-full sm:h-full z-10 transition-transform duration-200 animate-in slide-in-from-bottom sm:slide-in-from-right`}
       >
         {/* Mobile Pull Handle */}
         <div className="pt-2.5 pb-1 flex justify-center sm:hidden shrink-0 cursor-pointer" onClick={onClose}>

@@ -127,7 +127,7 @@ export async function GET(req) {
                     } 
                 },
                 { $sort: { unitsSold: -1 } },
-                { $limit: 6 },
+                { $limit: 10 },
                 { 
                     $project: {
                         _id: 0,

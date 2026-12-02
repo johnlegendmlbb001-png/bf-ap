@@ -113,7 +113,7 @@ export default function DashboardTab() {
         topGames: [],
     };
 
-    const top6Products = (data.topProducts || []).slice(0, 6);
+    const top10Products = (data.topProducts || []).slice(0, 10);
 
     return (
         <div className="space-y-4 pb-8 max-w-full overflow-x-hidden">
@@ -534,18 +534,18 @@ export default function DashboardTab() {
                                         Top Selling Products ({timeframeLabel})
                                     </h3>
                                 </div>
-                                {top6Products.length > 0 && (
+                                {top10Products.length > 0 && (
                                     <span className="text-[10px] font-mono font-bold text-[var(--accent)] bg-[var(--accent)]/10 px-2 py-0.5 rounded-full border border-[var(--accent)]/20 shrink-0">
-                                        {top6Products.length} items
+                                        {top10Products.length} items
                                     </span>
                                 )}
                             </div>
                             
                             <div className="divide-y divide-[var(--border)]/50">
-                                {top6Products.length === 0 ? (
+                                {top10Products.length === 0 ? (
                                     <p className="text-xs text-[var(--muted)] py-4 text-center font-medium">No sales data in this period.</p>
                                 ) : (
-                                    top6Products.map((p, i) => (
+                                    top10Products.map((p, i) => (
                                         <div key={`${p.gameSlug}-${p.itemName}`} className="py-2 space-y-1.5 group hover:bg-[var(--foreground)]/[0.02] px-1 rounded-lg transition-colors">
                                             <div className="flex items-center justify-between gap-2">
                                                 <div className="flex items-center gap-2 min-w-0 pr-1">
