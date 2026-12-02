@@ -17,7 +17,8 @@ import {
     RefreshCw,
     AlertTriangle,
     PackageX,
-    ExternalLink
+    ExternalLink,
+    Gem
 } from "lucide-react";
 import apiClient from "@/utils/apiClient";
 import InfoTooltip from "@/components/UI/InfoTooltip";
@@ -27,6 +28,8 @@ import {
     MLBB_DOUBLE_BONUS_SLUGS,
     MLBB_BUNDLE_CONFIG,
     MLBB_BUNDLE_SLUGS,
+    MLBB_DIAMOND_PACK_CONFIG,
+    MLBB_DIAMOND_PACK_SLUGS,
 } from "@/config/games";
 import { UPSTREAM_GAME_API_BASE } from "@/config/api";
 import { useAdminStore } from "@/store/useAdminStore";
@@ -68,6 +71,9 @@ const ALL_BONUS_SLUGS = Array.from(MLBB_DOUBLE_BONUS_SLUGS);
 const BUNDLE_PACK_OPTIONS = MLBB_BUNDLE_CONFIG;
 const ALL_BUNDLE_SLUGS = Array.from(MLBB_BUNDLE_SLUGS);
 
+const DIAMOND_PACK_OPTIONS = MLBB_DIAMOND_PACK_CONFIG;
+const ALL_DIAMOND_PACK_SLUGS = Array.from(MLBB_DIAMOND_PACK_SLUGS);
+
 const ProductCatalogTab = () => {
     const {
         catalogActiveSubTab,
@@ -98,11 +104,14 @@ const ProductCatalogTab = () => {
         smileDoubleBonusItems: ALL_BONUS_SLUGS,
         smileBundlesEnabled: true,
         smileBundlesItems: ALL_BUNDLE_SLUGS,
+        smileDiamondPacksEnabled: true,
+        smileDiamondPacksItems: ALL_DIAMOND_PACK_SLUGS,
     });
     const [loadingSettings, setLoadingSettings] = useState(() => !catalogSettings);
     const [providerSaving, setProviderSaving] = useState(false);
     const [bonusSaving, setBonusSaving] = useState(false);
     const [bundlesSaving, setBundlesSaving] = useState(false);
+    const [diamondPacksSaving, setDiamondPacksSaving] = useState(false);
 
     /* ── STOCK CONTROL STATE ── */
     // View modes: "by_game" | "out_of_stock_games" | "out_of_stock_items"
@@ -177,6 +186,8 @@ const ProductCatalogTab = () => {
                     smileDoubleBonusItems: data.data.smileDoubleBonusItems ?? ALL_BONUS_SLUGS,
                     smileBundlesEnabled: data.data.smileBundlesEnabled ?? true,
                     smileBundlesItems: data.data.smileBundlesItems ?? ALL_BUNDLE_SLUGS,
+                    smileDiamondPacksEnabled: data.data.smileDiamondPacksEnabled ?? true,
+                    smileDiamondPacksItems: data.data.smileDiamondPacksItems ?? ALL_DIAMOND_PACK_SLUGS,
                 };
                 setSettings(s);
                 setCatalogSettings(s);
@@ -470,6 +481,96 @@ const ProductCatalogTab = () => {
             setMessage({ type: "error", text: "Something went wrong" });
         } finally {
             setBundlesSaving(false);
+        }
+    };
+
+    const toggleSmileDiamondPacksMaster = async () => {
+        try {
+            setDiamondPacksSaving(true);
+            setMessage({ type: "", text: "" });
+            const newValue = !settings.smileDiamondPacksEnabled;
+
+            const res = await apiClient.patch("/api/admin/settings", { smileDiamondPacksEnabled: newValue });
+            const data = res.data;
+            if (data.success) {
+                setSettings(data.data);
+                setCatalogSettings(data.data);
+                setMessage({ 
+                    type: "success", 
+                    text: `Smile.One Diamond Packs routing ${newValue ? "enabled" : "disabled (falling back to 1Game)"}!` 
+                });
+            } else {
+                setMessage({ type: "error", text: data.message || "Failed to update diamond pack routing" });
+            }
+        } catch (err) {
+            console.error("Failed to update diamond packs master toggle", err);
+            setMessage({ type: "error", text: "Something went wrong updating settings" });
+        } finally {
+            setDiamondPacksSaving(false);
+        }
+    };
+
+    const toggleDiamondPack = async (itemSlug) => {
+        try {
+            setDiamondPacksSaving(true);
+            setMessage({ type: "", text: "" });
+
+            const currentSet = new Set(settings.smileDiamondPacksItems || []);
+            if (currentSet.has(itemSlug)) {
+                currentSet.delete(itemSlug);
+            } else {
+                currentSet.add(itemSlug);
+            }
+
+            const updatedList = Array.from(currentSet);
+            const res = await apiClient.patch("/api/admin/settings", { smileDiamondPacksItems: updatedList });
+            const data = res.data;
+            if (data.success) {
+                setSettings(data.data);
+                setCatalogSettings(data.data);
+                const pack = DIAMOND_PACK_OPTIONS.find(p => p.itemSlug === itemSlug);
+                const isNowActive = currentSet.has(itemSlug);
+                setMessage({ 
+                    type: "success", 
+                    text: `${pack?.label || "Diamond Pack"} ${isNowActive ? "routed to Smile.One" : "routed to 1Game"} successfully!` 
+                });
+            } else {
+                setMessage({ type: "error", text: data.message || "Failed to update diamond pack" });
+            }
+        } catch (err) {
+            console.error("Failed to toggle diamond pack", err);
+            setMessage({ type: "error", text: "Something went wrong" });
+        } finally {
+            setDiamondPacksSaving(false);
+        }
+    };
+
+    const setAllDiamondPacks = async (enableAll) => {
+        try {
+            setDiamondPacksSaving(true);
+            setMessage({ type: "", text: "" });
+
+            const updatedList = enableAll ? ALL_DIAMOND_PACK_SLUGS : [];
+            const res = await apiClient.patch("/api/admin/settings", { 
+                smileDiamondPacksEnabled: enableAll ? true : settings.smileDiamondPacksEnabled,
+                smileDiamondPacksItems: updatedList 
+            });
+            const data = res.data;
+            if (data.success) {
+                setSettings(data.data);
+                setCatalogSettings(data.data);
+                setMessage({ 
+                    type: "success", 
+                    text: enableAll ? "All diamond packs enabled on Smile.One!" : "All diamond packs set to 1Game!" 
+                });
+            } else {
+                setMessage({ type: "error", text: data.message || "Failed to update diamond packs" });
+            }
+        } catch (err) {
+            console.error("Failed to bulk update diamond packs", err);
+            setMessage({ type: "error", text: "Something went wrong" });
+        } finally {
+            setDiamondPacksSaving(false);
         }
     };
 
@@ -1060,6 +1161,119 @@ const ProductCatalogTab = () => {
                                                 relative inline-flex h-4 w-8 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none 
                                                 ${isEffective ? "bg-pink-500" : "bg-neutral-700"}
                                                 ${bundlesSaving || !settings.smileBundlesEnabled ? "opacity-50 cursor-not-allowed" : ""}
+                                            `}
+                                        >
+                                            <span
+                                                className={`
+                                                    pointer-events-none inline-block h-3 w-3 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out
+                                                    ${isEffective ? "translate-x-4" : "translate-x-0"}
+                                                `}
+                                            />
+                                        </button>
+                                    </div>
+                                );
+                            })}
+                        </div>
+                    </div>
+
+                    {/* ── 4. MLBB DIAMOND PACKS ROUTING (SMILE.ONE) ── */}
+                    <div className="space-y-3 pt-3 border-t border-[var(--border)]">
+                        <div className="flex items-center justify-between gap-4">
+                            <div className="flex items-center gap-2">
+                                <Gem size={16} className="text-cyan-400 shrink-0" />
+                                <div>
+                                    <h3 className="font-bold text-xs sm:text-sm text-[var(--foreground)] flex items-center gap-1.5">
+                                        MLBB Diamond Packs (Smile.One)
+                                        <InfoTooltip
+                                            title="Smile.One Diamond Packs"
+                                            content="Route MLBB 78+8, 156+16, and 234+23 Diamond packs to Smile.One API instead of 1Game. Master toggle controls all 3 packs, or toggle individual packs below."
+                                        />
+                                    </h3>
+                                    <p className="text-[11px] text-[var(--muted)]">
+                                        Master toggle for 78+8, 156+16 & 234+23 packs, plus individual pack controls
+                                    </p>
+                                </div>
+                            </div>
+
+                            {/* Master Switch for Diamond Packs */}
+                            <div className="flex items-center gap-2 shrink-0">
+                                <span className={`text-[10px] font-mono font-medium hidden sm:inline ${settings.smileDiamondPacksEnabled ? "text-cyan-400" : "text-[var(--muted)]"}`}>
+                                    {settings.smileDiamondPacksEnabled ? "Active" : "Disabled (1Game)"}
+                                </span>
+                                <button
+                                    onClick={toggleSmileDiamondPacksMaster}
+                                    disabled={diamondPacksSaving}
+                                    className={`
+                                        relative inline-flex h-5 w-9 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none 
+                                        ${settings.smileDiamondPacksEnabled ? "bg-cyan-500" : "bg-neutral-700"}
+                                        ${diamondPacksSaving ? "opacity-50 cursor-not-allowed" : ""}
+                                    `}
+                                >
+                                    <span
+                                        className={`
+                                            pointer-events-none inline-block h-4 w-4 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out
+                                            ${settings.smileDiamondPacksEnabled ? "translate-x-4" : "translate-x-0"}
+                                        `}
+                                    />
+                                </button>
+                            </div>
+                        </div>
+
+                        {/* Quick actions for diamond packs */}
+                        <div className="flex items-center justify-between text-[11px] text-[var(--muted)] px-1">
+                            <span>Individual Pack Routing:</span>
+                            <div className="flex items-center gap-2">
+                                <button
+                                    onClick={() => setAllDiamondPacks(true)}
+                                    disabled={diamondPacksSaving}
+                                    className="text-cyan-400 hover:underline hover:text-cyan-300 disabled:opacity-50 cursor-pointer"
+                                >
+                                    Enable All
+                                </button>
+                                <span>•</span>
+                                <button
+                                    onClick={() => setAllDiamondPacks(false)}
+                                    disabled={diamondPacksSaving}
+                                    className="text-[var(--muted)] hover:underline hover:text-[var(--foreground)] disabled:opacity-50 cursor-pointer"
+                                >
+                                    Disable All
+                                </button>
+                            </div>
+                        </div>
+
+                        {/* Individual Diamond Pack Switches */}
+                        <div className={`grid grid-cols-1 sm:grid-cols-2 gap-2.5 transition-opacity duration-200 ${!settings.smileDiamondPacksEnabled ? "opacity-40" : ""}`}>
+                            {DIAMOND_PACK_OPTIONS.map((pack) => {
+                                const isPackActive = (settings.smileDiamondPacksItems || []).includes(pack.itemSlug);
+                                const isEffective = settings.smileDiamondPacksEnabled && isPackActive;
+
+                                return (
+                                    <div
+                                        key={pack.itemSlug}
+                                        className={`p-3 rounded-xl border transition-all flex items-center justify-between ${
+                                            isEffective
+                                                ? "border-cyan-500/30 bg-cyan-500/10 shadow-xs"
+                                                : "border-[var(--border)] bg-[var(--card)]"
+                                        }`}
+                                    >
+                                        <div className="min-w-0 pr-2">
+                                            <div className="flex items-center gap-1.5 flex-wrap">
+                                                <span className="font-semibold text-xs text-[var(--foreground)]">
+                                                    {pack.label}
+                                                </span>
+                                                <span className="text-[9px] font-mono px-1.5 py-0.5 rounded bg-cyan-500/15 text-cyan-400 border border-cyan-500/20">
+                                                    ID: {pack.smileId}
+                                                </span>
+                                            </div>
+                                        </div>
+
+                                        <button
+                                            onClick={() => toggleDiamondPack(pack.itemSlug)}
+                                            disabled={diamondPacksSaving || !settings.smileDiamondPacksEnabled}
+                                            className={`
+                                                relative inline-flex h-4 w-8 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none 
+                                                ${isEffective ? "bg-cyan-500" : "bg-neutral-700"}
+                                                ${diamondPacksSaving || !settings.smileDiamondPacksEnabled ? "opacity-50 cursor-not-allowed" : ""}
                                             `}
                                         >
                                             <span

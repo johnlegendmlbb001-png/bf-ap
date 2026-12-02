@@ -87,6 +87,10 @@ export const ITEM_SLUGS = {
   // MLBB Weekly / Monthly Bundles
   MLBB_WEEKLY_BUNDLE_ITEM: "weekly-bundle434",
   MLBB_MONTHLY_BUNDLE_ITEM: "monthly-bundle570",
+  // MLBB Main Diamond Packs (SmileOne)
+  MLBB_DIAMOND_86: "86990",
+  MLBB_DIAMOND_172: "172216",
+  MLBB_DIAMOND_257: "257547",
 } as const;
 
 export const WEEKLY_PASS_ITEM_SLUG = ITEM_SLUGS.WEEKLY_PASS;
@@ -99,6 +103,9 @@ export const {
   MLBB_DOUBLE_500,
   MLBB_WEEKLY_BUNDLE_ITEM,
   MLBB_MONTHLY_BUNDLE_ITEM,
+  MLBB_DIAMOND_86,
+  MLBB_DIAMOND_172,
+  MLBB_DIAMOND_257,
 } = ITEM_SLUGS;
 
 export const MLBB_DOUBLE_BONUS_SLUGS = [
@@ -111,6 +118,12 @@ export const MLBB_DOUBLE_BONUS_SLUGS = [
 export const MLBB_BUNDLE_SLUGS = [
   ITEM_SLUGS.MLBB_WEEKLY_BUNDLE_ITEM,
   ITEM_SLUGS.MLBB_MONTHLY_BUNDLE_ITEM,
+] as const;
+
+export const MLBB_DIAMOND_PACK_SLUGS = [
+  ITEM_SLUGS.MLBB_DIAMOND_86,
+  ITEM_SLUGS.MLBB_DIAMOND_172,
+  ITEM_SLUGS.MLBB_DIAMOND_257,
 ] as const;
 
 export interface BundlePackConfig {
@@ -142,7 +155,35 @@ export interface DoubleBonusPackConfig {
   label: string;
 }
 
-export type SmileProductConfig = DoubleBonusPackConfig | BundlePackConfig;
+export interface DiamondPackConfig {
+  gameSlug: string;
+  itemSlug: string;
+  smileId: string;
+  label: string;
+}
+
+export type SmileProductConfig = DoubleBonusPackConfig | BundlePackConfig | DiamondPackConfig;
+
+export const MLBB_DIAMOND_PACK_CONFIG: DiamondPackConfig[] = [
+  {
+    gameSlug: GAME_SLUGS.MLBB,
+    itemSlug: ITEM_SLUGS.MLBB_DIAMOND_86,
+    smileId: "13",
+    label: "78+8 Diamonds",
+  },
+  {
+    gameSlug: GAME_SLUGS.MLBB,
+    itemSlug: ITEM_SLUGS.MLBB_DIAMOND_172,
+    smileId: "23",
+    label: "156+16 Diamonds",
+  },
+  {
+    gameSlug: GAME_SLUGS.MLBB,
+    itemSlug: ITEM_SLUGS.MLBB_DIAMOND_257,
+    smileId: "25",
+    label: "234+23 Diamonds",
+  },
+];
 
 export const MLBB_DOUBLE_BONUS_CONFIG: DoubleBonusPackConfig[] = [
   {
